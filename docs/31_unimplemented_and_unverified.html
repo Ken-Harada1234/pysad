@@ -47,6 +47,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <li><a href="#93-局所運動量アクセプタンス-lma長時間追跡">9.3 局所運動量アクセプタンス (LMA)・長時間追跡</a></li>
 <li><a href="#94-6-極の最適化-pysadsxtoptpyhls-ring-の実例-exampleddbav07_14sextupole_v2">9.4 6 極の最適化 (pysad/sxtopt.py・HLS ring の実例 example/ddba/v07_14/sextupole_v2/)</a></li>
 <li><a href="#95-ラティスの平面図の-cad-図-pysaddxf_latticepydrawmagnetsdxfsadscript-評価器">9.5 ラティスの平面図の CAD 図 (pysad/dxf_lattice.py・DrawMagnetsDXF[])・SADScript 評価器</a></li>
+<li><a href="#96-他のコードのラティスの読み書き-pysadlatticeiopy-と-lio_pyimportlatticeexportlatticepysad-convert">9.6 他のコードのラティスの読み書き (pysad/latticeio.py と lio_*.py・ImportLattice[]・ExportLattice[]・pysad-convert)</a></li>
 </ul>
 </li>
 </ul>
@@ -1501,6 +1502,54 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <tr>
 <td><code>drawmagvw3d.n</code> と違う点</td>
 <td>同名の要素だけをまとめる、直後の別の磁石を落とさない、出口の面の半幅を入口と同じにする、物理長を弦の中央に置く (docs/22 §2)。原版の出力 (VectorScript) と図を比べてはいない</td>
+</tr>
+</tbody>
+</table>
+<h3 id="96-他のコードのラティスの読み書き-pysadlatticeiopy-と-lio_pyimportlatticeexportlatticepysad-convert">9.6 他のコードのラティスの読み書き (<code>pysad/latticeio.py</code> と <code>lio_*.py</code>・<code>ImportLattice[]</code>・<code>ExportLattice[]</code>・<code>pysad-convert</code>)</h3>
+<p>K64 にない機能 (<a href="37_lattice_io.html">docs/37</a>)。gs との照合ではなく、他のコード (MAD-X・elegant・pyAT・Matlab AT・Ocelot・Xsuite) で光学を計算して比べた (FODO・ASTRID2・PF・KEK-LS の 4 リング、docs/37 §4)。</p>
+<table>
+<thead>
+<tr>
+<th>項目</th>
+<th>状態</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>チューン</td>
+<td>全コードで 3e-8 以内 (AT は積分の刻み数 100)</td>
+</tr>
+<tr>
+<td>クロマティシティ</td>
+<td>MAD-X の PTC・elegant の <code>SBEN</code> と 2e-5 以内。MAD-X の通常の <code>twiss</code>・elegant の <code>CSBEND</code>・Xsuite・AT の既定の BEND は差が出る (模型の違い。elegant の <code>CSBEND</code>・Xsuite の原因は未特定)</td>
+</tr>
+<tr>
+<td>RF の位相</td>
+<td>φ = 0 だけ確認。φ ≠ 0 の符号は未確認</td>
+</tr>
+<tr>
+<td>Ocelot</td>
+<td>チューンだけ確認。<code>Multipole</code> の <code>kn</code>・<code>RBend</code>・クロマティシティ・RF の位相は未確認</td>
+</tr>
+<tr>
+<td>elegant</td>
+<td><code>MULT</code> の <code>KNL</code>・<code>RBEN</code>・rpn 式は未確認・未対応</td>
+</tr>
+<tr>
+<td>AT</td>
+<td>Matlab 版は AT 2.6 だけ。2.7 以降 (物理定数が CODATA 2022)・<code>atrbend</code>・<code>.mat</code> を Matlab で読むことは未確認</td>
+</tr>
+<tr>
+<td>要素</td>
+<td>誤差 (DX・DY・ROTATION・ROTATE・K0)・スキュー・tilt・ソレノイド・キッカーは書かない (警告)</td>
+</tr>
+<tr>
+<td>BEND の K1</td>
+<td>外部の 'lin' の BEND を pysad で使うには <code>compat.set_bend_k1_def('lin')</code> (v2 のみ)</td>
+</tr>
+<tr>
+<td>他の OS・陽子・イオン</td>
+<td>未確認</td>
 </tr>
 </tbody>
 </table>

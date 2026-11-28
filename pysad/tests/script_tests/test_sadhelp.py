@@ -119,7 +119,7 @@ def test_status_note_and_docs_link_come_from_docs35():
 
 
 def test_pysad_only_functions_have_english_and_japanese_lines():
-    for n in ('FrequencyMap', 'MomentumAcceptance', 'TouschekLifetimeLMA', 'ResonanceDrivingTerms', 'AmplitudeTuneShift', 'ChromaticityTerms', 'NormalFormTune', 'NAFF'):
+    for n in ('FrequencyMap', 'MomentumAcceptance', 'TouschekLifetimeLMA', 'ResonanceDrivingTerms', 'AmplitudeTuneShift', 'ChromaticityTerms', 'NormalFormTune', 'NAFF', 'ImportLattice', 'ExportLattice'):
         e = sadhelp.lookup(n)[0]
         assert e['status'] == 'pysad のみ' and e['summary'] and not JA.search(e['summary']) and JA.search(e['summary_ja'])
 

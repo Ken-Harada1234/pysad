@@ -61,6 +61,7 @@ pre .o { opacity:.8; }
 <li><a href="#run_sadpy--直下--コマンドライン">run_sad.py ( 直下) — コマンドライン</a></li>
 <li><a href="#11b-notebookpy--jupyter--ipython-のセルに貼った-sad-の実行-sad">11b. notebook.py — Jupyter / IPython のセルに貼った SAD の実行 (%%sad)</a></li>
 <li><a href="#11c-sadhelppy--pysad-ヘルプ-sad-の関数コマンドの説明">11c. sadhelp.py — pysad ヘルプ (SAD の関数・コマンドの説明)</a></li>
+<li><a href="#11d-latticeiopy--他のコードのラティスの読み書き-mad-xelegantocelotatsad">11d. latticeio.py — 他のコードのラティスの読み書き (MAD-X・elegant・Ocelot・AT・SAD)</a></li>
 </ul>
 </li>
 <li><a href="#12-calc6dpy--calc6d-qcell6d">12. calc6d.py — CALC6D (qcell6d)</a></li>
@@ -873,11 +874,11 @@ FFS; USE RING; CELL; CALC; ...
 <p>名前は大文字・小文字を区別せず、略形 (<code>CAL</code> = <code>CALCULATE</code>)・<code>Twiss[]</code> の形・要素のキーワード (<code>BEND.AE1</code>・<code>BEND AE1</code>) も引ける。<code>FIT</code> のように、FFS コマンドと関数の両方にある名前は、両方を出す (<code>kind=</code> で絞る)。
 引数は <code>name</code>、<code>search</code> (名前・説明の最初の行・分類・注記・親の要素に含まれる語)、<code>full</code>、<code>kind</code> (<code>ffs-command</code>・<code>function</code>・<code>special-variable</code>・<code>flag</code>・<code>element</code>・<code>element-keyword</code>・<code>package-function</code>・<code>tk-widget</code> など)。</p>
 <p><strong>表示するもの</strong>: 名前と種類・分類、SADHelp の説明の最初の行 (英語。長いものは途中で切れていて、切れたものには <code>...</code> を付ける)、pysad の状態 (実装・未対応・無視・pysad のみ など) と注記 (日本語)、SAD 側の定義場所 (Fortran・.n)、
-詳しい文書 (docs の該当ファイルと GitHub Pages の URL)、<code>.n</code> の関数は署名と定義されているファイル。pysad だけの関数 (<code>FrequencyMap[]</code>・<code>NormalFormTune[]</code> など) と手法の名前 <code>NAFF</code> は、英語と日本語の 1 行ずつ。</p>
+詳しい文書 (docs の該当ファイルと GitHub Pages の URL)、<code>.n</code> の関数は署名と定義されているファイル。pysad だけの関数 (<code>FrequencyMap[]</code>・<code>NormalFormTune[]</code>・<code>ImportLattice[]</code>・<code>ExportLattice[]</code> など) と手法の名前 <code>NAFF</code> は、英語と日本語の 1 行ずつ。</p>
 <p><strong>全文 (<code>full=True</code>)</strong>: SAD 自身のヘルプの本文 <code>Packages/HelpMessages.n</code> (同梱の SAD のコピー <code>pysad/sad_copy</code> の一部。<code>PYSAD_SAD_PACKAGES</code> を設定していればその Packages のもの) を読んで出す。ファイルの中のコードは評価せず、構文だけを解析して取り出す
 (<code>{名前, 本文, 関連する名前, {下位の項目}}</code> の入れ子。変数に入れた文字列への参照 <code>IF$Message</code> などは追う。実行時に作る部分は項目として取れない)。手元に <code>SADHelp.html</code> があれば、それも使える。探す順は、
 環境変数 <code>SADHELP_HTML</code> (ファイルのパス) → 同梱の HelpMessages.n → <code>PYSAD_SAD_PACKAGES</code> の隣の <code>Documents/SADHelp.html</code> → pysad の隣の <code>SAD-master/Documents/SADHelp.html</code>。SADHelp の全文は、索引 (JSON) には入れていない。</p>
-<p><strong>データ</strong>: <code>pysad/helpdata/sadhelp_index.json</code> (約 370 KB、1052 項目)。<code>docs/34_sad_help_index.md</code> (SADHelp 1.4.4.2k64 Updated: 10/19/2026 から機械的に抽出した、名前と説明の最初の行) と <code>docs/35_pysad_vs_sadhelp.md</code> (SAD 側の定義場所と pysad の状態)、
+<p><strong>データ</strong>: <code>pysad/helpdata/sadhelp_index.json</code> (約 370 KB、1054 項目)。<code>docs/34_sad_help_index.md</code> (SADHelp 1.4.4.2k64 Updated: 10/19/2026 から機械的に抽出した、名前と説明の最初の行) と <code>docs/35_pysad_vs_sadhelp.md</code> (SAD 側の定義場所と pysad の状態)、
 同梱の <code>Packages/*.n</code> の定義から、<code>py -3.12 tools/build_help_data.py</code> で作る (<code>--check</code> で今のファイルと同じかを確かめる。docs/34・35 を作り直したら、これも作り直す)。wheel・sdist に入る (<code>pyproject.toml</code> の package-data と <code>MANIFEST.in</code>)。
 <code>.n</code> からは、行頭の <code>Name[...] := ...</code>・<code>Name = ...</code> の定義のうち、大文字で始まり <code>$</code> を含まない名前だけを入れた (487 件。<code>Tkinter.n</code> が 378 定義で最多)。Tkinter のウィジェットは <code>Tkinter.n</code> の <code>Widgets=Join[...]</code> の一覧 (19 件、元の Tk の C ファイル名つき)。</p>
 <p>試験: <code>test_sadhelp.py</code> (44 件。引き方・表示・全文 (偽の SADHelp.html と偽の HelpMessages.n。構文だけの解析で、コードが走らないこと)・<code>.n</code> の項目・コマンド・<code>python -m pysad</code>・import の副作用・説明文・<code>help(pysad)</code> の例の実行)。</p>
@@ -891,6 +892,37 @@ FFS; USE RING; CELL; CALC; ...
 <li>SAD 自身の対話の <code>Help</code> (<code>Packages/help.n</code>) を pysad で動かせるかは未確認 (<code>%sad_help</code> はそれとは別の実装)。CERN の SADHelp (https://hep-project-sad.web.cern.ch/SADHelp/SADHelp.html) は、版が違う (1.4.0.0k64、2025-07-14) ので、項目名で探す。</li>
 <li>確認した環境は Windows・Python 3.12。IPython・JupyterLab の画面での表示は §11b のとおり。</li>
 </ul>
+<h3 id="11d-latticeiopy--他のコードのラティスの読み書き-mad-xelegantocelotatsad">11d. latticeio.py — 他のコードのラティスの読み書き (MAD-X・elegant・Ocelot・AT・SAD)</h3>
+<p>他のコードのラティスのファイルを pysad に読み込み、pysad のラティスを他のコードの形式で書き出します (互換チェックのため)。使い方・単位と SAD との対応・確認した範囲・限界は <a href="37_lattice_io.html"><code>37_lattice_io.md</code></a>。</p>
+<table>
+<thead>
+<tr>
+<th>入口</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pysad.import_lattice(path, format=None, line=None, momentum_eV=None)</code></td>
+<td>ファイルを読んで <code>Lattice</code> にする (<code>lat.momentum_eV</code>・<code>lat.bend_k1_def</code>・<code>lat.io_warnings</code>)</td>
+</tr>
+<tr>
+<td><code>pysad.export_lattice(lat, path, format=None, momentum_eV=None, ...)</code>・<code>lat.export(path, ...)</code></td>
+<td><code>Lattice</code> を書く。戻り値は警告の一覧</td>
+</tr>
+<tr>
+<td><code>pysad.convert_lattice(src, dst, ...)</code>、コマンド <code>pysad-convert</code>・<code>python -m pysad convert</code></td>
+<td>ファイルからファイルへ変換する</td>
+</tr>
+<tr>
+<td>台本 <code>ImportLattice["file", Format-&gt;..., Line-&gt;..., Name-&gt;..., Momentum-&gt;..., Use-&gt;True]</code>・<code>ExportLattice["file", Format-&gt;..., Momentum-&gt;..., KDefinition-&gt;...]</code></td>
+<td>FFS の中で、要素とビームラインを定義して <code>USE</code> / いま USE しているラインを書く</td>
+</tr>
+</tbody>
+</table>
+<p>形式は <code>madx</code> (<code>.madx</code> <code>.mad</code> <code>.seq</code>)・<code>elegant</code> (<code>.lte</code>)・<code>ocelot</code> (<code>.py</code>)・<code>at</code> (<code>.m</code> <code>.mat</code> <code>.json</code>)・<code>sad</code> (<code>.sad</code>)。内部は <code>lio_model.py</code> の中立の表現 (<code>LatticeData</code>) を経由し、形式ごとに
+<code>lio_madx.py</code>・<code>lio_elegant.py</code>・<code>lio_ocelot.py</code>・<code>lio_at.py</code>・<code>lio_sad.py</code> が読み書きします。</p>
+<p>試験: <code>test_v261_lattice_io.py</code> (28 件。外部のコードとの比較 (MAD-X・pyAT) は、無い環境では skip)。</p>
 <h2 id="12-calc6dpy--calc6d-qcell6d">12. calc6d.py — CALC6D (qcell6d)</h2>
 <p>対応: <code>qcell.f qcell6d</code> → <code>temit</code> (tcod, tturne, tecalc) → <code>tsetetwiss</code> / <code>tfetwiss</code> (<code>tffs.f</code>) / <code>tfadjustn</code>、分数位置は <code>qtwiss.f qtwissfrac</code>。</p>
 <table>

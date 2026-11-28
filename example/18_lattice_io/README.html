@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="generator" content="md_to_html"><meta name="viewport" content="width=device-width,initial-scale=1"><title>18. 他のコードのラティスの読み書き (MAD-X・elegant・Ocelot・AT)</title><style>
+:root { --fg:#1f2328; --muted:#59636e; --line:#d1d9e0; --bg:#ffffff; --bg2:#f6f8fa; --acc:#0969da; }
+@media (prefers-color-scheme: dark) { :root { --fg:#e6edf3; --muted:#9198a1; --line:#3d444d; --bg:#0d1117; --bg2:#151b23; --acc:#4493f8; } }
+* { box-sizing: border-box; }
+body { margin:0; color:var(--fg); background:var(--bg); font:15px/1.7 "Yu Gothic UI","Meiryo","Hiragino Sans",system-ui,sans-serif; }
+nav { position:fixed; top:0; left:0; bottom:0; width:300px; overflow:auto; padding:16px 14px; border-right:1px solid var(--line); background:var(--bg2); font-size:13px; }
+nav ul { list-style:none; margin:0; padding-left:12px; } nav > ul, nav .toc > ul { padding-left:0; }
+nav a { color:var(--fg); text-decoration:none; display:block; padding:2px 4px; border-radius:4px; } nav a:hover { background:var(--line); }
+nav .ttl { font-weight:700; margin-bottom:8px; color:var(--muted); }
+main { margin-left:300px; padding:24px 40px 80px; max-width:1180px; }
+body.nonav main { margin-left:0; margin-right:auto; }
+a { color:var(--acc); }
+h1 { font-size:1.7em; border-bottom:1px solid var(--line); padding-bottom:.3em; }
+h2 { font-size:1.35em; border-bottom:1px solid var(--line); padding-bottom:.25em; margin-top:2em; }
+h3 { font-size:1.12em; margin-top:1.6em; }
+code { background:var(--bg2); padding:.15em .35em; border-radius:4px; font-size:.9em; font-family:Consolas,"Cascadia Mono",monospace; }
+pre { background:var(--bg2); padding:12px 14px; border-radius:6px; overflow:auto; border:1px solid var(--line); }
+pre code { background:none; padding:0; }
+blockquote { margin:1em 0; padding:.6em 1em; border-left:4px solid #d29922; background:var(--bg2); color:var(--fg); }
+table { border-collapse:collapse; margin:1em 0; display:block; overflow:auto; max-width:100%; font-size:13.5px; }
+th, td { border:1px solid var(--line); padding:5px 10px; } th { background:var(--bg2); position:sticky; top:0; cursor:pointer; white-space:nowrap; }
+th:hover { color:var(--acc); } tr:nth-child(even) td { background:var(--bg2); }
+figure { margin:1.2em 0; padding:10px; border:1px solid var(--line); border-radius:6px; background:#fff; }
+figure img { max-width:100%; height:auto; display:block; margin:0 auto; }
+figcaption { color:#59636e; font-size:12.5px; margin-top:6px; text-align:center; }
+details { margin:1em 0; border:1px solid var(--line); border-radius:6px; padding:0 14px; }
+details > summary { cursor:pointer; font-weight:700; padding:10px 0; font-size:1.05em; }
+details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px; }
+.meta { color:var(--muted); font-size:12.5px; margin-bottom:1.5em; } .meta a { color:var(--acc); }
+@media (max-width: 900px) { nav { position:static; width:auto; border-right:0; } main { margin-left:0; padding:16px; } }
+
+:root { --c-kw:#0550ae; --c-ty:#7a3e9d; --c-st:#8a4b00; --c-nu:#1b7a6e; --c-bi:#1f6f8b; --c-cm:#59636e; --c-fn:#6e4aa5; }
+@media (prefers-color-scheme: dark) { :root { --c-kw:#79c0ff; --c-ty:#d2a8ff; --c-st:#e3b341; --c-nu:#7ee0c8; --c-bi:#56d4dd; --c-cm:#9198a1; --c-fn:#d2a8ff; } }
+pre .c { color:var(--c-cm); font-style:italic; }
+pre .k { color:var(--c-kw); font-weight:600; }
+pre .t { color:var(--c-ty); font-weight:600; }
+pre .s { color:var(--c-st); }
+pre .m { color:var(--c-nu); }
+pre .b { color:var(--c-bi); }
+pre .f { color:var(--c-fn); }
+pre .o { opacity:.8; }
+</style></head><body>
+<nav><div class="ttl">目次</div><div class="toc">
+<ul>
+<li><a href="#使い方">使い方</a></li>
+<li><a href="#比較の再現">比較の再現</a></li>
+<li><a href="#確認した範囲と限界">確認した範囲と限界</a></li>
+</ul>
+</div>
+</nav>
+<main>
+<div class="meta">元: README.md <span class="nav-links">| <a href="../../search.html">検索</a> | <a href="../../index.html">入口</a></span></div>
+<h1 id="18-他のコードのラティスの読み書き-mad-xelegantocelotat">18. 他のコードのラティスの読み書き (MAD-X・elegant・Ocelot・AT)</h1>
+<p>pysad のラティスを、MAD-X・elegant・Ocelot・AT の形式で書き出し、他のコードで同じラティスの光学を計算して比べる (互換チェック) 例です。逆に、他のコードのラティスを読み込んで pysad で計算することもできます。
+使い方・単位と SAD との対応・確認した範囲・限界は <a href="../../docs/37_lattice_io.html"><code>docs/37_lattice_io.md</code></a>、API は <a href="../../docs/12_pysad_api.html"><code>docs/12_pysad_api.md</code></a> §11d です。</p>
+<table>
+<thead>
+<tr>
+<th>ファイル</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="compare_codes.py"><code>compare_codes.py</code></a></td>
+<td>FODO・ASTRID2・PF・KEK-LS のラティスを各形式で書き、見つかった外部のコード (MAD-X の PTC・elegant・pyAT・Ocelot) で光学を計算して、pysad と比べる。書いて読み直した結果も出す</td>
+</tr>
+</tbody>
+</table>
+<h2 id="使い方">使い方</h2>
+<p>Python から:</p>
+<pre><code class="language-python"><span class="k">import</span> pysad
+lat <span class="o">=</span> pysad<span class="o">.</span>import_lattice(<span class="s">'</span><span class="s">ring.madx</span><span class="s">'</span>, line<span class="o">=</span><span class="s">'</span><span class="s">ring</span><span class="s">'</span>)        <span class="c"># MAD-X の deck を読む (形式は拡張子で判定)</span>
+lat<span class="o">.</span>export(<span class="s">'</span><span class="s">ring.lte</span><span class="s">'</span>, momentum_eV<span class="o">=</span><span class="m">3e9</span>)                      <span class="c"># elegant の .lte に書く (戻り値は警告の一覧)</span>
+pysad<span class="o">.</span>convert_lattice(<span class="s">'</span><span class="s">ring.madx</span><span class="s">'</span>, <span class="s">'</span><span class="s">ring.json</span><span class="s">'</span>)              <span class="c"># AT (pyAT) の JSON に変換</span>
+</code></pre>
+<p>SAD の台本から (FFS):</p>
+<pre><code class="language-sad"><span class="k">FFS</span>;
+ImportLattice[<span class="s">"ring.madx"</span>, Format<span class="o">-&gt;</span><span class="s">"MADX"</span>, Line<span class="o">-&gt;</span><span class="s">"ring"</span>, Name<span class="o">-&gt;</span><span class="s">"RING"</span>, Use<span class="o">-&gt;</span><span class="k">True</span>];
+<span class="k">CELL</span>; <span class="k">CALC</span>;
+ExportLattice[<span class="s">"ring.lte"</span>, Momentum<span class="o">-&gt;</span><span class="m">3e9</span>];
+</code></pre>
+<p>コマンドから:</p>
+<pre><code>pysad-convert ring.sad ring.madx --momentum 3e9
+</code></pre>
+<h2 id="比較の再現">比較の再現</h2>
+<pre><code>py -3.12 compare_codes.py FODO,ASTRID2,PF,KEKLS 出力フォルダ
+</code></pre>
+<p>外部のコードは、環境変数 <code>PYSAD_MADX</code> (MAD-X の実行ファイル。PTC つきの 5.x)・<code>PYSAD_PYAT_PYTHON</code> (pyAT の入った python)・<code>PYSAD_OCELOT_PYTHON</code> (Ocelot の入った python) で場所を指定します (elegant は WSL の <code>~/elegant/env.sh</code>)。
+見つからないコードは skip します。</p>
+<h2 id="確認した範囲と限界">確認した範囲と限界</h2>
+<ul>
+<li>条件: Windows、MAD-X 5.09.01 (PTC つき)・elegant 2026.4.0 (WSL)・pyAT 0.9.0・Matlab AT 2.6・Ocelot 24.12.0。4 つのリング (電子、0.58〜3 GeV、周長 45.7〜570.7 m)。</li>
+<li>チューンは、全コードで 3e-8 以内で一致します (AT は積分の刻み数 <code>steps=100</code>。既定の 10 では 3e-6)。</li>
+<li>クロマティシティは、MAD-X の PTC・elegant の <code>SBEN</code> と 2e-5 以内で一致します。MAD-X の通常の <code>twiss</code>・elegant の <code>CSBEND</code>・Xsuite・AT の既定の BEND は、偏向磁石の端や模型の違いで差が出ます (docs/37 §4)。</li>
+<li>Ocelot は、チューンだけを比べました。RF の位相は φ = 0 だけ確認しました。Matlab 版 AT は pysad が書いた <code>.m</code> を読めて、チューンが一致することを確認しました (このスクリプトは Matlab を使いません)。</li>
+<li>要素の誤差・スキュー成分・tilt・ソレノイド・キッカーなどは書きません (警告します)。外部のラティスの BEND の K1 は B' 一様の定義で、pysad で使うには <code>compat.set_bend_k1_def('lin')</code> (v2 のみ) が要ります。</li>
+<li>他の OS、陽子・イオン、RF・放射・スピンの解析は未確認です。</li>
+</ul>
+</main><script>
+document.querySelectorAll('table').forEach(function (t) {
+  t.querySelectorAll('th').forEach(function (th, i) {
+    th.title = 'クリックで並べ替え';
+    th.addEventListener('click', function () {
+      var tb = t.querySelector('tbody'); if (!tb) return;
+      var rows = Array.from(tb.querySelectorAll('tr')); var asc = th.dataset.asc !== '1'; th.dataset.asc = asc ? '1' : '0';
+      var num = function (s) { var v = parseFloat(String(s).replace(/[,×倍%]/g, '')); return isNaN(v) ? null : v; };
+      rows.sort(function (a, b) {
+        var x = (a.children[i] || {textContent: ''}).textContent.trim(), y = (b.children[i] || {textContent: ''}).textContent.trim();
+        var nx = num(x), ny = num(y);
+        var c = (nx !== null && ny !== null) ? nx - ny : x.localeCompare(y, 'ja'); return asc ? c : -c; });
+      rows.forEach(function (r) { tb.appendChild(r); });
+    });
+  });
+});
+function openTarget() {
+  var id = decodeURIComponent(location.hash.slice(1)); if (!id) return;
+  var el = document.getElementById(id); if (!el) return;
+  for (var p = el.parentElement; p; p = p.parentElement) { if (p.tagName === 'DETAILS') p.open = true; }
+  el.scrollIntoView();
+}
+window.addEventListener('hashchange', openTarget); openTarget();
+</script></body></html>

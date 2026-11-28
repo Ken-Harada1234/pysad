@@ -9,7 +9,8 @@ Entry points / 入口
 pysad.run(text)                  run SAD lattice and command text given as a string. 文字列の SAD のテキストを実行する
 pysad.sad_help('Twiss')          help for SAD commands, functions, variables, flags, elements. SAD の名前の説明 (`search='tune'` でキーワード検索)
 %load_ext pysad.notebook         Jupyter: `%%sad` cells, `%sad_help`, `sad.value(...)`. Jupyter でラティスとコマンドをセルに貼って実行する
-pysad-run, pysad-help, pysad-share, pysad-warmup   command line (also `python -m pysad <command>`). コマンドライン
+pysad.import_lattice('ring.madx')   read a lattice of MAD-X / elegant / Ocelot / AT / SAD; `lat.export('ring.lte')` writes one. 他のコードのラティスの読み書き (docs/37)
+pysad-run, pysad-help, pysad-share, pysad-warmup, pysad-convert   command line (also `python -m pysad <command>`). コマンドライン
 Python API (Lattice, fodo_cell, track_particles, ...): see docs/12_pysad_api.md. 下位の Python API は docs/12_pysad_api.md
 
 Quick start / 最初の例
@@ -93,7 +94,7 @@ from .ffs import (
     SADList,
 )
 
-__version__ = "2.6.0"
+__version__ = "2.6.1"
 __author__ = "SAD Python translation (KEK-Acc6th)"
 __all__ = [
     # constants
@@ -124,6 +125,8 @@ __all__ = [
     "FFSState", "SADList",
     # run SAD text from Python (notebook), SAD help
     "run", "sad_help",
+    # lattices of other codes (MAD-X, elegant, Ocelot, AT)
+    "import_lattice", "export_lattice", "convert_lattice",
 ]
 
 
@@ -139,3 +142,24 @@ def sad_help(name=None, search=None, full=False, kind=None, out=None):
     SAD の FFS コマンド・関数・特別変数・フラグ・要素の説明を出す。名前で引く (`sad_help('Twiss')`)、キーワードで探す (`search='tune'`)、引数なしで概要。"""
     from .sadhelp import sad_help as _sad_help
     return _sad_help(name, search, full, kind, out)
+
+
+def import_lattice(path, format=None, line=None, momentum_eV=None, **opts):
+    """Read a lattice file of another code (MAD-X, elegant, Ocelot, AT) and return a pysad `Lattice` (see pysad.latticeio).
+    他のコード (MAD-X・elegant・Ocelot・AT) のラティスのファイルを読んで、pysad の Lattice にする。形式は拡張子で判定 (`format='madx'|'elegant'|'ocelot'|'at'` で指定)。"""
+    from .latticeio import import_lattice as _f
+    return _f(path, format, line, momentum_eV, **opts)
+
+
+def export_lattice(lat, path, format=None, momentum_eV=None, **opts):
+    """Write a pysad `Lattice` in the format of another code (MAD-X, elegant, Ocelot, AT); returns the list of warnings (see pysad.latticeio).
+    pysad の Lattice を、他のコード (MAD-X・elegant・Ocelot・AT) の形式で書く。戻り値は、変換できなかったものの警告の一覧。"""
+    from .latticeio import export_lattice as _f
+    return _f(lat, path, format, momentum_eV, **opts)
+
+
+def convert_lattice(src, dst, src_format=None, dst_format=None, **opts):
+    """Convert a lattice file from the format of one code to another (see pysad.latticeio).
+    ラティスのファイルを、あるコードの形式から別のコードの形式に変換する。"""
+    from .latticeio import convert_lattice as _f
+    return _f(src, dst, src_format, dst_format, **opts)

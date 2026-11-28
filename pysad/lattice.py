@@ -3831,6 +3831,12 @@ class Lattice:
         self._qstat: Optional[dict] = None        # 直近の twiss(sad_stab=..) の安定判定
         self._last_cod_periodic: Optional[np.ndarray] = None
 
+    def export(self, path: str, format: Optional[str] = None, momentum_eV: Optional[float] = None, **opts) -> list:
+        """Write this lattice in the format of another code (MAD-X, elegant, Ocelot, AT, SAD); returns the list of warnings (see pysad.latticeio).
+        この格子を、他のコード (MAD-X・elegant・Ocelot・AT・SAD) の形式で書く。形式は拡張子で判定 (`format=` で指定)。戻り値は、変換できなかったものの警告の一覧。"""
+        from .latticeio import export_lattice
+        return export_lattice(self, path, format, momentum_eV, **opts)
+
     # ------------------------------------------------------------------
     # 格子情報
     # ------------------------------------------------------------------

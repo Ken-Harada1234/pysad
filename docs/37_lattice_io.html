@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="generator" content="md_to_html"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ラティスの読み書き (MAD-X・elegant・Ocelot・AT・SAD)</title><style>
+:root { --fg:#1f2328; --muted:#59636e; --line:#d1d9e0; --bg:#ffffff; --bg2:#f6f8fa; --acc:#0969da; }
+@media (prefers-color-scheme: dark) { :root { --fg:#e6edf3; --muted:#9198a1; --line:#3d444d; --bg:#0d1117; --bg2:#151b23; --acc:#4493f8; } }
+* { box-sizing: border-box; }
+body { margin:0; color:var(--fg); background:var(--bg); font:15px/1.7 "Yu Gothic UI","Meiryo","Hiragino Sans",system-ui,sans-serif; }
+nav { position:fixed; top:0; left:0; bottom:0; width:300px; overflow:auto; padding:16px 14px; border-right:1px solid var(--line); background:var(--bg2); font-size:13px; }
+nav ul { list-style:none; margin:0; padding-left:12px; } nav > ul, nav .toc > ul { padding-left:0; }
+nav a { color:var(--fg); text-decoration:none; display:block; padding:2px 4px; border-radius:4px; } nav a:hover { background:var(--line); }
+nav .ttl { font-weight:700; margin-bottom:8px; color:var(--muted); }
+main { margin-left:300px; padding:24px 40px 80px; max-width:1180px; }
+body.nonav main { margin-left:0; margin-right:auto; }
+a { color:var(--acc); }
+h1 { font-size:1.7em; border-bottom:1px solid var(--line); padding-bottom:.3em; }
+h2 { font-size:1.35em; border-bottom:1px solid var(--line); padding-bottom:.25em; margin-top:2em; }
+h3 { font-size:1.12em; margin-top:1.6em; }
+code { background:var(--bg2); padding:.15em .35em; border-radius:4px; font-size:.9em; font-family:Consolas,"Cascadia Mono",monospace; }
+pre { background:var(--bg2); padding:12px 14px; border-radius:6px; overflow:auto; border:1px solid var(--line); }
+pre code { background:none; padding:0; }
+blockquote { margin:1em 0; padding:.6em 1em; border-left:4px solid #d29922; background:var(--bg2); color:var(--fg); }
+table { border-collapse:collapse; margin:1em 0; display:block; overflow:auto; max-width:100%; font-size:13.5px; }
+th, td { border:1px solid var(--line); padding:5px 10px; } th { background:var(--bg2); position:sticky; top:0; cursor:pointer; white-space:nowrap; }
+th:hover { color:var(--acc); } tr:nth-child(even) td { background:var(--bg2); }
+figure { margin:1.2em 0; padding:10px; border:1px solid var(--line); border-radius:6px; background:#fff; }
+figure img { max-width:100%; height:auto; display:block; margin:0 auto; }
+figcaption { color:#59636e; font-size:12.5px; margin-top:6px; text-align:center; }
+details { margin:1em 0; border:1px solid var(--line); border-radius:6px; padding:0 14px; }
+details > summary { cursor:pointer; font-weight:700; padding:10px 0; font-size:1.05em; }
+details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px; }
+.meta { color:var(--muted); font-size:12.5px; margin-bottom:1.5em; } .meta a { color:var(--acc); }
+@media (max-width: 900px) { nav { position:static; width:auto; border-right:0; } main { margin-left:0; padding:16px; } }
+
+:root { --c-kw:#0550ae; --c-ty:#7a3e9d; --c-st:#8a4b00; --c-nu:#1b7a6e; --c-bi:#1f6f8b; --c-cm:#59636e; --c-fn:#6e4aa5; }
+@media (prefers-color-scheme: dark) { :root { --c-kw:#79c0ff; --c-ty:#d2a8ff; --c-st:#e3b341; --c-nu:#7ee0c8; --c-bi:#56d4dd; --c-cm:#9198a1; --c-fn:#d2a8ff; } }
+pre .c { color:var(--c-cm); font-style:italic; }
+pre .k { color:var(--c-kw); font-weight:600; }
+pre .t { color:var(--c-ty); font-weight:600; }
+pre .s { color:var(--c-st); }
+pre .m { color:var(--c-nu); }
+pre .b { color:var(--c-bi); }
+pre .f { color:var(--c-fn); }
+pre .o { opacity:.8; }
+</style></head><body>
+<nav><div class="ttl">目次</div><div class="toc">
+<ul>
+<li><a href="#1-対応する形式">1. 対応する形式</a></li>
+<li><a href="#2-使い方">2. 使い方</a></li>
+<li><a href="#3-規約と変換">3. 規約と変換</a></li>
+<li><a href="#4-確認したこと">4. 確認したこと</a></li>
+<li><a href="#5-限界未確認">5. 限界・未確認</a></li>
+</ul>
+</div>
+</nav>
+<main>
+<div class="meta">元: 37_lattice_io.md <span class="nav-links">| <a href="../search.html">検索</a> | <a href="../index.html">入口</a></span></div>
+<h1 id="ラティスの読み書き-mad-xelegantocelotatsad">ラティスの読み書き (MAD-X・elegant・Ocelot・AT・SAD)</h1>
+<p>他のコードのラティスを pysad に読み込み、pysad のラティスを他のコードの形式で書き出します。他のコードで同じラティスの光学を計算して比べる (互換チェック) ために使います。
+SAD の台本の関数 <code>ImportLattice[]</code>・<code>ExportLattice[]</code>、Python の <code>pysad.import_lattice()</code>・<code>export_lattice()</code>・<code>convert_lattice()</code>・<code>Lattice.export()</code>、コマンド <code>pysad-convert</code> が同じ機能です。
+実装は <code>pysad/latticeio.py</code> (入口) と <code>lio_model.py</code> (中立の表現)・<code>lio_madx.py</code>・<code>lio_elegant.py</code>・<code>lio_ocelot.py</code>・<code>lio_at.py</code>・<code>lio_sad.py</code> (形式ごと)。</p>
+<h2 id="1-対応する形式">1. 対応する形式</h2>
+<table>
+<thead>
+<tr>
+<th>形式 (<code>format=</code>)</th>
+<th>拡張子</th>
+<th>読み</th>
+<th>書き</th>
+<th>中身</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>madx</code></td>
+<td><code>.madx</code> <code>.mad</code> <code>.seq</code></td>
+<td>○</td>
+<td>○</td>
+<td>MAD-X の deck (<code>line</code>・<code>sequence</code>)。MAD-8 流 (文の終わりが行末) も読める</td>
+</tr>
+<tr>
+<td><code>elegant</code></td>
+<td><code>.lte</code></td>
+<td>○</td>
+<td>○</td>
+<td>elegant のラティス</td>
+</tr>
+<tr>
+<td><code>ocelot</code></td>
+<td><code>.py</code></td>
+<td>○ (実行しない)</td>
+<td>○</td>
+<td>Ocelot のラティス (Python のファイル)</td>
+</tr>
+<tr>
+<td><code>at</code></td>
+<td><code>.m</code> <code>.mat</code> <code>.json</code></td>
+<td>○</td>
+<td>○</td>
+<td>AT (Accelerator Toolbox。Matlab 版・pyAT) の <code>.m</code> (text)・<code>.mat</code>・<code>.json</code></td>
+</tr>
+<tr>
+<td><code>sad</code></td>
+<td><code>.sad</code></td>
+<td>○</td>
+<td>○</td>
+<td>SAD のラティス</td>
+</tr>
+</tbody>
+</table>
+<p>形式は拡張子で判定します (<code>format=</code> で指定もできます)。対応する要素は、ドリフト・四極・偏向磁石 (K1・E1・E2・ギャップ・FINT つき)・六極・八極・薄い多極 (MULT)・RF 空洞・マーカー・モニターです。
+それ以外の要素 (キッカー、ソレノイド、コリメーターなど) は、長さがあればドリフト、なければマーカーにして警告します。</p>
+<h2 id="2-使い方">2. 使い方</h2>
+<p>Python:</p>
+<pre><code class="language-python"><span class="k">import</span> pysad
+lat <span class="o">=</span> pysad<span class="o">.</span>import_lattice(<span class="s">'</span><span class="s">ring.madx</span><span class="s">'</span>, line<span class="o">=</span><span class="s">'</span><span class="s">ring</span><span class="s">'</span>)                <span class="c"># pysad の Lattice。lat.momentum_eV に基準運動量、lat.io_warnings に警告</span>
+lat<span class="o">.</span>export(<span class="s">'</span><span class="s">ring.lte</span><span class="s">'</span>, momentum_eV<span class="o">=</span><span class="m">3e9</span>)                              <span class="c"># 戻り値は警告の一覧</span>
+pysad<span class="o">.</span>export_lattice(lat, <span class="s">'</span><span class="s">ring.json</span><span class="s">'</span>, <span class="b">format</span><span class="o">=</span><span class="s">'</span><span class="s">at</span><span class="s">'</span>, momentum_eV<span class="o">=</span><span class="m">3e9</span>, steps<span class="o">=</span><span class="m">100</span>)
+pysad<span class="o">.</span>convert_lattice(<span class="s">'</span><span class="s">ring.madx</span><span class="s">'</span>, <span class="s">'</span><span class="s">ring.m</span><span class="s">'</span>)                         <span class="c"># ファイルからファイル</span>
+</code></pre>
+<p>SAD の台本 (FFS):</p>
+<pre><code class="language-sad"><span class="k">FFS</span>;
+ImportLattice[<span class="s">"ring.madx"</span>, Format<span class="o">-&gt;</span><span class="s">"MADX"</span>, Line<span class="o">-&gt;</span><span class="s">"ring"</span>, Name<span class="o">-&gt;</span><span class="s">"RING"</span>, Use<span class="o">-&gt;</span><span class="k">True</span>];    <span class="c">! 要素とビームラインを定義して USE</span>
+<span class="k">CELL</span>; <span class="k">CALC</span>;
+ExportLattice[<span class="s">"ring.lte"</span>, Momentum<span class="o">-&gt;</span><span class="m">3e9</span>];                                              <span class="c">! いま USE しているラインを書く</span>
+</code></pre>
+<p>コマンド:</p>
+<pre><code>pysad-convert ring.sad ring.madx --momentum 3e9
+pysad-convert ring.madx ring.json --line ring
+</code></pre>
+<p><code>momentum_eV</code> (台本では <code>Momentum-&gt;</code>) は基準運動量 p0 c [eV] です (SAD の <code>MOMENTUM</code>)。pysad の <code>Lattice</code> はこれを持たないので、書き出すときに渡します (台本では <code>MOMENTUM</code> が使われます)。
+MAD-X・Ocelot・AT のファイルは、エネルギーを全エネルギー (電子) として持つので、運動量に換算して <code>lat.momentum_eV</code> に入れます。elegant の <code>.lte</code> は運動量を持たない (<code>.ele</code> の <code>p_central_mev</code>) ので、渡します。</p>
+<p>主なオプション: <code>line=</code> (展開するライン・シーケンスの名前)、<code>kdef='log'|'lin'</code> (pysad の BEND の K1 の定義。省略すると <code>compat.bend_k1_def()</code>)、
+elegant の <code>bend_type='CSBEND'|'SBEN'</code>、AT の <code>steps=</code> (積分の刻み数 NumIntSteps。既定 10)・<code>exact=True</code> (BEND を ExactSectorBendPass にする)、MAD-X の <code>use=True</code> (<code>use, sequence=ring;</code> を付ける)。</p>
+<h2 id="3-規約と変換">3. 規約と変換</h2>
+<p>pysad の要素は、SAD のファイルの積分値を局所値に直して持っています (<code>parser.py</code>)。MAD-X・elegant・AT・Ocelot の値も局所値なので、書き出しと読み込みで次の変換をします。</p>
+<table>
+<thead>
+<tr>
+<th>量</th>
+<th>SAD のファイル</th>
+<th>pysad の要素・他のコード</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>四極の K1</td>
+<td>積分値 K1 [1/m]</td>
+<td>局所 k1 = K1 / L [1/m²]</td>
+</tr>
+<tr>
+<td>六極の K2</td>
+<td>積分値 [1/m²]</td>
+<td>局所 k2 = K2 / L [1/m³] (L = 0 は MULT)</td>
+</tr>
+<tr>
+<td>偏向磁石の E1・E2</td>
+<td>ANGLE との比</td>
+<td>角度 e1 = E1 × ANGLE [rad]</td>
+</tr>
+<tr>
+<td>薄い多極</td>
+<td>MULT の K_n</td>
+<td>MAD-X の <code>knl[n]</code> と同じ規約 (n! で割らない積分強度)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>BEND の K1 の定義</strong> (docs/29 A59、docs/25 §11.7): SAD の K1 (k64・v2 の既定) は (1 + hx) ∂b/∂x が一様 (<code>log</code>)、MAD-X・elegant・AT・Ocelot の K1 は B' が一様 (<code>lin</code>) です。
+<code>lin</code> = <code>log</code> + 本体に六極成分 k2 = +h K1 なので、pysad の BEND を書くときは本体に <strong>k2 = −h K1</strong> を足します。読み込むときに k2 = −h K1 なら、pysad の <code>log</code> の K1 にそのまま戻ります
+(書き出して読み直した BEND は元と同じです)。それ以外の <code>lin</code> の BEND (K1 ≠ 0 で k2 が −h K1 でない) は、K1 だけを持ち、警告します。pysad で使うときは <code>compat.set_bend_k1_def('lin')</code> (v2 のみ) を設定します。</p>
+<p><strong>RF 空洞の位相</strong>: SAD の φ = 0 (放射なしの安定な位相) は、MAD-X で <code>lag = 0.5 − φ/2π</code> (φ = 0 は <code>lag = 0.5</code>)、elegant で <code>PHASE = 180° − φ</code>、AT で <code>TimeLag = (φ/2π) c/f</code> (φ = 0 は 0) です。
+φ = 0 の対応だけを確認しました (MAD-X の PTC で縦方向が安定)。φ ≠ 0 の符号は確認していません。Ocelot の <code>Cavity</code> は長さ 0 を扱えない (0 で割る) ので、L = 0 の RF はマーカーにして警告します (線形の光学には入りません)。</p>
+<p><strong>書き出すファイルのコメント</strong>は、他のコードの読み込みで文字コードの問題が出ないよう、ASCII の英語にしてあります。</p>
+<h2 id="4-確認したこと">4. 確認したこと</h2>
+<p>条件: Windows、MAD-X 5.09.01 (PTC つき)・elegant 2026.4.0 (WSL)・pyAT 0.9.0・Matlab AT 2.6 (Matlab R2026a、MEX は MinGW-w64 14.2.0 でコンパイル)・Ocelot 24.12.0・Xsuite 0.118.4 (WSL、CPU)。
+リング: FODO (3 GeV、周長 105.6 m、24 セル、QUAD + BEND)、ASTRID2 (0.58 GeV、45.7 m。30° の複合機能磁石)、PF (2.5 GeV、187.0 m)、KEK-LS v03_68 (3 GeV、570.7 m。ESRF 型の HMBA。勾配つき偏向磁石)。
+pysad のラティスを各形式で書き、各コードで光学を計算して、pysad (<code>twiss_table</code>・<code>chromaticity()</code>) と比べました。</p>
+<table>
+<thead>
+<tr>
+<th>コード</th>
+<th>チューン (4 リング)</th>
+<th>クロマティシティ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MAD-X の通常の <code>twiss</code></td>
+<td>3e-8 以内 (FODO・ASTRID2・PF は 5e-10 以内)</td>
+<td>端の角があるリングで違う (FODO で 0.09・0.12、PF で 0.15・0.80)。端の非線形効果 (閉軌道のずれ ηδ で効く) を含まないため。端の角を 0 にすると 1e-5 で一致</td>
+</tr>
+<tr>
+<td>MAD-X の PTC (厳密な写像、<code>nst=40</code>)</td>
+<td>—</td>
+<td>FODO 2e-7、ASTRID2 3e-6、PF 6e-6、KEK-LS 2e-5 で一致 (<code>nst=10</code> では KEK-LS の閉軌道が求まらない)</td>
+</tr>
+<tr>
+<td>elegant の <code>SBEN</code></td>
+<td>4e-10 以内 (KEK-LS 3e-8)</td>
+<td>FODO 3e-7、ASTRID2 3e-6、PF 6e-6、KEK-LS 2.5e-5 で一致</td>
+</tr>
+<tr>
+<td>elegant の <code>CSBEND</code></td>
+<td>同上</td>
+<td>水平は一致するが、<strong>垂直が違う</strong> (FODO で 0.245 = 3.7%、ASTRID2 で 3.6)。<code>N_KICKS</code>・<code>default_order</code>・端の効果によらない。原因は未特定。pysad は <code>SBEN</code> と PTC に一致する</td>
+</tr>
+<tr>
+<td>Xsuite (xtrack、MAD-X の deck を <code>xt.load</code>。FODO・ASTRID2・PF)</td>
+<td>pysad と 8 桁で一致</td>
+<td>pysad・PTC と違う。値は elegant の <code>CSBEND</code> と同じ (FODO: −7.51326・−6.31988、ASTRID2: +0.094・+3.74)。差の原因は未特定 (厳密な写像の PTC・pysad と、正準な偏向磁石の模型 (elegant の <code>CSBEND</code>・Xsuite) の違いと推測)</td>
+</tr>
+<tr>
+<td>pyAT・Matlab AT (<code>steps=100</code>)</td>
+<td>1e-9 以内 (KEK-LS 2e-8)。<code>.json</code>・<code>.m</code>・<code>.mat</code> は同じ値</td>
+<td>AT の既定の BEND (<code>BndMPoleSymplectic4Pass</code>) は FODO で 4.5% 違う。<code>exact=True</code> (ExactSectorBendPass) にすると垂直は FODO・PF で一致するが、水平のチューンが 1e-7〜8e-5 ずれる</td>
+</tr>
+<tr>
+<td>Ocelot</td>
+<td>1e-14 以内</td>
+<td>未確認 (Ocelot の chromaticity を計算していない。六極の <code>k2</code> の規約は MAD-X と同じと仮定)</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>AT の刻み数: FODO のチューンの MAD-X・pysad との差は、<code>steps = 10</code> で 3e-6、20 で 2e-7、50 で 5e-9、100 で 5e-10 と、4 次の精度で減ります。pyAT と Matlab AT (どちらも <code>steps = 10</code>) は同じ値です。</li>
+<li>四極とドリフトだけのリングでは、pyAT のクロマティシティは pysad と 1e-6 で一致するので、差は AT の偏向磁石の模型の違いです。</li>
+<li>Matlab 版 AT 2.6 は、pysad が書いた <code>.m</code> を 4 リングとも読めて、チューンが 3e-8 以内で一致しました。Matlab 版 AT 2.6 には <code>atoctupole</code> がないので、八極は <code>atmultipole</code> で書きます (pyAT の <code>save_m</code> は <code>atoctupole</code> と書き、Matlab 版では動きません)。</li>
+<li>書いて読み直す (往復): 4 リング × 6 形式 (<code>.madx</code>・<code>.lte</code>・<code>.py</code>・<code>.json</code>・<code>.m</code>・<code>.mat</code>) で、チューンの差は 0、クロマティシティの差は 1e-11 以内 (勾配つき偏向磁石は <code>k2 = −h K1</code> を経由して元の <code>log</code> の K1 に戻る)。</li>
+<li>他のコードが書いたファイルの読み込み: pyAT の <code>save_madx</code> (<code>sequence</code>・<code>at=</code>)・<code>save_elegant</code> (<code>&amp;</code> の継続行) が読めて、チューンが厳密な値と一致。
+  実在の MAD-8 流の deck (3 GeV、周長 523.5 m、2404 要素、<code>call</code>・<code>use name</code>・<code>CONSTANT</code>・8 文字のクラス名) が読めて、元の MAD の出力のチューン (47.600000・17.600003) と一致 (1 セルのクロマティシティ 0.1377 の 10 倍 1.377 に対して +1.37)。</li>
+<li>pysad が書いた MAD-X の deck は、Xsuite (<code>xt.load</code>) でも読めます (定義だけの deck。KEK-LS は未実施)。</li>
+</ul>
+<h2 id="5-限界未確認">5. 限界・未確認</h2>
+<ul>
+<li><strong>対応しないもの</strong>: 要素の誤差 (DX・DY・ROTATION・ROTATE・K0 の kick)、スキュー成分、tilt、ソレノイド、キッカー・コリメーター (長さだけ残す)、L &gt; 0 の複合多極 (厚い MULT はドリフト + 薄い多極)、
+  elegant の rpn 式・<code>&amp;load_parameters</code>、MAD-X のマクロ・<code>if</code>・<code>while</code>・<code>seqedit</code> (読み飛ばして警告)。書き出しは要素の「定義」と「並び」だけで、解析の命令 (<code>twiss</code> など) は書かない。</li>
+<li><strong>Ocelot</strong>: <code>Multipole</code> の <code>kn</code> の規約 (MAD-X の <code>knl</code> と同じとした)、<code>RBend</code> の長さと端の角、RF の位相は未確認。読み込みは <code>ast</code> で定義だけを解釈し、許可した要素のクラスと数値の式以外は警告して読み飛ばします (実行しない)。</li>
+<li><strong>elegant</strong>: <code>MULT</code> の <code>KNL</code> の規約、<code>RBEN</code> (弧の長さ = L、端の角 = ANGLE/2 + E とした) は未確認。<code>CSBEND</code> の垂直のクロマティシティの違い (§4)。値は数値だけ (rpn 式は読めない)。</li>
+<li><strong>AT</strong>: Matlab 版は AT 2.6 だけ確認 (最新の 2.7 は物理定数が CODATA 2022 になるなどの変更あり。未確認)。<code>atrbend</code>・厚い多極 (複数の次数) は未確認。<code>.mat</code> を Matlab で読むことは未確認 (pyAT と scipy では読める)。</li>
+<li><strong>MAD-X</strong>: PTC を使わない通常の <code>twiss</code> のクロマティシティは、端の非線形効果を含まず pysad と違う (検証は PTC で)。<code>rbend</code> は、直線の長さを弧の長さに直し、端の角 = angle/2 + e として扇形にした (MAD-8 流の deck の実リングで使われ、チューンは一致)。
+  MAD-X の <code>sbend</code> の <code>fint</code> の既定は 0 (pysad の <code>FINT</code> の既定は 0.5) ですが、<code>hgap = 0</code> なら効きません。</li>
+<li><strong>K1 の定義</strong>: 外部のコードから読んだ <code>lin</code> の BEND を pysad で正しく使うには <code>compat.set_bend_k1_def('lin')</code> (v2 のみ) が要ります。k64 モードでは使えません。</li>
+<li><strong>確認の範囲</strong>: 上の 4 リング (電子、E = 0.58〜3 GeV) と、定義だけの deck です。他の OS、陽子・イオン (運動量の換算は電子の質量)、RF・放射・スピンを使う解析は未確認です。</li>
+<li>積分器の違い (AT の刻み数、elegant の <code>N_KICKS</code>) による光学の差は、各コードの設定で変わります。pysad の書き出しの誤りとの切り分けは、§4 の方法 (刻み数を増やす・PTC と比べる) で行ってください。</li>
+</ul>
+</main><script>
+document.querySelectorAll('table').forEach(function (t) {
+  t.querySelectorAll('th').forEach(function (th, i) {
+    th.title = 'クリックで並べ替え';
+    th.addEventListener('click', function () {
+      var tb = t.querySelector('tbody'); if (!tb) return;
+      var rows = Array.from(tb.querySelectorAll('tr')); var asc = th.dataset.asc !== '1'; th.dataset.asc = asc ? '1' : '0';
+      var num = function (s) { var v = parseFloat(String(s).replace(/[,×倍%]/g, '')); return isNaN(v) ? null : v; };
+      rows.sort(function (a, b) {
+        var x = (a.children[i] || {textContent: ''}).textContent.trim(), y = (b.children[i] || {textContent: ''}).textContent.trim();
+        var nx = num(x), ny = num(y);
+        var c = (nx !== null && ny !== null) ? nx - ny : x.localeCompare(y, 'ja'); return asc ? c : -c; });
+      rows.forEach(function (r) { tb.appendChild(r); });
+    });
+  });
+});
+function openTarget() {
+  var id = decodeURIComponent(location.hash.slice(1)); if (!id) return;
+  var el = document.getElementById(id); if (!el) return;
+  for (var p = el.parentElement; p; p = p.parentElement) { if (p.tagName === 'DETAILS') p.open = true; }
+  el.scrollIntoView();
+}
+window.addEventListener('hashchange', openTarget); openTarget();
+</script></body></html>

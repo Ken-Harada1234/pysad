@@ -238,7 +238,62 @@ def install(ffs, B):
                Rule(Sym('MinDenominator'), float(r.min_den))]
         return out
 
+    def fn_import_lattice(args):
+        """ImportLattice["file", Format->"MADX"|"Elegant"|"Ocelot"|"AT"|"SAD", Line->"name", Name->"RING", Momentum->p0 [eV], Use->True]
+        他のコードのラティスのファイルを読み、要素とビームライン (Name。既定は Line か RING) を SAD の環境に定義する (READ で .sad を読んだ状態。`USE` で使う。Use->True で USE まで)。
+        戻り値はビームラインの名前。MOMENTUM は、ファイルにあるか Momentum-> があれば設定する。変換できなかった要素・パラメータは、画面に警告を出す"""
+        from . import latticeio as _lio
+        from .lio_sad import define_in_env
+        opts, rest = _opts(args)
+        if not rest or not isinstance(rest[0], str):
+            raise SADError('ImportLattice["file", Format->"MADX", Line->"RING", Name->"RING", Momentum->p0, Use->True]')
+        try:
+            data = _lio.read_data(rest[0], _str(opts, 'FORMAT'), _str(opts, 'LINE'))
+        except Exception as ex:
+            raise SADError('ImportLattice: %s: %s' % (type(ex).__name__, ex))
+        mom = opts.get('MOMENTUM')
+        if mom is not None and is_num(mom):
+            data.momentum_eV = float(mom)
+        name = (_str(opts, 'NAME') or _str(opts, 'LINE') or 'RING')
+        nm, warns = define_in_env(ffs.env, data, name)
+        for w in list(data.warnings) + warns:
+            ffs.write(' ImportLattice: ' + w + chr(10))
+        if data.momentum_eV:
+            ffs.I.globals['MOMENTUM'] = float(data.momentum_eV)
+        if truthy(opts.get('USE')) is True:
+            ffs.use(nm)
+        ffs.write(' ImportLattice: %d elements, L = %.6f m, beam line %s%s' % (len(data.elements), data.length, nm,
+                  ('' if truthy(opts.get('USE')) is True else ' (USE %s で使う)' % nm)) + chr(10))
+        return nm
+
+    def fn_export_lattice(args):
+        """ExportLattice["file", Format->"MADX"|"Elegant"|"Ocelot"|"AT"|"SAD", Momentum->p0 [eV], KDefinition->"log"|"lin"]
+        いま USE している (または CALC した) ラインを、他のコードの形式で書く。拡張子で形式を判定 (Format-> で指定)。Momentum の既定は MOMENTUM。
+        戻り値は書いた要素の数。変換できなかった要素・パラメータは、画面に警告を出す"""
+        from . import latticeio as _lio
+        opts, rest = _opts(args)
+        if not rest or not isinstance(rest[0], str):
+            raise SADError('ExportLattice["file", Format->"MADX", Momentum->p0, KDefinition->"log"]')
+        _spread()
+        if ffs.lat is None:
+            raise SADError('No beam line (USE first)')
+        mom = opts.get('MOMENTUM')
+        if mom is None or not is_num(mom):
+            mom = ffs.I.get('MOMENTUM', None)
+        kd = _str(opts, 'KDEFINITION')
+        try:
+            warns = _lio.export_lattice(ffs.lat, rest[0], _str(opts, 'FORMAT'), float(mom) if is_num(mom) else None, kdef=kd.lower() if kd else None,
+                                        name=_str(opts, 'NAME') or ffs.name)
+        except Exception as ex:
+            raise SADError('ExportLattice: %s: %s' % (type(ex).__name__, ex))
+        for w in warns:
+            ffs.write(' ExportLattice: ' + w + chr(10))
+        ffs.write(' ExportLattice: %d elements written to %s' % (len(ffs.lat.elements), rest[0]) + chr(10))
+        return len(ffs.lat.elements)
+
     B['NormalFormTune'] = fn_normal_form_tune
+    B['ImportLattice'] = fn_import_lattice
+    B['ExportLattice'] = fn_export_lattice
     B['FrequencyMap'] = fn_frequency_map
     B['MomentumAcceptance'] = fn_lma
     B['TouschekLifetimeLMA'] = fn_touschek_lma

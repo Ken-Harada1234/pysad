@@ -385,13 +385,13 @@ SAD の FFS コマンド・SADScript の関数・特別変数・フラグ・要�
 引数は `name`、`search` (名前・説明の最初の行・分類・注記・親の要素に含まれる語)、`full`、`kind` (`ffs-command`・`function`・`special-variable`・`flag`・`element`・`element-keyword`・`package-function`・`tk-widget` など)。
 
 **表示するもの**: 名前と種類・分類、SADHelp の説明の最初の行 (英語。長いものは途中で切れていて、切れたものには `...` を付ける)、pysad の状態 (実装・未対応・無視・pysad のみ など) と注記 (日本語)、SAD 側の定義場所 (Fortran・.n)、
-詳しい文書 (docs の該当ファイルと GitHub Pages の URL)、`.n` の関数は署名と定義されているファイル。pysad だけの関数 (`FrequencyMap[]`・`NormalFormTune[]` など) と手法の名前 `NAFF` は、英語と日本語の 1 行ずつ。
+詳しい文書 (docs の該当ファイルと GitHub Pages の URL)、`.n` の関数は署名と定義されているファイル。pysad だけの関数 (`FrequencyMap[]`・`NormalFormTune[]`・`ImportLattice[]`・`ExportLattice[]` など) と手法の名前 `NAFF` は、英語と日本語の 1 行ずつ。
 
 **全文 (`full=True`)**: SAD 自身のヘルプの本文 `Packages/HelpMessages.n` (同梱の SAD のコピー `pysad/sad_copy` の一部。`PYSAD_SAD_PACKAGES` を設定していればその Packages のもの) を読んで出す。ファイルの中のコードは評価せず、構文だけを解析して取り出す
 (`{名前, 本文, 関連する名前, {下位の項目}}` の入れ子。変数に入れた文字列への参照 `IF$Message` などは追う。実行時に作る部分は項目として取れない)。手元に `SADHelp.html` があれば、それも使える。探す順は、
 環境変数 `SADHELP_HTML` (ファイルのパス) → 同梱の HelpMessages.n → `PYSAD_SAD_PACKAGES` の隣の `Documents/SADHelp.html` → pysad の隣の `SAD-master/Documents/SADHelp.html`。SADHelp の全文は、索引 (JSON) には入れていない。
 
-**データ**: `pysad/helpdata/sadhelp_index.json` (約 370 KB、1052 項目)。`docs/34_sad_help_index.md` (SADHelp 1.4.4.2k64 Updated: 10/19/2026 から機械的に抽出した、名前と説明の最初の行) と `docs/35_pysad_vs_sadhelp.md` (SAD 側の定義場所と pysad の状態)、
+**データ**: `pysad/helpdata/sadhelp_index.json` (約 370 KB、1054 項目)。`docs/34_sad_help_index.md` (SADHelp 1.4.4.2k64 Updated: 10/19/2026 から機械的に抽出した、名前と説明の最初の行) と `docs/35_pysad_vs_sadhelp.md` (SAD 側の定義場所と pysad の状態)、
 同梱の `Packages/*.n` の定義から、`py -3.12 tools/build_help_data.py` で作る (`--check` で今のファイルと同じかを確かめる。docs/34・35 を作り直したら、これも作り直す)。wheel・sdist に入る (`pyproject.toml` の package-data と `MANIFEST.in`)。
 `.n` からは、行頭の `Name[...] := ...`・`Name = ...` の定義のうち、大文字で始まり `$` を含まない名前だけを入れた (487 件。`Tkinter.n` が 378 定義で最多)。Tkinter のウィジェットは `Tkinter.n` の `Widgets=Join[...]` の一覧 (19 件、元の Tk の C ファイル名つき)。
 
@@ -405,6 +405,22 @@ SAD の FFS コマンド・SADScript の関数・特別変数・フラグ・要�
 - `.n` の関数の「利用者が呼ぶもの」の見分けは、名前の形 (大文字で始まり `$` を含まない) だけで決めた。内部の補助の関数が混ざり、利用者が呼ぶ小文字の名前が抜けている可能性がある。
 - SAD 自身の対話の `Help` (`Packages/help.n`) を pysad で動かせるかは未確認 (`%sad_help` はそれとは別の実装)。CERN の SADHelp (https://hep-project-sad.web.cern.ch/SADHelp/SADHelp.html) は、版が違う (1.4.0.0k64、2025-07-14) ので、項目名で探す。
 - 確認した環境は Windows・Python 3.12。IPython・JupyterLab の画面での表示は §11b のとおり。
+
+### 11d. latticeio.py — 他のコードのラティスの読み書き (MAD-X・elegant・Ocelot・AT・SAD)
+
+他のコードのラティスのファイルを pysad に読み込み、pysad のラティスを他のコードの形式で書き出します (互換チェックのため)。使い方・単位と SAD との対応・確認した範囲・限界は [`37_lattice_io.md`](37_lattice_io.md)。
+
+| 入口 | 内容 |
+|---|---|
+| `pysad.import_lattice(path, format=None, line=None, momentum_eV=None)` | ファイルを読んで `Lattice` にする (`lat.momentum_eV`・`lat.bend_k1_def`・`lat.io_warnings`) |
+| `pysad.export_lattice(lat, path, format=None, momentum_eV=None, ...)`・`lat.export(path, ...)` | `Lattice` を書く。戻り値は警告の一覧 |
+| `pysad.convert_lattice(src, dst, ...)`、コマンド `pysad-convert`・`python -m pysad convert` | ファイルからファイルへ変換する |
+| 台本 `ImportLattice["file", Format->..., Line->..., Name->..., Momentum->..., Use->True]`・`ExportLattice["file", Format->..., Momentum->..., KDefinition->...]` | FFS の中で、要素とビームラインを定義して `USE` / いま USE しているラインを書く |
+
+形式は `madx` (`.madx` `.mad` `.seq`)・`elegant` (`.lte`)・`ocelot` (`.py`)・`at` (`.m` `.mat` `.json`)・`sad` (`.sad`)。内部は `lio_model.py` の中立の表現 (`LatticeData`) を経由し、形式ごとに
+`lio_madx.py`・`lio_elegant.py`・`lio_ocelot.py`・`lio_at.py`・`lio_sad.py` が読み書きします。
+
+試験: `test_v261_lattice_io.py` (28 件。外部のコードとの比較 (MAD-X・pyAT) は、無い環境では skip)。
 
 ## 12. calc6d.py — CALC6D (qcell6d)
 

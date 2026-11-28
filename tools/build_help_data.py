@@ -32,6 +32,8 @@ PYSAD_ONLY = [
     ('AmplitudeTuneShift', 'Amplitude-dependent tune shift (ADTS) from the optics.', 'ラティスの光学から求める振幅依存チューンシフト (ADTS)。', 'docs/25'),
     ('ChromaticityTerms', 'Chromaticity terms from the optics.', 'ラティスの光学から求めるクロマティシティの項。', 'docs/25'),
     ('NormalFormTune', 'Power series of the tunes in the amplitudes and delta (numerical normal form of the one-turn map).', '振幅と δ に依るチューン ν(Jx, Jy, δ) のべき級数 (1 周の写像の正規形)。', 'docs/25'),
+    ('ImportLattice', 'Read a lattice file of another code (MAD-X, elegant, Ocelot, AT, SAD) and define its elements and beam line (use USE to use it).', '他のコード (MAD-X・elegant・Ocelot・AT・SAD) のラティスのファイルを読み、要素とビームラインを定義する (USE で使う)。', 'docs/37'),
+    ('ExportLattice', 'Write the current beam line in the format of another code (MAD-X, elegant, Ocelot, AT, SAD).', 'いまのビームラインを、他のコード (MAD-X・elegant・Ocelot・AT・SAD) の形式で書き出す。', 'docs/37'),
     # 手法の名前 (関数ではない)。5 番目の要素は種別、6 番目は注記
     ('NAFF', 'Numerical Analysis of Fundamental Frequencies (Laskar): the tune of a turn-by-turn signal from the maximum of a windowed inner product.', '基本周波数の数値解析 (Laskar)。周回ごとの信号のチューンを、窓つきの内積の最大から求める手法。pysad/naff.py。', 'docs/24',
      'method', 'pysad の関数ではなく手法の名前 (FrequencyMap[]・ADTS の追跡の検証が使う)'),

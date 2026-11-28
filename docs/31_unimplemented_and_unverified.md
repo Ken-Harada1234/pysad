@@ -363,3 +363,19 @@ K64 にない機能 ([docs/22](22_lattice_dxf.md))。gs との照合は、同じ
 | 長さ 0 の磁石 (薄い MULT など)、ANGLE≠0 の MULT の端面 | 描かない / E1=E2=0 のセクター形 |
 | CAD ソフトで開く確認 | **一部確認** (利用者が CAD ソフトで一部のサンプルを開き、概ね問題なし、2026-11-23。全サンプルは未確認で、どの CAD ソフトかは記録していない。ezdxf は未実施。そのほかは自前のパーサと matplotlib の描き直しだけ)。TEXT の中央寄せ・`$INSUNITS` の扱いは CAD で違うかもしれない |
 | `drawmagvw3d.n` と違う点 | 同名の要素だけをまとめる、直後の別の磁石を落とさない、出口の面の半幅を入口と同じにする、物理長を弦の中央に置く (docs/22 §2)。原版の出力 (VectorScript) と図を比べてはいない |
+
+### 9.6 他のコードのラティスの読み書き (`pysad/latticeio.py` と `lio_*.py`・`ImportLattice[]`・`ExportLattice[]`・`pysad-convert`)
+
+K64 にない機能 ([docs/37](37_lattice_io.md))。gs との照合ではなく、他のコード (MAD-X・elegant・pyAT・Matlab AT・Ocelot・Xsuite) で光学を計算して比べた (FODO・ASTRID2・PF・KEK-LS の 4 リング、docs/37 §4)。
+
+| 項目 | 状態 |
+|---|---|
+| チューン | 全コードで 3e-8 以内 (AT は積分の刻み数 100) |
+| クロマティシティ | MAD-X の PTC・elegant の `SBEN` と 2e-5 以内。MAD-X の通常の `twiss`・elegant の `CSBEND`・Xsuite・AT の既定の BEND は差が出る (模型の違い。elegant の `CSBEND`・Xsuite の原因は未特定) |
+| RF の位相 | φ = 0 だけ確認。φ ≠ 0 の符号は未確認 |
+| Ocelot | チューンだけ確認。`Multipole` の `kn`・`RBend`・クロマティシティ・RF の位相は未確認 |
+| elegant | `MULT` の `KNL`・`RBEN`・rpn 式は未確認・未対応 |
+| AT | Matlab 版は AT 2.6 だけ。2.7 以降 (物理定数が CODATA 2022)・`atrbend`・`.mat` を Matlab で読むことは未確認 |
+| 要素 | 誤差 (DX・DY・ROTATION・ROTATE・K0)・スキュー・tilt・ソレノイド・キッカーは書かない (警告) |
+| BEND の K1 | 外部の 'lin' の BEND を pysad で使うには `compat.set_bend_k1_def('lin')` (v2 のみ) |
+| 他の OS・陽子・イオン | 未確認 |

@@ -6,6 +6,16 @@
 - **v1 系: ソースに忠実な翻訳。** SAD (K64 版) のソースの動作を、そのまま Python に写すことを目的とします。K64 のバグや癖も、gs の実動作に合わせて再現します (癖は [`docs/11_sad_quirks.md`](docs/11_sad_quirks.md)、K64 側の不具合の記録は [`docs/21_sad_bug_report.md`](docs/21_sad_bug_report.md))。v1.x のマイナー・パッチは、翻訳の漏れの追加と、翻訳の誤りの修正です。
 - **v2 系: ソースのバグの修正と機能の追加。** K64 のバグを直し、ソースにない機能を加えた版です。gs と同じ結果にならない箇所が出てきます。v1 との違いは、リリースごとにここに書きます。
 
+## v2.6.1 (2026-11-29)
+
+- **他のコード (MAD-X・elegant・Ocelot・AT) のラティスの読み書き** (`pysad/latticeio.py`・`lio_model.py`・`lio_madx.py`・`lio_elegant.py`・`lio_ocelot.py`・`lio_at.py`・`lio_sad.py`。使い方・単位・確認した範囲・限界は [`docs/37_lattice_io.md`](docs/37_lattice_io.md)、API は docs/12 §11d、例は `example/18_lattice_io/`): `pysad.import_lattice(path)`・`pysad.export_lattice(lat, path)`・`Lattice.export(path)`・`pysad.convert_lattice(src, dst)`、SAD の台本の関数 `ImportLattice[]`・`ExportLattice[]` (要素とビームラインを SAD の環境に定義して `USE` で使う)、コマンド `pysad-convert`・`python -m pysad convert`。形式は拡張子で判定: MAD-X (`.madx` `.mad` `.seq`。`line`・`sequence`・式・`rbend`・継承・`call`。MAD-8 流の deck (行末が文の終わり) も読める)、elegant (`.lte`)、Ocelot (`.py`。読み込みはファイルを実行せず `ast` で定義だけを解釈する)、AT (`.m`・`.mat`・`.json`。Matlab 版 AT と pyAT)、SAD (`.sad`)。対応する要素は、ドリフト・四極・偏向磁石 (K1・E1・E2・ギャップ・FINT)・六極・八極・薄い多極・RF 空洞・マーカー・モニター。
+- **確認** (Windows、MAD-X 5.09.01・elegant 2026.4.0・pyAT 0.9.0・Matlab AT 2.6 (R2026a、MEX は MinGW-w64 14.2.0 でコンパイル)・Ocelot 24.12.0・Xsuite 0.118.4、FODO・ASTRID2・PF・KEK-LS の 4 リング): チューンは全コードで 3e-8 以内に一致 (AT は積分の刻み数 100。既定の 10 では 3e-6)。クロマティシティは MAD-X の PTC・elegant の `SBEN` と 2e-5 以内に一致。MAD-X の通常の `twiss`・elegant の `CSBEND`・Xsuite・AT の既定の BEND は、偏向磁石の端や模型の違いで差が出る (PF で 0.15〜0.8 など。原因の一部は特定、残りは未特定。docs/37 §4)。書いて読み直した結果は、4 リング × 6 形式で完全に一致。pyAT が書いた MAD-X・elegant のファイルと、実在の MAD-8 流の deck (3 GeV、周長 523.5 m、2404 要素) が読め、元の MAD の出力のチューンと一致。
+- **BEND の K1 の定義の変換**: SAD の K1 ('log') の BEND は、他のコードの定義 ('lin': B' 一様) に直し、本体に k2 = −h K1 を足して書く。読み込みで k2 = −h K1 なら、元の SAD の K1 に戻る (複合機能磁石を含む ASTRID2・KEK-LS で確認)。外部の 'lin' の BEND を pysad で使うときは `compat.set_bend_k1_def('lin')` (v2 のみ)。
+- **RF 空洞の位相**: SAD の φ = 0 の対応だけ確認 (MAD-X `lag = 0.5 − φ/2π`、elegant `PHASE = 180° − φ`、AT `TimeLag = (φ/2π) c/f`)。φ ≠ 0 の符号は未確認。Ocelot の `Cavity` は長さ 0 を扱えないので、L = 0 の RF はマーカーにする。
+- **限界・未確認**: 要素の誤差・スキュー・tilt・ソレノイド・キッカーは書かない (警告)。Ocelot の `Multipole`・`RBend`・RF の位相、elegant の `MULT`・`RBEN`、Matlab 版 AT 2.7 以降、`.mat` を Matlab で読むこと、他の OS・陽子・イオンは未確認。
+- 試験: `test_v261_lattice_io.py` (28 件。MAD-X・pyAT との比較は、無い環境では skip)。ヘルプに `ImportLattice`・`ExportLattice` を追加 (`test_sadhelp.py`)。
+- 文書の修正: `docs/01_overview.md` の `sadhelp.py` の行数が `%d` のままだったのを直した。
+
 ## v2.6.0 (2026-11-28)
 
 - **コンバインドベンド (K1≠0 の BEND) の解析式を、追跡と独立に確認した** (docs/25 §11.8)。コードの動作は変えていない。(1) K1≠0 かつ E1・E2≠0 の偏向磁石の 3 次の閉形式 (`bendnl.bend_analytic_h3`) は、v2 の追跡の写像から取り出した値と 6e-7 以内 (FODO、3 GeV、|K1| ≤ 0.2 [1/m²]、E = −0.25〜0.4 rad)。k64 では E≠0 かつ K1≠0 で 6e-4 (E2 だけ)〜6e-3 (E1) ずれる (k64 は端を薄い端で通し、閉形式は CALC (tbende) と同じ厳密な端の式のため。RDT・ADTS は追跡の写像から取り出すので、追跡とは整合する)。(2) `adts(fourth='r6')` と追跡 + NAFF + フィットの直接値 (`adtsdirect.direct_adts`) は、FODO + 6 極で v2 が 1e-4 以内、k64 が 1.2e-4 以内。実リング (1.5 GeV・400 m の ALSU9BA 型 N=20 と DDBA 型 N=24、K1 = −5〜−18 T/m、6 極 8〜10 台) でも v2・k64 とも 1% 以内 (Jmax = 1e-9。大振幅 2e-7 では追跡の J² の寄与でずれる)。確認の範囲は FODO の |K1| ≤ 0.2 と、E=0 の実リング 2 つ。大きなリング A・ASTRID2 以外の E≠0 の複合機能磁石は未確認。試験 `test_v253_bend_k1_edge_closed_form.py` (9 件)。

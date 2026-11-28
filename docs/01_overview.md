@@ -197,8 +197,9 @@ pysad は `pysad/` の 102 本の Python ファイル (計 78235 行。2026-11-2
 | constants.py | 10 | 物理定数 (光速、電子の古典半径、電子・陽子の質量、Cγ、Cq など) | pysad の定数 |
 | nbcache.py | 146 | numba のキャッシュの無効化 (`py -3.12 -m pysad.nbcache`。kernel を編集したら試験の前に 1 回走らせる。docs/12 §16.7) | — |
 | warmup.py | 398 | numba のカーネルの事前コンパイル (コマンド `pysad-warmup`。インストールの直後に 1 回走らせると、初回の約 1 分の変換待ち (測定: 光学・追跡・エミッタンスの最初の実行で約 57 秒、キャッシュがあると 1〜2 秒)がなくなる。`--check`・`--clear`。docs/12 §16.7) | — |
-| sadhelp.py | %d | pysad ヘルプ (SAD の関数・コマンドの説明を引く。`pysad.sad_help`・`%sad_help`・`pysad-help`。docs/12 §11c) | — |
+| sadhelp.py | 401 | pysad ヘルプ (SAD の関数・コマンドの説明を引く。`pysad.sad_help`・`%sad_help`・`pysad-help`。docs/12 §11c) | — |
 | notebook.py | 329 | Jupyter の notebook に貼った SAD のラティスとコマンドの実行 (`%%sad`)・`%sad_help`・タブ補完 (docs/12 §11b) | — |
+| latticeio.py / lio_model.py / lio_madx.py / lio_elegant.py / lio_ocelot.py / lio_at.py / lio_sad.py | 132 / 261 / 684 / 348 / 325 / 432 / 164 | 他のコード (MAD-X・elegant・Ocelot・AT) のラティスの読み書き。台本の `ImportLattice[]`・`ExportLattice[]`、コマンド `pysad-convert` (docs/37、docs/12 §11d) | — |
 | fitroot.py / miscfn.py / fileops.py | 692 / 599 / 616 | Fit・FindRoot・NIntegrate・FitGaussian、DownhillSimplex、SingularValues、システム・ファイル関数、Parallelize (docs/06) | tffindroot.f, Fit.n, D.n, optimize.n, Matrix.n, FileSystem.n, shared.n |
 | corr.py / pkgload.py | 293 / 148 | ResponseMatrix・LinearSolveConditioned・Master と、Packages/*.n (CorrectOrbit・MakeBump・Monitor・Steer・OptimizeOptics・D・rational など) の自動読み込み (docs/06) | pgrmat.f, pgsolvcond.f, pmicad.f, pgmast.f, correction.n ほか |
 | ffsextra.py | 490 | FFS の VARIABLES・ATTRIBUTE・MATRIX・SHOW・VARY・RECOVER・REVERSE・STATUS・PRINT・EXECUTE・OUTPUT/APPEND/CLOSE・INPUT/READ (docs/04) | tfvars.f, tfattr.f, tfmat.f, tshow.f, tffsa.f |

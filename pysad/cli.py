@@ -99,7 +99,38 @@ def help_main(argv=None):
     return 0
 
 
+def convert_main(argv=None):
+    """Run `pysad-convert INPUT OUTPUT [--from FMT] [--to FMT] [--line NAME] [--momentum EV]`: convert a lattice file between the formats of MAD-X, elegant, Ocelot, AT and SAD.
+    `pysad-convert 入力 出力 [--from 形式] [--to 形式] [--line 名前] [--momentum EV]`: MAD-X・elegant・Ocelot・AT・SAD のラティスのファイルを、形式のあいだで変換する。"""
+    import argparse
+    from . import latticeio
+    ap = argparse.ArgumentParser(
+        prog='pysad-convert', formatter_class=argparse.RawDescriptionHelpFormatter,
+        description='Convert a lattice file between MAD-X, elegant, Ocelot, AT (Accelerator Toolbox) and SAD formats.\n'
+                    'MAD-X・elegant・Ocelot・AT・SAD のラティスのファイルを、形式のあいだで変換する。形式は拡張子で判定する。',
+        epilog='formats / 形式 (拡張子): madx (.madx .mad .seq)、elegant (.lte)、ocelot (.py)、at (.m .mat .json)、sad (.sad)\n'
+               'examples / 例:\n  pysad-convert ring.sad ring.madx --momentum 3e9\n  pysad-convert ring.madx ring.json --line ring\n  pysad-convert ring.lte ring.m\n\n'
+               'warnings go to stderr. 変換できなかった要素・パラメータは標準エラーに出す。')
+    ap.add_argument('input', help='input file. 入力のファイル')
+    ap.add_argument('output', help='output file. 出力のファイル')
+    ap.add_argument('--from', dest='src_format', metavar='FMT', help='input format (default: from the extension). 入力の形式')
+    ap.add_argument('--to', dest='dst_format', metavar='FMT', help='output format (default: from the extension). 出力の形式')
+    ap.add_argument('--line', metavar='NAME', help='line / sequence to expand (MAD-X, elegant, SAD). 展開するライン・シーケンスの名前')
+    ap.add_argument('--momentum', type=float, metavar='EV', help='reference momentum p0 c [eV] (when the input has none). 基準運動量 [eV] (入力にないとき)')
+    a = ap.parse_args(list(sys.argv[1:] if argv is None else argv))
+    try:
+        warns = latticeio.convert_lattice(a.input, a.output, a.src_format, a.dst_format, line=a.line, momentum_eV=a.momentum)
+    except Exception as ex:
+        print('pysad-convert: %s: %s' % (type(ex).__name__, ex), file=sys.stderr)
+        return 1
+    for w in warns:
+        print('warning: ' + w, file=sys.stderr)
+    print('wrote %s (%d warning%s)' % (a.output, len(warns), '' if len(warns) == 1 else 's'))
+    return 0
+
+
 COMMANDS = {
+    'convert': (convert_main, 'ラティスの形式を変換する / convert lattice files (MAD-X, elegant, Ocelot, AT, SAD)'),
     'help': (help_main, 'SAD の関数・コマンドの説明を引く / look up SAD names'),
     'run': (run_main, 'SAD の台本を実行する / run SAD files'),
     'share': (share_main, '文書・例のある場所を表示する / where docs and examples are'),

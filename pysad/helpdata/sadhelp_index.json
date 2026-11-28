@@ -6140,6 +6140,36 @@
    ]
   },
   {
+   "name": "ImportLattice",
+   "keys": [
+    "ImportLattice"
+   ],
+   "kind": "function",
+   "category": "pysad only",
+   "summary": "Read a lattice file of another code (MAD-X, elegant, Ocelot, AT, SAD) and define its elements and beam line (use USE to use it).",
+   "summary_ja": "他のコード (MAD-X・elegant・Ocelot・AT・SAD) のラティスのファイルを読み、要素とビームラインを定義する (USE で使う)。",
+   "status": "pysad のみ",
+   "note": "SAD (gs) には無い pysad の関数",
+   "docs": [
+    "37_lattice_io.md"
+   ]
+  },
+  {
+   "name": "ExportLattice",
+   "keys": [
+    "ExportLattice"
+   ],
+   "kind": "function",
+   "category": "pysad only",
+   "summary": "Write the current beam line in the format of another code (MAD-X, elegant, Ocelot, AT, SAD).",
+   "summary_ja": "いまのビームラインを、他のコード (MAD-X・elegant・Ocelot・AT・SAD) の形式で書き出す。",
+   "status": "pysad のみ",
+   "note": "SAD (gs) には無い pysad の関数",
+   "docs": [
+    "37_lattice_io.md"
+   ]
+  },
+  {
    "name": "NAFF",
    "keys": [
     "NAFF"
