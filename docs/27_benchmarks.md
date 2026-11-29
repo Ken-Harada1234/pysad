@@ -4,7 +4,7 @@
 **前提**: pysad は SAD の Fortran を直訳したもので、検証の基準は gs の出力 (参照値) である。この文書は物理の正しさ (解析式との一致) ではなく、gs との一致を主題にする。物理の式と結果の意味は docs/23 と各機能の文書 (docs/07〜11、13〜18) を見る。
 **読む順**: §0 (表の読み方) → §1 方針 → §3 全レベルの一覧 → §5 最新の結果。ベンチの再実行は §2・§4。
 
-最終更新: 2026-11-17 の表 (§3)。§5.1 の試験件数は最新の通し。
+最終更新: 2026-11-17 の表 (§3)。§5.1 の試験件数と回帰は 2026-11-29 の通し。
 
 ## 0. この表は何を意味するか
 
@@ -185,9 +185,9 @@ python -u pysad/tests/regression_tests/run_regression.py 3b 12 13a              
 - 回帰 (`QUICK=1 PYTHONIOENCODING=utf-8 py -3.12 -u pysad/tests/regression_tests/run_regression.py`): **50 ベンチで FAIL 0**。`run_regression.py` の `BENCHES` は 50 キー (1, 2, 3a〜3d, 4〜11, 12/12t/12f, 13a, 13b, 14a, 16a, 22e, 24a〜24f, 26a〜26d, 27a/27b, 28a〜28d/28f, 29a〜29e/29a2, 30a/30b, 31a/31b)。
   `QUICK=1` は遅いもの (7, 12t, 13a, 16a) を SKIP する。その 4 件も単独で実行すると PASS (最大差: 7 が 5.0e-11、12t が 3.5e-11、13a が 4.3e-21、16a が 1.4e-31。2026-11-17 の単独実行の値)。
   KNOWN (PASS*) は §4 の 3 件 (14A の EMIT dz、16A の損失周数 1 個、13A-2 の TWB)。
-- 全試験 (pytest。`py -3.12 -m pytest pysad/tests -q --ignore=pysad/tests/script_tests/test_bend_feeddown.py --ignore=pysad/tests/script_tests/test_coord.py --ignore=pysad/tests/script_tests/test_sext_radiation.py`): **2842 通過・14 skip・失敗 0** (2856 件収集。2026-11-26、ファイル単位の 8 並列 (約 15 分) と、遅い `test_fitp_final_solution_matches_gs_k64[five]` (約 48 分) の単独の実行の合計)。gs との数値比較の試験は k64 モード (既定の v2 でなく `PYSAD_COMPAT=k64`) で走る (`pysad/tests/script_tests/conftest.py` が既定を k64 にする。docs/28)。
+- 全試験 (pytest。`py -3.12 -m pytest pysad/tests -q --ignore=pysad/tests/script_tests/test_bend_feeddown.py --ignore=pysad/tests/script_tests/test_coord.py --ignore=pysad/tests/script_tests/test_sext_radiation.py`): **2982 通過・32 skip・失敗 0** (3014 件収集。2026-11-29、ファイルを 2 組に分けた 2 並列 (各 約 55 分・73 分) と、遅い `test_v2_P5_micado_fitp_oy.py` (12 件。約 51 分) の単独の実行の合計。skip 32 件のうち、理由を確かめたのは 23 件: IPython・nbformat・ipykernel・ipywidgets が通しの環境に無いために skip する notebook 系の 17 件 (`test_notebook_magic.py`・`test_notebook_convenience.py`・`test_python_in_sad.py`。この 3 ファイルは、IPython などのある Python 3.12 と 3.9 の環境で別に通した)、`PYSAD_SLOW=1` が要る 2 件、`PYSAD_ERR_LATTICE` が要る 2 件、POSIX だけの 1 件、`ezdxf` が無い 1 件 (残りの 9 件は個別には確かめていない))。gs との数値比較の試験は k64 モード (既定の v2 でなく `PYSAD_COMPAT=k64`) で走る (`pysad/tests/script_tests/conftest.py` が既定を k64 にする。docs/28)。
   - GUI 系 ([`test_plot.py`](../pysad/tests/script_tests/test_plot.py), [`test_tclbridge.py`](../pysad/tests/script_tests/test_tclbridge.py)) は全体実行で数回に 1 回失敗することがある (単独なら通る)。環境変数がなくても、同梱の SAD のコピーで走る (画面が無く `tkinter.Tk()` が作れないときは skip)。
-  - `PYSAD_SLOW=1` で遅い試験 (CSR の MakeZL、約 7 分) も走る。通常の全試験 (2521 通過) にはこれは含まれない。
+  - `PYSAD_SLOW=1` で遅い試験 (CSR の MakeZL、約 7 分) も走る。通常の全試験にはこれは含まれない。
   - SAD 本体 (gs) が無くても通る (gs の値は試験の中か [`pysad/tests/`](../pysad/tests/) のデータに埋め込み)。
 
 ## 6. 機能別の gs 照合 (2026-11-13〜11-16)

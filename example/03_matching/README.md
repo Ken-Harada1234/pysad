@@ -1,6 +1,6 @@
 # 03 マッチング
 
-FIT・FREE・FIX・VARY・GO・SHOW・VARIABLES・REJECT・RECOVER/SAVE/RESET、フラグ、フック関数、OptimizeOptics、オフモメンタム、特殊変数。解析解は FODO の 2x2 行列の模型 (`tools/ana_fodo_ring.py`) と薄レンズの式。
+FIT・FREE・FIX・VARY・GO・SHOW・VARIABLES・REJECT・RECOVER/SAVE/RESET、フラグ、フック関数、OptimizeOptics、オフモメンタム、特殊変数。解析解は FODO の 2x2 行列の模型 (`example/tools/ana_fodo_ring.py`) と薄レンズの式。
 
 各例は 4 ファイル: `NAME.sad` (スクリプト)、`NAME.gs.txt` (gs の画面表示)、`NAME.pysad.txt` (pysad の画面表示)、`NAME.md` (説明)。
 走らせ方: `py -3.12 example/tools/run_example.py example/03_matching/NAME.sad`。凡例: ○ 一致 (表示の桁・書式の差は除く)、△ 差あり (内容を `.md` に書いた)、× gs 失敗、× pysad 未対応。

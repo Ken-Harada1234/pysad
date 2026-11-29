@@ -22,7 +22,7 @@ NOCOD;  CALC;  ...      COD;  CALC;  ...
 ## 物理・解析式
 ずれ $d$ の四極 (積分強度 $K_1$) は、平行移動して通ることで実効的に $\Delta x'=K_1 d$ のキックを与える。1 周の閉軌道は
 $$x(s_0)=\frac{\sqrt{\beta(s)\beta(s_0)}}{2\sin\pi\nu}\,\theta\cos\bigl(|\psi(s)-\psi(s_0)|-\pi\nu\bigr)$$
-の重ね合わせ (θ=K1 d。QFX: x 方向 θ=0.7×1e-4、y 方向 -0.7×2e-4; QDX: y 方向 -0.6×3e-4 の符号付き)。ここでは同等のことを厳密に (厚い四極、BEND の辺の収束を含む 2x2 行列の積) 計算した (`tools/ana_fodo_ring.py` の `errors_ring_cod`)。
+の重ね合わせ (θ=K1 d。QFX: x 方向 θ=0.7×1e-4、y 方向 -0.7×2e-4; QDX: y 方向 -0.6×3e-4 の符号付き)。ここでは同等のことを厳密に (厚い四極、BEND の辺の収束を含む 2x2 行列の積) 計算した (`example/tools/ana_fodo_ring.py` の `errors_ring_cod`)。
 
 | 位置 (要素番号) | DX 式 [m] | DX gs | DX pysad | DY 式 [m] | DY gs | DY pysad |
 |---|---|---|---|---|---|---|

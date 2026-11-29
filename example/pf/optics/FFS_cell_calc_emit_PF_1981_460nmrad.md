@@ -30,7 +30,7 @@ SF* 0; SD* 0; FFS["cell calc"]; ChromFD[0.001];                 ! 6 極を 0 に
 放射積分からの εx の照合は `PF_history.md` §c (εx ≈ Cq γ² I5 / (Jx I2) が v2 の Jx で 0.3% 以内)。
 
 ## gs と pysad の比較
-`.pysad.txt` は既定の v2 モードの出力 (リポジトリの他の例と同じ)。`PYSAD_COMPAT=k64` で走らせると、`.gs.txt` と、Print の出力 (周長・要素数・チューン・EMITX・SIGE・SIGZ・要素の数・各点の Twiss と位相・クロマティシティ) と emit の表の主な行が、表示桁 (10 桁) で一致する (差は 2005 の SIGE の最後の桁 1e-10 だけ。`alpha` の表示桁数は gs が 5 桁、pysad が 3 桁。εy とビームの傾きは 0 の雑音)。`tools/pf_history/cmp_gs_pysad.py` で確かめられる。v2 は `Emittance[]`・EMIT の Jx の端の項 (B75) などで、emit の表 (εx・σE・減衰・α など) が k64 と違う。光学 (周長・チューン・Twiss・クロマティシティ) は同じ。
+`.pysad.txt` は既定の v2 モードの出力 (リポジトリの他の例と同じ)。`PYSAD_COMPAT=k64` で走らせると、`.gs.txt` と、Print の出力 (周長・要素数・チューン・EMITX・SIGE・SIGZ・要素の数・各点の Twiss と位相・クロマティシティ) と emit の表の主な行が、表示桁 (10 桁) で一致する (差は 2005 の SIGE の最後の桁 1e-10 だけ。`alpha` の表示桁数は gs が 5 桁、pysad が 3 桁。εy とビームの傾きは 0 の雑音)。`example/tools/pf_history/cmp_gs_pysad.py` で確かめられる。v2 は `Emittance[]`・EMIT の Jx の端の項 (B75) などで、emit の表 (εx・σE・減衰・α など) が k64 と違う。光学 (周長・チューン・Twiss・クロマティシティ) は同じ。
 
 ## 未確認・限界
 - 設計値のラティス・誤差なし。垂直エミッタンスは結合なしで 0。

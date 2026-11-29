@@ -21,7 +21,7 @@ DP0 = 0;   SF K2 5; SD K2 -8;   CALC;   CHRO;   (同じ有限差分)
 ## 物理・解析式
 SAD の `CHRO` の値は **$4\pi\xi$ の寄与の和** ($\xi_x=-\frac1{4\pi}\oint(K_1-K_2\eta_x)\beta_x ds$、$\xi_y=+\frac1{4\pi}\oint(K_1-K_2\eta_x)\beta_y ds$、$K_1,K_2$ は SAD の積分強度を長さで割った密度):
 $$\xi_x=-\frac{1}{4\pi}\oint\beta_x K_1\,ds\ \ (+\ \text{6 極}\ \tfrac1{4\pi}\oint\beta_x\eta K_2\,ds),\qquad \xi_y=+\frac{1}{4\pi}\oint\beta_y K_1\,ds\ (-\ \text{6 極})$$
-β と η の周期解に沿った積分は、FODO リングの 2x2 行列を 200 分割して計算した (`tools/ana_fodo_ring.py`)。
+β と η の周期解に沿った積分は、FODO リングの 2x2 行列を 200 分割して計算した (`example/tools/ana_fodo_ring.py`)。
 
 | 量 | 式の値 | gs | pysad |
 |---|---|---|---|

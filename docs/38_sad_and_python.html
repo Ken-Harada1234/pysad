@@ -132,7 +132,7 @@ Python のセル  ◀──  sad.register・PythonEval[&quot;式&quot;]  ──�
 </tr>
 <tr>
 <td>Python → SAD</td>
-<td><code>pysad.run(src, lattice=None, cont=False, reset=False, out=None)</code></td>
+<td><code>pysad.run(src, lattice=None, cont=False, reset=False, out=None, quiet=None)</code></td>
 <td>文字列の SAD を実行 (マジックなし)</td>
 </tr>
 <tr>
@@ -407,6 +407,7 @@ apply_to_magnet(k1)
 <li><a href="12_pysad_api.html"><code>12_pysad_api.md</code></a> §11b (<code>%%sad</code>・<code>sad.value</code>・<code>sad.set</code>)・§11e (<code>sad.register</code>・<code>PythonEval</code>、規則と限界)</li>
 <li><a href="21_graphics.html"><code>21_graphics.md</code></a> (<code>OpticsPlot</code>・<code>DRAW</code>・<code>MatplotlibDrawer</code>)</li>
 <li>試験: <code>pysad/tests/script_tests/test_python_in_sad.py</code> (22 件。EPICS・matplotlib は偽の関数と Agg)</li>
+<li>表示まわりの便利機能 (<code>%%sad -q</code>・<code>sad.table</code>・図の表示・<code>sad.zoom</code>・<code>sad.explore</code>): <a href="12_pysad_api.html"><code>12_pysad_api.md</code></a> §11b、例 <code>example/17_notebook/notebook_convenience.ipynb</code></li>
 <li>例: <a href="../example/17_notebook/README.html"><code>example/17_notebook/</code></a></li>
 </ul>
 </main><script>

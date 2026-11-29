@@ -24,7 +24,7 @@ Print["NX=", Twiss["NX","$$$"]/2/Pi, "  NY=", Twiss["NY","$$$"]/2/Pi];
 - `NX=6.696329`、`NY=4.906056` がリング 1 周のチューン。`LENG`=105.6 m が周長。
 
 ## 物理・解析式
-24 セルの 2x2 行列 (セルの周期行列 $M_{\rm cell}$、全要素の積。`tools/ana_fodo_ring.py`) から、安定条件 $|{\rm tr}M|/2<1$、
+24 セルの 2x2 行列 (セルの周期行列 $M_{\rm cell}$、全要素の積。`example/tools/ana_fodo_ring.py`) から、安定条件 $|{\rm tr}M|/2<1$、
 $$\cos\mu=\tfrac12{\rm tr}M_{\rm cell},\quad \beta=\frac{M_{12}}{\sin\mu},\quad \alpha=\frac{M_{11}-M_{22}}{2\sin\mu},\quad \nu=24\mu/2\pi$$
 (BEND の E1/E2 は ANGLE に対する比で、辺の収束 $\pm\tan e/\rho$ を入れた。elem_BEND 参照。)
 

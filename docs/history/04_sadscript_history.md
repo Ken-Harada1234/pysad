@@ -104,3 +104,11 @@
 - 確かめた範囲: WSL (Ubuntu、Python 3.14、numba は代用の空モジュール) で例 ([`example/v2_B/B3_shared_system.sad`](../example/v2_B/B3_shared_system.sad)) と 3 個の子の試験。ラティスを使う重い計算を子で走らせる使い方 (numba のスレッドと fork の併用) は未確認。子の `Print` は親と同じ出力先に出る (出力先が Python の StringIO のときは親に届かない)。`Parallelize` は v2.1.0 で本当の並列にした (下の項)。
 ````
 
+
+## 2026-11-29 の整理 (文書の点検で書き換えた行の変更前の全文)
+
+
+### 元の節: 7. 検証・試験
+
+- 試験は [`pysad/tests/`](../pysad/tests/) (pytest。収集 941 件、2026-11-17 に 937 通過・4 skip。この件数は k64 モードを既定にした実行のもので、現在の既定の v2 での件数は未再確認) と `pysad/tests/regression_tests/run_regression.py` (`QUICK=1` で 50 ベンチ FAIL 0。k64 モード)。
+

@@ -2,20 +2,26 @@
 
 バージョンは `vメジャー.マイナー.パッチ` の形です。メジャーの区切りに GitHub のリリースを作ります。
 
+**古い版の記述に出てくる文書名・フォルダ・試験の場所**(`docs/47_v2_changes.md`・`docs/21_sad_bug_report.md` などの旧い番号、`example/v2_3/` など、`pysad/tests/test_*.py`)は、その版のときのものです。現在の場所は、文書の番号は [`docs/history/docs_renumbering.md`](docs/history/docs_renumbering.md)、例は [`example/README.md`](example/README.md)、試験は `pysad/tests/script_tests/` です。リンクが切れているものがあります。
+
 **バージョンの方針**
 - **v1 系: ソースに忠実な翻訳。** SAD (K64 版) のソースの動作を、そのまま Python に写すことを目的とします。K64 のバグや癖も、gs の実動作に合わせて再現します (癖は [`docs/11_sad_quirks.md`](docs/11_sad_quirks.md)、K64 側の不具合の記録は [`docs/21_sad_bug_report.md`](docs/21_sad_bug_report.md))。v1.x のマイナー・パッチは、翻訳の漏れの追加と、翻訳の誤りの修正です。
 - **v2 系: ソースのバグの修正と機能の追加。** K64 のバグを直し、ソースにない機能を加えた版です。gs と同じ結果にならない箇所が出てきます。v1 との違いは、リリースごとにここに書きます。
 
-## 未公開 (次の版)
+## v2.6.3 (2026-11-29)
 
 - **SAD の台本から Python の関数を呼ぶ** (`pysad/pyfunc.py`): `sad.register('名前', 関数)`・`@sad.function('名前')`・`pysad.register_function` で登録した Python の関数を、台本の中で `名前[引数]` と書いて呼ぶ。式の単位なので、`Do[]`・`If[]`・`Module[]` の中でも、SAD の構造と評価の順序は、そのまま。登録せずに `PythonEval["式"]` (notebook の名前空間で評価。式でなければ文として実行) も使える。EPICS を pyepics で、Tk の描画の代わりに matplotlib を直接、などの使い方を想定 (docs/12 §11e)。
 - **規則**: 値の変換 (SAD の `Null` ↔ Python の `None`、`bool`・`int` → `float`、numpy → リスト・`float`)、最後の `名前->値` は Python のキーワード引数、`interp` という名前の引数には今の解釈器、例外は `???Python::error` を出して `$Failed` を返し台本は続く、SAD がすでに持つ名前は `override=True` でない限り拒否。実行ずみの解釈器 (`--continue` の続き) にも、最初からの実行 (新しい解釈器) にも効く。
 - **説明文書** `docs/38_sad_and_python.md` (SAD の中で Python、Python の中で SAD。動機は、台本の `CaGet`・`CaPut` の部分だけを pyepics に、描画の部分だけを matplotlib に、Python の制御プログラムに SAD の結果を反映、の 3 つ) と、実例の notebook `example/17_notebook/sad_and_python.ipynb` (出力つき)。実例の「制御系」と PV の名前は偽。
 - **`sad.set('名前', 値)`** (`sad.value` の反対): Python の値を SAD の変数に入れる。台本の `名前 = 値;` と同じ経路 (FFS の変数にも効く)。値の変換は `pyfunc.to_sad` と同じ。
 - **notebook の便利機能** (`%load_ext pysad.notebook` で有効。docs/12 §11b): (1) `%%sad -q` で CALC の光学の表を隠す (`sad.quiet`)、(2) 起動の案内を 1 行に、(3) `sad.table([...])` (pandas の `DataFrame`、なければ辞書)、(4) `DRAW`・`OpticsPlot` の図をセルの下に残す (Tk の窓を開かない)、(5) 登録した Python の関数の説明 (`%sad_help`)・タブ補完・`sad.debug` で traceback、(6) ipywidgets の `sad.explore` (滑り棒でチューンと図を更新)・`sad.zoom` (磁石配置つきの図の、見たい区間だけの拡大・縮小・移動。`region` は s の値か要素の名前)。新しいモジュール `pysad/widgets.py`、試験 `test_notebook_convenience.py` (19 件)。確認: Python 3.12 (JupyterLab 4.6.6・ipywidgets 8.1.9) と Python 3.9.6 (Notebook 6.4.3・ipywidgets 7.6.3・pandas 1.3.2) の画面で、表・図・拡大・滑り棒を目で確認。限界: 図は画像で、マウスでの拡大縮小ではない。ipywidgets 7 で使う範囲だけ。実際のサーバでは未確認。
-- **ヘルプ**: `sad_help('PythonEval')` を追加 (登録した名前は、まだ引けない)。
-- **試験**: `test_python_in_sad.py` (22 件。Python 3.12 と 3.9 で通過。IPython・matplotlib が無い環境では 2 件 skip)。実例: `example/17_notebook/python_in_sad.ipynb`。
-- **確認していない**: 本物の EPICS・pyepics (偽の関数だけ)。JupyterLab・VS Code の画面での図の表示。`Return[]`・`Catch[]`・`Throw[]`・`Hold` 系の引数との組み合わせ。全試験の通し (関係する 13 ファイル 316 件は通った)。
+- **ヘルプ**: `sad_help('PythonEval')` を追加。`sad.register` で登録した Python の関数は、`%sad_help 名前` で説明 (docstring) を引け、`%%sad` のタブ補完の候補にも出る。`sad.debug = True` で、例外の traceback も出す。
+- **試験**: `test_python_in_sad.py` (22 件。Python 3.12 と 3.9 で通過。IPython・matplotlib が無い環境では 2 件 skip)、`test_notebook_convenience.py` (19 件)。実例: `example/17_notebook/python_in_sad.ipynb`・`notebook_convenience.ipynb`。
+- **文書の点検** (`docs/history/doc_audit_20261129.md`): 古い記述を直した。主なもの: `DRAW` を「無視」と書いていた表 (`docs/03`・`33`・`35`・`36`。`pysad/helpdata/sadhelp_index.json` も作り直した)、`GUIDE.md` の「公開版に `%%sad` が無い」という注意、`docs/01` のモジュール表 (重複・行数・38 本)、`docs/30` の B 番号の範囲、README の構成 (24 モジュールの追加・試験と履歴の表の整理)、試験の README (表に無かった 24 ファイル)、引き継ぎメモ `docs/history/00_RESUME.md` の作り直しと `docs/history/INDEX.md`。点検の道具 `tools/check_docs.py` を足した。
+- **起動の案内**: notebook では 1 行 (通常の出力) になった。
+
+- **確認した**: 全試験の通し 2982 通過・32 skip・失敗 0 (3014 件収集)、回帰 `QUICK=1` 50 ベンチ FAIL 0。画面は JupyterLab 4.6.6 (ipywidgets 8.1.9) と Notebook 6.4.3 (ipywidgets 7.6.3、Python 3.9.6)。
+- **確認していない**: 本物の EPICS・pyepics (偽の関数だけ)。VS Code・Colab の画面。3.9 を使っている実際のサーバでの画面。`Return[]`・`Catch[]`・`Throw[]`・`Hold` 系の引数との組み合わせ。図は画像で、マウスでの拡大縮小ではない。
 
 ## v2.6.2 (2026-11-29)
 
@@ -105,7 +111,7 @@
 
 **SOL 領域内の QUAD の ΔH の運動量の回転の順序 (B333、v2 のみ。k64 は K64 のまま)**: K64 の `tsolqu`・`tsolqum` は ΔH の運動量の回転 `pxi = a22*pxi + a24*py` のあとに `pyi = -a24*pxi + a22*py` と更新後の pxi を使い、行列式が cos²(wℓ) になる (シンプレクティックでない)。gs の SOL (bz = 1.3 /m) + QUAD + SOL の TrackParticles の中心差分ヤコビアンの 4×4 ブロックの欠陥は px = 0.05 で 1.5e-7、0.1 で 3.4e-6 (det J − 1 = −3.2e-6)。v2 は更新前の px で回し、4×4 の欠陥が 5e-10 (丸め) に下がる。限界: (y, δ)・(x, δ) の欠陥は v2 でも残る (別の原因、未調査)。記録 `docs/history/B333_sol_quad_rotation.md`、試験 `test_v250_sol_quad_rotation.py`。
 
-**CAVI の端のエネルギー変化のあとの q = p_x/p の再スケール (B332、v2 のみ。k64 は K64 のまま)**: K64 の `tcavfrin` は端のエネルギー変化で p を変えるのに、q = p_x/p に p1r/p2r をかけない (本体・TCAVI はかける)。端付きの空洞の追跡写像がシンプレクティックでなくなる (gs の TrackParticles の 13 点の中心差分ヤコビアンで、|JᵀSJ − S| = 0.6 MeV/c で 8.09e-5、3 GeV/c で 1.30e-8。x = 1 mm、px = 1e-2)。v2 は再スケールを入れ、0.6 MeV/c で 5.8e-8 に下がる。限界: 1 つの点のヤコビアンだけ。記録 `docs/history/B332_cavi_edge_q_rescale.md`、試験 `test_v250_cavi_edge_symplectic.py`。
+**CAVI の端のエネルギー変化のあとの q = p_x/p の再スケール (B332、v2 のみ。k64 は K64 のまま)**: K64 の `tcavfrin` は端のエネルギー変化で p を変えるのに、q = p_x/p に p1r/p2r をかけない (本体・TCAVI はかける)。端付きの空洞の追跡写像がシンプレクティックでなくなる (gs の TrackParticles の 13 点の中心差分ヤコビアンで、|JᵀSJ − S| = 0.6 MeV/c で 8.09e-5、3 GeV/c で 1.30e-8。x = 1 mm、px = 1e-2)。v2 は再スケールを入れ、0.6 MeV/c で 5.8e-8 に下がる。限界: 1 つの点のヤコビアンだけ。記録 `docs/history/B330_cavi_edge_beta.md`、試験 `test_v250_cavi_edge_symplectic.py`。
 
 **ANGLE ≠ 0 の MULT の FB1・FB2 による長さ L' の補正の二重適用 (B331、v2 のみ。k64 は K64 のまま)**: K64 は L' の補正を `tffs.f:1368` で `p_L_MULT` に入れたあと、`tmulta.f:82-90` でスライス長からもう一度引く (BEND は 1 回)。gs の BEND (F1) と MULT (FB1 = FB2 = F1) の追跡は x で 2.78e-7、z で 2.46e-8 (ANGLE = 0.3、F1 = 0.5、3 GeV/c) 違い、MULT の L を二重の補正の分だけ先に伸ばすと全成分で差 0 になる。v2 は 2 回目の補正を省き、MULT が BEND と全桁一致する。限界: FRINGE = 3・K1 = 0 で確認 (FRINGE = 1・2 の x の 3e-5、K1 ≠ 0 の y の食い違いは別の原因で未調査)。記録 `docs/history/B331_mult_angle_fb_double.md`、試験 `test_v250_mult_angle_fb_double.py`。
 
@@ -436,12 +442,7 @@ pysad の最初の区切りで、**ソースに忠実な翻訳**の版です。S
 
 **この版を作った過程**: SAD の Fortran / C の物理計算の直訳、SADScript の評価器、GUI と描画を順に進め、例集と文書を gs の実動作に合わせて整えました。作業の経緯は [`docs/history/`](docs/history/00_RESUME.md)。
 
-## 次の版 (v2 系の続き)
+## 次の版 (今後)
 
-v2.1.0 の続きは `main` で進める。v1 系の保守 (翻訳の漏れ・誤りの修正) が必要になったら、`v1.0.0` から `v1` ブランチを切る。
-
-- 今後の候補 ([`docs/47_v2_changes.md`](docs/47_v2_changes.md) の v2.1.0 の (d) の要判断・未解決と、[`docs/46_unimplemented_and_unverified.md`](docs/46_unimplemented_and_unverified.md) の残り):
-  - 要判断: tradke の符号 (B111) と RADTAPER の追跡の重み (K64 の作者の意図の裏づけが無い)、複素の特殊関数の k64 モードの値 (gs の誤った値を再現するか)、`Polarization` の追跡との差 (軌道の非線形をどう式に入れるか)、`SynchroBetaEmittance` の大きなリング A の不一致 (B128)、v2 の Emittance[] と RADINT の矩形磁石の差、DELCOR の規格化の意図 (B99)、MEASURE・TRCOD と gs の比較 (gs が動かないので別の参照が要る)、CSROYMatrix の gs の wrongtype を k64 で再現するか。
-  - 未対応: TrackParticles の F1 (ANGLE=0 の BEND・MULT)、MULT の AE1・AE2・`FB1/FB2` の `tblfre`、SOL 領域内の光子・領域内の四極のずれの POL の追跡、POL + TRPT + 加速の SOL 領域内・RF つき MULT・TCAVI、`DAPWIDTH` の窓、MAIN の TRACK の FOURIER (NAFF で代用)、`Parallelize` の Windows の並列、UND の端の磁極の整形、BOUND=0 の SOL の CALC。
-  - 残る gs との差と未確認 (docs/46): gs 側の問題で比べられないもの (B49・B51・B60・B68・B133 ほか)、DETR ≥ 1 の INS と MEASURE、SP8 (大きなリング B、8 GeV) の確認、K3 が強い MULT リングの CALC の閉軌道、PSPAC の粗いメッシュの gs との差。
-- v1 との差は、v2 のリリースノートに「v1 と結果が変わるもの」として一覧にする (v2.0.0 は上の節と docs/47 の v2.0.0 の節、v2.1.0 は docs/47 の v2.1.0 の節)。
+未対応・未確認・今後の候補の最新の一覧は、[`docs/31_unimplemented_and_unverified.md`](docs/31_unimplemented_and_unverified.md) と、[`docs/history/00_RESUME.md`](docs/history/00_RESUME.md) の §5・§6。v2.1.0 のころの候補の一覧 (その後ほとんど対応した) は [`docs/history/CHANGELOG_history.md`](docs/history/CHANGELOG_history.md)。
+v1 系の保守 (翻訳の漏れ・誤りの修正) が必要になったら、`v1.0.0` から `v1` ブランチを切る。

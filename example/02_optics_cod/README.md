@@ -1,6 +1,6 @@
 # 02 線形光学と COD
 
-CALC・チューン・クロマティシティ・転送行列・ビームサイズ・閉軌道・幾何。ラティスは `00_lattice/FODO_ring.sad`、閉軌道は新規の `00_lattice/errors_ring.sad` (ずれのある四極 2 台)。解析値の検算は `tools/ana_fodo_ring.py` (2x2 行列)。
+CALC・チューン・クロマティシティ・転送行列・ビームサイズ・閉軌道・幾何。ラティスは `00_lattice/FODO_ring.sad`、閉軌道は新規の `00_lattice/errors_ring.sad` (ずれのある四極 2 台)。解析値の検算は `example/tools/ana_fodo_ring.py` (2x2 行列)。
 
 各例は 4 ファイル: `NAME.sad` (スクリプト)、`NAME.gs.txt` (gs の画面表示)、`NAME.pysad.txt` (pysad の画面表示)、`NAME.md` (説明)。
 走らせ方: `py -3.12 example/tools/run_example.py example/02_optics_cod/NAME.sad`。凡例: ○ 一致 (表示の桁・書式の差は除く)、△ 差あり (内容を `.md` に書いた)、× gs 失敗、× pysad 未対応。

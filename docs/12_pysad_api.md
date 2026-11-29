@@ -364,18 +364,18 @@ FFS; USE RING; CELL; CALC; ...
 | 登録した Python の関数 | `%sad_help 名前` で説明 (docstring) を引け、`%%sad` のタブ補完の候補にも出る |
 | `sad.ffs`・`sad.interp` | 最後の実行の `FFS` と `Interp` |
 | `%sad_help 名前`、`sad.help('名前')` | SAD の関数・コマンドの説明を引く (§11c)。`%sad_help --search キーワード`・`--full` も。`%sad_help?`・`%%sad?` に使い方 (英語・日本語) |
-| `pysad.run(文字列, lattice=None, cont=False, reset=False)` | マジックを使わない書き方 (`pysad.notebook.run` と同じ)。`r'''...'''` の生文字列なら引用符・バックスラッシュをそのまま書ける。`Session` を返す |
+| `pysad.run(文字列, lattice=None, cont=False, reset=False, out=None, quiet=None)` | マジックを使わない書き方 (`pysad.notebook.run` と同じ)。`r'''...'''` の生文字列なら引用符・バックスラッシュをそのまま書ける。`Session` を返す |
 
 - 出力は今のセルの標準出力に出る。SAD のエラーは、SAD と同じく表示して次の文へ進む。
 - 起動時の案内 (バナー) は、プロセスの最初の 1 回だけ標準エラー出力に出る (標準エラー出力なので、notebook では stderr の出力として表示される。`PYSAD_QUIET=1` で出さない)。
 - **タブ補完**: `%%sad` のセルの 2 行目以降で、SAD の名前 (FFS コマンド・関数・特別変数・フラグ・要素。`Twi` → `Twiss`、`CAL` → `CALCULATE` など) を補完する。`%sad_help ` の後も同じ。普通の Python のセルと、`%%sad` の 1 行目には入らない。補完するのは名前だけで、引数やオプションは補完しない。文字列の中でも名前が候補に出る。
-- 例: [`example/17_notebook/`](../example/17_notebook/README.md)。試験: `test_notebook_magic.py` (18 件。IPython・nbclient・ipykernel がない環境では 8 件が skip)。
+- 例: [`example/17_notebook/`](../example/17_notebook/README.md)。試験: `test_notebook_magic.py` (19 件。IPython・nbformat・ipykernel がない環境では 9 件が skip)、`test_notebook_convenience.py` (19 件。`sad.table`・`-q`・`sad.zoom`・`sad.explore` など。ipywidgets・pandas・matplotlib がない環境ではその分が skip)。
 
 **限界・未確認**
-- 確認した環境は、Windows・Python 3.12・IPython 9.19.1・ipykernel 7.4.0・nbclient 0.11.0 (本物のカーネルを起動して notebook を実行する試験を含む)。JupyterLab・VS Code の notebook・Colab・他の OS では未確認。
+- 確認した環境は、Windows・Python 3.12 (IPython 9.19.1・ipykernel 7.4.0・nbclient 0.11.0。本物のカーネルを起動して notebook を実行する試験を含む。画面は JupyterLab 4.6.6・ipywidgets 8.1.9・pandas 3.1.1 で確認) と、Python 3.9.6 (IPython 7.27.0・ipykernel 6.2.0・Notebook 6.4.3・ipywidgets 7.6.3・pandas 1.3.2・NumPy 1.20.3・SciPy 1.7.1。3.9 を使っているサーバと同じ構成の手元の環境。画面もここで確認)。**VS Code の notebook・Colab・他の OS、実際のサーバでの画面は未確認。**
 - `--continue` で流せるのは FFS 部の文だけ。要素・LINE の定義は、新しい `%%sad` のセル (最初からの実行) に書く。
 - 実行は最初からやり直すので、`%%sad` のセルごとに `CALC` が走る (結果は再現できるが、重い計算は毎回走る)。`--continue` は実行の順序で結果が変わる。
-- Tk の GUI は notebook では動かない。SAD の描画関数 (Plot 系) の notebook 内の表示は未確認 (`sad.value()` で値を取り出して matplotlib で描く例は動く)。
+- Tk の GUI は notebook では動かない。`DRAW`・`OpticsPlot` の図は、セルの下に出る (本表の「図の表示」。画面で確認)。それ以外の Plot 系 (`ListPlot`・`Plot` など) の notebook 内の表示は未確認 (`sad.value()` で値を取り出して matplotlib で描く例は動く)。
 - セルを実行中の中断 (Interrupt) で、インタプリタが途中の状態のまま残るかどうかは未確認。
 - タブ補完は、本物のカーネル (ipykernel 7.4.0) に補完の要求を送って確かめた。JupyterLab・VS Code の画面での補完の表示 (候補の見え方) は未確認。IPython 8.6 より前では、`%%sad` のセルの中の補完は入らない (`%sad_help` の補完は入る)。そのときは `%load_ext pysad.notebook` の出力に、IPython の版と「使えない」ことを 1 行表示する (7.27.0 で確認)。
 
@@ -406,7 +406,7 @@ SAD の FFS コマンド・SADScript の関数・特別変数・フラグ・要�
 試験: `test_sadhelp.py` (44 件。引き方・表示・全文 (偽の SADHelp.html と偽の HelpMessages.n。構文だけの解析で、コードが走らないこと)・`.n` の項目・コマンド・`python -m pysad`・import の副作用・説明文・`help(pysad)` の例の実行)。
 
 **限界・未確認**
-- 全文を同梱の HelpMessages.n から出せるのは、SADHelp 由来の 538 項目のうち 363 項目 (FFS コマンド 55/56、関数 94/98 (pysad だけの 7 つの関数は HelpMessages.n にない)、特別変数 48/48、フラグ 60/60、要素 11/15、要素のキーワード 45/155、演算子などの式 2/46、dynamics の章 1/13)。
+- 全文を同梱の HelpMessages.n から出せるのは、SADHelp 由来の 538 項目のうち 363 項目 (FFS コマンド 55/56、関数 94/98 (pysad だけの 10 個の関数は HelpMessages.n にない)、特別変数 48/48、フラグ 60/60、要素 11/15、要素のキーワード 45/155、演算子などの式 2/46、dynamics の章 1/13)。
   取れない項目は HelpMessages.n で実行時に作る部分にあり、手元の SADHelp.html があれば全文が出る。`.n` の関数 (487 件) と Tk のウィジェット (19 件) には、説明がない (署名と定義されているファイルだけ)。
 - 説明の最初の行は英語 (SADHelp のまま)、pysad の状態の注記は日本語。全文は英語だけ。最初の行は、docs/34 が切り出した長さで切れている (全文は上のとおり)。
 - pysad の状態の「実装」は、名前の登録があるという意味で、K64 と挙動が一致するかは各要素の文書による (docs/35)。docs/35 の手で直した行は、`perf_work/pysad_vs_sadhelp.py` で作り直すと消える (docs/35 の注意を見ること)。

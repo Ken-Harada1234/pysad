@@ -18,7 +18,7 @@ b = BeamMatrix[1];     Print["sqrt(b11) sqrt(b33) sqrt(b66) = ", Sqrt[b[[1,1]]],
 `BeamMatrix` は 6x6、`b11` = σx²。
 
 ## 物理・解析式
-1 セルの周期行列 $M_{\rm cell}$ (`tools/ana_fodo_ring.py`):
+1 セルの周期行列 $M_{\rm cell}$ (`example/tools/ana_fodo_ring.py`):
 | 要素 | 式の値 | gs | pysad |
 |---|---|---|---|
 | M11 | -2.3117 | -2.3117 | -2.3117 |

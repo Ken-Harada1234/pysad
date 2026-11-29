@@ -9,7 +9,7 @@ KEK-LS (3 GeV、周長 570.72 m、標準セル 20 個) の設計ラティス `ke
 | `KEKLS_cell_optics` (同 4 点) | 標準セル (ARCA) の要素ごとの配置とオプティクスの数表 (図の元) |
 | `KEKLS_cell_layout_optics.svg` | 標準セル 1 個の配置図とオプティクス |
 
-台本 (`.sad`) は、このラティスを先頭に貼った自己完結のファイル (`tools/mk_kekls.py` が `tools/kek_ls_src/` の本体と合わせて作る)。
+台本 (`.sad`) は、このラティスを先頭に貼った自己完結のファイル (`example/tools/mk_kekls.py` が `example/tools/kek_ls_src/` の本体と合わせて作る)。
 
 ## ラインの構成
 

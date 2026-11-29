@@ -57,7 +57,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <tr>
 <td><a href="script_tests/README.html"><code>script_tests/</code></a></td>
 <td>機能ごとの自動試験 (スクリプトテスト)</td>
-<td>198 本の試験ファイル、収集 2534 件。保存した SAD (K64) の出力、解析式、独立な数値計算と比べる</td>
+<td>228 本の試験ファイル (旧式の 3 本と、収集で 0 件になる 3 本を含む)、収集 3014 件。保存した SAD (K64) の出力、解析式、独立な数値計算と比べる</td>
 <td>pytest。全部で 1 時間 45 分ほど</td>
 </tr>
 <tr>
@@ -106,7 +106,7 @@ py -3.12 -u pysad/tests/regression_tests/run_regression.py
 </ul>
 <h2 id="所要時間の目安">所要時間の目安</h2>
 <ul>
-<li>script_tests 全部: 1 時間 45 分ほど。FITP の five の試験が約 10 分以上かかる。</li>
+<li>script_tests 全部: 2 組に分けた 2 並列で 約 55 分と 73 分 (2026-11-29。ほかの計算と CPU を分け合った実測)。<code>test_v2_P5_micado_fitp_oy.py</code> (12 件) は約 51 分かかるので、別に 1 本で走らせる。</li>
 <li>regression_tests: 全部で約 17 分、<code>QUICK=1</code> で約 7 分 (<code>run_regression.py</code> の各ベンチの目安の和。実測ではない)。</li>
 </ul>
 <h2 id="結果の読み方">結果の読み方</h2>

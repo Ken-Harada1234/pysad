@@ -1,0 +1,268 @@
+# docs/history の索引
+
+`docs/history/` の全ファイルの一覧 (自動で作った。ファイルの先頭の見出しを添えた)。ここは経緯と照合の記録で、現状の説明は `docs/` の本体、引き継ぎは `00_RESUME.md`。旧い文書番号の対応は `docs_renumbering.md`。
+
+## 引き継ぎメモ (2 件)
+
+- [`00_RESUME.md`](00_RESUME.md) — 引き継ぎメモ (pull した人と AI アシスタント向け)
+- [`00_RESUME_20261121.md`](00_RESUME_20261121.md) — 引き継ぎメモ (pull した人と AI アシスタント向け)
+
+## 版・バグ番号ごとの記録 (66 件)
+
+- [`B323_quad_linear_fringe_f1.md`](B323_quad_linear_fringe_f1.md) — v2.4.4 記録: 四極の線形フリンジの係数 F1 の符号 (B323)
+- [`B324_bend_maxwell_calc_p.md`](B324_bend_maxwell_calc_p.md) — v2.5.0 記録: 偏向磁石の端の Maxwell フリンジの COD の更新の因子 p (B324)
+- [`B326_calc_thick_multipole_4th.md`](B326_calc_thick_multipole_4th.md) — v2.5.0 記録: CALC・Emittance[] の厚い多極を追跡と同じ 4 次の分割にする (B326)
+- [`B330_cavi_edge_beta.md`](B330_cavi_edge_beta.md) — v2.5.0 記録: CAVI の端の収束の 1/β (B330)
+- [`B331_mult_angle_fb_double.md`](B331_mult_angle_fb_double.md) — v2.5.0 記録: ANGLE ≠ 0 の MULT の FB1・FB2 による長さ L' の補正の二重適用 (B331)
+- [`B333_sol_quad_rotation.md`](B333_sol_quad_rotation.md) — v2.5.0 記録: SOL 領域内の QUAD の ΔH の運動量の回転の順序 (B333)
+- [`B334_und_dv.md`](B334_und_dv.md) — v2.5.0 記録: UND の z の更新の −dv·L (B334)
+- [`B335_bstrl_table.md`](B335_bstrl_table.md) — v2.5.0 記録: ビームストラールングの光子エネルギーの逆引き表 (B335)
+- [`B336_spin_dbtz.md`](B336_spin_dbtz.md) — v2.5.0 記録: Emittance[] (POL) のスピン軌道結合の dbtz の割り算 (B336)
+- [`B337_tsolrot_tilt.md`](B337_tsolrot_tilt.md) — v2.5.0 記録: tsolrot の傾いた枝の更新の符号 (B337) と MULT の CHI1・CHI2 の符号
+- [`B340_mult_k1_fringe.md`](B340_mult_k1_fringe.md) — v2.5.0 記録: K1 ≠ 0 の MULT の FB1・FB2 の端が途中にも入る (B340) と、MULT・BEND の FRINGE の対応
+- [`B341_sideband_truncation.md`](B341_sideband_truncation.md) — v2.5.0 記録: Polarization の側帯の和の打ち切り (B341)
+- [`v23_audit.md`](v23_audit.md) — v2.3.0 文書の総点検 (W2、2026-11-21)
+- [`v23_L2.md`](v23_L2.md) — v2.3.0 の記録: 担当 L2 (局所運動量アクセプタンス (LMA) を信頼して使える状態にする、2026-11-21)
+- [`v23_Q1.md`](v23_Q1.md) — v2.3.0 の記録: 担当 Q1 (周波数マップ・局所運動量アクセプタンス、2026-11-20)
+- [`v23_Q2.md`](v23_Q2.md) — v2.3.0 担当 Q2: 6 極の共鳴駆動項・ADTS・クロマティシティ (2026-11-20)
+- [`v23_R1.md`](v23_R1.md) — v2.3.0 担当 R1: ADTS の gs と pysad の不一致の原因 (2026-11-20)
+- [`v23_R2.md`](v23_R2.md) — v2.3.0 担当 R2: ADTS の直接の検証 (追跡 + NAFF + 多項式フィット) と未確認の追及 (2026-11-20)
+- [`v23_R3.md`](v23_R3.md) — v2.3.0 担当 R3: 偏向磁石の 3 次の項 (曲率・硬い端・複合機能の本体・E1/E2) と 6 極の交差項を解析の ADTS に入れる (2026-11-20)
+- [`v23_R4.md`](v23_R4.md) — v2.3.0 担当 R4: 共鳴駆動項 (RDT) の追跡による検証と、偏向磁石の 3 次の項の追加 (2026-11-20)
+- [`v23_R5.md`](v23_R5.md) — v2.3.0 の記録: 担当 R5 (4 次の共鳴駆動項・6 極の 2 次、2026-11-20)
+- [`v23_R6.md`](v23_R6.md) — v2.3.0 の記録: 担当 R6 (「結果が合っていない・原因が未解明」の解消、2026-11-21)
+- [`v23_S1.md`](v23_S1.md) — v2.3.0 の記録: 担当 S1 (周波数マップの検証、2026-11-20)
+- [`v23_S2.md`](v23_S2.md) — v2.3.0 の記録: 担当 S2 (周波数マップを信頼して使える状態にする、2026-11-21)
+- [`v23_S3.md`](v23_S3.md) — v2.3.0 の記録: 担当 S3 (周波数マップの共鳴線の予想の作り直し、2026-11-21)
+- [`v23_T1.md`](v23_T1.md) — v2.3.0 の記録: 担当 T1 (elegant との比較: 局所運動量アクセプタンスと Touschek 寿命、2026-11-20)
+- [`v23_T2.md`](v23_T2.md) — v2.3.0 の記録: 担当 T2 (Touschek 寿命の式: どちらが正確か。独立な第三の方法での確定、2026-11-21)
+- [`v23_U1.md`](v23_U1.md) — v2.3.0 U1: B160 (K1≠0 の BEND の本体の K1 の定義) の切り分け
+- [`v23_U2.md`](v23_U2.md) — v2.3.0 U2: B160 の K1 の定義のオプション ('log' | 'lin') と B161 (CALC の dk) の修正
+- [`v241_pol_fluc.md`](v241_pol_fluc.md) — v2.4.1: 偏光 (POL) の FLUC つきスピン追跡の gs との比較 (4 リング)
+- [`v24_A.md`](v24_A.md) — v2.4.0 A: ADTS の J²・δ 依存、K0≠0 の偏向磁石、Touschek のバンチ内 δ、LMA の対応範囲、DA の gs との違い、6 極検討・周波数マップ予想の位置づけ (記録)
+- [`v24_D3.md`](v24_D3.md) — v2.4.0 D3 記録: スピン・放射・SOL の残り (B230〜B239)
+- [`v24_E.md`](v24_E.md) — v2.4.0 E: 組込の数学関数・特殊関数・リスト関数の監査 (B180〜B199)
+- [`v24_F.md`](v24_F.md) — v2.4.0 F: ROTATE した偏向磁石の RDT・ADTS、DA 関係の v2 の既定の見直し (2026-11-22)
+- [`v24_G.md`](v24_G.md) — v2.4.0 G: K0≠0 の偏向磁石 (挿入光源・逆曲げ・MPW・傾けた MPW) を ampnf・resdrive に入れる (2026-11-22)
+- [`v24_H.md`](v24_H.md) — v2.4.0 H: 結合した光学の RDT の拡張 (4 次の h・δ≠0・ref・DX/DY/DROTATE) と KEK-LS の補正つき LMA (2026-11-22)
+- [`v24_RAD.md`](v24_RAD.md) — v2.4.0 記録: 放射・エミッタンス (DDBA_15 の差、極の RADINT、EMITDIV の既定)
+- [`V250_bend_chi2.md`](V250_bend_chi2.md) — v2.5.0 記録: POL のスピン行列の CHI2・DX・DZ の gs との食い違いの切り分けと BEND の CHI2 (翻訳の抜け)
+- [`V250_sol_quad_xdelta_defect.md`](V250_sol_quad_xdelta_defect.md) — v2.5.0 記録: SOL 内の QUAD の (x, δ)・(y, δ) のシンプレクティック欠陥の切り分け (不確定、コード変更なし)
+- [`V250_wspac_axis.md`](V250_wspac_axis.md) — v2.5.0 記録: WSPAC の縦の力の電位の基準 (K64 は軸上で ln((1+r)/2)。v2 の翻訳の誤りを修正)
+- [`v253_bend_k1_edge_check.md`](v253_bend_k1_edge_check.md) — K1≠0 かつ E≠0 の偏向磁石の閉形式の確認 (2026-11-28)
+- [`v261_lattice_io.md`](v261_lattice_io.md) — 他のコードのラティスの読み書き: 実装と検証の経緯 (2026-11-29)
+- [`v2_changes_A.md`](v2_changes_A.md) — v2.0.0 の変更記録 (担当 A: K64 のバグと物理の誤り — 放射・エミッタンス・スピン・RADINT・tchge)
+- [`v2_changes_all.md`](v2_changes_all.md) — 47. pysad v2 の変更の一覧 (v2.0.0・v2.1.0・v2.2.0・v2.3.0。v1 = K64 に忠実な翻訳との違い)
+- [`v2_changes_B.md`](v2_changes_B.md) — v2.0.0 の変更記録: 担当 B (特殊関数・数値、SADScript、FFS の小項目)
+- [`v2_changes_C.md`](v2_changes_C.md) — v2.0.0 の変更記録: 担当 C (追跡・集団効果・要素)
+- [`v2_changes_C2.md`](v2_changes_C2.md) — v2.0.0 の変更記録: 担当 C2 (担当 C が残した項目の仕上げ)
+- [`v2_changes_C2_measure.md`](v2_changes_C2_measure.md) — v2 の変更 (担当 C2): TRCOD FIXCOD / MVCOD / STNCOD / ALIGN、ORBITJITTER、PUTMEASURE / GETMEASURE と MEASURE の残り (2026-11-17)
+- [`v2_changes_C2_misc.md`](v2_changes_C2_misc.md) — v2 の変更 (担当 C2 の一部): 旧式 WAKE の表・DELCOR の規格化・台本の読み方 2 件 (2026-11-17)
+- [`v2_changes_C2_spch.md`](v2_changes_C2_spch.md) — v2 の変更 (担当 C2): 空間電荷の続き — MULT の RADIUS (SPAC) と WSPAC
+- [`v2_changes_C_measure.md`](v2_changes_C_measure.md) — v2 の変更 (担当 C): MEASURE / TRCOD / LOGMEASURE、MAIN の TRACK TURNS=-1、B41 (2026-11-17)
+- [`v2_changes_C_spch.md`](v2_changes_C_spch.md) — v2 の変更 (担当 C): 空間電荷の追跡 (SPAC / PSPAC / SPCH / DRIFT の RADIUS)
+- [`v2next_A1.md`](v2next_A1.md) — v2next 担当 A1 の記録 (2026-11-17): すぐ直せるものと gs との未解決の差 8 項目
+- [`v2next_A2.md`](v2next_A2.md) — v2 の続き (担当 A2): スピン角の差の原因、Polarization の独立な検証、RADINT・Emittance[] の整合 (大きなリング)、ずれた BEND の CALC
+- [`v2next_B1.md`](v2next_B1.md) — v2next 担当 B1 の記録 (2026-11-18): 光学・Emittance・SOL まわりの未対応の実装と確認 (6 項目)
+- [`v2next_B2.md`](v2next_B2.md) — v2next の記録: 担当 B2 (SADScript・関数・FFS の小項目の未対応の追求、2026-11-18)
+- [`v2next_B3.md`](v2next_B3.md) — v2 の続き (担当 B3): 偏極のシンクロトロン側帯、RADPOL の緩和、光子 (tphrec)、幾何の fit の解析微分、NAFF、MPW の偏極
+- [`v2next_C.md`](v2next_C.md) — v2 の続き (担当 C): gs と比べられない・根拠が弱いものを、独立な物理・数値の根拠で確かめる (2026-11-18)
+- [`v2next_D1.md`](v2next_D1.md) — v2next の記録: 担当 D1 (物理の残り: NORFSW の軌道、WSPAC、SynchroBeta、POL の加速、光子、spdepol、不安定なリングの POL、2026-11-18)
+- [`v2next_D2.md`](v2next_D2.md) — v2next の記録: 担当 D2 (パーサ・GUI・パッケージ・整理、2026-11-18)
+- [`v2next_E.md`](v2next_E.md) — v2next の記録: 担当 E (D1 の未着手 3 項目: 傾いたソレノイドの POL、ANGLE=0 の BEND・MULT の F1、脱偏極率の追跡との差、2026-11-18)
+- [`v2next_P1.md`](v2next_P1.md) — v2next の記録: 担当 P1 (偏極の残り: 脱偏極率の追跡との差の原因、n が傾く・非平面のリングの緩和率 (B116)、反転した BEND と不安定リング、2026-11-19)
+- [`v2next_P2.md`](v2next_P2.md) — v2next の記録: 担当 P2 (放射・エミッタンスの残り: SynchroBeta、矩形磁石の Emittance[]、tradke、RADCOD の微分、K1≠0 の BEND の端、2026-11-19)
+- [`v2next_P3.md`](v2next_P3.md) — v2next の記録: 担当 P3 (TrackParticles の F1 (tsteer・tmulti)、MULT の AE1・AE2、B108 の残り、2026-11-19)
+- [`v2next_P4.md`](v2next_P4.md) — v2next の記録: 担当 P4 (SOL・空間電荷・DAPWIDTH・FREE の残り、2026-11-19)
+- [`v2next_P5.md`](v2next_P5.md) — v2next の記録: 担当 P5 (検証の拡充、2026-11-19)
+
+## 作業ごとの記録 (work_*) (38 件)
+
+- [`work_analytic_deriv.md`](work_analytic_deriv.md) — SAD の解析微分 (tffsqu / qdcell) の pysad への移植 — 作業ログと解説
+- [`work_apert.md`](work_apert.md) — APERT 要素の追跡 (2026-11-17)
+- [`work_beambeam.md`](work_beambeam.md) — BEAMBEAM 実装の経緯 (2026-11-14)
+- [`work_bend_k0.md`](work_bend_k0.md) — 作業ログ: BEND の K0 (閉軌道・分散・追跡・Emittance) と LINE["E1"] (2026-10-15)
+- [`work_calc6d.md`](work_calc6d.md) — CALC6D (6 次元 CALC) の移植 — pysad/calc6d.py 作業ログ
+- [`work_descend.md`](work_descend.md) — DESCEND (最急降下) の分岐の調査 (2026-10-16)
+- [`work_emit_extra.md`](work_emit_extra.md) — 作業ログ: emit_extra.py (Emittance[] の OneTurnInformation / Orbit / Matrix の直訳) の解説と照合
+- [`work_emit_report.md`](work_emit_report.md) — 作業ログ: EMIT 報告の全行 (temitprint) と四極・薄い多極の解析行列 (2026-10-16)
+- [`work_emit_unstable.md`](work_emit_unstable.md) — 不安定な光学の EMIT / INS + CALC6D / close_z の精度 (2026-10-16)
+- [`work_example_fixes_20261117.md`](work_example_fixes_20261117.md) — example 10〜13・PF T5 の gs と pysad の差の修正 (2026-11-17)
+- [`work_ffs_gs_match.md`](work_ffs_gs_match.md) — FFS・光学・ラティス側の gs との差の修正 (2026-11-17)
+- [`work_geo.md`](work_geo.md) — 作業ログ: 要素幾何 (GX/GY/GZ/CHI1-3) の移植 — pysad/geo.py (2026-10-15)
+- [`work_geo_sig.md`](work_geo_sig.md) — 作業ログ: 幾何の fit (GX/GY/GZ/CHI)・DISP G/OG・ビームサイズ (SIGX) (2026-11-05)
+- [`work_gui_tclbridge.md`](work_gui_tclbridge.md) — GUI (Tkinter.n / KBFrame.n) の実装記録
+- [`work_ins_offset.md`](work_ins_offset.md) — 作業ログ: INS (非周期) で先頭 MARK に初期軌道オフセットを与えたときの Twiss/チューン (2026-10-15)
+- [`work_integration.md`](work_integration.md) — 作業ログ: 完成済みモジュール 6 本 (+ track6n) の ffscmd への接続 (2026-10-15 夜)
+- [`work_item4.md`](work_item4.md) — 作業ログ: item4 (SADScript 関数・CHROMATICITY・REPEAT/UNTIL/IF・CalculateOptics・2 段目フィット) (2026-10-15〜16)
+- [`work_item6.md`](work_item6.md) — 作業ログ: 項目 6 — disp / emit の出力差、emit の高速化、Emittance[] の使い方 (2026-10-16)
+- [`work_k0fit.md`](work_k0fit.md) — 作業ログ: FIT/FREE の語の解釈と TYPE の書式 (2026-11-04)
+- [`work_loss_rng.md`](work_loss_rng.md) — 作業ログ: 粒子が落ちる周の乱数消費 (RAD+FLUC) を SAD と一致させる
+- [`work_loss_rng2.md`](work_loss_rng2.md) — 作業ログ: RAD+FLUC の損失周の乱数消費 (その 2) — DA サーベイ small の粒子ごとの突き合わせ
+- [`work_main_track.md`](work_main_track.md) — 作業ログ: MAIN レベルの TRACK コマンド (C-14)
+- [`work_match_fixes.md`](work_match_fixes.md) — 作業ログ: match6 / lattice の修正 — 現状記録 (2026-10-15)
+- [`work_perf2.md`](work_perf2.md) — 作業ログ: 性能 2 (誤差入り 6D emit と閉軌道補正の要素カーネル化) (2026-11-05)
+- [`work_perf3.md`](work_perf3.md) — 作業ログ: 性能 3 (4D 閉軌道の 1 周を numba 1 回に) (2026-11-05)
+- [`work_performance.md`](work_performance.md) — 作業ログ: 性能改善 (2026-10-16)
+- [`work_rotate.md`](work_rotate.md) — 作業ログ: ROTATE (ROT/TILT) 引数への全面対応 (2026-10-16)
+- [`work_scriptgs.md`](work_scriptgs.md) — SADScript・入出力を gs の実動作に合わせた作業 (2026-11-17)
+- [`work_session_20261116.md`](work_session_20261116.md) — 2026-11-16 の作業 (話題別)
+- [`work_small_items.md`](work_small_items.md) — 小項目 A〜E の作業ログ (2026-10-16): RADINT・DISP の位置範囲・CALC6D 単独・FFS 内の ON/OFF・FSHIFT の追跡
+- [`work_test_outputs.md`](work_test_outputs.md) — 作業ログ: pysad の試験が走らせる SAD スクリプトと gs・pysad の画面表示 (2026-11-17)
+- [`work_touschek.md`](work_touschek.md) — 作業ログ: touschek.py (TouschekTable / TouschekLifetime の直訳) の解説と照合
+- [`work_track6n_ext.md`](work_track6n_ext.md) — 作業ログ: track6n_ext.py (MULT とソレノイド領域の numba カーネル) — 2026-10-15
+- [`work_trpt_acc.md`](work_trpt_acc.md) — 作業ログ: USE の大文字小文字、TRPT の加速 (gammab / tcave / tmulte)、MARK OFFSET、K=0 の QUAD/MULT (2026-11-06)
+- [`work_unimpl.md`](work_unimpl.md) — 未実装要素の実装 (2026-11-14 以降)
+- [`work_unstable.md`](work_unstable.md) — 不安定ラインでの CELL CALC の続行と nstab の判定 (2026-10-16)
+- [`work_wake.md`](work_wake.md) — WakeFunction (LWAKE / TWAKE) の実装記録
+- [`work_zdp.md`](work_zdp.md) — 作業ログ: TrackParticles の z/dp と戻りの先頭要素 (2026-11-05)
+
+## その他 (4 件)
+
+- [`doc_audit_20261129.md`](doc_audit_20261129.md) — 文書の点検 (2026-11-29)
+- [`docs_renumbering.md`](docs_renumbering.md) — docs の旧ファイル名から新ファイル名への対応 (旧 51 本 → 新 36 本)
+- [`example_reorganization.md`](example_reorganization.md) — example の旧フォルダ・旧ファイル名から新フォルダ・新ファイル名への対応
+- [`review_notes.md`](review_notes.md) — docs レビューメモ (2026-10-15)
+
+## 各文書の履歴 (<文書名>_history) (76 件)
+
+- [`01_overview_history.md`](01_overview_history.md) — 01_overview.md から取り除いた履歴の記述
+- [`03_ffs_commands_history.md`](03_ffs_commands_history.md) — 03_ffs_commands.md から取り除いた履歴の記述
+- [`04_sadscript_history.md`](04_sadscript_history.md) — 04_sadscript.md から取り除いた履歴の記述
+- [`05_calc_optics_history.md`](05_calc_optics_history.md) — 05_calc_optics.md から取り除いた履歴の記述
+- [`07_emittance_history.md`](07_emittance_history.md) — 07_emittance.md から取り除いた履歴の記述
+- [`08_tracking_history.md`](08_tracking_history.md) — 08_tracking.md から取り除いた履歴の記述
+- [`09_dynamic_aperture_history.md`](09_dynamic_aperture_history.md) — 09_dynamic_aperture.md から取り除いた履歴の記述
+- [`10_benchmarks_history.md`](10_benchmarks_history.md) — docs/27_benchmarks.md の履歴 (整理で書き換えた行の変更前の全文)
+- [`11_sad_quirks_history.md`](11_sad_quirks_history.md) — 11_sad_quirks.md から取り除いた履歴の記述
+- [`12_pysad_api_history.md`](12_pysad_api_history.md) — 12_pysad_api.md から取り除いた履歴の記述
+- [`13_sad_help_index_history.md`](13_sad_help_index_history.md) — 13_sad_help_index.md から取り除いた履歴の記述
+- [`14_pysad_vs_sadhelp_history.md`](14_pysad_vs_sadhelp_history.md) — 14_pysad_vs_sadhelp.md から取り除いた履歴の記述
+- [`15_sadhelp_purpose_policy_history.md`](15_sadhelp_purpose_policy_history.md) — 15_sadhelp_purpose_policy.md から取り除いた履歴の記述
+- [`16_fortran_status_history.md`](16_fortran_status_history.md) — 16_fortran_status.md から取り除いた履歴の記述
+- [`17_implementation_summary_history.md`](17_implementation_summary_history.md) — 17_implementation_summary.md から取り除いた履歴の記述
+- [`18_physics_guide_history.md`](18_physics_guide_history.md) — 18_physics_guide から取り除いた履歴の記述
+- [`19_source_analysis_history.md`](19_source_analysis_history.md) — 19_source_analysis から取り除いた履歴の記述
+- [`20_translation_candidates_history.md`](20_translation_candidates_history.md) — 20_translation_candidates から取り除いた履歴の記述
+- [`21_sad_bug_report_history.md`](21_sad_bug_report_history.md) — 21_sad_bug_report から取り除いた履歴の記述
+- [`22_gui_tclbridge_history.md`](22_gui_tclbridge_history.md) — 22_gui_tclbridge から取り除いた履歴の記述
+- [`24_beambeam_history.md`](24_beambeam_history.md) — 24_beambeam から取り除いた履歴の記述
+- [`29_sol_optics_history.md`](29_sol_optics_history.md) — 29_sol_optics から取り除いた履歴の記述
+- [`31_unimplemented_and_unverified_history.md`](31_unimplemented_and_unverified_history.md) — 31 未対応・未確認の一覧: 取り除いた経過の語り (元の文脈つき)
+- [`33_fortran_status_history.md`](33_fortran_status_history.md) — 33 Fortran 別の翻訳状況: 本文から取り除いた変化の語り
+- [`33_specfn_fit_misc_history.md`](33_specfn_fit_misc_history.md) — 33_specfn_fit_misc から取り除いた履歴の記述
+- [`34_sad_packages_history.md`](34_sad_packages_history.md) — 34_sad_packages から取り除いた履歴の記述
+- [`35_ffs_small_commands_history.md`](35_ffs_small_commands_history.md) — 35_ffs_small_commands から取り除いた履歴の記述
+- [`36_spin_csr_history.md`](36_spin_csr_history.md) — 36_spin_csr から取り除いた履歴の記述
+- [`37_plot_canvas_history.md`](37_plot_canvas_history.md) — 37_plot_canvas から取り除いた履歴の記述
+- [`38_wake_guide_history.md`](38_wake_guide_history.md) — 38_wake_guide の履歴 (整理で本文から取り除いた記述)
+- [`39_beambeam_guide_history.md`](39_beambeam_guide_history.md) — 39_beambeam_guide の履歴 (整理で本文から取り除いた記述)
+- [`40_csr_guide_history.md`](40_csr_guide_history.md) — 40_csr_guide の履歴 (整理で本文から取り除いた記述)
+- [`42_graphics_guide_history.md`](42_graphics_guide_history.md) — 42_graphics_guide の履歴 (整理で本文から取り除いた記述)
+- [`43_pol_guide_history.md`](43_pol_guide_history.md) — 43_pol_guide の履歴 (整理で本文から取り除いた記述)
+- [`44_sol_guide_history.md`](44_sol_guide_history.md) — 44_sol_guide の履歴 (整理で本文から取り除いた記述)
+- [`45_radlight_guide_history.md`](45_radlight_guide_history.md) — 45_radlight_guide の履歴 (整理で本文から取り除いた記述)
+- [`46_unimplemented_and_unverified_history.md`](46_unimplemented_and_unverified_history.md) — 46. オリジナル SAD (K64) に対する pysad の未対応・未確認の一覧
+- [`48_frequency_map_lma_history.md`](48_frequency_map_lma_history.md) — 48_frequency_map_lma の履歴 (整理で本文から取り除いた記述)
+- [`49_resonance_terms_adts_history.md`](49_resonance_terms_adts_history.md) — 49_resonance_terms_adts の履歴 (整理で本文から取り除いた記述)
+- [`50_adts_rdt_primer_history.md`](50_adts_rdt_primer_history.md) — 50_adts_rdt_primer の履歴 (整理で本文から取り除いた記述)
+- [`51_lattice_dxf_history.md`](51_lattice_dxf_history.md) — 51_lattice_dxf の履歴 (整理で本文から取り除いた記述)
+- [`CHANGELOG_history.md`](CHANGELOG_history.md) — CHANGELOG.md の履歴 (書き換えた節の変更前の全文)
+- [`CLAUDE_history.md`](CLAUDE_history.md) — CLAUDE.md の履歴 (整理前の全文)
+- [`example_01_lattice_elements_history.md`](example_01_lattice_elements_history.md) — example/01_lattice_elements の md から取り除いた履歴の記述
+- [`example_02_optics_cod_history.md`](example_02_optics_cod_history.md) — example/02_optics_cod の md から取り除いた履歴の記述
+- [`example_03_matching_history.md`](example_03_matching_history.md) — example/03_matching の md から取り除いた履歴の記述
+- [`example_04_emittance_radiation_history.md`](example_04_emittance_radiation_history.md) — example/04_emittance_radiation の md から取り除いた履歴の記述
+- [`example_05_tracking_history.md`](example_05_tracking_history.md) — example/05_tracking の md から取り除いた履歴の記述
+- [`example_06_collective_history.md`](example_06_collective_history.md) — example/06_collective の md から取り除いた履歴の記述
+- [`example_07_spin_solenoid_special_history.md`](example_07_spin_solenoid_special_history.md) — example/07_spin_solenoid_special の md から取り除いた履歴の記述
+- [`example_08_scripting_history.md`](example_08_scripting_history.md) — example/08_scripting の md から取り除いた履歴の記述
+- [`example_09_io_system_history.md`](example_09_io_system_history.md) — example/09_io_system の履歴 (取り除いた記述)
+- [`example_10_math_data_history.md`](example_10_math_data_history.md) — example/10_math_data の履歴 (取り除いた記述)
+- [`example_11_graphics_history.md`](example_11_graphics_history.md) — example/11_graphics の履歴 (取り除いた記述)
+- [`example_12_gui_tkinter_history.md`](example_12_gui_tkinter_history.md) — example/12_gui_tkinter の履歴 (取り除いた記述)
+- [`example_13_packages_history.md`](example_13_packages_history.md) — example/13_packages の履歴 (取り除いた記述)
+- [`example_14_adts_rdt_history.md`](example_14_adts_rdt_history.md) — example/14_nonlinear_dynamics/adts_rdt の文書から取り除いた履歴の記述
+- [`example_14_nonlinear_dynamics_frequency_map_history.md`](example_14_nonlinear_dynamics_frequency_map_history.md) — example/14_nonlinear_dynamics/frequency_map の整理の履歴
+- [`example_14_nonlinear_dynamics_history.md`](example_14_nonlinear_dynamics_history.md) — example/14_nonlinear_dynamics (README・normal_form・primer) から取り除いた履歴の記述
+- [`example_15_lma_touschek_history.md`](example_15_lma_touschek_history.md) — example/15_lma_touschek の整理の履歴
+- [`example_16_spin_polarization_history.md`](example_16_spin_polarization_history.md) — example/16_spin_polarization: 移動時に台本の冒頭コメントから取り除いた履歴の記述
+- [`example_astrid_history.md`](example_astrid_history.md) — example/astrid の履歴 (整理で md から取り除いた記述)
+- [`example_ddba_history.md`](example_ddba_history.md) — example/ddba の履歴 (整理で md から取り除いた記述)
+- [`example_dxf_lattice_history.md`](example_dxf_lattice_history.md) — example/dxf_lattice の履歴 (整理で md から取り除いた記述)
+- [`example_kek_ls_history.md`](example_kek_ls_history.md) — example/kek_ls の履歴 (整理で md から取り除いた記述)
+- [`example_pf_history.md`](example_pf_history.md) — example/pf の履歴 (整理で md から取り除いた記述)
+- [`example_README_history.md`](example_README_history.md) — example/README.md の履歴 (取り除いた記述)
+- [`example_v2_3_history.md`](example_v2_3_history.md) — example/v2_3 の履歴 (整理で md から取り除いた記述)
+- [`example_v2_4_history.md`](example_v2_4_history.md) — example/v2_4 の履歴 (整理で md から取り除いた記述)
+- [`example_v2_B_history.md`](example_v2_B_history.md) — example/v2_B の履歴 (整理で md から取り除いた記述)
+- [`example_v2_C_history.md`](example_v2_C_history.md) — example/v2_C の履歴 (整理で md から取り除いた記述)
+- [`example_v2_next_history.md`](example_v2_next_history.md) — example/v2_next の履歴 (整理で md から取り除いた記述)
+- [`GUIDE_history.md`](GUIDE_history.md) — GUIDE.md の履歴 (整理で書き換えた行の変更前の全文)
+- [`README_history.md`](README_history.md) — README.md の履歴 (版ごとの注記・経過の記述)
+- [`tests_README_history.md`](tests_README_history.md) — pysad/tests/README.md の履歴 (整理で書き換えた行の変更前の全文)
+- [`tests_script_tests_README_history.md`](tests_script_tests_README_history.md) — pysad/tests/script_tests/README.md の履歴 (整理で書き換えた行の変更前の全文)
+
+## 文書の整理の照合 (merge_check・validation) (57 件)
+
+- [`01_overview_merge_check.md`](01_overview_merge_check.md) — 01_overview の統合の照合記録
+- [`01_overview_validation.md`](01_overview_validation.md) — 01_overview の検証の記述 (gs との比較。本文から移したもの)
+- [`02_lattice_main_merge_check.md`](02_lattice_main_merge_check.md) — 02_lattice_main の照合記録
+- [`02_lattice_main_validation.md`](02_lattice_main_validation.md) — 02_lattice_main の検証の記録 (K64 との比較の詳細)
+- [`03_ffs_commands_merge_check.md`](03_ffs_commands_merge_check.md) — 03_ffs_commands の照合記録
+- [`03_ffs_commands_validation.md`](03_ffs_commands_validation.md) — 03_ffs_commands の検証の記録 (K64 との比較の詳細)
+- [`04_ffs_small_commands_merge_check.md`](04_ffs_small_commands_merge_check.md) — 04_ffs_small_commands の照合記録
+- [`04_ffs_small_commands_validation.md`](04_ffs_small_commands_validation.md) — 04_ffs_small_commands の検証の記録
+- [`05_sadscript_merge_check.md`](05_sadscript_merge_check.md) — 照合の記録: 05_sadscript.md (旧 04_sadscript.md)
+- [`05_sadscript_validation.md`](05_sadscript_validation.md) — 05_sadscript の検証の記録 (gs との突き合わせ。旧 04_sadscript.md から移したもの)
+- [`06_sadscript_library_merge_check.md`](06_sadscript_library_merge_check.md) — 照合の記録: 06_sadscript_library.md (旧 33・34・32 の GaussianCoulomb)
+- [`06_sadscript_library_validation.md`](06_sadscript_library_validation.md) — 06_sadscript_library の検証の記録 (gs との突き合わせ。旧 33・34・32 から移したもの)
+- [`07_calc_optics_merge_check.md`](07_calc_optics_merge_check.md) — 07_calc_optics 照合の記録
+- [`07_calc_optics_validation.md`](07_calc_optics_validation.md) — 07_calc_optics: gs (K64) との比較・検証の詳細 (本文から移したもの)
+- [`08_matching_merge_check.md`](08_matching_merge_check.md) — 08_matching 照合の記録
+- [`08_matching_validation.md`](08_matching_validation.md) — 08_matching: gs (K64) との比較・検証の詳細 (本文から移したもの)
+- [`09_emittance_merge_check.md`](09_emittance_merge_check.md) — 09_emittance 照合の記録
+- [`09_emittance_validation.md`](09_emittance_validation.md) — 09_emittance: gs (K64) との比較・検証の詳細 (本文から移したもの)
+- [`10_tracking_merge_check.md`](10_tracking_merge_check.md) — 10_tracking 照合記録 (旧 08_tracking.md → 10_tracking.md)
+- [`10_tracking_validation.md`](10_tracking_validation.md) — 10_tracking 検証の詳細 (旧 08 §7 照合結果・§9.8 既知の差の原文)
+- [`11_dynamic_aperture_merge_check.md`](11_dynamic_aperture_merge_check.md) — 11_dynamic_aperture 照合記録 (旧 09_dynamic_aperture.md → 11_dynamic_aperture.md)
+- [`11_dynamic_aperture_validation.md`](11_dynamic_aperture_validation.md) — 11_dynamic_aperture 検証の詳細 (旧 09 §6 照合結果の原文)
+- [`12_pysad_api_merge_check.md`](12_pysad_api_merge_check.md) — 12_pysad_api 照合記録 (旧 12_pysad_api.md を上書き編集)
+- [`13_wake_merge_check.md`](13_wake_merge_check.md) — 13_wake の統合の照合
+- [`13_wake_validation.md`](13_wake_validation.md) — 13_wake の検証の詳細 (gs との比較)
+- [`14_beambeam_merge_check.md`](14_beambeam_merge_check.md) — 14_beambeam の統合の照合
+- [`14_beambeam_validation.md`](14_beambeam_validation.md) — 14_beambeam の検証の詳細 (gs との比較)
+- [`15_csr_merge_check.md`](15_csr_merge_check.md) — 15_csr の統合の照合
+- [`15_csr_validation.md`](15_csr_validation.md) — 15_csr の検証の詳細 (gs との比較)
+- [`16_spin_pol_merge_check.md`](16_spin_pol_merge_check.md) — 16_spin_pol の統合の照合
+- [`16_spin_pol_validation.md`](16_spin_pol_validation.md) — 16_spin_pol の検証の詳細 (gs との比較)
+- [`17_sol_merge_check.md`](17_sol_merge_check.md) — 17_sol の統合の照合
+- [`17_sol_validation.md`](17_sol_validation.md) — 17_sol の検証の詳細 (gs との比較)
+- [`18_radlight_merge_check.md`](18_radlight_merge_check.md) — 18_radlight の統合の照合
+- [`18_radlight_validation.md`](18_radlight_validation.md) — 18_radlight の検証の詳細 (gs との比較)
+- [`19_other_elements_merge_check.md`](19_other_elements_merge_check.md) — 19_other_elements.md (その他の要素) 統合の照合記録
+- [`19_other_elements_validation.md`](19_other_elements_validation.md) — その他の要素 (COORD・TCAVI・UND・MULT ANGLE・MAP) の検証の詳細 (gs との比較)
+- [`20_tcltk_gui_merge_check.md`](20_tcltk_gui_merge_check.md) — 20_tcltk_gui.md (Tcl/Tk の GUI) 統合の照合記録
+- [`20_tcltk_gui_validation.md`](20_tcltk_gui_validation.md) — Tcl/Tk の GUI の検証の詳細 (gs との比較)
+- [`21_graphics_merge_check.md`](21_graphics_merge_check.md) — 21_graphics.md (グラフィック描画) 統合の照合記録
+- [`21_graphics_validation.md`](21_graphics_validation.md) — グラフィック描画 の検証の詳細 (gs との比較)
+- [`22_lattice_dxf_merge_check.md`](22_lattice_dxf_merge_check.md) — 22_lattice_dxf.md (ラティスの CAD 図 DXF) 統合の照合記録
+- [`22_lattice_dxf_validation.md`](22_lattice_dxf_validation.md) — ラティスの CAD 図 (DXF) の検証の詳細 (gs との比較)
+- [`23_physics_guide_merge_check.md`](23_physics_guide_merge_check.md) — 23_physics_guide の統合の照合
+- [`24_adts_rdt_primer_merge_check.md`](24_adts_rdt_primer_merge_check.md) — 24_adts_rdt_primer.md (旧 50) 統合の照合記録
+- [`24_adts_rdt_primer_validation.md`](24_adts_rdt_primer_validation.md) — ADTS・RDT の入門の検証・出力の詳細 (取り除いた旧記述)
+- [`25_resonance_terms_adts_merge_check.md`](25_resonance_terms_adts_merge_check.md) — 25_resonance_terms_adts.md (旧 49) 統合の照合記録
+- [`25_resonance_terms_adts_validation.md`](25_resonance_terms_adts_validation.md) — 共鳴駆動項・ADTS・クロマティシティの検証の詳細 (K64 (gs) との比較)
+- [`26_frequency_map_lma_merge_check.md`](26_frequency_map_lma_merge_check.md) — 26_frequency_map_lma.md (旧 48) 統合の照合記録
+- [`26_frequency_map_lma_validation.md`](26_frequency_map_lma_validation.md) — 周波数マップと局所運動量アクセプタンス (LMA) の検証の詳細 (K64 (gs) との比較)
+- [`27-31_34-36_merge_check.md`](27-31_34-36_merge_check.md) — 27〜31・34〜36 の照合表 (旧文書 → 新文書)
+- [`32_source_analysis_merge_check.md`](32_source_analysis_merge_check.md) — 32_source_analysis.md の統合の照合 (旧 docs/19_source_analysis.md)
+- [`32_source_analysis_validation.md`](32_source_analysis_validation.md) — 32 SAD ソース解析: gs との照合の桁 (旧 docs/19 §4 の「照合桁」の列)
+- [`33_fortran_status_merge_check.md`](33_fortran_status_merge_check.md) — 33_fortran_status.md の統合の照合 (旧 docs/16、20、19 の一部)
+- [`33_fortran_status_validation.md`](33_fortran_status_validation.md) — 33 Fortran 別の翻訳状況: gs との照合の桁の目安 (旧 docs/16 §0 から移した)
+- [`example_14_adts_rdt_validation.md`](example_14_adts_rdt_validation.md) — example/14_nonlinear_dynamics/adts_rdt の文書から移した gs との比較
+- [`example_16_spin_polarization_validation.md`](example_16_spin_polarization_validation.md) — example/16_spin_polarization の gs との比較 (README の表から移した記述)
+
+## フォルダ
+
+- `sad_patch/`

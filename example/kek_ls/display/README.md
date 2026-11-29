@@ -1,6 +1,6 @@
 # display: KEK-LS のパラメータ表示
 
-リング・オプティクス・チューンシフトの表示。元の `calc_emit.sad`・`disp*`・`chromaticity_plot.sad`・`calc_H*.sad`・`draw_cad.sad`・`amp_dep_ts*.sad`・`dp_sv*.sad`・`dx_sv*`・`dy_sv*`・`dp_sv_sx*.sad` を整えた。`Plot` 系 (Tk の窓) は使わず、台本の出力 (数表) を gs の出力から `tools/kek_ls_figs.py` が PNG にする (図は gs の出力から作った)。各例は `.sad`・`.gs.txt`・`.pysad.txt`・`.md` の 4 点。
+リング・オプティクス・チューンシフトの表示。元の `calc_emit.sad`・`disp*`・`chromaticity_plot.sad`・`calc_H*.sad`・`draw_cad.sad`・`amp_dep_ts*.sad`・`dp_sv*.sad`・`dx_sv*`・`dy_sv*`・`dp_sv_sx*.sad` を整えた。`Plot` 系 (Tk の窓) は使わず、台本の出力 (数表) を gs の出力から `example/tools/kek_ls_figs.py` が PNG にする (図は gs の出力から作った)。各例は `.sad`・`.gs.txt`・`.pysad.txt`・`.md` の 4 点。
 
 ## 一覧 (gs と pysad の一致: ○ 一致、△ 差あり、× 不一致または未対応)
 

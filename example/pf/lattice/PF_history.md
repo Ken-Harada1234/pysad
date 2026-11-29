@@ -119,7 +119,7 @@ PF リング (2.5 GeV) のラティスの歴史を、SAD の台本 4 本で追�
 - [`PF_history_optics.svg`](PF_history_optics.svg): 4 つのラティスのリング 1 周の βx、βy、ηx (×10) と磁石の並び。
 - [`PF_history_cell.svg`](PF_history_cell.svg): 標準セル (偏向磁石 2 個分、8.59 m) の拡大。
 - [`PF_history_layout.png`](PF_history_layout.png): 配置図 (偏向磁石 3 pt、長直線部 0.55 pt、その他の基準軌道 1.8 pt)。
-- 作り方: `tools/pf_history/make_figs.py` (pysad の k64 モードの Twiss から)。
+- 作り方: `example/tools/pf_history/make_figs.py` (pysad の k64 モードの Twiss から)。
 
 ## (e) 歴史の背景
 

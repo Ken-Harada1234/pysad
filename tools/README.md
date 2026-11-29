@@ -110,6 +110,17 @@ py -3.12 tools/build_help_data.py --check    # 今のファイルと同じかだ
 
 元は `docs/34_sad_help_index.md`・`docs/35_pysad_vs_sadhelp.md` の表と、`pysad/sad_copy/Packages/*.n` の定義。docs/34・35 を直したら、作り直して、JSON も一緒にコミットする。SADHelp の全文は、JSON には入れない。
 
+## 文書の点検 (check_docs.py)
+
+文書 (md) とコード・試験・例の食い違いを調べる。読むだけで、何も書き換えない。
+
+```
+py -3.12 tools/check_docs.py             # 全部の点検
+py -3.12 tools/check_docs.py --collect   # 上に加えて、試験の件数 (script_tests/README.md の表) も照合する (約 30 秒)
+```
+
+点検するのは、(1) md のリンク先とバッククォートで書いたパスの実在、(2) `docs/01_overview.md` のモジュール表 (全モジュールが載っているか・行数と本数)、(3) 環境変数 `PYSAD_*` が文書とコードで合っているか、(4) 文書の `from pysad... import ...` が import できるか、(5) 文書が参照する B 番号が `docs/30` にあるか、(6) `docs/` の本数、(7) (`--collect`) 試験の件数。`docs/history/` と `CHANGELOG.md` は履歴なので、旧い名前のままのリンクは数えない。出る「要確認」は文書を直す材料で、誤検出もありうる。文書や試験を足したあと、公開の前に走らせる。確認できないもの (文の内容が今のコードと合っているか) は、この道具では見られない。
+
 ## 限界
 
 - 数式の検出は書き方の規則による (上記)。規則に合わない短い式 (たとえば `$x$` でなく `$ x $`) は数式にならない。KaTeX が解釈できない TeX (`\lambdabar` など、マクロに足していない記法) は赤字になる。

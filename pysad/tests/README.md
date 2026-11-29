@@ -4,7 +4,7 @@ pysad の試験は、目的の違う 2 つのサブフォルダに分けてあ�
 
 | フォルダ | 目的 | 中身 | 実行 |
 |---|---|---|---|
-| [`script_tests/`](script_tests/README.md) | 機能ごとの自動試験 (スクリプトテスト) | 198 本の試験ファイル、収集 2534 件。保存した SAD (K64) の出力、解析式、独立な数値計算と比べる | pytest。全部で 1 時間 45 分ほど |
+| [`script_tests/`](script_tests/README.md) | 機能ごとの自動試験 (スクリプトテスト) | 228 本の試験ファイル (旧式の 3 本と、収集で 0 件になる 3 本を含む)、収集 3014 件。保存した SAD (K64) の出力、解析式、独立な数値計算と比べる | pytest。全部で 1 時間 45 分ほど |
 | [`regression_tests/`](regression_tests/README.md) | SAD (K64) との照合ベンチ (回帰テスト) | 50 ベンチ (Level 1〜14・16・22・24・26〜31)。保存済みの基準結果 (`.result`) と比べる。SAD の実行は不要 | `run_regression.py`。全部で約 17 分、`QUICK=1` で約 7 分 |
 
 `pysad/tests/` の直下には、この README と、両方が共有するラティス `kek-ls_v03_12.lat` (大きなリング A: 3 GeV、周長 603 m、3563 要素) がある。
@@ -49,7 +49,7 @@ py -3.12 -u pysad/tests/regression_tests/run_regression.py
 
 ## 所要時間の目安
 
-- script_tests 全部: 1 時間 45 分ほど。FITP の five の試験が約 10 分以上かかる。
+- script_tests 全部: 2 組に分けた 2 並列で 約 55 分と 73 分 (2026-11-29。ほかの計算と CPU を分け合った実測)。`test_v2_P5_micado_fitp_oy.py` (12 件) は約 51 分かかるので、別に 1 本で走らせる。
 - regression_tests: 全部で約 17 分、`QUICK=1` で約 7 分 (`run_regression.py` の各ベンチの目安の和。実測ではない)。
 
 ## 結果の読み方

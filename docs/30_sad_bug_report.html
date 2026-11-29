@@ -86,17 +86,17 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <main>
 <div class="meta">元: 30_sad_bug_report.md <span class="nav-links">| <a href="../search.html">検索</a> | <a href="../index.html">入口</a></span></div>
 <h1 id="30-sad-k64-のバグ報告-pysad-移植中に見つかったもの">30. SAD K64 のバグ報告 (pysad 移植中に見つかったもの)</h1>
-<p>最終更新: 2026-11-22 (現状のスナップショット。B01〜B163・B220〜B227・B230〜B242・B290〜B292 を載せる。B160 は「誤りではなく K1 の暗黙の定義」に再分類、B161 は v2 で直した、B162 は Touschek の損失率の式の適用範囲で v2 は Piwinski 型の式を既定にしている)</p>
+<p>最終更新: 2026-11-29 (現状のスナップショット。B01〜B167・B180〜B201・B220〜B227・B230〜B243・B250・B260・B270・B290〜B292・B320〜B326・B330〜B337・B340〜B342 を載せる。それ以外の番号は欠番 (使っていない)。B160 は「誤りではなく K1 の暗黙の定義」に再分類、B161 は v2 で直した、B162 は Touschek の損失率の式の適用範囲で v2 は Piwinski 型の式を既定にしている)</p>
 <blockquote>
 <p>対象: SAD K64 (github KatsOide/SAD、WSL Ubuntu でビルドした <code>bin/gs</code>)。ソースは <code>&lt;SAD&gt;/src</code>、<code>Packages/</code>。
 材料: docs/29_sad_quirks.md、docs/history/work_*.md、docs/history/00_RESUME.md。行番号は 2026-10-13〜16 の照合時点のソース。
 「仕様・癖」(E1/E2 が ANGLE 比、K1 が積分値、<code>FIT;</code> の意味、NPARA の既定と fork、LINE[] のファミリー展開など) は含めない。
 明らかな誤り (綴り・引数の並び・未初期化・クラッシュ・同種ルーチン間の不整合) だけを選んだ。
-「再現手順」の <code>bench_levelXX.sad</code> は <code>&lt;repo&gt;\</code> にある。「pysad での扱い」の「再現」は SAD に数値を合わせるため誤りもそのまま写したもの、「正しい動作」は pysad が正しい挙動にしたもの。
+「再現手順」の <code>bench_levelXX.sad</code> は <code>pysad/tests/regression_tests/bench/</code> にある。「pysad での扱い」の「再現」は SAD に数値を合わせるため誤りもそのまま写したもの、「正しい動作」は pysad が正しい挙動にしたもの。
 <strong>互換モード</strong>: pysad は互換モードを持つ。既定の <code>v2</code> は K64 のバグを直した動作、<code>PYSAD_COMPAT=k64</code> (または <code>pysad.compat.set_mode('k64')</code>) は K64 (gs) と同じ動作。
 表の「pysad」の欄は、v2 で直したものを「v2 で修正 (k64 モードは再現)」の形で書く。「再現」と書いたものは k64 モードの動作で、v2 では直してあるものがある (欄の文を参照)。
 一覧は <a href="28_v2_vs_k64.html"><code>28_v2_vs_k64.md</code></a> (v2 と k64 の違いの一覧)。B72〜B159 は作業の記録 (<code>history/v2_changes_*.md</code>、<code>history/v2next_*.md</code>) の「新しく見つけたもの」を採番したもの。B160・B161 は <code>history/v23_T1.md</code> §6、<code>history/v23_U1.md</code>。
-pysad 自身の不具合は K64 のバグではないのでここには入れない (47 の (d))。
+pysad 自身の不具合は K64 のバグではないのでここには入れない (v2 の要判断の一覧は <code>docs/history/v2_changes_all.md</code> の (d))。
 確証の度合い: 「確定」はソースの読みと SAD の実行の両方で確認、「ソース」はソースの読みのみ、「実測」は実行のみ (原因未調査)。</p>
 </blockquote>
 <h2 id="0-一覧-重要度順">0. 一覧 (重要度順)</h2>

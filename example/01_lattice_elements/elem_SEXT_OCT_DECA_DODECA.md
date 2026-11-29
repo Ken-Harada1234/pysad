@@ -26,7 +26,7 @@ SAD の `CHRO` は四極と6 極の寄与を
 $$\xi_{x}^{\rm (CHRO)}=-\frac{K_1}{L}\!\int\!\beta_x ds\ (\text{QUAD}),\quad +\frac{K_2}{L}\!\int\!\eta_x\beta_x ds\ (\text{SEXT}),\qquad
 \xi_y^{\rm (CHRO)}=+\frac{K_1}{L}\!\int\!\beta_y ds,\ -\frac{K_2}{L}\!\int\!\eta_x\beta_y ds$$
 で出す (これが $4\pi\xi$ の寄与: 実際の chromaticity は $\xi=\frac1{4\pi}\sum$)。6 極の符号は、SADHelp の式 ($-\frac{K_2}{L}\eta\beta$) とは逆で、コード・gs・pysad の値は上の符号 (物理的にも $\xi_x=-\frac1{4\pi}\oint(K_1-K_2\eta)\beta ds$ と合う)。
-積分は FODO リングの周期解に沿って 2x2 行列で 200 分割して数値積分した (`tools/ana_fodo_ring.py`)。
+積分は FODO リングの周期解に沿って 2x2 行列で 200 分割して数値積分した (`example/tools/ana_fodo_ring.py`)。
 
 | 行 | 式の値 (x, y) | gs (x, y) | pysad (x, y) |
 |---|---|---|---|

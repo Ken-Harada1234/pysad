@@ -39,7 +39,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <li><a href="#5-pysad-のモジュール地図">5. pysad のモジュール地図</a></li>
 <li><a href="#6-pysad-で計算できること-領域別">6. pysad で計算できること (領域別)</a></li>
 <li><a href="#7-性能と試験">7. 性能と試験</a></li>
-<li><a href="#8-文書の目次-全-36-本">8. 文書の目次 (全 36 本)</a></li>
+<li><a href="#8-文書の目次-全-38-本">8. 文書の目次 (全 38 本)</a></li>
 </ul>
 </div>
 </nav>
@@ -48,13 +48,13 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <h1 id="01-pysad-の全体像と文書の案内">01. pysad の全体像と文書の案内</h1>
 <p>pysad は、加速器コード SAD (K64 版) の計算 (光学・エミッタンス・マッチング・粒子追跡・ダイナミックアパーチャ) を Python で再現し、SAD の台本をそのまま動かせるようにしたものである。</p>
 <ul>
-<li><strong>この文書で分かること</strong>: pysad が何を計算できるか、SAD のどの部分がどのモジュールに対応するか、動かし方、どの目的のときにどの文書を読めばよいか (全 36 本の目次)。</li>
+<li><strong>この文書で分かること</strong>: pysad が何を計算できるか、SAD のどの部分がどのモジュールに対応するか、動かし方、どの目的のときにどの文書を読めばよいか (全 38 本の目次)。</li>
 <li><strong>前提</strong>: 加速器物理 (光学・エミッタンス・追跡) の基本を知っていること。SAD と pysad は知らなくてよい。</li>
 <li><strong>読む順</strong>: まず §1・§2 (目的と文書の選び方)、§3 (動かしてみる)。SAD のしくみは §4、pysad のモジュールの対応は §5。全体の目次は §8。</li>
 <li><strong>用語</strong>: <strong>SAD</strong> = KEK の K. Oide らの加速器設計コード。<strong>K64</strong> = その GitHub 版 (https://github.com/KatsOide/SAD)。<strong>gs</strong> = K64 の実行ファイル。<strong>MAIN 部</strong> = 要素と LINE を定義する層。<strong>FFS</strong> = SAD の対話・台本の層 (<code>FFS;</code> 以降)。<strong>SADScript</strong> = SAD の台本言語。<strong>v2 モード / k64 モード</strong> = pysad の 2 つの動作 (§1)。</li>
 </ul>
 <blockquote>
-<p>場所: コードは <code>&lt;repo&gt;\</code> (pysad 本体は <code>pysad\</code>、文書は <code>docs\</code>、図つきの HTML は <code>docs\html\</code>)。
+<p>場所: コードは <code>&lt;repo&gt;\</code> (pysad 本体は <code>pysad\</code>、文書は <code>docs\</code>、図つきの HTML は、各 md と同じフォルダの同名の <code>.html</code>)。
 対象の SAD は KEK 本流ではなく <strong>K64 版</strong>。コマンド・要素キーワードの意味は CERN の SADHelp (https://hep-project-sad.web.cern.ch/SADHelp/SADHelp.html、1.4.0.0k64 2025-07-14) か、ローカルの <code>&lt;SAD&gt;\Documents\SADHelp.html</code> (1.4.4.2k64 2026-10-19、使っている WSL ビルドと同じ版) を先に見る。<strong>KEK 公式サイト (acc-physics.kek.jp) は別系統の SAD なので参照しない</strong>。数値の最終根拠はローカルのソース <code>&lt;SAD&gt;\src</code> と <code>Packages\</code>。</p>
 </blockquote>
 <h2 id="1-目的と方針">1. 目的と方針</h2>
@@ -69,7 +69,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <li>k64 モードの基準: 1e-10 以下の差、表示の桁、丸めカオス後の乱数 seed は追わない。「計算が完走し、物理量が SAD と有意に一致する」ことを基準にする。</li>
 <li>翻訳の範囲: Fortran/C の物理計算は直接翻訳する。<code>Packages/*.n</code> は SADScript のまま pysad のインタプリタで実行するか、Python で書き直す。ファイル・リスト・GUI・描画は Python のライブラリで代替し翻訳しない (<a href="36_sadhelp_purpose_policy.html">36_sadhelp_purpose_policy.md</a>)。</li>
 <li>実行環境: Python 3.12 (<code>py -3.12</code>) に numba / scipy / pytest。<code>PYTHONIOENCODING=utf-8</code>。参照値 (gs) は WSL Ubuntu の <code>bin/gs</code> で取る (<code>NPARA=1;</code> を入れる)。長い計算は優先度を下げて 1 本ずつ流す。</li>
-<li>対象外: EPICS、Python ブリッジ (SAD 側の PySad.c は非コンパイル)。<code>System[]</code> は既定で実行しない (環境変数 <code>PYSAD_ALLOW_SYSTEM=1</code> で許可。<a href="05_sadscript.html">05_sadscript.md</a>)。Tcl/Tk の GUI と描画 (<code>ListPlot</code>・<code>Plot</code>・<code>OpticsPlot</code> など) は、SAD 自身の <code>Packages/*.n</code> を pysad のインタプリタで解釈して tkinter に表示する方式で対応している (<a href="20_tcltk_gui.html">20_tcltk_gui.md</a>、<a href="21_graphics.html">21_graphics.md</a>)。見た目 (色・大きさ・フォント)・操作の動作は SAD と比べておらず、<code>Canvas3D*</code> は未対応。既知の差: 最初の <code>Window[]</code> の親が、gs では Toplevel、pysad ではルート窓。<code>Options[g]</code> は gs が全オプションを返し、pysad は <code>{}</code>。<code>OpticsPlot</code> の text 項目数は Tk のフォントによる <code>RemoveOverlap</code> の差で違う。<code>w=Window[]</code>・<code>e=Entry[w]</code> は <code>Widget[…]</code> 値になり、<code>e[Insert]</code>・<code>e[Get]</code>・<code>e[Delete]</code> は gs と同じく働く。</li>
+<li>対象外: EPICS (本物の EPICS との接続は未確認。台本の <code>CaGet</code>・<code>CaPut</code> を pyepics に置き換える使い方は <a href="38_sad_and_python.html">38_sad_and_python.md</a>)、SAD 側の Python ブリッジ <code>PySad.c</code> の翻訳 (非コンパイル。代わりに、Python の関数を SAD の関数として登録する <code>sad.register</code> を pysad に足した)。<code>System[]</code> は既定で実行しない (環境変数 <code>PYSAD_ALLOW_SYSTEM=1</code> で許可。<a href="05_sadscript.html">05_sadscript.md</a>)。Tcl/Tk の GUI と描画 (<code>ListPlot</code>・<code>Plot</code>・<code>OpticsPlot</code> など) は、SAD 自身の <code>Packages/*.n</code> を pysad のインタプリタで解釈して tkinter に表示する方式で対応している (<a href="20_tcltk_gui.html">20_tcltk_gui.md</a>、<a href="21_graphics.html">21_graphics.md</a>)。見た目 (色・大きさ・フォント)・操作の動作は SAD と比べておらず、<code>Canvas3D*</code> は未対応。既知の差: 最初の <code>Window[]</code> の親が、gs では Toplevel、pysad ではルート窓。<code>Options[g]</code> は gs が全オプションを返し、pysad は <code>{}</code>。<code>OpticsPlot</code> の text 項目数は Tk のフォントによる <code>RemoveOverlap</code> の差で違う。<code>w=Window[]</code>・<code>e=Entry[w]</code> は <code>Widget[…]</code> 値になり、<code>e[Insert]</code>・<code>e[Get]</code>・<code>e[Delete]</code> は gs と同じく働く。</li>
 <li>扱う要素: DRIFT / BEND / QUAD / SEXT / OCT / DECA / DODECA / MULT (ANGLE≠0 を含む) / SOL / CAVI / TCAVI / UND / COORD / MAP / BEAMBEAM / MARK / MONI / APERT / INS。PHSROT は K64 で動作しない (行列が 0、B38) ため、k64 モードでは追跡が NotImplementedError、v2 モードは意図された写像を実装した (<a href="10_tracking.html">10_tracking.md</a> §9.7)。SPCH は K64 の <code>tturn.f:521</code> の <code>case (icSPCH)</code> が PSPAC フラグのとき <code>tpspac</code> (粒子のメッシュによる空間電荷) を呼ぶ要素で、<strong>v2 モードでは SPAC・PSPAC・WSPAC が <code>TrackParticles</code> に入る</strong> (k64 モードは入らない)。PROF は K64 のソースに現れず、parser が読むだけ。要素別の状況は <a href="19_other_elements.html">19_other_elements.md</a> ほか各文書。</li>
 <li>未対応・未確認の唯一の一覧は <a href="31_unimplemented_and_unverified.html">31_unimplemented_and_unverified.md</a>。</li>
 </ul>
@@ -130,6 +130,14 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <tr>
 <td>GUI・作図・CAD 図を使う</td>
 <td><a href="20_tcltk_gui.html">20_tcltk_gui.md</a>、<a href="21_graphics.html">21_graphics.md</a>、<a href="22_lattice_dxf.html">22_lattice_dxf.md</a></td>
+</tr>
+<tr>
+<td>他のコード (MAD-X・elegant・Ocelot・AT) のラティスを読み書きする</td>
+<td><a href="37_lattice_io.html">37_lattice_io.md</a></td>
+</tr>
+<tr>
+<td>SAD の台本と Python を行き来する (台本の途中だけ Python にする・Python から SAD を動かす)、notebook で使う</td>
+<td><a href="38_sad_and_python.html">38_sad_and_python.md</a>、<a href="12_pysad_api.html">12_pysad_api.md</a> §11b・§11e、はじめての人は <a href="../GUIDE.html">GUIDE.md</a></td>
 </tr>
 <tr>
 <td>計算の式 (物理・理論) を知りたい</td>
@@ -287,32 +295,8 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 </tbody>
 </table>
 <p>フラグ (RAD, RFSW, FLUC/DAMPONLY, CELL/INS, RADCOD, INTRES…) は tffs.f の <code>type flagset</code> と tflag.f。初期値は initb1.f の defflg と track.f のコピー。</p>
-<p>| tffsa.f | FFS コマンドループ (USE/CELL/INS/CAL/GO/FIT/FREE/SAVE…)、<code>FFS[]</code> (tfffs) |
-| tffscalc.f | 1 回分の光学計算 + 残差 (運動量点ループ、重み twfit、nstab) |
-| tffsmatch.f | GO の反復本体 (Newton/DESCEND 切替、fuzz、tfsolv/tgrad、fmincube、tweigh) |
-| qdcell.f | tdfun (残差 df)、tffsqu/qdcell (解析微分) |
-| qcell.f | qcell1: CELL の周期解 (qcod → qmdiag、結合込み分散) と INS、qtwiss 呼び出し |
-| qtwiss.f | Twiss 伝搬 (qtwiss1/qmat2twiss)、<strong>qcod</strong> (4D 閉軌道、Newton + SVD)、qquad/qthin (ファイル qquad.f は非コンパイル) |
-| temit.f | temit/tecalc: 6D 平衡ビーム行列 (固有値分解 + SVD)、synchm (RF あり) |
-| tturne.f | emit 用の放射込み 6D 一周 (tquade/tbende/tthine/tcave/tmulte、trf0 更新) |
-| tturn.f | 追跡の一周 (tturn1 の要素分岐、tapert 損失判定) |
-| tbend.f / tbendi.f / tbende.f | 追跡 BEND (tbendcore/tbendr、K1≠0 は tbendi) / emit 用 BEND 行列 (qbend も内部) |
-| tquad.f / tquade.f | 追跡の四極 tquad・薄い多極 tthin・ttfrin / emit 用四極行列 |
-| tsolqu.f / tsolque.f | 四極本体の分割写像 (追跡 tsolqu/tsolqur/tsolqum、emit tsolque)、ソレノイド bz 分岐 |
-| tthine.f | emit 用の薄い多極 (L/6-2L/3-L/6) |
-| tcav.f / tcave.f | 空洞 (追跡 / emit)、tcavfrin フリンジ |
-| tmulti.f / tmulte.f、tmulta.f | MULT (追跡 / emit、ANGLE=0 と ANGLE≠0) |
-| photons.f | 放射: tradk→tradkn (平均) / tradkfn (FLUC、乱数)、tradke (emit 用、radcod) |
-| trackd.f / tfdapert.f | DynamicAperture の粒子配置・境界探索・Score |
-| tftwiss.f | Twiss[] / LINE[] / Element[] 関数 (値の取り出し。Twiss の計算本体ではない) |
-| tgetfv.f / terror.f / tfgetv.f / tflag.f | FIT 条件 / 誤差コマンド DELX… / 要素値 "QF K1 v" / フラグ語 (tffs.f fname/sino) |
-| autofg.f / tftype.f | 数値書式 (<code>$FORM</code>) / TYPE の書式 |
-| tfstk.f | 中核モジュール (型コード icBEND=2 等、物理定数 macphys、演算子 opcode/iprior) |
-| random_plugin_sad.c | 既定乱数 "SAD" (合同法、Box–Muller) |
-| Packages/init.n, emit.n, Fit.n, dapert.n, Optics.n | 既定値 (NPARA=4 等)、Emittance[] の規則名、PolynomialFit、DynamicApertureSurvey、NormalCoordinates |</p>
-<p>フラグ (RAD, RFSW, FLUC/DAMPONLY, CELL/INS, RADCOD, INTRES…) は tffs.f の <code>type flagset</code> と tflag.f。初期値は initb1.f の defflg と track.f のコピー。</p>
 <h2 id="5-pysad-のモジュール地図">5. pysad のモジュール地図</h2>
-<p>pysad は <code>pysad/</code> の 102 本の Python ファイル (計 78235 行。2026-11-23 に実測) でできている。次の表は、SAD の機能ごとにどのモジュールが受け持つか (内容)、行数、翻訳元の SAD のファイル (直訳元) を並べたものである。表は上から、MAIN 部・光学・エミッタンス・マッチング・追跡・機能別・台本・FFS の順に近い。</p>
+<p>pysad は <code>pysad/</code> の 117 本の Python ファイル (計 84886 行。2026-11-29 に実測) でできている。次の表は、SAD の機能ごとにどのモジュールが受け持つか (内容)、行数、翻訳元の SAD のファイル (直訳元) を並べたものである。表は上から、MAIN 部・光学・エミッタンス・マッチング・追跡・機能別・台本・FFS の順に近い。</p>
 <table>
 <thead>
 <tr>
@@ -325,13 +309,13 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <tbody>
 <tr>
 <td>parser.py / sadkw.py / sadelem.py</td>
-<td style="text-align: right;">2282 / 34 / 440</td>
+<td style="text-align: right;">2330 / 34 / 441</td>
 <td>MAIN 部 (要素定義、LINE、<code>-LINE</code>, <code>N*</code>, 再定義、LINE 名は書かれたとおり) の読み込み → <code>Lattice</code>。K1/K2/K3 は per-length に変換 (元の値は <code>_raw</code>)。Element/SetElement/BeamLine/WriteBeamLine</td>
 <td>toplvl/doelem/doline/expln、tfelement</td>
 </tr>
 <tr>
 <td>elements.py</td>
-<td style="text-align: right;">896</td>
+<td style="text-align: right;">906</td>
 <td>要素クラス (Drift, Bend, Quadrupole, Sextupole, Octupole, Multipole, Cavity, Solenoid, Marker…) と線形行列</td>
 <td>—</td>
 </tr>
@@ -343,235 +327,235 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 </tr>
 <tr>
 <td>calc6d.py</td>
-<td style="text-align: right;">690</td>
+<td style="text-align: right;">696</td>
 <td>CALC6D (qcell6d、CELL と INS)、NormalCoordinate6 (etwiss2ri)</td>
 <td>qcell6d, temit</td>
 </tr>
 <tr>
 <td>geo.py</td>
-<td style="text-align: right;">580</td>
+<td style="text-align: right;">599</td>
 <td>幾何 (GX/GY/GZ/CHI、GEO、ORG、DISP G/OG、fit の GX..)</td>
 <td>tfgeo.f, geolib</td>
 </tr>
 <tr>
 <td>radint.py</td>
-<td style="text-align: right;">831</td>
+<td style="text-align: right;">853</td>
 <td>RADINT (放射積分 I1〜I5、結合・色収差)</td>
 <td>INTGRL.f</td>
 </tr>
 <tr>
 <td>wake.py / wakeopt.py</td>
-<td style="text-align: right;">308 / 200</td>
+<td style="text-align: right;">311 / 202</td>
 <td>ウェイク場 (txwake、spsort。RF のある MULT は track6n_ext.mult_full)、光学の wake (WAKEOPT) と InitialOrbits</td>
 <td>txwake.f, spkick.f, tffswake.f, tmulti.f tmultiacc</td>
 </tr>
 <tr>
 <td>trptacc.py</td>
-<td style="text-align: right;">348</td>
+<td style="text-align: right;">360</td>
 <td>TRPT の加速 (CAVI と VOLT 付き MULT の gammab 分布、tcave/tmulte の acc 部分)</td>
 <td>tfgeo1 tfacc, tcave.f, tmulte.f</td>
 </tr>
 <tr>
 <td>emit6d.py / teigen.py / emit_extra.py</td>
-<td style="text-align: right;">2845 / 490 / 358</td>
+<td style="text-align: right;">2927 / 492 / 362</td>
 <td>Emittance[] / EMIT: 6D 一周 (T + D、量子励起 B)、tradke、tcave/trf0、tecalc (synchm、固有値 teigen/tnorm の直訳)、close_z、RADCOD、報告の全行、EMITXE.. の下限、Emittance[] のオプション (OneTurnInformation/Matrix)</td>
 <td>temit.f, tturne.f, photons.f tradke, tcave.f, tmulte.f, emit.n</td>
 </tr>
 <tr>
 <td>solmap.py</td>
-<td style="text-align: right;">118</td>
+<td style="text-align: right;">121</td>
 <td>SOL 領域の COD 写像と行列 (CALC/INS の Twiss。追跡のカーネルを数値微分。docs/17)</td>
 <td>tsole.f tsole1</td>
 </tr>
 <tr>
 <td>solemit.py</td>
-<td style="text-align: right;">453</td>
+<td style="text-align: right;">454</td>
 <td>SOL 領域の放射込みの 1 周 (Emittance[]・EMIT: bz 付き tradke、tsolque の刻み。docs/17)</td>
 <td>tsole.f, tsolque.f, tqente.f, photons.f tradke</td>
 </tr>
 <tr>
 <td>multa.py / multae.py</td>
-<td style="text-align: right;">206 / 224</td>
+<td style="text-align: right;">210 / 227</td>
 <td>MULT ANGLE≠0 (追跡 / COD 写像・行列。docs/19)</td>
 <td>tmulta.f (tmulta, tmultae)</td>
 </tr>
 <tr>
 <td>touschek.py</td>
-<td style="text-align: right;">1032</td>
+<td style="text-align: right;">1045</td>
 <td>INTRA (IBS 付き emit)、TouschekTable / TouschekLifetime。<code>touschek_piwinski</code> (独立な Piwinski 型の式。v2 の <code>TouschekLifetime[INF, INF, nz]</code>・<code>TouschekLifetimeLMA[]</code> の既定。<code>Formula-&gt;"K64"</code>・k64 モードは K64 の表。docs/26 §4.4、B162)</td>
 <td>temit.f tintrb, emit.n</td>
 </tr>
 <tr>
 <td>match6.py / match6d.py / tsvd.py</td>
-<td style="text-align: right;">1469 / 1665 / 404</td>
+<td style="text-align: right;">1482 / 1687 / 405</td>
 <td>FIT/FREE/FIX/GO: tffsmatch (Newton/DESCEND、fuzz、fmincube、tweigh、tfsolv SVD)、tdfun、twfit、FITP&gt;1 と fam 点 (MatchingAmplitude/NFAMP)、FitValue/FitWeight/FitFunction/VariableRange/VariableWeight、OpticsProlog/Epilog。既定は解析微分 (match6d、qdcell/tffsqu の直訳)、<code>FFS$NumericalDerivative</code> で数値微分</td>
 <td>tffsmatch.f, tffscalc.f, qdcell.f, tgetfv.f, tsolvg.f</td>
 </tr>
 <tr>
 <td>track6.py / track6n.py / track6n_ext.py</td>
-<td style="text-align: right;">3484 / 2687 / 1385</td>
+<td style="text-align: right;">3558 / 2890 / 1419</td>
 <td>TrackParticles: 純 Python 版 (要素外側・粒子内側、tdrift/tquad/tthin/tbend/tbendi/tsteer/tcav/tmulti/tsol、tradk/tradkfn) と numba 版 (粒子配列 S(n,10)、同じ演算順序、乱数も int64)。粒子損失 (tapert、alive フラグ)、MULT/SOL 領域のカーネル。POL かつ RAD ON のときのスピン追跡 (<code>sprot</code>・<code>bsi</code>。純 Python 版のみで損失の処理なし、docs/16)</td>
 <td>tftrack.f, tturn.f, tquad.f, tsolqu.f, tbend.f, tcav.f, tmulti.f, photons.f</td>
 </tr>
 <tr>
 <td>dapert.py</td>
-<td style="text-align: right;">255</td>
+<td style="text-align: right;">256</td>
 <td>DynamicApertureSurvey (スロット順・tapert・Score・62 進地図)</td>
 <td>dapert.n, tfdapert.f, trackd.f</td>
 </tr>
 <tr>
 <td>maintrack.py</td>
-<td style="text-align: right;">369</td>
+<td style="text-align: right;">377</td>
 <td>MAIN 層の TRACK コマンド (<code>TRACK USE= NPART= TURNS= …</code>)</td>
 <td>trackm (K64 では動かない機能)</td>
 </tr>
 <tr>
 <td>optics_fn.py</td>
-<td style="text-align: right;">315</td>
+<td style="text-align: right;">337</td>
 <td>TransferMatrix / BeamMatrix / NormalCoordinates / OrbitGeo / GeoBase / SymplecticJ / SurvivedParticles / AccelerateParticles</td>
 <td>Optics.n, emit.n, dapert.n (Python で書き直し)</td>
 </tr>
 <tr>
 <td>sgeo.py</td>
-<td style="text-align: right;">315</td>
+<td style="text-align: right;">319</td>
 <td>SOL 領域の幾何 (tsgeo。k64 モードは領域内の BEND・MULT・CAVI と tdgeo の領域幾何が未対応。v2 モードは対応。docs/17)</td>
 <td>tsgeo.f</td>
 </tr>
 <tr>
 <td>gausscoul.py / bbbrem.py</td>
-<td style="text-align: right;">472 / 162</td>
+<td style="text-align: right;">481 / 163</td>
 <td>GaussianCoulomb(U・Fitted) (bbkick1・twspu・twspfu。docs/06)、BBBrem1 (docs/14)</td>
 <td>tspac.f, tintrb.f, bint.f, tbbbrem.f</td>
 </tr>
 <tr>
 <td>beambeam.py</td>
-<td style="text-align: right;">739</td>
+<td style="text-align: right;">785</td>
 <td>BEAMBEAM 要素 (強弱ビーム、ビームストラールング、ルミノシティ。追跡のみで Twiss には効かない。docs/14)</td>
 <td>bbstrhl.f, bbtool.f, matrix.f</td>
 </tr>
 <tr>
 <td>coord.py / tcav.py / und.py</td>
-<td style="text-align: right;">147 / 200 / 297</td>
+<td style="text-align: right;">150 / 203 / 306</td>
 <td>COORD (追跡・6 次元写像・幾何、docs/19)、TCAVI (追跡 RAD FLUC まで、Emittance[] は L=0 のみ、docs/19)、UND (K64 は磁場を設定できず磁場なしのドリフト。v2 モードは <code>FBX</code>・<code>FBY</code> の磁場つきで追跡・Twiss・Emittance[] に入る、docs/19)</td>
 <td>tcoord.f, tcoorde.f, qcoord.f, ttcav.f, ttcave.f, undulator.f</td>
 </tr>
 <tr>
 <td>compat.py</td>
-<td style="text-align: right;">194</td>
+<td style="text-align: right;">244</td>
 <td><strong>互換モード</strong>。<code>mode()</code>・<code>set_mode()</code>・<code>v2()</code>・<code>k64()</code>。環境変数 <code>PYSAD_COMPAT=k64\|v2</code>。docs/12 §16.6、docs/28</td>
 <td>— (pysad 独自)</td>
 </tr>
 <tr>
 <td>phsrot.py</td>
-<td style="text-align: right;">170</td>
+<td style="text-align: right;">176</td>
 <td>PHSROT (位相空間の回転。v2 モードだけ。追跡・CALC・Emittance[]・EMIT。docs/10 §9.7)</td>
 <td>phsrot.f, matrix.f</td>
 </tr>
 <tr>
 <td>radtaper.py</td>
-<td style="text-align: right;">137</td>
+<td style="text-align: right;">140</td>
 <td>RADTAPER (磁石の強さを閉軌道の局所の運動量に合わせる。Emittance[]・EMIT・追跡。両モード。docs/10 §9.7)</td>
 <td>tcod.f, tturne.f, tturn.f の radtaper</td>
 </tr>
 <tr>
 <td>spch.py</td>
-<td style="text-align: right;">1164</td>
+<td style="text-align: right;">1206</td>
 <td>空間電荷 (SPAC・PSPAC・WSPAC。v2 モードだけ。<code>TrackParticles</code> に入る。docs/10 §9.7。Emittance[]・EMIT・CALC6D の WSPAC は <code>touschek.py</code>・<code>calc6d.py</code> に入っている: docs/09)</td>
 <td>spkick.f, tspch_.c・spch.c・psn.c, tintrb.f twspac</td>
 </tr>
 <tr>
 <td>specfn.py</td>
-<td style="text-align: right;">1132</td>
+<td style="text-align: right;">1133</td>
 <td>特殊関数・数学関数 (Bessel・超幾何・ガンマ族・ゼータ・多重対数・D.n の特殊関数など。K64 の InverseErf の誤差も再現。docs/06)</td>
 <td>gamma.f, hg.f, Packages/D.n</td>
 </tr>
 <tr>
 <td>naff.py</td>
-<td style="text-align: right;">135</td>
+<td style="text-align: right;">140</td>
 <td>NAFF 風のチューン抽出 (<code>naff</code>・<code>naff_real</code>・<code>tune_xp</code>・<code>tunes_from_coords</code>。放射を切った追跡の座標列からチューンを取る。MAIN の TRACK の FOURIER の代用。docs/12 §16.7、docs/28)</td>
 <td>K64 の直訳ではない (wtunem・wjfit に代わる独立な実装)</td>
 </tr>
 <tr>
 <td>specfn_cx.py</td>
-<td style="text-align: right;">254</td>
+<td style="text-align: right;">259</td>
 <td>複素の Zeta・HurwitzZeta・PolyLog・HypergeometricU (両モード。gs が誤る点でも真値。docs/06)</td>
 <td>gamma.f の複素の部分に代わる独立な実装</td>
 </tr>
 <tr>
 <td>specfn_cx2.py</td>
-<td style="text-align: right;">314</td>
+<td style="text-align: right;">346</td>
 <td>複素の ExpIntegralE・ExpIntegralEi・PolyGamma・WhittakerM/W・ProductLog・CosIntegral・FresnelS/C・HarmonicNumber・GammaRegularized・Beta・Factorial・<code>Gamma[a,z]</code>・LegendreP・複素の次数の BesselJ (両モード。複素の引数が 1 つでもあれば <code>specfn.install</code> が切り替える。docs/06)</td>
 <td>scipy の複素対応と級数・漸化式</td>
 </tr>
 <tr>
 <td>spch_k64.py</td>
-<td style="text-align: right;">287</td>
+<td style="text-align: right;">292</td>
 <td>PSPAC の K64 の形状関数 (k64 モードだけ。CIC・「ほぼ最近接」・5 点差分 + 双 3 次補間・3 次スプライン)</td>
 <td>spch.c・psn.c・tspch_.c</td>
 </tr>
 <tr>
 <td>trksetup.py</td>
-<td style="text-align: right;">408</td>
+<td style="text-align: right;">446</td>
 <td>追跡の設定の共通部分 (<code>TrackSetup</code> = 閉軌道の求め直し・<code>track</code>・RF バケット、<code>find_periodicity</code>、<code>select_locations</code>、優先度を下げた並列。docs/26 §2)</td>
 <td>K64 にない追加 (<code>track6n.py</code> を使う)</td>
 </tr>
 <tr>
 <td>freqmap.py</td>
-<td style="text-align: right;">474</td>
+<td style="text-align: right;">496</td>
 <td>周波数マップ (1 つの位置の格子から NAFF でチューンの拡散 D、表・図、共鳴線の表。台本 <code>FrequencyMap[]</code>。docs/26 §3)</td>
 <td>K64 にない追加 (naff.py・track6n.py を使う)</td>
 </tr>
 <tr>
 <td>lma.py</td>
-<td style="text-align: right;">600</td>
+<td style="text-align: right;">618</td>
 <td>局所運動量アクセプタンス (位置ごとの δ±、Touschek への受け渡し <code>touschek_lifetime_local</code>。台本 <code>MomentumAcceptance[]</code>・<code>TouschekLifetimeLMA[]</code>。docs/26 §4)</td>
 <td>K64 にない追加 (touschek.py の表を使う)</td>
 </tr>
 <tr>
 <td>lmabucket.py</td>
-<td style="text-align: right;">224</td>
+<td style="text-align: right;">232</td>
 <td>RF バケットの限界とアパーチャの限界の区別 (解析式の δ_rf、縦方向の 1 次元の写像、<code>limit_types</code>。docs/26 §4.5)</td>
 <td>K64 にない追加</td>
 </tr>
 <tr>
 <td>fmapcheck.py</td>
-<td style="text-align: right;">310</td>
+<td style="text-align: right;">320</td>
 <td>周波数マップの信頼性の確認 (誤差の統計、警告 12 種、D の周回数の換算、6 極のフィードダウンの見積もり。docs/26 §3.6・§10)</td>
 <td>K64 にない追加</td>
 </tr>
 <tr>
 <td>q1cmd.py</td>
-<td style="text-align: right;">243</td>
+<td style="text-align: right;">299</td>
 <td>周波数マップ・LMA・共鳴駆動項などの SAD の台本の関数の登録 (<code>ffscmd.py</code> の入口から <code>install</code>)</td>
 <td>K64 にない追加</td>
 </tr>
 <tr>
 <td>resdrive.py</td>
-<td style="text-align: right;">1547</td>
+<td style="text-align: right;">1573</td>
 <td>6 極の共鳴駆動項・ADTS・クロマティシティ (厚いレンズの解析式と数値積分。台本 <code>ResonanceDrivingTerms[]</code>・<code>AmplitudeTuneShift[]</code>・<code>ChromaticityTerms[]</code>。docs/25)</td>
 <td>K64 にない追加 (運動学・端部のフリンジの ADTS。追跡 + NAFF + フィットの <code>adtsdirect.py</code>。偏向磁石の 3 次の項を追跡の写像から取り出す <code>bendnl.py</code>。共鳴駆動項にも偏向磁石の 3 次の項 (δ の項は分散による軌道のずれ) を入れ、追跡の 1 周の写像から RDT を取り出す <code>rdttrack.py</code> で検証)</td>
 </tr>
 <tr>
 <td>fmapres.py</td>
-<td style="text-align: right;">348</td>
+<td style="text-align: right;">360</td>
 <td>周波数マップの D の大きい領域を、RDT・ADTS から予想した共鳴の領域と比べる (誤差の与え方・統計。docs/26 §3.5)</td>
 <td>K64 にない追加</td>
 </tr>
 <tr>
 <td>fmappred.py</td>
-<td style="text-align: right;">354</td>
+<td style="text-align: right;">368</td>
 <td>周波数マップの共鳴線の予想の作り直し (3 次・4 次の h と非共鳴の正規形の補正、線形の ADTS、振り子の島の幅、連続のスコア、信頼度。docs/25 §12)</td>
 <td>K64 にない追加</td>
 </tr>
 <tr>
 <td>rdt2nd.py・nform.py・rdttrack.py・bendnl.py・adtsdirect.py</td>
-<td style="text-align: right;">422 / 53 / 445 / 642 / 306</td>
+<td style="text-align: right;">439 / 57 / 465 / 671 / 321</td>
 <td>4 次の共鳴駆動項 (6 極の 2 次)・数値の正規形・追跡の 1 周の写像からの RDT の取り出し・偏向磁石の生成関数 (追跡の写像の 2 次のテイラー係数から)・追跡 + NAFF の ADTS (docs/25)</td>
 <td>K64 にない追加</td>
 </tr>
 <tr>
 <td>sxtopt.py</td>
-<td style="text-align: right;">935</td>
+<td style="text-align: right;">962</td>
 <td>[試作] 6 極ファミリーの K2L の多項式モデルと SLSQP の最適化 (RDT・ADTS の解析式を k の線形・二次形式で組む。検証用。台本の関数なし。<a href="../example/ddba/v07_14/sextupole/"><code>example/ddba/v07_14/sextupole/</code></a>)</td>
 <td>K64 にない追加</td>
 </tr>
@@ -583,79 +567,91 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 </tr>
 <tr>
 <td>nbcache.py</td>
-<td style="text-align: right;">146</td>
+<td style="text-align: right;">149</td>
 <td>numba のキャッシュの無効化 (<code>py -3.12 -m pysad.nbcache</code>。kernel を編集したら試験の前に 1 回走らせる。docs/12 §16.7)</td>
 <td>—</td>
 </tr>
 <tr>
 <td>warmup.py</td>
-<td style="text-align: right;">398</td>
+<td style="text-align: right;">420</td>
 <td>numba のカーネルの事前コンパイル (コマンド <code>pysad-warmup</code>。インストールの直後に 1 回走らせると、初回の約 1 分の変換待ち (測定: 光学・追跡・エミッタンスの最初の実行で約 57 秒、キャッシュがあると 1〜2 秒)がなくなる。<code>--check</code>・<code>--clear</code>。docs/12 §16.7)</td>
 <td>—</td>
 </tr>
 <tr>
+<td>banner.py / cli.py</td>
+<td style="text-align: right;">58 / 155</td>
+<td>起動の案内 (バナー。notebook では 1 行) とコマンド (<code>pysad-run</code>・<code>pysad-share</code>・<code>pysad-warmup</code>・<code>pysad-help</code>・<code>pysad-convert</code> の入口。<code>python -m pysad</code>)</td>
+<td>—</td>
+</tr>
+<tr>
 <td>sadhelp.py</td>
-<td style="text-align: right;">401</td>
+<td style="text-align: right;">430</td>
 <td>pysad ヘルプ (SAD の関数・コマンドの説明を引く。<code>pysad.sad_help</code>・<code>%sad_help</code>・<code>pysad-help</code>。docs/12 §11c)</td>
 <td>—</td>
 </tr>
 <tr>
 <td>pyfunc.py</td>
-<td style="text-align: right;">204</td>
-<td>SAD の台本から Python の関数を呼ぶ (<code>sad.register</code>・<code>pysad.register_function</code>・<code>Python["式"]</code>)</td>
-<td></td>
+<td style="text-align: right;">214</td>
+<td>SAD の台本から Python の関数を呼ぶ (<code>sad.register</code>・<code>pysad.register_function</code>・<code>PythonEval["式"]</code>。<code>Do[]</code>・<code>If[]</code> の中でも、SAD の構造のまま。docs/38、docs/12 §11e)</td>
+<td>—</td>
 </tr>
 <tr>
 <td>notebook.py</td>
-<td style="text-align: right;">374</td>
-<td>Jupyter の notebook に貼った SAD のラティスとコマンドの実行 (<code>%%sad</code>)・<code>%sad_help</code>・タブ補完 (docs/12 §11b)</td>
+<td style="text-align: right;">539</td>
+<td>Jupyter の notebook に貼った SAD のラティスとコマンドの実行 (<code>%%sad</code>、<code>-q</code>)・<code>%sad_help</code>・タブ補完・<code>sad.table</code>・図のインライン表示 (docs/12 §11b)</td>
+<td>—</td>
+</tr>
+<tr>
+<td>widgets.py</td>
+<td style="text-align: right;">275</td>
+<td>notebook の ipywidgets 部品: <code>sad.zoom</code> (磁石配置つきの光学図の区間の拡大・縮小)・<code>sad.explore</code> (滑り棒) (docs/12 §11b)</td>
 <td>—</td>
 </tr>
 <tr>
 <td>latticeio.py / lio_model.py / lio_madx.py / lio_elegant.py / lio_ocelot.py / lio_at.py / lio_sad.py</td>
-<td style="text-align: right;">132 / 261 / 684 / 348 / 325 / 432 / 164</td>
+<td style="text-align: right;">132 / 281 / 684 / 348 / 325 / 432 / 164</td>
 <td>他のコード (MAD-X・elegant・Ocelot・AT) のラティスの読み書き。台本の <code>ImportLattice[]</code>・<code>ExportLattice[]</code>、コマンド <code>pysad-convert</code> (docs/37、docs/12 §11d)</td>
 <td>—</td>
 </tr>
 <tr>
 <td>fitroot.py / miscfn.py / fileops.py</td>
-<td style="text-align: right;">692 / 599 / 616</td>
+<td style="text-align: right;">692 / 605 / 618</td>
 <td>Fit・FindRoot・NIntegrate・FitGaussian、DownhillSimplex、SingularValues、システム・ファイル関数、Parallelize (docs/06)</td>
 <td>tffindroot.f, Fit.n, D.n, optimize.n, Matrix.n, FileSystem.n, shared.n</td>
 </tr>
 <tr>
 <td>corr.py / pkgload.py</td>
-<td style="text-align: right;">293 / 148</td>
+<td style="text-align: right;">296 / 167</td>
 <td>ResponseMatrix・LinearSolveConditioned・Master と、Packages/*.n (CorrectOrbit・MakeBump・Monitor・Steer・OptimizeOptics・D・rational など) の自動読み込み (docs/06)</td>
 <td>pgrmat.f, pgsolvcond.f, pmicad.f, pgmast.f, correction.n ほか</td>
 </tr>
 <tr>
 <td>ffsextra.py</td>
-<td style="text-align: right;">490</td>
+<td style="text-align: right;">510</td>
 <td>FFS の VARIABLES・ATTRIBUTE・MATRIX・SHOW・VARY・RECOVER・REVERSE・STATUS・PRINT・EXECUTE・OUTPUT/APPEND/CLOSE・INPUT/READ (docs/04)</td>
 <td>tfvars.f, tfattr.f, tfmat.f, tshow.f, tffsa.f</td>
 </tr>
 <tr>
 <td>spin.py</td>
-<td style="text-align: right;">955</td>
+<td style="text-align: right;">1041</td>
 <td>POL (スピン): tradke のスピン部・tchge の srot 回転・spnorm・srequpol/spdepol・Emittance[]/EMIT の PolarizationTime/SpinTune/PolarizationVector (MULT・空洞・SOL まで。<code>Polarization</code> は K64 が NaN: B55。docs/16)</td>
 <td>photons.f (tradke, tspin), tchge.f, temit.f</td>
 </tr>
 <tr>
 <td>synchrobeta.py</td>
-<td style="text-align: right;">714</td>
+<td style="text-align: right;">736</td>
 <td>SynchroBetaEmittance1 (シンクロ・ベータ結合のエミッタンス。運動量のずれごとの閉軌道と tturne を取り方位角モード展開を解く)</td>
 <td>tfemit.f tfemits, temits.f ほか</td>
 </tr>
 <tr>
 <td>measure.py</td>
-<td style="text-align: right;">1097</td>
+<td style="text-align: right;">1123</td>
 <td>MEASURE・TRCOD・LOGMEASURE・ORBITJITTER・PUTMEASURE・GETMEASURE (v2 モードだけ。K64 のソースの読み。gs との比較は無い: docs/03) と tlum / tluma (ルミノシティの推定。解析値との比較のみ)</td>
 <td>trackb.f, tracke.f, trcoda.f, ttinit.f, ttstat.f, tbdecoup.f, tlum.f</td>
 </tr>
 <tr>
 <td>csr.py</td>
-<td style="text-align: right;">1077</td>
+<td style="text-align: right;">1093</td>
 <td>CSRTrack・CSRHaissin・CSRSetupOY・CSROYMatrix・CSRMatrix (mode 1000 = csrhelmat を含む)・CSRConvert (= tfcsrvec)・CSRInit と実FFT・spline1 (docs/15。ScanTrack・OYStability は未照合)</td>
 <td>csrtrack.f, csroy.f, csrtest.f, tcftr.f, spline.f</td>
 </tr>
@@ -673,37 +669,37 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 </tr>
 <tr>
 <td>radfield.py</td>
-<td style="text-align: right;">158</td>
+<td style="text-align: right;">160</td>
 <td>RadiationField・RadiationSpectrum。RADLIGHT の軌道記録 (<code>TrackParticles</code> が <code>{結果, 軌道{t,x,y,z}}</code> を返す) は <code>ffscmd._RadLight</code> (v2 モードは 3 次元の軌道で BEND の中も記録。docs/18)</td>
 <td>tlinit.f, tlstore, tlresult</td>
 </tr>
 <tr>
 <td>sadrandom.py</td>
-<td style="text-align: right;">197</td>
+<td style="text-align: right;">213</td>
 <td>SAD の乱数 (LCG、Box–Muller、drndsr/tdusrn、ParabolaRandom)</td>
 <td>random_plugin_sad.c, tfRandom_.c, drndsr.f</td>
 </tr>
 <tr>
 <td>sadscript.py / sadlist.py</td>
-<td style="text-align: right;">5604 / 1468</td>
+<td style="text-align: right;">5708 / 1469</td>
 <td>SADScript インタプリタ (字句・Pratt 構文・評価、Module/Do/Table/純関数/パターン/REPEAT/UNTIL/IF、単位付き数値、<code>?FLAG</code>、fmt_real=autofg) とリスト・文字列関数</td>
 <td>tfetok.f, tfeval.f, tfstk.f iprior, autofg.f, functions.n, Misc.n</td>
 </tr>
 <tr>
 <td>wake.py</td>
-<td style="text-align: right;">308</td>
+<td style="text-align: right;">311</td>
 <td>追跡へのウェイク場の適用 (WakeFunction、LWAKE/TWAKE。TrackParticles の TRPT のみ) (<a href="13_wake.html">13_wake.md</a>)</td>
 <td>txwake.f, tffssetupwake (tffswake.f), tcav.f / tturn.f の呼び出し箇所</td>
 </tr>
 <tr>
 <td>tclbridge.py / sadclass.py</td>
-<td style="text-align: right;">330 / 424</td>
+<td style="text-align: right;">396 / 425</td>
 <td>Tcl/Tk の接点 (tkinter) と SAD の Class。SAD 自身の Tkinter.n / KBFrame.n を SADScript として解釈して GUI を動かす (<a href="20_tcltk_gui.html">20_tcltk_gui.md</a>)</td>
 <td>tfTkInter_.c, tfTclArg.f, tfXlib_.c, Tkinter.n, KBFrame.n, KBMainFrame.n, TabFrame.n, SADHelp の Class</td>
 </tr>
 <tr>
 <td>ffscmd.py</td>
-<td style="text-align: right;">5785</td>
+<td style="text-align: right;">5921</td>
 <td>FFS コマンド層 (tffsa の解釈順)、USE/CELL/INS/CALC/CALC6D/GO/EMIT/TYPE/DISP/SAVE/RESET/RADINT/CHROMATICITY/誤差コマンド (DELX…)、Twiss[]/LINE[]/FFS[]/Element[]/Emittance[]/TrackParticles[]/CalculateOptics/SeedRandom[]、EMIT の結果変数、<code>FFS$SHOW</code></td>
 <td>tffsa.f, tftwiss.f, tflag.f, terror.f, tftype.f, tfdisp.f</td>
 </tr>
@@ -715,49 +711,49 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 </tr>
 <tr>
 <td>ampnf.py・ampnf_coupled.py・ampnf_ext.py・ampnf_k0.py</td>
-<td style="text-align: right;">1230 / 577 / 309 / 884</td>
+<td style="text-align: right;">1268 / 594 / 317 / 892</td>
 <td>1 周の写像のべき級数 (TPSA) の Birkhoff 正規形で、振幅・δ に依るチューン (ADTS の J¹・J² の項、クロマティシティの全次数、振幅と δ の交差項) を求める (<code>ampnf</code>)。結合した光学 (ROTATE した磁石)・DX/DY/DZ/DROTATE の誤差・4 次の共鳴駆動項 (<code>ampnf_coupled</code>)、5・6 次の共鳴の駆動項の表と 1 本の共鳴の島の幅 (<code>ampnf_ext</code>)、K0≠0 の偏向磁石 (挿入光源・逆曲げ・MPW) の取り込み (<code>ampnf_k0</code>)。docs/25</td>
 <td>K64 にない追加</td>
 </tr>
 <tr>
 <td>fourier_fit.py</td>
-<td style="text-align: right;">320</td>
+<td style="text-align: right;">327</td>
 <td>MAIN の TRACK の FOURIER 解析 (作用変数の多項式 + 共鳴項の最小二乗フィット。FFS からは呼べない。docs/31)</td>
 <td>wjfit.f, wfres.f, wfbin.f, wiord.f</td>
 </tr>
 <tr>
 <td>quadbody.py</td>
-<td style="text-align: right;">175</td>
+<td style="text-align: right;">182</td>
 <td>四極の本体の積分器の共通部 (K64 の Strang 分割と、v2 モードの方式の切り替え)</td>
 <td>tsolqu.f, tsolque.f の bz=0 の枝</td>
 </tr>
 <tr>
 <td>radbeta.py</td>
-<td style="text-align: right;">171</td>
+<td style="text-align: right;">177</td>
 <td>放射の β の因子 (β &lt; 1 の粒子: 陽子・イオン・低い γ の放射の補正係数。v2 モード)</td>
 <td>K64 にない追加 (厳密な放射のスペクトルから決めた補正)</td>
 </tr>
 <tr>
 <td>touschek_bunch.py</td>
-<td style="text-align: right;">211</td>
+<td style="text-align: right;">216</td>
 <td>Touschek の損失率にバンチ内の δ の分布 (対の重心の δ) を入れる (v2 モードの既定。k64 は入れない)</td>
 <td>K64 にない追加</td>
 </tr>
 <tr>
 <td>draw_mpl.py</td>
-<td style="text-align: right;">1155</td>
+<td style="text-align: right;">1195</td>
 <td>FFS の <code>DRAW</code> コマンドを matplotlib で実装 (CANVASDRAW.n の構文解析・OpticsPlot.n の点列と図形の作成の移植)。docs/21</td>
 <td>CANVASDRAW.n, OpticsPlot.n</td>
 </tr>
 <tr>
 <td>mpl_display.py</td>
-<td style="text-align: right;">1326</td>
+<td style="text-align: right;">1346</td>
 <td><code>$DisplayFunction</code> の <code>MatplotlibDrawer</code> (Plot・ListPlot・OpticsPlot・GeometryPlot などの Graphics を matplotlib に描く。環境変数 <code>PYSAD_DISPLAY=mpl</code> で切り替え)。docs/21</td>
 <td>Canvas.n の <code>CanvasDrawer</code> に代わる実装</td>
 </tr>
 <tr>
 <td>dxf_lattice.py</td>
-<td style="text-align: right;">813</td>
+<td style="text-align: right;">818</td>
 <td>ラティスの平面図 (と立体の外形) をテキストの DXF で書き出す。docs/22</td>
 <td>drawmagvw3d.n の幾何の考え方を参考にした自前版</td>
 </tr>
@@ -769,7 +765,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 </tr>
 <tr>
 <td><strong>非推奨</strong> ffs.py / matching.py / tracking.py / optics.py</td>
-<td style="text-align: right;">1599 / 602 / 1239 / 471</td>
+<td style="text-align: right;">1610 / 616 / 1240 / 472</td>
 <td>独自実装 (SAD 未照合。tracking.py は放射係数に疑い)。新規コードは使わない。<code>__init__.py</code> の export は旧 API のまま残っている</td>
 <td>—</td>
 </tr>
@@ -853,16 +849,16 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 </ul>
 <p><strong>試験とベンチ</strong>:</p>
 <ul>
-<li>テストは <a href="../pysad/tests/"><code>pysad/tests/</code></a> (<code>test_*.py</code>)。2026-11-21 の通しは、収集 1907 件、<strong>1899 通過・8 skip・失敗 0</strong> (その時点で <code>test_*.py</code> は 158 ファイルだった。以後ファイルが増えており、現在の件数は未再確認)。v2 の試験は <code>test_v2_*.py</code> (73 ファイル・1081 件) で <code>compat.set_mode('v2')</code> を明示する。その他は gs との比較なので k64 モードで走る (<a href="../pysad/tests/script_tests/conftest.py"><code>conftest.py</code></a>)。</li>
+<li>テストは <a href="../pysad/tests/"><code>pysad/tests/</code></a> (<code>test_*.py</code>)。2026-11-29 の通しは、収集 3014 件、<strong>2982 通過・32 skip・失敗 0</strong> (<code>test_*.py</code> は 228 ファイル。skip の内訳は README.md の一致度の節)。v2 の試験は <code>test_v2_*.py</code> (77 ファイル・1122 件) で <code>compat.set_mode('v2')</code> を明示する。その他は gs との比較なので k64 モードで走る (<a href="../pysad/tests/script_tests/conftest.py"><code>conftest.py</code></a>)。</li>
 <li>実行:</li>
 </ul>
 <p><code>py -3.12 -m pytest pysad/tests -q --ignore=pysad/tests/script_tests/test_bend_feeddown.py --ignore=pysad/tests/script_tests/test_coord.py --ignore=pysad/tests/script_tests/test_sext_radiation.py
   QUICK=1 py -3.12 -u pysad/tests/regression_tests/run_regression.py</code></p>
 <p><code>--ignore</code> する 3 本 (<a href="../pysad/tests/script_tests/test_bend_feeddown.py"><code>test_bend_feeddown.py</code></a>・<a href="../pysad/tests/script_tests/test_coord.py"><code>test_coord.py</code></a>・<a href="../pysad/tests/script_tests/test_sext_radiation.py"><code>test_sext_radiation.py</code></a>) は sys.exit で終わる旧式のスクリプト。環境変数 <code>PYSAD_SAD_PACKAGES=&lt;SAD の Packages のフォルダ&gt;</code> が無いと GUI 系は skip。<code>PYSAD_SLOW=1</code> で遅い試験 (CSR の MakeZL、約 7 分) も走る。GUI 系 (<code>test_plot</code>・<code>test_tclbridge</code>) は全体実行で数回に 1 回失敗することがある (単独なら通る)。
-- 回帰 <a href="../pysad/tests/regression_tests/run_regression.py"><code>pysad/tests/regression_tests/run_regression.py</code></a> (k64 モード。説明は <a href="../pysad/tests/regression_tests/README.html"><code>pysad/tests/regression_tests/README.md</code></a>) は 50 ベンチ。<code>QUICK=1</code> は遅い 4 件 (7・12t・13a・16a) を SKIP して 46 件を実行する。2026-11-18 の <code>QUICK=1</code> の通しは <strong>FAIL 0</strong>。QUICK なしの全 50 ベンチ (205 s) の記録は 2026-11-16 夜 (<code>local/wake/verify_log.md</code>)。
+- 回帰 <a href="../pysad/tests/regression_tests/run_regression.py"><code>pysad/tests/regression_tests/run_regression.py</code></a> (k64 モード。説明は <a href="../pysad/tests/regression_tests/README.html"><code>pysad/tests/regression_tests/README.md</code></a>) は 50 ベンチ。<code>QUICK=1</code> は遅い 4 件 (7・12t・13a・16a) を SKIP して 46 件を実行する。2026-11-29 の <code>QUICK=1</code> の通しは <strong>FAIL 0</strong> (247 秒)。QUICK なしの全 50 ベンチ (205 s) の記録は 2026-11-16 夜 (<code>local/wake/verify_log.md</code>)。
 - ベンチ: <code>pysad/tests/regression_tests/bench/</code> (自動判定の対象外は <code>bench_extra/</code>) の <code>bench_level1〜31*.sad/.result</code> (gs の出力) と <code>*_pysad.py/.result</code>。結果の一覧と一致度は <a href="27_benchmarks.html">27_benchmarks.md</a>。
 - 試験が走らせる SAD スクリプトと gs・pysad の画面表示は <a href="../pysad/tests/script_tests/scripts/"><code>pysad/tests/script_tests/scripts/</code></a> (<code>NAME.sad</code>・<code>NAME.gs.txt</code>・<code>NAME.pysad.txt</code>)、試験関数との対応は <a href="../pysad/tests/script_tests/OUTPUTS.html"><code>pysad/tests/script_tests/OUTPUTS.md</code></a>。</p>
-<h2 id="8-文書の目次-全-36-本">8. 文書の目次 (全 36 本)</h2>
+<h2 id="8-文書の目次-全-38-本">8. 文書の目次 (全 38 本)</h2>
 <p>次の表は docs/ の全文書の一覧である。図つきの HTML は、md と同じフォルダに同名の <code>.html</code> として置く (<code>tools/build_html.py</code> で作る)。</p>
 <table>
 <thead>
@@ -1052,6 +1048,16 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <td></td>
 <td><a href="36_sadhelp_purpose_policy.html">36_sadhelp_purpose_policy.md</a></td>
 <td>目的別の分類と翻訳方針</td>
+</tr>
+<tr>
+<td>連携</td>
+<td><a href="37_lattice_io.html">37_lattice_io.md</a></td>
+<td>他のコード (MAD-X・elegant・Ocelot・AT) のラティスの読み書きと互換チェック</td>
+</tr>
+<tr>
+<td></td>
+<td><a href="38_sad_and_python.html">38_sad_and_python.md</a></td>
+<td>SAD の台本と Python を行き来する (<code>sad.register</code>・<code>PythonEval</code>・<code>sad.set</code>・<code>%%sad</code>)</td>
 </tr>
 </tbody>
 </table>

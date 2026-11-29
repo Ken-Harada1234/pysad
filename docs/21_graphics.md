@@ -136,7 +136,7 @@ FFS の `DRAW` コマンドを、Tk のキャンバスを使わず matplotlib �
 - ラティス図は OpticsPlot.n の `LatticePlot` の箱 (四極 0.8 limegreen、偏向 0.4 gold (ANGLE=0 は tomato)、6 極以上 0.6 skyblue、ドリフト 0.08 で塗りなし、MULT は TRPT で 0.5/0.8、RF 0.3 …)。これは **ラティス配置図 (長直線部を細線 0.55 pt、その他の基準軌道 1.8 pt、偏向磁石 3 pt で描く図) とは別物**で、OpticsPlot の枠の下の簡略図。
 - InfoLabel: 図をクリックすると、その s の要素の入口の名前・位置・K・β・α・ν・η・η'・R を注釈に出す (OP$InfoLabel。右クリックで消す)。OpticsPlot.n の R3,4 の行は R4 を出すべきところに R2 を出している (誤記と見て R4)。Python API の `tunes=True` でチューンと周長を図に添える (SAD にない追加)。
 
-**出力** 保存先があれば保存して表示しない: 環境変数 `PYSAD_DRAW_FILE` (拡張子 png・pdf・svg。同じ DRAW が 2 回目以降は `名前_2.png` のように番号を付け、`{n}` があれば番号に置き換える)、または SAD 側の `Draw$Option={File->"x.png"}`。保存先がなければ、対話の backend のときだけ `plt.show` (Agg など非対話では何も出さない)。`$DisplayFunction` が Identity (headless の既定) で保存先もなければ K64 と同じく何もしない。`Draw$Option` は CANVASDRAW.n と同じく最優先 (`Region`・`Lattice`・`Names`・`GridLines`・`InfoLabel`・`PlotLabel` と、pysad の拡張 `File`・`Show`・`Tunes`)。`$DisplayFunction` が CanvasDrawer か `MatplotlibDrawer` なら matplotlib で描く。対話表示した窓は、スクリプトの終了時に閉じるまで残す (`PYSAD_DRAW_BLOCK=0` で残さない)。
+**出力** 保存先があれば保存して表示しない: 環境変数 `PYSAD_DRAW_FILE` (拡張子 png・pdf・svg。同じ DRAW が 2 回目以降は `名前_2.png` のように番号を付け、`{n}` があれば番号に置き換える。保存の解像度は環境変数 `PYSAD_DRAW_DPI` (既定 90。Python の `draw_mpl.draw(..., dpi=)` の引数でも指定できる))、または SAD 側の `Draw$Option={File->"x.png"}`。保存先がなければ、対話の backend のときだけ `plt.show` (Agg など非対話では何も出さない)。`$DisplayFunction` が Identity (headless の既定) で保存先もなければ K64 と同じく何もしない。`Draw$Option` は CANVASDRAW.n と同じく最優先 (`Region`・`Lattice`・`Names`・`GridLines`・`InfoLabel`・`PlotLabel` と、pysad の拡張 `File`・`Show`・`Tunes`)。`$DisplayFunction` が CanvasDrawer か `MatplotlibDrawer` なら matplotlib で描く。対話表示した窓は、スクリプトの終了時に閉じるまで残す (`PYSAD_DRAW_BLOCK=0` で残さない)。
 
 ```python
 from pysad.ffscmd import run_sad_string

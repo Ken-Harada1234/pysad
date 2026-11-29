@@ -14,6 +14,18 @@
 
 > **直訳と v2 の違い (注釈)**: 以下の「直訳」は、K64 に忠実な翻訳 (v1 系) の方針です。**現在の pysad (v2 系) は直訳ではありません。** v2 は K64 を出発点に、K64 のバグの修正、物理の誤りの修正、機能の追加を行ったもので、**gs (K64) と結果が変わる箇所があります** ([`docs/28_v2_vs_k64.md`](docs/28_v2_vs_k64.md))。gs と同じ結果が要るときは、環境変数 `PYSAD_COMPAT=k64` (互換モード。K64 と同じ動作) を指定してください。なお、v2 でも、K64 の式・分割数・反復順序を写したコードの大部分は、そのままです。
 
+加速器設計コード SAD (Strategic Accelerator Design) の K64 版 ([KatsOide/SAD](https://github.com/KatsOide/SAD)) の
+光学計算・エミッタンス・マッチング・粒子追跡・ダイナミックアパーチャを Python に書き直したもの (v1 系は直訳。現在の v2 系は、K64 のバグを直した動作が既定)。
+SAD の Fortran の式・分割数・反復順序・乱数の引き方を写し、SAD の数値 (印字精度 1e-10〜1e-11) を再現することを基準にしている。
+SADScript のインタプリタと FFS のコマンド層を持ち、SAD のスクリプトをそのまま実行できる。
+
+- 文書は [`docs/`](docs/) ([`docs/01_overview.md`](docs/01_overview.md) から。作業メモは [`docs/history/00_RESUME.md`](docs/history/00_RESUME.md) と `docs/history/work_*.md`)。
+- SAD の仕様と癖の一覧は [`docs/29_sad_quirks.md`](docs/29_sad_quirks.md)、SADHelp との対応は [`docs/35_pysad_vs_sadhelp.md`](docs/35_pysad_vs_sadhelp.md)。
+- 要素・機能別の文書は [`docs/13_wake.md`](docs/13_wake.md) (WAKE)、`14_beambeam.md`、`15_csr.md`、`16_spin_pol.md`、`17_sol.md`、`18_radlight.md`、`19_other_elements.md` (COORD・TCAVI・UND・MULT・MAP)、`20_tcltk_gui.md`、`21_graphics.md`、`22_lattice_dxf.md`。DELCOR・FFS の小コマンドは `04_ffs_small_commands.md`、特殊関数・Fit・GaussianCoulomb・BBBrem・SAD パッケージは `06_sadscript_library.md`。
+- 現状: 試験・回帰の件数は下の「オリジナルの SAD (gs) との一致度」の節。gs と合わない箇所・未対応は [`docs/history/work_unimpl.md`](docs/history/work_unimpl.md) と [`docs/history/00_RESUME.md`](docs/history/00_RESUME.md) §6 (例: SOL 領域内の四極 + RAD (gs の疑い)、最初の `Window[]` の親 (gs は Toplevel)、`Polarization` の追跡との比 (4.2 GeV・12 MV の 1 点)、偏向磁石の本体の B∥ (B136)、B108 の残る 2.7%)。未対応・未確認・要判断の最新の一覧は [`docs/31_unimplemented_and_unverified.md`](docs/31_unimplemented_and_unverified.md)。解析機能 (周波数マップ・局所運動量アクセプタンス・Touschek の Piwinski 型の式・共鳴駆動項・ADTS・数値の正規形。K64 にない追加) の解説は [`docs/26_frequency_map_lma.md`](docs/26_frequency_map_lma.md)・[`docs/25_resonance_terms_adts.md`](docs/25_resonance_terms_adts.md) (入門は [`docs/24_adts_rdt_primer.md`](docs/24_adts_rdt_primer.md))。
+- **互換モード**: 既定は `v2` (K64 のバグを直した動作)。gs (K64) と同じ結果が要るときは環境変数 `PYSAD_COMPAT=k64` (または `pysad.compat.set_mode('k64')`)。既存の試験と回帰は gs との比較なので k64 モードで走る。v2 と k64 の違いの一覧は [`docs/28_v2_vs_k64.md`](docs/28_v2_vs_k64.md)、K64 側のバグは [`docs/30_sad_bug_report.md`](docs/30_sad_bug_report.md)、変更履歴は [`CHANGELOG.md`](CHANGELOG.md)。
+- SAD 本体はこのリポジトリに含まない。参照先は K64 版のソース (`src/*.f`, `Packages/*.n`) と CERN の SADHelp。
+
 ## インストール (PyPI)
 
 ```
@@ -26,9 +38,9 @@ pip install pysad-k64
 
 | | 内容 | pip |
 |---|---|---|
-| パッケージ本体 | `pysad/` (`import pysad`。約 100 モジュール) | **入る** |
-| コマンド | `pysad-run lattice_file [script_file ...]` (SAD の台本の実行。リポジトリの `run_sad.py` と同じ)、`pysad-share` (文書・例・物理ガイドの場所の表示。pip では入っていないので、GitHub と GitHub Pages の URL を表示する)、`pysad-warmup` (numba のカーネルの事前コンパイル)、`pysad-help` (SAD の関数・コマンドの説明を引く)。`python -m pysad <help|run|share|warmup>` でも同じ | **入る** |
-| 文書・例・物理ガイド | `docs/` (36 本の解説文書)、`example/` (機能別の台本・出力・図。約 2500 ファイル)、`physics_guide/` (ハミルトニアンから運動方程式、各要素の写像、K64 の Fortran、pysad までの導出。00〜18 章と付録 C) | **省かれる** (大きい (展開後 約 170 MB) ので、pip には入れない。GitHub (<https://github.com/Ken-Harada1234/pysad>) と GitHub Pages (<https://ken-harada1234.github.io/pysad/>) で読める。起動時の案内と `pysad-share` が URL を表示する。数式を描画した HTML は GitHub Pages で読める) |
+| パッケージ本体 | `pysad/` (`import pysad`。約 120 モジュール) | **入る** |
+| コマンド | `pysad-run lattice_file [script_file ...]` (SAD の台本の実行。リポジトリの `run_sad.py` と同じ)、`pysad-share` (文書・例・物理ガイドの場所の表示。pip では入っていないので、GitHub と GitHub Pages の URL を表示する)、`pysad-warmup` (numba のカーネルの事前コンパイル)、`pysad-help` (SAD の関数・コマンドの説明を引く)、`pysad-convert` (他のコードのラティスの変換。docs/37)。`python -m pysad <help|run|share|warmup|convert>` でも同じ | **入る** |
+| 文書・例・物理ガイド | `docs/` (38 本の解説文書)、`example/` (機能別の台本・出力・図。約 2500 ファイル)、`physics_guide/` (ハミルトニアンから運動方程式、各要素の写像、K64 の Fortran、pysad までの導出。00〜18 章と付録 C) | **省かれる** (大きい (展開後 約 170 MB) ので、pip には入れない。GitHub (<https://github.com/Ken-Harada1234/pysad>) と GitHub Pages (<https://ken-harada1234.github.io/pysad/>) で読める。起動時の案内と `pysad-share` が URL を表示する。数式を描画した HTML は GitHub Pages で読める) |
 | `run_sad.py` | リポジトリの直下の台本の実行 script | **省かれる** (pip では `pysad-run` を使う) |
 | 依存ライブラリ | `numpy`・`scipy`・`numba` (自動)。`matplotlib` は `pip install pysad-k64[plot]` のときだけ | 自動 / 任意 |
 | 試験 | `pysad/tests/` (`script_tests/` の pytest 約 2500 件、`regression_tests/` の SAD との照合ベンチ 50 本) | **省かれる** (GitHub にだけある) |
@@ -98,10 +110,27 @@ USE RING; CELL; CALC;
 | 結果を Python で使う | `sad.value('Twiss["NX","$$$"]')` (数は `float`、並びは `list`) |
 | マジックを使わずに Python の文字列で渡す | `pysad.run(r'''...''')` |
 
-- 確認した環境は Windows・Python 3.12・JupyterLab 4.6.6 (ipykernel 7.4.0)。VS Code の notebook・Colab・他の OS は未確認です。
+- 確認した環境は Windows・Python 3.12・JupyterLab 4.6.6 (ipykernel 7.4.0・ipywidgets 8.1.9) と、Python 3.9.6・Notebook 6.4.3 (ipywidgets 7.6.3。3.9 を使っているサーバと同じ構成の手元の環境)。VS Code の notebook・Colab・他の OS、実際のサーバの画面は未確認です。
 - `%%sad` は、PyPI の公開版 (`pip install pysad-k64`) では 2.6.0 から入っています (2.5.3 以前には入っていません)。
+- 表示まわりの便利機能 (**2.6.3 以降**): `%%sad -q` (CALC の長い表を隠す)、`sad.table([...])` (光学関数を表に)、`DRAW` の図はセルの下に残る、`sad.zoom('DX DY', region=('QFX', 'QD.4'))` (磁石配置つきの図の、見たい区間だけを拡大・縮小。ipywidgets が要る)、`sad.explore` (滑り棒で変数を動かす)。例は `example/17_notebook/notebook_convenience.ipynb`。
 - 仕様と限界は [`docs/12_pysad_api.md`](docs/12_pysad_api.md) §11b、出力つきの notebook は [`example/17_notebook/`](example/17_notebook/README.md)。
 - `%%sad` のセルの中では、SAD の名前 (`Twi` → `Twiss`) がタブ補完できます (IPython 8.6 以降。それより前では `%sad_help ` の後だけ)。説明は `%sad_help Twiss` (下の「pysad ヘルプ」)。
+
+### 他のコードのラティスを読み書きする (MAD-X・elegant・Ocelot・AT)
+
+他のコードのラティスを pysad に読み込み、pysad のラティスを他のコードの形式で書き出します。同じラティスの光学を他のコードで計算して比べる (互換チェック) ために使います (2.6.1 以降)。
+
+```python
+import pysad
+lat = pysad.import_lattice('ring.madx', line='ring')     # pysad の Lattice
+lat.export('ring.lte', momentum_eV=3e9)                  # 他の形式で書く
+```
+```
+pysad-convert ring.sad ring.madx --momentum 3e9          ← コマンド (台本の関数は ImportLattice[]・ExportLattice[])
+```
+
+- 対応する要素は、ドリフト・四極・偏向磁石・六極・八極・薄い多極 (MULT)・RF 空洞・マーカー・モニター。それ以外 (キッカー・ソレノイドなど) はドリフトかマーカーにして警告します。K1 の定義 (B160) と単位の変換に注意が要ります。
+- 仕様・規約・限界は [`docs/37_lattice_io.md`](docs/37_lattice_io.md)。
 
 ### pysad ヘルプ (SAD の関数・コマンドの説明)
 
@@ -120,7 +149,7 @@ pysad.sad_help('Twiss')                ← Python
 - Python の関数・クラスの説明は、Python の `help()`・Jupyter の `?` で読めます (英語と日本語)。
 - 仕様と限界は [`docs/12_pysad_api.md`](docs/12_pysad_api.md) §11c。
 
-### SAD の台本の途中を Python にする (EPICS・matplotlib など)
+### SAD の台本の途中を Python にする (EPICS・matplotlib など。2.6.3 以降)
 
 SAD の台本の `名前[引数]` の 1 か所だけを、Python の関数にできます。`Do[]`・`If[]` の中でも、SAD の構造はそのままです (式の単位で呼ぶため)。
 
@@ -171,7 +200,7 @@ pysad は直訳に加えて、**オリジナルの SAD (K64) にない解析機�
 - 放射・エミッタンス: SynchroBeta・tradke の符号 (B111) などの修正、K1≠0 の BEND の端のオプション `compat.set_bend_k1_edge('face')`。
 - TrackParticles: MULT・ANGLE=0 の BEND の F1・FB1・FB2・FRINGE と AE1・AE2、光子 (PhotonList)、DAPWIDTH の窓 (既定 7)。
 - 空間電荷: PSPAC の K64 の形状関数 (`spch_k64.py`)、`WSPACSC` (追跡の WSPAC に空間電荷つきのビーム行列)。
-- そのほか: 成分ごとの `FREE`、`Parallelize`、K64 のバグの修正 (B72〜B162、[`docs/30_sad_bug_report.md`](docs/30_sad_bug_report.md))。
+- そのほか: 成分ごとの `FREE`、`Parallelize`、K64 のバグの修正 (B72〜B342。番号は欠番あり、[`docs/30_sad_bug_report.md`](docs/30_sad_bug_report.md))。
 - パーサ・評価器・FIT の修正 (ユーザー定義の関数名 `At`、`FitFunction` を併用する `fit`、`ElementValues` とフィット変数の連動など)、放射・エミッタンス (tcod が収束しないときの Emittance[] (B163)、RADINT の ANGLE=0・K0≠0 の極、v2 の EMITDIV の既定を 4 に)、`DynamicApertureSurvey` の `ExpandElementValues`・`ReferenceOrbit`、`ampnf` (J²・δ 依存)。v2 と k64 の違いの一覧は [`docs/28_v2_vs_k64.md`](docs/28_v2_vs_k64.md)、変更の経緯は [`CHANGELOG.md`](CHANGELOG.md)。
 
 - 例のラティス: PF の履歴ラティス ([`example/pf/lattice/PF_history.md`](example/pf/lattice/PF_history.md))、KEK-LS の例集 ([`example/kek_ls/`](example/kek_ls/README.md)。参考: KEK-LS Conceptual Design Report (CDR)、KEK、2017 年 5 月 22 日)、DDBA (HLS ring の系列) の複雑なセルの設計手順の例集 ([`example/ddba/`](example/ddba/README.md)・最終版 [`v07_14/`](example/ddba/v07_14/README.md)・6 極の検討 (試作) [`v07_14/sextupole/`](example/ddba/v07_14/sextupole/README.md)。参考: K. Harada et al., *Conceptual design of the Hybrid Ring with superconducting linac*, J. Synchrotron Rad. 29, 118–124 (2022)、DOI 10.1107/S1600577521012753)、ASTRID2 の例集 ([`example/astrid/`](example/astrid/README.md)。参考: *ASTRID2 Preliminary Design Report*、Aarhus University、ISA、2009 年 8 月)。
@@ -186,7 +215,7 @@ pysad は直訳に加えて、**オリジナルの SAD (K64) にない解析機�
 
 ## 構成
 
-Git で追跡するのは [`pysad/`](pysad/)、[`docs/`](docs/)、`run_sad.py`、`README.md`、`LICENSE`、`CLAUDE.md`、`.gitignore` ([`docs/history/00_RESUME.md`](docs/history/00_RESUME.md) §9)。
+Git で追跡するのは [`pysad/`](pysad/)、[`docs/`](docs/)、[`example/`](example/)、[`physics_guide/`](physics_guide/)、[`tools/`](tools/)、`guide_images/`、`run_sad.py`、`README.md`・`GUIDE.md`・`CHANGELOG.md`・`CLAUDE.md` と各 md の HTML、`LICENSE`、`pyproject.toml`・`setup.py`・`MANIFEST.in`、`.gitignore` ([`docs/history/00_RESUME.md`](docs/history/00_RESUME.md) §9)。
 試験 (`pysad/tests/script_tests/`) と回帰ベンチ (`pysad/tests/regression_tests/`) も入れる。回帰の実行ごとの出力 (`regression_out/`)、ログは入れない (`.gitignore`)。以下の一覧は現在の作業ツリー。
 
 ### トップ
@@ -202,9 +231,11 @@ Git で追跡するのは [`pysad/`](pysad/)、[`docs/`](docs/)、`run_sad.py`�
 | [`.gitignore`](.gitignore) | 追跡しないもの (出力、ログ、キャッシュ) |
 | [`pysad/`](pysad/) | 本体 (下の表) |
 | [`pysad/tests/`](pysad/tests/README.md) | 試験。[`script_tests/`](pysad/tests/script_tests/README.md) (機能ごとの pytest) と [`regression_tests/`](pysad/tests/regression_tests/README.md) (SAD (K64) との照合ベンチ) |
+| [`physics_guide/`](physics_guide/00_overview.md) | 物理ガイド (SAD ヘルプのハミルトニアンから転送行列・追跡までの式の導出。途中式を省かない) |
 | [`example/`](example/) | 機能・関数ごとの短い例 (gs と pysad の画面表示つき。下の表) |
 | [`docs/`](docs/) | 解説文書 (下の表。現状のスナップショット) |
-| [`tools/`](tools/) | md から HTML への変換ツール (`py -3.12 tools/build_html.py --changed`) |
+| [`tools/`](tools/) | md から HTML への変換 (`py -3.12 tools/build_html.py --changed`)、ヘルプのデータ・ラティス図などを作るスクリプト |
+| [`index.html`](index.html)・[`search.html`](search.html) | 文書の HTML 版の入口と全文検索 (GitHub Pages。`tools/build_html.py` で作る) |
 | 各 md の HTML | md と同じフォルダに同名の `.html` (`tools/build_html.py` で作る。図入り・版なし) |
 | [`docs/history/`](docs/history/) | 作業履歴 (下の表) |
 
@@ -233,6 +264,7 @@ Git で追跡するのは [`pysad/`](pysad/)、[`docs/`](docs/)、`run_sad.py`�
 | [`ffscmd.py`](pysad/ffscmd.py) | FFS のコマンド層 (`tffsa.f` の再現) と FFS 系の組み込み関数。`TrackParticles` もここ |
 | [`ffsextra.py`](pysad/ffsextra.py) | FFS の小さなコマンド (VARIABLES・ATTRIBUTE・MATRIX・SHOW など) |
 | [`maintrack.py`](pysad/maintrack.py) | MAIN レベルの `TRACK` コマンド |
+| [`fourier_fit.py`](pysad/fourier_fit.py) | MAIN の `TRACK` の FOURIER 解析 (作用変数の多項式 + 共鳴項の最小二乗フィット。FFS からは呼べない) |
 | [`radint.py`](pysad/radint.py) | `RADINT` (放射積分) |
 | [`nbcache.py`](pysad/nbcache.py) | numba のキャッシュの無効化 (`py -3.12 -m pysad.nbcache`。kernel を編集したら試験の前に走らせる)。docs/12 §16.7 |
 | [`compat.py`](pysad/compat.py) | 互換モード (`v2` が既定、`PYSAD_COMPAT=k64` か `compat.set_mode('k64')` で K64 (gs) の動作)。docs/28 |
@@ -268,21 +300,28 @@ Git で追跡するのは [`pysad/`](pysad/)、[`docs/`](docs/)、`run_sad.py`�
 | [`beambeam.py`](pysad/beambeam.py)、[`bbbrem.py`](pysad/bbbrem.py)、[`gausscoul.py`](pysad/gausscoul.py) | BEAMBEAM 要素、BBBrem1、GaussianCoulomb |
 | [`csr.py`](pysad/csr.py) | CSR (CSRTrack・CSRHaissin・CSRInit・CSRMatrix ほか) |
 | [`spin.py`](pysad/spin.py) | POL (スピンと偏極。シンクロトロン側帯の項・厳密な緩和率・運動論的偏極・クロマティックな変調を含む) |
+| [`radbeta.py`](pysad/radbeta.py) | 放射の β の因子 (β < 1 の粒子: 陽子・イオン・低い γ の放射の補正係数。v2 モード) |
 | [`naff.py`](pysad/naff.py) | NAFF 風のチューン抽出 (`naff`・`naff_real`・`tune_xp`・`tunes_from_coords`)。docs/12 §16.7 |
 | [`trksetup.py`](pysad/trksetup.py) | 追跡の設定の共通部分 (`TrackSetup`・`find_periodicity`・`select_locations`、閉軌道の求め直し、RF バケット) |
+| [`quadbody.py`](pysad/quadbody.py) | 四極の本体の積分器の共通部 (K64 の Strang 分割と、v2 モードの方式の切り替え) |
 | [`freqmap.py`](pysad/freqmap.py) | 周波数マップ (`frequency_map`、共鳴線の表。台本 `FrequencyMap[]`) |
+| [`fmapcheck.py`](pysad/fmapcheck.py) | 周波数マップの信頼性の確認 (誤差の統計、警告、D の周回数の換算、6 極のフィードダウンの見積もり)。docs/26 |
 | [`lma.py`](pysad/lma.py) | 局所運動量アクセプタンス (`momentum_acceptance`、`touschek_lifetime_local`。台本 `MomentumAcceptance[]`・`TouschekLifetimeLMA[]`) |
+| [`lmabucket.py`](pysad/lmabucket.py) | RF バケットの限界とアパーチャの限界の区別 (解析式の δ_rf、縦方向の 1 次元の写像)。docs/26 §4.5 |
 | [`q1cmd.py`](pysad/q1cmd.py) | 周波数マップ・LMA の台本の関数の登録 |
 | [`resdrive.py`](pysad/resdrive.py) | 6 極の共鳴駆動項 (偏向磁石の 3 次の項つき)・ADTS・クロマティシティ (台本 `ResonanceDrivingTerms[]`・`AmplitudeTuneShift[]`・`ChromaticityTerms[]`) |
 | [`adtsdirect.py`](pysad/adtsdirect.py) | 実際の強さの追跡 + NAFF + 多項式フィットで ADTS・チューンの δ 依存を直接求める (解析値 `resdrive.adts` の検証・基準値。`direct_adts`・`paraxial_tracker`) |
 | [`bendnl.py`](pysad/bendnl.py) | 偏向磁石の 3 次の項 (曲率・硬い端・複合機能の本体・E1/E2) のリー生成関数を K64 の追跡の写像の 2 次のテイラー展開から取り出し、`resdrive.adts` の 2 次の摂動に渡す (K64 にない新機能) |
 | [`rdttrack.py`](pysad/rdttrack.py) | 追跡から共鳴駆動項 (RDT) を取り出す (1 周の写像の 2 次のテイラー展開、閉軌道のヤコビ行列の δ 微分、3νx の近くの不動点。`resdrive.resonance_terms` の検証。K64 にない新機能) |
 | [`fmapres.py`](pysad/fmapres.py) | 周波数マップの D の大きい領域を、RDT・ADTS から予想した共鳴の領域と比べる (台本ごとのまとめ [`example/14_nonlinear_dynamics/frequency_map/FMAP_summary.md`](example/14_nonlinear_dynamics/frequency_map/FMAP_summary.md)) |
+| [`fmappred.py`](pysad/fmappred.py) | 周波数マップの共鳴線の予想 (3 次・4 次の h と非共鳴の正規形の補正、線形の ADTS、振り子の島の幅)。docs/25 §12 |
 | [`rdt2nd.py`](pysad/rdt2nd.py) | 4 次の共鳴駆動項 h_jklm (6 極の 2 次・8 極・運動学・端のフリンジ・偏向磁石の項。`resonance_terms` の 4 次の名前、台本 `Order2->`。K64 にない新機能) |
 | [`nform.py`](pysad/nform.py) | 追跡の 1 周の写像の 3 次のテイラー展開からの数値の正規形 (J の 1 次の ADTS) |
 | [`sxtopt.py`](pysad/sxtopt.py) | 6 極の K2L の最適化の**試作** (K2L の多項式モデル + 解析的な勾配 + SLSQP。結論: 検証には条件つきで使えるが、最終設定より DA の広い解は出せなかった。例 [`example/ddba/v07_14/sextupole/`](example/ddba/v07_14/sextupole/README.md)) |
 | [`ampnf.py`](pysad/ampnf.py) | 振幅・δ に依る ν(Jx, Jy, δ) のべき級数 (1 周の写像の TPSA + Birkhoff の正規形。J²・ξ の高次・振幅と δ の交差項。台本 `NormalFormTune[]`) |
 | [`ampnf_ext.py`](pysad/ampnf_ext.py) | ampnf の拡張: 5・6 次の共鳴の駆動項の表 `drive_table`、1 本の共鳴を残した正規形 `resonance_normal_form` と島の理論 `island_theory`、追跡の島 `track_island` (検証用) |
+| [`ampnf_coupled.py`](pysad/ampnf_coupled.py) | ampnf の拡張: 結合した光学 (ROTATE した磁石)・DX/DY/DZ/DROTATE の誤差・4 次の共鳴駆動項 |
+| [`ampnf_k0.py`](pysad/ampnf_k0.py) | ampnf の拡張: K0≠0 の偏向磁石 (挿入光源・逆曲げ・MPW) の取り込み |
 | [`touschek_bunch.py`](pysad/touschek_bunch.py) | Touschek の損失率にバンチ内の δ の分布 (対の重心の δ_c と相対運動量の縦成分 q_s) を入れるオプション (`touschek_piwinski_bunch`・`qs_ratio`) |
 | [`radfield.py`](pysad/radfield.py) | `RadiationField`・`RadiationSpectrum` |
 | [`measure.py`](pysad/measure.py) | `tlum`・`tluma`、MEASURE・TRCOD・LOGMEASURE・MAIN の `TRACK TURNS=-1` (v2 モード)、TRCOD FIXCOD など |
@@ -302,6 +341,20 @@ Git で追跡するのは [`pysad/`](pysad/)、[`docs/`](docs/)、`run_sad.py`�
 |---|---|
 | [`tclbridge.py`](pysad/tclbridge.py) | SAD の Tcl/Tk 接点を Python の tkinter で実装 |
 | [`tkcanvas.py`](pysad/tkcanvas.py) | Tk の Canvas の組み込み関数 |
+| [`draw_mpl.py`](pysad/draw_mpl.py) | FFS の `DRAW` コマンドを matplotlib で実装 (磁石配置つきの光学図。notebook ではセルの下に出す)。docs/21 |
+| [`mpl_display.py`](pysad/mpl_display.py) | `$DisplayFunction` の `MatplotlibDrawer` (Plot・ListPlot・OpticsPlot・GeometryPlot などを matplotlib に描く)。docs/21 |
+| [`dxf_lattice.py`](pysad/dxf_lattice.py) | ラティスの平面図 (と立体の外形) をテキストの DXF で書き出す。docs/22 |
+
+**notebook・Python 連携・ヘルプ・ラティスの読み書き・コマンド**
+
+| ファイル | 内容 |
+|---|---|
+| [`notebook.py`](pysad/notebook.py) | Jupyter の notebook に貼った SAD のラティスとコマンドの実行 (`%%sad`・`pysad.run()`・`sad.value`・`sad.set`・`sad.table`、`%sad_help`・タブ補完)。docs/12 §11b |
+| [`widgets.py`](pysad/widgets.py) | notebook の ipywidgets 部品: `sad.zoom` (磁石配置つきの光学図の区間の拡大・縮小)・`sad.explore` (滑り棒)。docs/12 §11b |
+| [`pyfunc.py`](pysad/pyfunc.py) | SAD の台本から Python の関数を呼ぶ (`sad.register`・`PythonEval["式"]`)。docs/12 §11e、docs/38 |
+| [`sadhelp.py`](pysad/sadhelp.py) | pysad ヘルプ (`pysad.sad_help`・`%sad_help`・`pysad-help`)。docs/12 §11c |
+| [`latticeio.py`](pysad/latticeio.py)、`lio_model.py`・`lio_madx.py`・`lio_elegant.py`・`lio_ocelot.py`・`lio_at.py`・`lio_sad.py` | 他のコード (MAD-X・elegant・Ocelot・AT) のラティスの読み書き (`pysad.import_lattice`・`export_lattice`、台本の `ImportLattice[]`・`ExportLattice[]`)。docs/37 |
+| [`cli.py`](pysad/cli.py)、[`__main__.py`](pysad/__main__.py)、[`banner.py`](pysad/banner.py)、[`warmup.py`](pysad/warmup.py) | コマンド (`pysad-run`・`pysad-share`・`pysad-warmup`・`pysad-help`・`pysad-convert`。`python -m pysad`)、起動の案内 (notebook では 1 行)、numba のカーネルの事前コンパイル |
 
 **旧 API (SAD と未照合の独自実装。文書の表の対象外)**: `ffs.py`、`matching.py`、`optics.py`、`tracking.py`。診断用: `diag_fit.py`、`diag_trace.py`。
 
@@ -325,6 +378,8 @@ SAD の機能・関数を 1 つずつ短い例にしたものです。1 つの�
 | [`example/11_graphics/`](example/11_graphics/) | 描画 (Plot 系、OpticsPlot、BeamPlot、LaTeX) |
 | [`example/12_gui_tkinter/`](example/12_gui_tkinter/) | Tkinter・GUI (`Tkinter.n`、`KBFrame.n`) |
 | [`example/13_packages/`](example/13_packages/) | `Packages/*.n` (CorrectOrbit、MakeBump、optimize、D.n、TableForm) |
+| [`example/17_notebook/`](example/17_notebook/README.md) | Jupyter の notebook から実行 (`%%sad`・`sad.value`・`sad.register`・`PythonEval`・`sad.table`・`sad.zoom`・`sad.explore`)。出力つきの notebook 4 本 |
+| [`example/18_lattice_io/`](example/18_lattice_io/README.md) | 他のコード (MAD-X・elegant・Ocelot・AT) のラティスの読み書きと、光学の互換チェック (docs/37) |
 | [`example/pf/`](example/pf/) | PF (2.5 GeV) のラティスでの例集 (光学、マッチング、チューンシフト、放射積分、トラッキング、入射軌道)と、PF の履歴ラティス 4 本 (1981・1986・1997・2005 年。説明は [`example/pf/lattice/PF_history.md`](example/pf/lattice/PF_history.md))。索引は [`example/pf/README.md`](example/pf/README.md) |
 | [`example/astrid/`](example/astrid/) | ASTRID2 (0.58 GeV) のラティスでの例集 (チューンサーベイ、MPW、位相空間、ラティスの作り方)。索引は [`example/astrid/README.md`](example/astrid/README.md) |
 | [`example/kek_ls/`](example/kek_ls/README.md) | KEK-LS (3 GeV、20 セル、ESRF 型 HMBA) のラティス v03_68 の例集。設計 (セルのチューン・6 極・入射セル・リングを閉じる・縮小・セル数・チューンサーベイ)、パラメータ表示 (εx・ξ・オプティクス・チューンシフト)、誤差入りの COD の補正。元の設計用スクリプトを整えた一式。元との対応は [`example/kek_ls/ORIGINAL_MAP.md`](example/kek_ls/ORIGINAL_MAP.md) |
@@ -379,6 +434,7 @@ pysad の試験が走らせる台本と、その gs・pysad の画面表示は [
 | [`34_sad_help_index.md`](docs/34_sad_help_index.md) | SADHelp (CERN 版) から機械的に抽出したコマンド・関数・変数の一覧 |
 | [`35_pysad_vs_sadhelp.md`](docs/35_pysad_vs_sadhelp.md) | SADHelp の項目と pysad の対応表 |
 | [`36_sadhelp_purpose_policy.md`](docs/36_sadhelp_purpose_policy.md) | SADHelp の項目の目的別分類と翻訳方針 |
+| [`37_lattice_io.md`](docs/37_lattice_io.md) | MAD-X・elegant・Ocelot・AT・SAD のラティスの読み書きと互換チェック (`pysad.import_lattice`・`export_lattice`・`pysad-convert`) |
 | [`38_sad_and_python.md`](docs/38_sad_and_python.md) | SAD と Python を行き来する (SAD の中で Python: `sad.register`・`PythonEval`、Python の中で SAD: `%%sad`・`sad.value`・`sad.set`)。実例つき |
 | [`sadhelp_summary.html`](docs/sadhelp_summary.html) | SADHelp 対応文書 (34・35・36) の要約 (リポジトリ外の `perf_work/sadhelp_html.py` で md から生成) |
 | 各 md の HTML | md と同じフォルダに同名の `.html` (`tools/build_html.py` で作る。追跡しない)。K64 の wake まわりの SIGSEGV 3 件 (B31〜B33) の修正の差分は [`docs/history/sad_patch/wake_sigsegv_fixes.patch`](docs/history/sad_patch/wake_sigsegv_fixes.patch) |
@@ -389,32 +445,32 @@ pysad の試験が走らせる台本と、その gs・pysad の画面表示は [
 
 | 集計 | 結果 |
 |---|---|
-| 回帰ベンチ (gs の出力との比較、`pysad/tests/regression_tests/run_regression.py`、`QUICK=1`、k64) | **50 ベンチ FAIL 0 (`QUICK=1`、133 s、k64)** |
-| 全試験 (`pytest pysad/tests`、gs の出力との比較を含む、k64 が既定) | **2842 通過・14 skip・失敗 0 (2856 件収集。2026-11-26、ファイル単位の 8 並列 (約 15 分) と、遅い `test_v2_P5_micado_fitp_oy.py::test_fitp_final_solution_matches_gs_k64[five]` (約 48 分) の単独の実行の合計。並列だけで落ちることがある `test_plot.py` の 1 件はこの実行では通過)** (2026-11-26 の通し。回帰 `QUICK=1` は 50 ベンチ FAIL 0。`PYSAD_SAD_PACKAGES` つき、k64 が既定。skip の内訳: PYSAD_SLOW=1 が要る 4 件 ([`test_csr.py`](pysad/tests/script_tests/test_csr.py)・[`test_v2_C3_measure.py`](pysad/tests/script_tests/test_v2_C3_measure.py)・[`test_v2_D1_emit.py`](pysad/tests/script_tests/test_v2_D1_emit.py)・[`test_v2_E_pol_kick.py`](pysad/tests/script_tests/test_v2_E_pol_kick.py))、`PYSAD_ERR_LATTICE` が要る 2 件 ([`test_elkern.py`](pysad/tests/script_tests/test_elkern.py))、POSIX だけ・fork が要る 2 件 ([`test_v2_B_script.py`](pysad/tests/script_tests/test_v2_B_script.py)・[`test_v2_B2_script.py`](pysad/tests/script_tests/test_v2_B2_script.py))) |
-| `example/` の例 (下の表。gs と pysad の画面表示の比較。判定は各フォルダの README の ○△×) | 224 例中 ○ 189・△ 34・× 1 |
+| 回帰ベンチ (gs の出力との比較、`pysad/tests/regression_tests/run_regression.py`、`QUICK=1`、k64) | **50 ベンチ FAIL 0 (`QUICK=1`、247 s、k64。2026-11-29)** |
+| 全試験 (`pytest pysad/tests`、gs の出力との比較を含む、k64 が既定) | **2982 通過・32 skip・失敗 0 (3014 件収集。2026-11-29、ファイルを 2 組に分けた 2 並列 (各 約 55 分・73 分) と、遅い `test_v2_P5_micado_fitp_oy.py` (12 件。約 51 分) の単独の実行の合計)** (skip 32 件のうち、理由を確かめたのは 23 件: IPython・nbformat・ipykernel・ipywidgets が通しの環境に無いために skip する notebook 系の 17 件 (`test_notebook_magic.py`・`test_notebook_convenience.py`・`test_python_in_sad.py`。この 3 ファイルは、IPython などのある Python 3.12 と 3.9 の環境で別に通した)、`PYSAD_SLOW=1` が要る 2 件、`PYSAD_ERR_LATTICE` が要る 2 件、POSIX だけの 1 件、`ezdxf` が無い 1 件 (残りの 9 件は個別には確かめていない)。回帰 `QUICK=1` は 50 ベンチ FAIL 0。`PYSAD_SAD_PACKAGES` なし、k64 が既定) |
+| `example/` の例 (下の表。gs と pysad の画面表示の比較。判定は各フォルダの README の ○△×) | 267 例中 ○ 221・△ 45・× 1 |
 
 `example/` の例のフォルダごとの内訳 (○ 一致、△ 差あり (理由は各例の `.md`)、× gs 失敗または pysad 未対応)。判定は、v2 で違うものも含めて `PYSAD_COMPAT=k64` で gs と一致するものを ○ としています。数えたスクリプトは [`example/tools/count_match.py`](example/tools/count_match.py)。
 
 | フォルダ | ○ | △ | × | 計 |
 |---|---|---|---|---|
-| 01_lattice_elements | 18 | 1 | 0 | 19 |
-| 02_optics_cod | 14 | 1 | 0 | 15 |
-| 03_matching | 7 | 3 | 0 | 10 |
-| 04_emittance_radiation | 6 | 1 | 0 | 7 |
-| 05_tracking | 9 | 3 | 0 | 12 |
+| 01_lattice_elements | 27 | 4 | 0 | 31 |
+| 02_optics_cod | 18 | 1 | 0 | 19 |
+| 03_matching | 10 | 4 | 0 | 14 |
+| 04_emittance_radiation | 11 | 6 | 0 | 17 |
+| 05_tracking | 14 | 6 | 0 | 20 |
 | 06_collective | 8 | 0 | 0 | 8 |
 | 07_spin_solenoid_special | 5 | 1 | 0 | 6 |
-| 08_scripting | 28 | 2 | 0 | 30 |
+| 08_scripting | 31 | 2 | 0 | 33 |
 | 09_io_system | 7 | 3 | 0 | 10 |
 | 10_math_data | 11 | 4 | 1 | 16 |
 | 11_graphics | 12 | 2 | 0 | 14 |
 | 12_gui_tkinter | 5 | 1 | 0 | 6 |
 | 13_packages | 9 | 0 | 0 | 9 |
-| astrid | 6 | 2 | 0 | 8 |
-| ddba | 5 | 1 | 0 | 6 |
+| astrid | 7 | 2 | 0 | 9 |
+| ddba | 6 | 0 | 0 | 6 |
 | kek_ls | 12 | 8 | 0 | 20 |
-| pf | 27 | 1 | 0 | 28 |
-| **合計** | 189 | 34 | 1 | 224 |
+| pf | 28 | 1 | 0 | 29 |
+| **合計** | 221 | 45 | 1 | 267 |
 
 - **gs が落ちる・誤る** (`docs/31` §5 の 6 項目、B 番号は `docs/30`): `For` の本体を実行しない (B71)、Bessel・HermiteH・Ei などの誤値 (B43〜B47、B53、B54)、複素の PolyLog・HypergeometricU・HurwitzZeta の誤値 (B118〜B120)、`RadiationField`・`TRCOD`・`ON FOURIER` の TRACK の SIGSEGV (B49、B42)、SPAC の力・領域内の BEND・SOL 内の四極 + RAD・WSPAC のチューンシフトの誤り (B89、B69、B68、B127)、`draw` コマンド。pysad は、特殊関数は真値を返し、`For` は k64 で gs と同じ・v2 で本体を実行し、落ちるものは値を返すか (RadiationField)、先頭の MARK の位置だけ動かします (MEASURE・TRCOD)。
 - **一致しないもの** (未対応・差が残る主なもの。`docs/31` の既知の差、[`docs/history/work_unimpl.md`](docs/history/work_unimpl.md)): SOL 領域内の四極 + RAD (gs の欠陥の疑い、B68) と領域内の BEND・MULT・CAVI (k64 は未対応)、K3 が強くずれの大きい MULT リング (`pm1.sad`) の CALC の閉軌道 (gs と別の解、原因未調査)、`LOSSAMPL`・RAD・FLUC つきの TRPT・MAIN の TRACK の損失報告・DAPERT の APERT (gs と未比較)、Tkinter の Widget の値 (gs は `Widget[…]`、pysad は裸のシンボル)・最初の `Window[]` の親、`MEASURE`・`TRCOD` (先頭の MARK の位置だけ)、偏向磁石の本体の B∥ (B136)・B108 の残る 2.7%、ASTRID2 + MPW (K0≠0 の極) の RADINT と Emittance[] の差 (B115)。
@@ -422,19 +478,6 @@ pysad の試験が走らせる台本と、その gs・pysad の画面表示は [
 - **検証の限界**: 動作確認は基本的に自分で書いた SAD 台本に対してです。gs は KatsOide/SAD の `master` (2026-02-18) と同じ内容のソースを WSL でビルドしたもの (現在の `bin/gs` は 2026-10-19 ビルド) で、保存済みの参照値 (2026-10-14 など) と現在の gs の値が違うことがあります (SOL 内の四極 + RAD など。[`docs/history/00_RESUME.md`](docs/history/00_RESUME.md) §8)。
 
 詳細は [`docs/31_unimplemented_and_unverified.md`](docs/31_unimplemented_and_unverified.md)・[`docs/28_v2_vs_k64.md`](docs/28_v2_vs_k64.md)・[`example/README.md`](example/README.md)・[`pysad/tests/script_tests/OUTPUTS.md`](pysad/tests/script_tests/OUTPUTS.md)。
-
-加速器設計コード SAD (Strategic Accelerator Design) の K64 版 ([KatsOide/SAD](https://github.com/KatsOide/SAD)) の
-光学計算・エミッタンス・マッチング・粒子追跡・ダイナミックアパーチャを Python に直訳したもの。
-SAD の Fortran の式・分割数・反復順序・乱数の引き方を写し、SAD の数値 (印字精度 1e-10〜1e-11) を再現することを基準にしている。
-SADScript のインタプリタと FFS のコマンド層を持ち、SAD のスクリプトをそのまま実行できる。
-
-- 文書は [`docs/`](docs/) ([`docs/01_overview.md`](docs/01_overview.md) から。作業メモは [`docs/history/00_RESUME.md`](docs/history/00_RESUME.md) と `docs/history/work_*.md`)。
-- SAD の仕様と癖の一覧は [`docs/29_sad_quirks.md`](docs/29_sad_quirks.md)、SADHelp との対応は [`docs/35_pysad_vs_sadhelp.md`](docs/35_pysad_vs_sadhelp.md)。
-- 要素・機能別の文書は `docs/22_*.md`〜`docs/37_*.md` (GUI/Tcl、WAKE、BEAMBEAM、COORD、TCAVI、UND、MULT、SOL、MAP、DELCOR、GaussianCoulomb・BBBrem、特殊関数・Fit、SAD パッケージ、FFS の小コマンド、POL・CSR、描画)。
-  大きな項目の解説文書は [`docs/13_wake.md`](docs/13_wake.md) (WAKE)、`14_beambeam.md`、`15_csr.md`、`20_tcltk_gui.md`、`21_graphics.md`、`16_spin_pol.md`、`17_sol.md`、`18_radlight.md`。
-- 現状: 試験・回帰の件数は上の「オリジナルの SAD (gs) との一致度」の節。gs と合わない箇所・未対応は [`docs/history/work_unimpl.md`](docs/history/work_unimpl.md) と [`docs/history/00_RESUME.md`](docs/history/00_RESUME.md) §6 (例: SOL 領域内の四極 + RAD (gs の疑い)、最初の `Window[]` の親 (gs は Toplevel)、`Polarization` の追跡との比 (4.2 GeV・12 MV の 1 点)、偏向磁石の本体の B∥ (B136)、B108 の残る 2.7%)。未対応・未確認・要判断の最新の一覧は [`docs/31_unimplemented_and_unverified.md`](docs/31_unimplemented_and_unverified.md)。解析機能 (周波数マップ・局所運動量アクセプタンス・Touschek の Piwinski 型の式・共鳴駆動項・ADTS・数値の正規形。K64 にない追加) の解説は [`docs/26_frequency_map_lma.md`](docs/26_frequency_map_lma.md)・[`docs/25_resonance_terms_adts.md`](docs/25_resonance_terms_adts.md) (入門は [`docs/24_adts_rdt_primer.md`](docs/24_adts_rdt_primer.md))。
-- **互換モード**: 既定は `v2` (K64 のバグを直した動作)。gs (K64) と同じ結果が要るときは環境変数 `PYSAD_COMPAT=k64` (または `pysad.compat.set_mode('k64')`)。既存の試験と回帰は gs との比較なので k64 モードで走る。v2 と k64 の違いの一覧は [`docs/28_v2_vs_k64.md`](docs/28_v2_vs_k64.md)、K64 側のバグは [`docs/30_sad_bug_report.md`](docs/30_sad_bug_report.md)、変更履歴は [`CHANGELOG.md`](CHANGELOG.md)。
-- SAD 本体はこのリポジトリに含まない。参照先は K64 版のソース (`src/*.f`, `Packages/*.n`) と CERN の SADHelp。
 
 ## 検証
 
@@ -447,62 +490,24 @@ SADScript のインタプリタと FFS のコマンド層を持ち、SAD のス�
 
 ## [`pysad/tests/`](pysad/tests/README.md) (試験)
 
-`pysad/tests/` は 2 つに分かれる。[`script_tests/`](pysad/tests/script_tests/README.md) は機能ごとの自動試験 (198 ファイル、収集 2534 件。ファイルごとの説明と件数は `script_tests/README.md`)。[`regression_tests/`](pysad/tests/regression_tests/README.md) は SAD (K64) の保存した基準結果との照合ベンチ 50 本。共有のラティスは `pysad/tests/kek-ls_v03_12.lat`。以下の表は `script_tests/` の概要。
+`pysad/tests/` は 2 つに分かれる。[`script_tests/`](pysad/tests/script_tests/README.md) は機能ごとの自動試験 (ファイルごとの説明と件数は `script_tests/README.md`)。[`regression_tests/`](pysad/tests/regression_tests/README.md) は SAD (K64) の保存した基準結果との照合ベンチ 50 本。共有のラティスは `pysad/tests/kek-ls_v03_12.lat` (clone のリポジトリにだけある)。
 
-全試験の件数と skip の内訳は「オリジナルの SAD (gs) との一致度」の節の表。参照は多くが SAD K64 (`gs`) の出力で、既存の試験は互換モード k64 で走る ([`conftest.py`](pysad/tests/script_tests/conftest.py))。試験が走らせる SAD スクリプトと gs・pysad の画面表示は [`pysad/tests/script_tests/scripts/`](pysad/tests/script_tests/scripts/)、対応表は [`pysad/tests/script_tests/OUTPUTS.md`](pysad/tests/script_tests/OUTPUTS.md)。
-
-| ファイル | 試験の対象 |
-|---|---|
-| [`conftest.py`](pysad/tests/script_tests/conftest.py) | 試験の共通設定 (互換モードの既定を `k64` にする。フィクスチャ `v2_mode`・`k64_mode`。各試験ファイルのあと、残った Tk のルート窓を閉じる autouse の module fixture) |
-| `test_v2_A_*.py`、`test_v2_B_*.py`、`test_v2_C_*.py`、`test_v2_C2_*.py` | v2 の動作の試験 (29 ファイル 363 件: 放射・エミッタンス・スピン、特殊関数・スクリプト・FFS、追跡・集団効果・要素、残りの仕上げ)。v2 の動作は試験の中で `compat.set_mode('v2')` を明示する。違いの一覧は [`docs/28_v2_vs_k64.md`](docs/28_v2_vs_k64.md) |
-| `test_v2_P*_*.py` (P1・P2・P3・P4・P5) | v2 の動作の試験 (19 ファイル: 偏極の厳密な緩和率・クロマティックな側帯・反転した BEND、SynchroBeta・tradke・RADCOD の微分・`face`、F1 と AE の追跡、k64 の PSPAC・DAPWIDTH の窓・FREE・領域内のスピンと光子・WSPACSC、k64 の MEASURE・DETR ≥ 1・複素の特殊関数・Micado・FITP・文法・Tk 9.0)。補助の独立な計算は `_p1_dk.py`・`_p1_models.py`・`_p2_indep.py`・`_p3_indep.py`・`_p3_gsdata.py`・`_p5_util.py`・`_p5_gscx.py` |
-| [`test_v23_Q1_fmap_lma.py`](pysad/tests/script_tests/test_v23_Q1_fmap_lma.py)、[`test_v23_Q2_resdrive.py`](pysad/tests/script_tests/test_v23_Q2_resdrive.py)、[`test_v23_R1_rfsw_adts.py`](pysad/tests/script_tests/test_v23_R1_rfsw_adts.py)、[`test_v23_R2_adts_direct.py`](pysad/tests/script_tests/test_v23_R2_adts_direct.py)、[`test_v23_R3_bend_cubic.py`](pysad/tests/script_tests/test_v23_R3_bend_cubic.py)、[`test_v23_R4_rdt.py`](pysad/tests/script_tests/test_v23_R4_rdt.py)、[`test_v23_S1_fmapres.py`](pysad/tests/script_tests/test_v23_S1_fmapres.py)、[`test_v23_R5_rdt4.py`](pysad/tests/script_tests/test_v23_R5_rdt4.py)、[`test_v23_R6_bend_orbit.py`](pysad/tests/script_tests/test_v23_R6_bend_orbit.py)、[`test_v23_S2_fmapcheck.py`](pysad/tests/script_tests/test_v23_S2_fmapcheck.py)、[`test_v23_S3_fmappred.py`](pysad/tests/script_tests/test_v23_S3_fmappred.py)、[`test_v23_L2_lma.py`](pysad/tests/script_tests/test_v23_L2_lma.py)、[`test_v23_T1_elegant.py`](pysad/tests/script_tests/test_v23_T1_elegant.py)、[`test_v23_T2_touschek.py`](pysad/tests/script_tests/test_v23_T2_touschek.py)、[`test_v23_U1_bend_k1_field.py`](pysad/tests/script_tests/test_v23_U1_bend_k1_field.py)、[`test_v23_U2_bend_k1_def.py`](pysad/tests/script_tests/test_v23_U2_bend_k1_def.py)、PF 履歴・KEK-LS・DDBA の例の試験 ([`test_pf_history_lattices.py`](pysad/tests/script_tests/test_pf_history_lattices.py)・[`test_kek_ls_example.py`](pysad/tests/script_tests/test_kek_ls_example.py)・[`test_ddba_lattices.py`](pysad/tests/script_tests/test_ddba_lattices.py)・[`test_ddba_v07_14.py`](pysad/tests/script_tests/test_ddba_v07_14.py)・[`test_ddba_sextupole.py`](pysad/tests/script_tests/test_ddba_sextupole.py) (6 極の検討の試作、8 件)) | 新機能 (周波数マップ・LMA・共鳴駆動項・ADTS・数値の正規形・Touschek の式・K1 の定義のオプションなど) と例の試験 (K0≠0・δ≠0・閉形式・非対角の正規形・`adts()` の既定と精密版、周波数マップの信頼性、共鳴線の予想、LMA の信頼性を含む。内訳: 4 次の共鳴駆動項・ADTS との整合・追跡の 3 次のテイラー展開・四極の積分器・数値の正規形・周波数マップ 14 件、周波数マップと RDT・ADTS の接続・誤差つき・δ・k64・MPW・gs 12 件、共鳴駆動項の追跡との照合・偏向磁石の項 13 件、偏向磁石の 3 次の項 12 件、周波数マップ・共鳴線・LMA・周期性・Touschek への受け渡し・台本の関数・gs の出力との比較 21 件、共鳴駆動項・ADTS・クロマティシティ・厚いレンズ ⇔ 薄レンズ・追跡との照合 14 件) |
-| [`test_v24_A1_ampnf.py`](pysad/tests/script_tests/test_v24_A1_ampnf.py)、[`test_v24_A2_k0_bend.py`](pysad/tests/script_tests/test_v24_A2_k0_bend.py)、[`test_v24_A3_touschek_bunch.py`](pysad/tests/script_tests/test_v24_A3_touschek_bunch.py)、[`test_v24_A5_dapert_options.py`](pysad/tests/script_tests/test_v24_A5_dapert_options.py)、[`test_v24_A7_misc.py`](pysad/tests/script_tests/test_v24_A7_misc.py) | `ampnf` (J¹ の収束・同じ模型の追跡との一致・ξ)、K0≠0 の偏向磁石の h・ADTS、Touschek のバンチ内の δ と q_s (対のモンテカルロとの一致)、`DynamicApertureSurvey` の `ExpandElementValues`・`ReferenceOrbit`、`errors_summary` の誤判定・`NormalFormTune[]` |
-| [`test_v241_ampnf_ext.py`](pysad/tests/script_tests/test_v241_ampnf_ext.py) | `nu(jorder=)`・`d2nu`・J² の追跡との比較、6 次の島の理論と追跡の周期 6 の固定点・分離線、対称性で禁止された共鳴の駆動項、`k0_nonlinear` の独立性 (5 件) |
-| [`test_v2_A1_next.py`](pysad/tests/script_tests/test_v2_A1_next.py)、`test_v2_A2_*.py`、`test_v2_B1_*.py`、`test_v2_B2_*.py`、`test_v2_B3_*.py`、`test_v2_C3_*.py`、[`test_v2_D1_emit.py`](pysad/tests/script_tests/test_v2_D1_emit.py)、`test_v2_D2_*.py`、`test_v2_E_*.py` | v2 の動作の試験 (25 ファイル 412 件: 放射・F1・CAVI・MASS/CHARGE、スピン角・Polarization・RADINT、Emittance の F1・WSPAC・SOL、FREE・複素の特殊関数・Parallelize、側帯・光子・NAFF、MEASURE・RadiationField・NPARA、NORFSW・光子・POL + 加速、MAIN の式・Micado・nbcache、傾いたソレノイドの POL・ステアリングの F1)。補助の独立な計算は `_a2_indep.py`・`_c3_indep.py`・`_e_spinkick.py`。遅い試験は `PYSAD_SLOW=1` |
-| [`test_pysad.py`](pysad/tests/script_tests/test_pysad.py)、[`test_new_features.py`](pysad/tests/script_tests/test_new_features.py) | 基本の数値検証、新機能 |
-| [`test_item4.py`](pysad/tests/script_tests/test_item4.py)、[`test_small_items.py`](pysad/tests/script_tests/test_small_items.py)、[`test_error_spreading.py`](pysad/tests/script_tests/test_error_spreading.py) | SADScript のリスト関数・tsvd・小項目 A〜E・誤差の spreading |
-| [`test_evalfixes.py`](pysad/tests/script_tests/test_evalfixes.py)、[`test_symbol_names.py`](pysad/tests/script_tests/test_symbol_names.py)、[`test_symbolic.py`](pysad/tests/script_tests/test_symbolic.py)、[`test_miscfn.py`](pysad/tests/script_tests/test_miscfn.py) | gs に合わせた評価器の修正、シンボル名、記号微分 D、DownhillSimplex など |
-| [`test_specfn.py`](pysad/tests/script_tests/test_specfn.py)、[`test_fitroot.py`](pysad/tests/script_tests/test_fitroot.py) | 特殊関数・数学関数、FindRoot・Fit・NIntegrate |
-| [`test_fileops.py`](pysad/tests/script_tests/test_fileops.py)、[`test_ffsextra.py`](pysad/tests/script_tests/test_ffsextra.py)、[`test_sadrandom.py`](pysad/tests/script_tests/test_sadrandom.py) | ファイル関数、FFS の小コマンド、乱数 |
-| [`test_perf_kernels.py`](pysad/tests/script_tests/test_perf_kernels.py)、[`test_elkern.py`](pysad/tests/script_tests/test_elkern.py) | 性能用カーネルの回帰 (従来の経路と同じ結果) |
-| [`test_emit_jac.py`](pysad/tests/script_tests/test_emit_jac.py)、[`test_emit_report.py`](pysad/tests/script_tests/test_emit_report.py)、[`test_emit_unstable.py`](pysad/tests/script_tests/test_emit_unstable.py)、[`test_emit_extra.py`](pysad/tests/script_tests/test_emit_extra.py) | Emittance・EMIT 報告・不安定な光学 |
-| [`test_synchrobeta.py`](pysad/tests/script_tests/test_synchrobeta.py) | SynchroBetaEmittance |
-| [`test_geo_fit_sig.py`](pysad/tests/script_tests/test_geo_fit_sig.py)、[`test_tdgeo.py`](pysad/tests/script_tests/test_tdgeo.py) | 幾何の fit・ビームサイズ、tdgeo の解析微分 |
-| [`test_unstable.py`](pysad/tests/script_tests/test_unstable.py)、[`test_fam_points.py`](pysad/tests/script_tests/test_fam_points.py)、[`test_trpt_acc.py`](pysad/tests/script_tests/test_trpt_acc.py)、[`test_rotate.py`](pysad/tests/script_tests/test_rotate.py)、[`test_cavrot.py`](pysad/tests/script_tests/test_cavrot.py) | 不安定ライン、FITP の fam 点、TRPT の加速、ROTATE、空洞の DX/DY/ROTATE |
-| [`test_bendk1_track.py`](pysad/tests/script_tests/test_bendk1_track.py)、[`test_bend_feeddown.py`](pysad/tests/script_tests/test_bend_feeddown.py)、[`test_sext_radiation.py`](pysad/tests/script_tests/test_sext_radiation.py) | K1≠0 の BEND の追跡、フィードダウン、6 極の放射 (後ろ 2 本は旧式で `--ignore`) |
-| [`test_track6n_ext.py`](pysad/tests/script_tests/test_track6n_ext.py)、[`test_main_track.py`](pysad/tests/script_tests/test_main_track.py) | MULT・SOL の numba 追跡、MAIN の TRACK |
-| [`test_coord.py`](pysad/tests/script_tests/test_coord.py)、[`test_coord_elem.py`](pysad/tests/script_tests/test_coord_elem.py)、[`test_tcav.py`](pysad/tests/script_tests/test_tcav.py)、[`test_und.py`](pysad/tests/script_tests/test_und.py)、[`test_mult_angle.py`](pysad/tests/script_tests/test_mult_angle.py)、[`test_map.py`](pysad/tests/script_tests/test_map.py) | COORD・TCAVI・UND・MULT ANGLE≠0・MAP ([`test_coord.py`](pysad/tests/script_tests/test_coord.py) は旧式で `--ignore`) |
-| [`test_sol_optics.py`](pysad/tests/script_tests/test_sol_optics.py)、[`test_sol_emit.py`](pysad/tests/script_tests/test_sol_emit.py)、[`test_sol_geo.py`](pysad/tests/script_tests/test_sol_geo.py) | SOL の Twiss・Emittance・幾何 |
-| [`test_wake.py`](pysad/tests/script_tests/test_wake.py)、[`test_wake_optics.py`](pysad/tests/script_tests/test_wake_optics.py) | WAKE の追跡、WAKEOPT |
-| [`test_beambeam.py`](pysad/tests/script_tests/test_beambeam.py)、[`test_bbbrem.py`](pysad/tests/script_tests/test_bbbrem.py)、[`test_gausscoul.py`](pysad/tests/script_tests/test_gausscoul.py)、[`test_measure.py`](pysad/tests/script_tests/test_measure.py) | BEAMBEAM、BBBrem1、GaussianCoulomb、tlum |
-| [`test_csr.py`](pysad/tests/script_tests/test_csr.py) | CSR |
-| [`test_spin.py`](pysad/tests/script_tests/test_spin.py)、[`test_spin_track.py`](pysad/tests/script_tests/test_spin_track.py) | POL (Emittance のスピン、TrackParticles のスピン追跡) |
-| [`test_radfield.py`](pysad/tests/script_tests/test_radfield.py)、[`test_radlight.py`](pysad/tests/script_tests/test_radlight.py) | RadiationField、RADLIGHT |
-| [`test_delcor.py`](pysad/tests/script_tests/test_delcor.py)、[`test_corr.py`](pysad/tests/script_tests/test_corr.py)、[`test_optics_fn.py`](pysad/tests/script_tests/test_optics_fn.py) | DELCOR、軌道補正、光学の補助関数 |
-| [`test_sadclass.py`](pysad/tests/script_tests/test_sadclass.py)、[`test_gui_lang.py`](pysad/tests/script_tests/test_gui_lang.py)、[`test_tclbridge.py`](pysad/tests/script_tests/test_tclbridge.py)、[`test_plot.py`](pysad/tests/script_tests/test_plot.py) | Class、GUI の言語機能、Tcl/Tk の接点、描画 (後 2 本は Tk が使えることが必要。Packages は同梱のコピーが既定) |
-| [`test_v250_bundled_sad_copy.py`](pysad/tests/script_tests/test_v250_bundled_sad_copy.py) | 同梱の SAD のコピー (`pysad/sad_copy`) の試験 (中身が `MANIFEST.sha256` と同じ・LICENSE と出所の README・環境変数なしで Packages が使える・`PYSAD_GUI=1` で GUI の接点が動く) |
+全試験の件数と skip の内訳は「オリジナルの SAD (gs) との一致度」の節の表。参照は多くが SAD K64 (`gs`) の出力で、既存の試験は互換モード k64 で走る ([`conftest.py`](pysad/tests/script_tests/conftest.py) が既定を `k64` にする。v2 の動作の試験は `test_v2_*.py` で `v2` を明示)。試験ファイルは名前で分類できる: `test_v2_*`・`test_v2next_*` (v2 の動作)、`test_v23_*`〜`test_v26*` (版ごとの機能。周波数マップ・LMA・共鳴駆動項・ヘルプ・ラティスの読み書きなど)、要素・機能ごと (`test_wake*`・`test_beambeam*`・`test_csr*`・`test_sol_*`・`test_spin*`・`test_radlight*`・`test_plot*`・`test_tclbridge*` など)、notebook と Python 連携 (`test_notebook_magic.py`・`test_notebook_convenience.py`・`test_python_in_sad.py`)、同梱の SAD のコピー (`test_v250_bundled_sad_copy.py`)。
 
 ## [`docs/history/`](docs/history/) (作業履歴)
 
+作業の経緯と照合の記録 (現状の説明は `docs/` の本体、ここには書かない)。全ファイルの一覧は [`INDEX.md`](docs/history/INDEX.md)。
+
 | 文書 | 内容 |
 |---|---|
-| [`00_RESUME.md`](docs/history/00_RESUME.md) | 引き継ぎメモ (方針・環境・現状・残課題・手順・落とし穴・履歴の索引)。最初に読む |
-| [`work_unimpl.md`](docs/history/work_unimpl.md) | 11/14 以降の未実装要素の実装と、未解決の差 (最新) |
-| [`work_session_20261116.md`](docs/history/work_session_20261116.md) | 2026-11-16 の作業 (POL のスピン追跡、RADLIGHT など) を話題別に |
-| [`review_notes.md`](docs/history/review_notes.md) | docs のレビューメモ (2026-10-15) |
-| [`work_wake.md`](docs/history/work_wake.md)、[`work_beambeam.md`](docs/history/work_beambeam.md)、[`work_gui_tclbridge.md`](docs/history/work_gui_tclbridge.md) | WAKE、BEAMBEAM、GUI の実装の経緯 (11/12〜11/14) |
-| [`work_analytic_deriv.md`](docs/history/work_analytic_deriv.md)、[`work_descend.md`](docs/history/work_descend.md)、[`work_k0fit.md`](docs/history/work_k0fit.md)、[`work_match_fixes.md`](docs/history/work_match_fixes.md) | 解析微分、最急降下、K0 の fit 変数、match6 の修正 |
-| [`work_calc6d.md`](docs/history/work_calc6d.md)、[`work_emit_extra.md`](docs/history/work_emit_extra.md)、[`work_emit_report.md`](docs/history/work_emit_report.md)、[`work_emit_unstable.md`](docs/history/work_emit_unstable.md) | CALC6D、Emittance の戻り規則、EMIT 報告、不安定な光学 |
-| [`work_geo.md`](docs/history/work_geo.md)、[`work_geo_sig.md`](docs/history/work_geo_sig.md)、[`work_ins_offset.md`](docs/history/work_ins_offset.md)、[`work_bend_k0.md`](docs/history/work_bend_k0.md)、[`work_rotate.md`](docs/history/work_rotate.md) | 幾何、幾何の fit とビームサイズ、INS の初期軌道、BEND の K0、ROTATE |
-| [`work_touschek.md`](docs/history/work_touschek.md)、[`work_track6n_ext.md`](docs/history/work_track6n_ext.md)、[`work_loss_rng.md`](docs/history/work_loss_rng.md)、[`work_loss_rng2.md`](docs/history/work_loss_rng2.md)、[`work_zdp.md`](docs/history/work_zdp.md)、[`work_trpt_acc.md`](docs/history/work_trpt_acc.md)、[`work_main_track.md`](docs/history/work_main_track.md) | Touschek、numba の追跡の拡張、粒子損失の乱数、z/dp、TRPT の加速、MAIN の TRACK |
-| [`work_integration.md`](docs/history/work_integration.md)、[`work_item4.md`](docs/history/work_item4.md)、[`work_item6.md`](docs/history/work_item6.md)、[`work_small_items.md`](docs/history/work_small_items.md)、[`work_unstable.md`](docs/history/work_unstable.md) | モジュールの接続、SADScript と FFS の拡張、disp/emit の出力、小項目、不安定ライン |
-| [`v2_changes_A.md`](docs/history/v2_changes_A.md)、[`B`](docs/history/v2_changes_B.md)、[`C`](docs/history/v2_changes_C.md)、[`C_measure`](docs/history/v2_changes_C_measure.md)、[`C_spch`](docs/history/v2_changes_C_spch.md)、[`C2`](docs/history/v2_changes_C2.md)、[`C2_measure`](docs/history/v2_changes_C2_measure.md)、[`C2_misc`](docs/history/v2_changes_C2_misc.md)、[`C2_spch`](docs/history/v2_changes_C2_spch.md) | v2 の変更 (放射・追跡・集団効果・特殊関数・スクリプト) の作業の記録 (根拠の数値、試験、使える範囲、要判断)。現在の違いは [`docs/28_v2_vs_k64.md`](docs/28_v2_vs_k64.md) |
-| [`v23_R5.md`](docs/history/v23_R5.md)・[`v23_S1.md`](docs/history/v23_S1.md)・[`v23_Q1.md`](docs/history/v23_Q1.md)・[`Q2`](docs/history/v23_Q2.md)・[`T1`](docs/history/v23_T1.md) | 解析機能の作業の記録 (Q1: 周波数マップ・LMA、Q2: 共鳴駆動項・ADTS、T1: elegant との比較 (LMA・Touschek 寿命)、B160 (T1 が誤りの候補として見つけ、U1 が K1 の暗黙の定義に再分類。[`v23_U1.md`](docs/history/v23_U1.md)))。現在の違いは [`docs/28_v2_vs_k64.md`](docs/28_v2_vs_k64.md) |
-| [`v24_A.md`](docs/history/v24_A.md)・[`v24_RAD.md`](docs/history/v24_RAD.md) | ampnf・放射・DA の記録 (A: ADTS の J²・δ 依存 (ampnf)、K0≠0 の偏向磁石、Touschek のバンチ内の δ、LMA の対応範囲、DA の `ExpandElementValues`、周波数マップの予想・6 極検討の位置づけ、性能。RAD: 放射・エミッタンス (B163・RADINT の極・EMITDIV の既定)) |
-| [`v2next_P1.md`](docs/history/v2next_P1.md)〜[`P5`](docs/history/v2next_P5.md) | 偏極・放射・F1・SOL などの作業の記録 (P1: 偏極、P2: 放射・エミッタンス、P3: F1・AE、P4: SOL・空間電荷・DAPWIDTH・FREE、P5: gs との検証)。現在の違いは [`docs/28_v2_vs_k64.md`](docs/28_v2_vs_k64.md) |
-| [`v2next_A1.md`](docs/history/v2next_A1.md)、[`A2`](docs/history/v2next_A2.md)、[`B1`](docs/history/v2next_B1.md)、[`B2`](docs/history/v2next_B2.md)、[`B3`](docs/history/v2next_B3.md)、[`C`](docs/history/v2next_C.md)、[`D1`](docs/history/v2next_D1.md)、[`D2`](docs/history/v2next_D2.md)、[`E`](docs/history/v2next_E.md) | 放射・スピン・特殊関数などの作業の記録 (根拠の数値、試験、使える範囲、要判断)。現在の違いは [`docs/28_v2_vs_k64.md`](docs/28_v2_vs_k64.md) |
-| [`work_perf2.md`](docs/history/work_perf2.md)、[`work_perf3.md`](docs/history/work_perf3.md)、[`work_performance.md`](docs/history/work_performance.md) | 性能改善 (numba カーネル化) |
+| [`00_RESUME.md`](docs/history/00_RESUME.md) | 引き継ぎメモ (方針・構成・環境・現状・残課題・手順・落とし穴)。最初に読む。旧い版は `00_RESUME_20261121.md` |
+| [`INDEX.md`](docs/history/INDEX.md) | `docs/history/` の全ファイルの索引 (先頭の見出しつき) |
+| [`work_unimpl.md`](docs/history/work_unimpl.md) | 未実装要素の実装と、未解決の差 (最新) |
+| `work_*.md` | 要素別・機能別の実装の経緯と照合 (WAKE・BEAMBEAM・GUI・解析微分・CALC6D・emit・幾何・Touschek・性能など) |
+| `v2_*`・`v2next_*`・`v23_*`・`v24_*`・`B3xx_*`・`V250_*` | 版ごと・バグ番号ごとの作業の記録 (v2.0〜v2.5) |
+| `*_history.md` | 各解説文書の履歴 (旧い番号の名前。対応は [`docs_renumbering.md`](docs/history/docs_renumbering.md)) |
+| `*_merge_check.md`・`*_validation.md` | 文書の整理の照合の記録 |
+| `sad_patch/` | 元の SAD の SIGSEGV を直す差分 |
 
 ## ライセンス
 

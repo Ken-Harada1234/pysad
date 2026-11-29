@@ -4,7 +4,7 @@
 **前提**: 項目の一覧は docs/34_sad_help_index.md、実装状況は docs/35_pysad_vs_sadhelp.md。
 **読む順**: 先頭の方針の一覧 → 自分の関心のある分類の表 → 末尾の補足。
 
-最終更新: 2026-11-17 (現状のスナップショット。pysad の列は docs/35_pysad_vs_sadhelp.md の 2026-11-16 の照合による。RENUMBER・ElementValues の 2 行は手で直してある。MEASURE・Fork・OpenShared・Shared・SharedSize・System の行と「現状の補足」は v2 の実装に合わせている)
+最終更新: 2026-11-29 (`DRAW` の行だけ直した。ほかの pysad の列は 2026-11-16 の照合のまま。現状のスナップショット。pysad の列は docs/35_pysad_vs_sadhelp.md の 2026-11-16 の照合による。RENUMBER・ElementValues の 2 行は手で直してある。MEASURE・Fork・OpenShared・Shared・SharedSize・System の行と「現状の補足」は v2 の実装に合わせている)
 
 ユーザー方針 (2026-11-06): **直接翻訳するのは、ソースが Fortran/C で内容が物理計算のもの**。**ソースが .n のものは Python で書き直す** (直訳ではない)。**ファイル操作・リスト操作・GUI・描画は Python のライブラリ (open, list/numpy, matplotlib 等) に置き換える**ので翻訳対象外 (必要なら Python で書き直す)。
 
@@ -202,7 +202,7 @@
 
 | 種別 | 名前 | SAD 側 | pysad | 方針 |
 |---|---|---|---|---|
-| コマンド | `DRAW` | Fortran tffsa.f | 無視 (読み飛ばし、[pysad] FFS command … は未対応 と表示) | Python ライブラリで代替 |
+| コマンド | `DRAW` | Fortran tffsa.f | 実装 (v2.4.1 から。matplotlib で描く: `pysad/draw_mpl.py`。`DRAW [r1 [r2]] BX BY & EX LAT;`。docs/21) | Python ライブラリで代替 |
 | 関数 | `BeamPlot` | .n OpticsPlot.n,OpticsPlot_230724a.n | .n は読み込めるが gs との比較はしていない (未確認。docs/21) | Python ライブラリで代替 |
 | 関数 | `ColumnPlot` | .n Plots.n | .n は読み込めるが動作は未確認 | Python ライブラリで代替 |
 | 関数 | `FitPlot` | .n Plots.n | 実装 (SAD の .n を動かし tkinter に描く。43 項目。当てはめの値は 1e-8 相対。docs/21) | Python ライブラリで代替 |

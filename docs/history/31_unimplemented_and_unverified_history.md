@@ -73,3 +73,16 @@
 - 「`ALIGN` の対象に DECA DODECA MULT を足した」「`D_norm = …` を足している」「`compat.set_bend_k1_def('lin')` を足している」「`_step_coord_tcav_ens` を足している」「警告を足した」「CAVI の TENT・TEXIT と V1 V20 V11 V02 を追跡に足した」
 - 「メンバー参照の内部の頭を `At` から `SAD$Member` に変えた」「pysad は False を読まなかったので入れた」「v2 は大きなリング A で出さなくなった」「追跡の MULT の ROTATE はスピンを回していなかった (B241、v2 で修正)」
 - 「解決 (重なった点を除く)」(`RadiationField`)、「(確認。pysad のコードは変えていない。…)」、「`sxtopt.py` は他の作業で編集中のため触っていない」、「出力は変更前と完全一致」(SADScript 評価器の速度)、「SAD 自身の Packages の読み込みは従来どおり文脈を無視」、「決定済み: 現状のまま (再確認、変更なし)」
+
+## 2026-11-29 の整理 (文書の点検で書き換えた行の変更前の全文)
+
+
+### 元の節: 31. オリジナル SAD (K64) に対する pysad の未対応・未確認の一覧
+
+最終更新: 2026-11-23
+
+
+### 元の節: 1. 未翻訳
+
+| EPICS (制御系との接続) | 両 | 実装しない (`pysad/pkgload.py` は GUI・EPICS・Canvas 系の Packages を読まない)。ファイル入出力の失敗時の挙動は gs と未照合 (未確認) | |
+

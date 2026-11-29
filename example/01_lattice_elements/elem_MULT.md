@@ -17,7 +17,7 @@ USE RINGQ; CELL; CALC;   ...   USE RINGM; CELL; CALC;   ...   TYPE MF MB;
 2 行のチューン: 「QUAD/BEND ring」と「MULT ring」。`TYPE MF MB` は MULT の定義 (MB に `K1 =0` が補われる)。
 
 ## 物理・解析式
-チューンは解析式で書ける (FFS_CALCULATE と同じ FODO リングなので、`tools/ana_fodo_ring.py` の 2x2 行列の積から)。
+チューンは解析式で書ける (FFS_CALCULATE と同じ FODO リングなので、`example/tools/ana_fodo_ring.py` の 2x2 行列の積から)。
 
 | 量 | 式 (2x2 行列) | gs (QUAD) | gs (MULT) | pysad (QUAD) | pysad (MULT) |
 |---|---|---|---|---|---|

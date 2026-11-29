@@ -283,7 +283,7 @@ MAIN 部とジオメトリは翻訳済みで、PHSROT だけモードで状態�
 | MAIN の TRACK (`TRACK USE= NPART= TURNS= NX= NY= NZ=`) | `track.f`、`tracka.f`、`ttinit.f` | 済み ([`pysad/maintrack.py`](../pysad/maintrack.py)。K64 の MAIN の TRACK は SIGSEGV で動かず、SADScript で同じ手順を書いた版と一致)。PHSPLOTS の描画は無視、FOURIE ON は未対応 (docs/history/work_main_track.md) |
 | PRINT / REF / ORG / SHOW / STATUS / MATRIX / BEAMSIZE / VARY / RECOVER / REVERSE | `tffsa.f` の各分岐、`tfmat.f` (MATRIX) | 済み (docs/04) |
 | RENUMBER (要素番号の振り直し) | `tfinit.f` の tffsrenumber、tfinimult | 済み (`ffscmd._renumber_cmd`、`LINE["MULT"]` も。INDEX 属性が 2 以上なら番号をその値から振る。`LINE["INDEX",…]` も。gs と一致。両モード) |
-| GEO・DRAW | `tfgeo.f` | 警告して無視 (描画・表示系) |
+| GEO | `tfgeo.f` | 警告して無視 (描画・表示系)。`DRAW` は v2.4.1 から matplotlib で描く (`draw_mpl.py`、docs/21) |
 | RADINT | `INTGRL.f` (693 行) | 済み (`radint.py` を FFS RADINT に接続。6 通りと小リング 3 通りが SAD と 7 桁一致) |
 | APERTURE / ZAP | `tfaprt.f`、`tfzap.f` | tapert (追跡側の損失判定) は翻訳済み。コマンドは未対応 (表示系) |
 | DELCOR | `tcorr.f`、`tvcorr.f`、`tffsa.f:982` | 済み (k64 モードは gs と一致: CAVI は HARM・PHI に書く K64 のとおり、OCT も gs と一致。v2 モードは MARK・CAVI も DX・DY に書き、corlength≠0 の規格化は正しい式。docs/04) |

@@ -186,3 +186,65 @@
 | 未解決の差 | K3 が強くずれの大きい MULT リングで pysad の CALC (qcod) の閉軌道が gs と別の解になり Emittance が NaN (原因未調査。`history/work_unimpl.md`)。SOL (BZ≠0) 内の四極 + RAD (現在の gs が領域内の四極の力を入れていない疑い: B68)。v2 の Emittance[] (RADCOD) は gs と 1e-4〜1e-3 違う (意図した差: B111)、v2 の Emittance[] と RADINT が矩形磁石で 1.4e-3 違う (未調査)。v2.0.0 の BEND の F1 + RAD、L≠0 の CAVI の DX・DY、EMIT のあとの USE の差は v2.1.0 で解決 (B113・CAVI の TENT・TEXIT・`trf0`)。`emit6d._tquade` の解析ヤコビアンの δ の微分の欠落は再現しなかった (46 §6) |
 ````
 
+
+## 2026-11-29 の整理 (文書の点検で書き換えた行の変更前の全文)
+
+
+### 元の節: 01. pysad の全体像と文書の案内
+
+- **この文書で分かること**: pysad が何を計算できるか、SAD のどの部分がどのモジュールに対応するか、動かし方、どの目的のときにどの文書を読めばよいか (全 36 本の目次)。
+
+> 場所: コードは `<repo>\` (pysad 本体は `pysad\`、文書は `docs\`、図つきの HTML は `docs\html\`)。
+
+
+### 元の節: 1. 目的と方針
+
+- 対象外: EPICS、Python ブリッジ (SAD 側の PySad.c は非コンパイル)。`System[]` は既定で実行しない (環境変数 `PYSAD_ALLOW_SYSTEM=1` で許可。[05_sadscript.md](05_sadscript.md))。Tcl/Tk の GUI と描画 (`ListPlot`・`Plot`・`OpticsPlot` など) は、SAD 自身の `Packages/*.n` を pysad のインタプリタで解釈して tkinter に表示する方式で対応している ([20_tcltk_gui.md](20_tcltk_gui.md)、[21_graphics.md](21_graphics.md))。見た目 (色・大きさ・フォント)・操作の動作は SAD と比べておらず、`Canvas3D*` は未対応。既知の差: 最初の `Window[]` の親が、gs では Toplevel、pysad ではルート窓。`Options[g]` は gs が全オプションを返し、pysad は `{}`。`OpticsPlot` の text 項目数は Tk のフォントによる `RemoveOverlap` の差で違う。`w=Window[]`・`e=Entry[w]` は `Widget[…]` 値になり、`e[Insert]`・`e[Get]`・`e[Delete]` は gs と同じく働く。
+
+
+### 元の節: 4. SAD の構造
+
+フラグ (RAD, RFSW, FLUC/DAMPONLY, CELL/INS, RADCOD, INTRES…) は tffs.f の `type flagset` と tflag.f。初期値は initb1.f の defflg と track.f のコピー。
+| tffsa.f | FFS コマンドループ (USE/CELL/INS/CAL/GO/FIT/FREE/SAVE…)、`FFS[]` (tfffs) |
+| tffscalc.f | 1 回分の光学計算 + 残差 (運動量点ループ、重み twfit、nstab) |
+| tffsmatch.f | GO の反復本体 (Newton/DESCEND 切替、fuzz、tfsolv/tgrad、fmincube、tweigh) |
+| qdcell.f | tdfun (残差 df)、tffsqu/qdcell (解析微分) |
+| qcell.f | qcell1: CELL の周期解 (qcod → qmdiag、結合込み分散) と INS、qtwiss 呼び出し |
+| qtwiss.f | Twiss 伝搬 (qtwiss1/qmat2twiss)、**qcod** (4D 閉軌道、Newton + SVD)、qquad/qthin (ファイル qquad.f は非コンパイル) |
+| temit.f | temit/tecalc: 6D 平衡ビーム行列 (固有値分解 + SVD)、synchm (RF あり) |
+| tturne.f | emit 用の放射込み 6D 一周 (tquade/tbende/tthine/tcave/tmulte、trf0 更新) |
+| tturn.f | 追跡の一周 (tturn1 の要素分岐、tapert 損失判定) |
+| tbend.f / tbendi.f / tbende.f | 追跡 BEND (tbendcore/tbendr、K1≠0 は tbendi) / emit 用 BEND 行列 (qbend も内部) |
+| tquad.f / tquade.f | 追跡の四極 tquad・薄い多極 tthin・ttfrin / emit 用四極行列 |
+| tsolqu.f / tsolque.f | 四極本体の分割写像 (追跡 tsolqu/tsolqur/tsolqum、emit tsolque)、ソレノイド bz 分岐 |
+| tthine.f | emit 用の薄い多極 (L/6-2L/3-L/6) |
+| tcav.f / tcave.f | 空洞 (追跡 / emit)、tcavfrin フリンジ |
+| tmulti.f / tmulte.f、tmulta.f | MULT (追跡 / emit、ANGLE=0 と ANGLE≠0) |
+| photons.f | 放射: tradk→tradkn (平均) / tradkfn (FLUC、乱数)、tradke (emit 用、radcod) |
+| trackd.f / tfdapert.f | DynamicAperture の粒子配置・境界探索・Score |
+| tftwiss.f | Twiss[] / LINE[] / Element[] 関数 (値の取り出し。Twiss の計算本体ではない) |
+| tgetfv.f / terror.f / tfgetv.f / tflag.f | FIT 条件 / 誤差コマンド DELX… / 要素値 "QF K1 v" / フラグ語 (tffs.f fname/sino) |
+| autofg.f / tftype.f | 数値書式 (`$FORM`) / TYPE の書式 |
+| tfstk.f | 中核モジュール (型コード icBEND=2 等、物理定数 macphys、演算子 opcode/iprior) |
+| random_plugin_sad.c | 既定乱数 "SAD" (合同法、Box–Muller) |
+| Packages/init.n, emit.n, Fit.n, dapert.n, Optics.n | 既定値 (NPARA=4 等)、Emittance[] の規則名、PolynomialFit、DynamicApertureSurvey、NormalCoordinates |
+
+
+
+
+### 元の節: 5. pysad のモジュール地図
+
+pysad は `pysad/` の 102 本の Python ファイル (計 78235 行。2026-11-23 に実測) でできている。次の表は、SAD の機能ごとにどのモジュールが受け持つか (内容)、行数、翻訳元の SAD のファイル (直訳元) を並べたものである。表は上から、MAIN 部・光学・エミッタンス・マッチング・追跡・機能別・台本・FFS の順に近い。
+
+
+### 元の節: 7. 性能と試験
+
+- テストは [`pysad/tests/`](../pysad/tests/) (`test_*.py`)。2026-11-21 の通しは、収集 1907 件、**1899 通過・8 skip・失敗 0** (その時点で `test_*.py` は 158 ファイルだった。以後ファイルが増えており、現在の件数は未再確認)。v2 の試験は `test_v2_*.py` (73 ファイル・1081 件) で `compat.set_mode('v2')` を明示する。その他は gs との比較なので k64 モードで走る ([`conftest.py`](../pysad/tests/script_tests/conftest.py))。
+
+- 回帰 [`pysad/tests/regression_tests/run_regression.py`](../pysad/tests/regression_tests/run_regression.py) (k64 モード。説明は [`pysad/tests/regression_tests/README.md`](../pysad/tests/regression_tests/README.md)) は 50 ベンチ。`QUICK=1` は遅い 4 件 (7・12t・13a・16a) を SKIP して 46 件を実行する。2026-11-18 の `QUICK=1` の通しは **FAIL 0**。QUICK なしの全 50 ベンチ (205 s) の記録は 2026-11-16 夜 (`local/wake/verify_log.md`)。
+
+
+### 元の節: 8. 文書の目次 (全 36 本)
+
+## 8. 文書の目次 (全 36 本)
+

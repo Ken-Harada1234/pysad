@@ -4,7 +4,7 @@
 **前提**: 互換モード (v2 = 既定、k64 = `PYSAD_COMPAT=k64`) の意味は docs/28 を見る。表の「モード」の欄は下に説明がある。
 **読む順**: §1〜§5 の表 (未翻訳 → モード差 → 一部未対応 → 未確認 → 既知の差 → gs 側の問題) → §6 (対応していて載せない項目) → §7 優先度 → §9 (機能の分類ごとの詳細。放射・スピン、共鳴・ADTS、LMA、6 極の最適化、DXF)。ファイル別の翻訳状況は docs/33。
 
-最終更新: 2026-11-23
+最終更新: 2026-11-29 (§1 の EPICS の行と §9.7 を追加。ほかの節は 2026-11-23 のまま)
 
 この文書は、オリジナルの SAD (K64 版、`src/*.f`・`Packages/*.n`・SADHelp) に対して、pysad が**まだ対応していないもの**と**対応したが gs で確かめていないもの**を、機能の分類ごとに 1 か所にまとめたものです。
 
@@ -23,7 +23,7 @@
 |---|---|---|---|
 | `tspac.f` の `tspac` | 両 | K64 のどこからも呼ばれない死んだコードなので実装しない (追跡の空間電荷は v2 の `spch.py`、k64 は §1a の空間電荷の行のとおり)。`tdrwdt.f` と同じ種類 | |
 | `FFSFlags[]` | 両 | 未対応。登録はあるが `Null` を返すだけで内容を返さない (`pysad/sadscript.py`) | |
-| EPICS (制御系との接続) | 両 | 実装しない (`pysad/pkgload.py` は GUI・EPICS・Canvas 系の Packages を読まない)。ファイル入出力の失敗時の挙動は gs と未照合 (未確認) | |
+| EPICS (制御系との接続) | 両 | 実装しない (`pysad/pkgload.py` は GUI・EPICS・Canvas 系の Packages を読まない)。ファイル入出力の失敗時の挙動は gs と未照合 (未確認)。代わりに、台本の `CaGet[]`・`CaPut[]` の呼び出しだけを pyepics に置き換える使い方がある (`sad.register`。[38_sad_and_python.md](38_sad_and_python.md))。**本物の EPICS・pyepics では未確認** (偽の関数での試験だけ) | |
 | 死んだコード全般 (旧 19 §8 の 10 件) | 両 | 翻訳しない。件数と一覧は docs/32 | |
 | `wjfit`、`wfres`、`wfbin`、`wiord` (MAIN の TRACK の Fourier 解析、FOURIER フラグ。`wjdraw` は TopDrawer の描画なので実装しない) | 両 | **実装 (`pysad/fourier_fit.py`、両モード)**。`ON SMEAR FOURIER;` の TRACK (K64 は SMEAR OFF だと zbuf が無く解析しない) で、粒子ごとのチューン (wtune)・J の多項式 + 共鳴項 (|mx|+|my|+|mz| ≤ MAXORDER、既定 6。ADDTERMS 既定 0・ADDDENSE 既定 6) の反復最小二乗 (収束 1e-10、最大 30 回)・2J の rms と最大・係数の大きい 16 本を出す (`maintrack.run_track` が呼ぶ)。gs は MAIN の TRACK が SIGSEGV (`ON FOURIER` も同じ。再確認) で参照が無いので、**基準は K64 の Fortran 自体** (wjfit.f の tfstk に依る else 枝以外・wfres.f・wfbin.f・wiord.f を gfortran で組んだもの。wtune は素朴な DFT): rfsw あり・なし、ADDTERMS = 0・5・6・12、lsp = 64〜256、1〜3 粒子の 7 条件で、表示は全行一致、係数 b は相対 1e-7 (最悪 1e-9。反復の和の順序の差)、チューン 1e-12 で一致。未確認・限界: 実際の追跡データでの Fortran との比較 (入力は合成した複素座標。追跡の zbuf の作り方は SMEAR と共通で gs の SMEAR と 10 桁一致済み)、失った粒子の zbuf (K64 は 0 を含む全長で当てはめる。pysad も同じ)、係数が 16 本に満たない・ADDTERMS が分解能に比べて大きいときの K64 の未定義の読み出しは再現しない (B322)。TunesByTracking は FOURIER ON では更新しない (K64 も)。チューンの抽出は NAFF も使える | pysad/tests/script_tests/test_fourier_fit.py、05_tracking/fn_NAFF_tunes.py |
 | 光子 (`tphrec`) のうち SOL 領域内の BEND・SEXT・OCT、MAP のあるラティス | 両 | BEND・QUAD・MULT・SEXT・OCT・磁場つきドリフト・BEAMBEAM + BEND は記録する 。**SOL 領域内の DRIFT・QUAD・MULT (ANGLE=0) は v2 モードで記録する** (位置が軌道上、エネルギーの合計が古典値と統計の範囲。3 GeV、bz = 0.1 1/m、傾き・ずれのない領域)。領域内の BEND・SEXT・OCT、傾いた・ずれた領域の光子の位置 (`geo_frac` が領域の軸の傾きで別の系になりうる)、偏光 ξ の値は未対応・未確認。k64 は K64 のまま (領域内の QUAD は記録しない: B150。gs と比べられない)。**COORD・TCAVI のあるラティスの光子は 対応 (両モード)**: K64 で `photons` を見るのは tbend・tbendi・tdrift・tmulti・tquad・bbstrhl で、tcoord・ttcave は光子を記録しない。よって COORD・TCAVI は光子を出さず、同じラティスの BEND・QUAD などの光子を track6 で記録する (track6 は COORD・TCAVI を通せる (`_step_coord_tcav_ens`)。kernel は高速追跡と同じ)。gs と k64 で、3 GeV・BEND ×4 + COORD の対 ×2 + TCAVI ×2・4 粒子 8 周・RAD FLUC の光子 278 個が、個数・12 列 (gs の出力桁 1e-10) とも一致 (`example/07_spin_solenoid_special/flag_PHOTONS_coord_tcavi.sad`)。v2 は乱数の引き方が違い個数だけ統計の範囲 (269)。**MAP のあるラティスは実装しない (理由つき)**: ExternalMap の呼び出し (`MAP_HOOK`) が TrackRun の粒子番号・損失の状態に依り、track6 の粒子ごとの経路に載せられない (K64 の tmap も光子を出さないので、物理的な追加は無い)。SOL 領域内の BEND・SEXT・OCT は B150 のとおり gs が領域内の力を入れず比べられない | 07_spin_solenoid_special/flag_PHOTONS_bend.sad、flag_PHOTONS_coord_tcavi.sad、flag_PHOTONS_sol.sad |
@@ -379,3 +379,18 @@ K64 にない機能 ([docs/37](37_lattice_io.md))。gs との照合ではなく�
 | 要素 | 誤差 (DX・DY・ROTATION・ROTATE・K0)・スキュー・tilt・ソレノイド・キッカーは書かない (警告) |
 | BEND の K1 | 外部の 'lin' の BEND を pysad で使うには `compat.set_bend_k1_def('lin')` (v2 のみ) |
 | 他の OS・陽子・イオン | 未確認 |
+
+### 9.7 notebook と Python 連携 (`pysad/notebook.py`・`pyfunc.py`・`widgets.py`)
+
+K64 にない機能 ([docs/12](12_pysad_api.md) §11b・§11e、[docs/38](38_sad_and_python.md))。gs との照合の対象ではなく、試験 (`test_notebook_magic.py`・`test_python_in_sad.py`・`test_notebook_convenience.py`) と画面で確かめた。
+
+| 項目 | 状態 |
+|---|---|
+| 確認した環境 | Python 3.12 (IPython 9.19.1・JupyterLab 4.6.6・ipywidgets 8.1.9・pandas 3.1.1) と、Python 3.9.6 (IPython 7.27.0・Notebook 6.4.3・ipywidgets 7.6.3・pandas 1.3.2)。3.9 を使っているサーバと同じ構成の手元の環境 |
+| 未確認の環境 | VS Code の notebook・Colab・他の OS、**実際のサーバでの画面**、ipywidgets 7 で使っていない機能 |
+| 本物の EPICS | 未確認。`sad.register` の例は偽の関数 (`DEMO:` の名前) だけ |
+| `sad.register` した関数と `Return[]`・`Catch[]`・`Throw[]`・`Hold` 系の引数の組み合わせ | 未確認 |
+| 例外の扱い | 例外は `???Python::error` を出して `$Failed` を返し、台本は続く。台本を止める `strict` のモードは無い |
+| `sad.zoom`・`sad.explore` | 図は画像で、マウスでの拡大縮小・ドラッグはない (ボタンと滑り棒で区間を指定)。ipywidgets が要る |
+| `DRAW`・`OpticsPlot` の図 | notebook ではセルの下に出る (画面で確認)。`ListPlot`・`Plot` など他の Plot 系の notebook での表示は未確認 |
+| `--continue` | 流せるのは FFS 部の文だけ。要素・LINE の定義は新しい `%%sad` のセルに書く |

@@ -315,7 +315,7 @@ pre .o { opacity:.8; }
 </tr>
 </tbody>
 </table>
-<p>数値の判定は <code>tools/kek_ls_cmp.py</code> が、Print が出す行 (指定の接頭辞) の数値で自動で付けた (<code>kek_ls_cmp.py</code> の <code>SPEC</code>)。</p>
+<p>数値の判定は <code>example/tools/kek_ls_cmp.py</code> が、Print が出す行 (指定の接頭辞) の数値で自動で付けた (<code>kek_ls_cmp.py</code> の <code>SPEC</code>)。</p>
 <h2 id="使い方">使い方</h2>
 <pre><code class="language-bash"><span class="c"># リポジトリ直下から。台本は自己完結 (先頭にラティスを貼ってある)。モジュールは台本のあるフォルダをカレントにして相対パスで読む
 </span>py -3.12 example/tools/run_kekls.py example/kek_ls/design/KEKLS_match_injcell.sad     <span class="c"># gs と pysad で走らせ、.gs.txt・.pysad.txt を作る

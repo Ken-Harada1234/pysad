@@ -4,7 +4,7 @@
 **前提**: 項目の説明は docs/34_sad_help_index.md。表中の「実装」は名前が登録されているという意味で、挙動が K64 と一致するかは各要素の文書 (docs/13〜21 など) を見る。
 **読む順**: まず §1 (FFS コマンド) と §2 (関数) で自分の使うものを引く。限界は §7。
 
-最終更新: 2026-11-17 (現状のスナップショット。SADHelp は 1.4.4.2k64 Updated: 10/19/2026。pysad 側の列は 2026-11-16 の Interp.builtins と FFS の表から照合した)
+最終更新: 2026-11-29 (`DRAW` の行だけ直した。ほかの pysad の列は 2026-11-16 の照合のまま。現状のスナップショット。SADHelp は 1.4.4.2k64 Updated: 10/19/2026。pysad 側の列は 2026-11-16 の Interp.builtins と FFS の表から照合した)
 
 機械照合 (`perf_work/pysad_vs_sadhelp.py`)。「SAD 側」は名前が登録・定義されているソース: Fortran (src/*.f)、C (src/*.c の REGn)、.n (Packages/*.n の定義)。`?` 付きは登録の形が見つからず文字列として出現するだけのもの。「pysad」は名前の登録の有無 (実装の深さは docs/03・04・12 を参照): コマンドは FFS._COMMANDS/_abbrev、関数は Interp.builtins、変数はソース中の参照、フラグは _FLAGS_DEFAULT/_SINO、要素は parser/sadkw。
 
@@ -13,7 +13,7 @@
 SAD 自身の .n を pysad のインタプリタで動かす (環境変数 `PYSAD_SAD_PACKAGES` が要る。docs/06)。機械照合が見るのは組み込みの登録名と FFS の表だけなので、
 そうした行とユーザー定義フックの行は手で直してある。この表を `perf_work/pysad_vs_sadhelp.py` で作り直すと、手で直した行は消える。§6 を見て戻すこと。
 
-## 1. FFS コマンド (56): 実装 53、未対応 1、無視 2
+## 1. FFS コマンド (56): 実装 55、未対応 1
 
 | コマンド | SAD 側 | pysad |
 |---|---|---|
@@ -27,7 +27,7 @@ SAD 自身の .n を pysad のインタプリタで動かす (環境変数 `PYSA
 | `CLOSE(CLO)` | Fortran tffile.f | 実装 |
 | `COUPLE(COUP)` | Fortran tffsa.f | 実装 |
 | `DISPLAY(DISP)` | Fortran tffsa.f,tracke.f | 実装 |
-| `DRAW` | Fortran tffsa.f | 無視 (読み飛ばし、[pysad] FFS command … は未対応 と表示) |
+| `DRAW` | Fortran tffsa.f | 実装 (v2.4.1 から。matplotlib で描く: `pysad/draw_mpl.py`。`DRAW [r1 [r2]] BX BY & EX LAT;`。docs/21) |
 | `DUMP` | Fortran terror.f | 実装 |
 | `ELSE` | Fortran tfif.f | 実装 |
 | `ELSEIF` | Fortran tfif.f | 実装 (sadscript.py の制御文 IF/ELSEIF/ELSE/ENDIF。対応する IF がなければ gs と同じ `???-FFS-Error-?ELSEIF without IF`) |
@@ -75,7 +75,7 @@ SAD 自身の .n を pysad のインタプリタで動かす (環境変数 `PYSA
 | `VISIT` | Fortran tffsa.f | 実装 |
 
 **未対応**: `SEED` (K64 でも obsolete)  
-**無視 (読み飛ばし)**: `DRAW`。k64 モードでは `MEASURE(MEA)` も (SADHelp の表にない `GEO`・`TRCOD` なども警告して無視)。v2 モードでは `MEASURE`・`TRCOD`・`LOGMEASURE`・`ORBITJITTER`・`PUTMEASURE`・`GETMEASURE` を実装した
+**無視 (読み飛ばし)**: k64 モードでは `MEASURE(MEA)` (SADHelp の表にない `GEO`、k64 モードの `TRCOD` なども警告して無視)。v2 モードでは `MEASURE`・`TRCOD`・`LOGMEASURE`・`ORBITJITTER`・`PUTMEASURE`・`GETMEASURE` を実装した
 
 ## 2. SADScript / FFS の関数 (94、pysad 実装 86)
 

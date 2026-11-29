@@ -86,3 +86,11 @@
 - **`Skip`・`Read` の型** (Character・Real・Word の読み方、数でない語の Real は式の値) は gs に合わせた ([`test_evalfixes.py`](../pysad/tests/test_evalfixes.py))。`MessageName[f,"usage"]` の関数形は、gs は f を無視して `Undefined MessageName General::"usage"` を出す (B70)。v2 モードは f の本文を返す (`f::usage` と同じ。無ければ `General::tag` の本文)。k64 モードの pysad も以前から f を見る (`General::tag` への継承を足した)。
 ````
 
+
+## 2026-11-29 の整理 (文書の点検で書き換えた行の変更前の全文)
+
+
+### 元の節: 8. pysad ffscmd.py の対応表
+
+**既知の未対応** (`ffscmd.py` で確認。`[pysad] FFS command … は未対応 (無視)` と出すもの): DRAW, GEO (描画コマンド)、BEAM, ALIGN (単独)、INC(INCLUDE), SCALE, ZAP, DIMAD, SYNCHROB。k64 モードでは MEASURE・TRC(TRCOD) と ORBITJITTER・PUTMEASURE・GETMEASURE も同じ扱い (v2 モードでは実装した。下記)。`MON`・`MCOD`・`TCOD` のコマンドは K64 の tffsa.f にも無い (grep で 0 件確認。FFS では式として評価されて何もしない。v2 モードは「K64 に無いコマンド」と警告して文全体を読み飛ばす。B22)。SHOW・STAT・VARS・VARY・ATT・MATRIX・REC・REV・PRINT・REJ は実装済み (docs/04、REJECT は `ffscmd`)。そのほか:
+

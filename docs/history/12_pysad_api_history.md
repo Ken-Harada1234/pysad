@@ -128,3 +128,22 @@
 限界・未確認 (詳細は docs/48 §7・docs/49 §5・§11.8・docs/46): 周波数マップ・LMA の誤差つき・結合・FLUC は S2・L2 で調べた条件だけ (docs/46)。k64 モードの LMA、PF リング、SP8 (大きなリング B) は未確認。共鳴駆動項・ADTS は結合・垂直分散・端部・運動学的な項・6 極×8 極・10 極以上を入れない。
 ````
 
+
+## 2026-11-29 の整理 (文書の点検で書き換えた行の変更前の全文)
+
+
+### 元の節: 11b. notebook.py — Jupyter / IPython のセルに貼った SAD の実行 (`%%sad`)
+
+| `pysad.run(文字列, lattice=None, cont=False, reset=False)` | マジックを使わない書き方 (`pysad.notebook.run` と同じ)。`r'''...'''` の生文字列なら引用符・バックスラッシュをそのまま書ける。`Session` を返す |
+
+- 例: [`example/17_notebook/`](../example/17_notebook/README.md)。試験: `test_notebook_magic.py` (18 件。IPython・nbclient・ipykernel がない環境では 8 件が skip)。
+
+- 確認した環境は、Windows・Python 3.12・IPython 9.19.1・ipykernel 7.4.0・nbclient 0.11.0 (本物のカーネルを起動して notebook を実行する試験を含む)。JupyterLab・VS Code の notebook・Colab・他の OS では未確認。
+
+- Tk の GUI は notebook では動かない。SAD の描画関数 (Plot 系) の notebook 内の表示は未確認 (`sad.value()` で値を取り出して matplotlib で描く例は動く)。
+
+
+### 元の節: 11c. sadhelp.py — pysad ヘルプ (SAD の関数・コマンドの説明)
+
+- 全文を同梱の HelpMessages.n から出せるのは、SADHelp 由来の 538 項目のうち 363 項目 (FFS コマンド 55/56、関数 94/98 (pysad だけの 7 つの関数は HelpMessages.n にない)、特別変数 48/48、フラグ 60/60、要素 11/15、要素のキーワード 45/155、演算子などの式 2/46、dynamics の章 1/13)。
+

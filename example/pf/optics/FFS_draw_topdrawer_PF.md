@@ -13,7 +13,7 @@ Do[ Print[Twiss["S",i], " ", Sqrt[Twiss["BX",i]]], {i,1,ne}];   Print["JOIN 1 TE
 topdrawer の `NEWFRAME`、`SET LIMIT`、`TITLE`、`JOIN 1 TEXT` は topdrawer のコマンド (データ行の `x y` を並べて `JOIN` で折れ線にする)。
 
 ## 結果の読み方
-- 画面に `TDBEGIN`〜`TDEND` の間に 2277 行が出る。それを取り出したものが `FFS_draw_topdrawer_PF_fort12.td` (`tools/make_figs.py` が `.gs.txt` から作る)。
+- 画面に `TDBEGIN`〜`TDEND` の間に 2277 行が出る。それを取り出したものが `FFS_draw_topdrawer_PF_fort12.td` (`example/tools/pf_astrid/make_figs.py` が `.gs.txt` から作る)。
 - ![hand-written td](FFS_draw_topdrawer_PF_plot.png)
   (上の `.td` の内容を matplotlib で描き直した図。`td` は入っていないので `.td` の描画は試していない。)
 

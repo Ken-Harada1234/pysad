@@ -32,7 +32,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 </style></head><body>
 <nav><div class="ttl">目次</div><div class="toc">
 <ul>
-<li><a href="#1-ffs-コマンド-56-実装-53未対応-1無視-2">1. FFS コマンド (56): 実装 53、未対応 1、無視 2</a></li>
+<li><a href="#1-ffs-コマンド-56-実装-55未対応-1">1. FFS コマンド (56): 実装 55、未対応 1</a></li>
 <li><a href="#2-sadscript--ffs-の関数-94pysad-実装-86">2. SADScript / FFS の関数 (94、pysad 実装 86)</a><ul>
 <li><a href="#data-manipulation-6pysad-実装-6">Data-Manipulation (6、pysad 実装 6)</a></li>
 <li><a href="#functional-operations-14pysad-実装-14">functional-operations (14、pysad 実装 14)</a></li>
@@ -61,13 +61,13 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <p><strong>この文書で分かること</strong>: SADHelp の各項目 (FFS コマンド・関数・変数・要素) を、SAD 側のソースのどこで定義されているかと、pysad で実装済みか・未対応かの対応表。
 <strong>前提</strong>: 項目の説明は docs/34_sad_help_index.md。表中の「実装」は名前が登録されているという意味で、挙動が K64 と一致するかは各要素の文書 (docs/13〜21 など) を見る。
 <strong>読む順</strong>: まず §1 (FFS コマンド) と §2 (関数) で自分の使うものを引く。限界は §7。</p>
-<p>最終更新: 2026-11-17 (現状のスナップショット。SADHelp は 1.4.4.2k64 Updated: 10/19/2026。pysad 側の列は 2026-11-16 の Interp.builtins と FFS の表から照合した)</p>
+<p>最終更新: 2026-11-29 (<code>DRAW</code> の行だけ直した。ほかの pysad の列は 2026-11-16 の照合のまま。現状のスナップショット。SADHelp は 1.4.4.2k64 Updated: 10/19/2026。pysad 側の列は 2026-11-16 の Interp.builtins と FFS の表から照合した)</p>
 <p>機械照合 (<code>perf_work/pysad_vs_sadhelp.py</code>)。「SAD 側」は名前が登録・定義されているソース: Fortran (src/<em>.f)、C (src/</em>.c の REGn)、.n (Packages/*.n の定義)。<code>?</code> 付きは登録の形が見つからず文字列として出現するだけのもの。「pysad」は名前の登録の有無 (実装の深さは docs/03・04・12 を参照): コマンドは FFS._COMMANDS/_abbrev、関数は Interp.builtins、変数はソース中の参照、フラグは _FLAGS_DEFAULT/_SINO、要素は parser/sadkw。</p>
 <p><strong>読み方 (2026-11-16)</strong>: 「実装」は名前の登録があるという意味で、gs (K64 の SAD) との一致の度合いは各要素の文書 (docs/13〜21) にある。
 中身が簡単な代用にとどまるものは、行に「(限定: …)」と書いた。<code>Packages/*.n</code> の関数 (Plot・OptimizeOptics・CorrectOrbit など) は、組み込みの登録ではなく
 SAD 自身の .n を pysad のインタプリタで動かす (環境変数 <code>PYSAD_SAD_PACKAGES</code> が要る。docs/06)。機械照合が見るのは組み込みの登録名と FFS の表だけなので、
 そうした行とユーザー定義フックの行は手で直してある。この表を <code>perf_work/pysad_vs_sadhelp.py</code> で作り直すと、手で直した行は消える。§6 を見て戻すこと。</p>
-<h2 id="1-ffs-コマンド-56-実装-53未対応-1無視-2">1. FFS コマンド (56): 実装 53、未対応 1、無視 2</h2>
+<h2 id="1-ffs-コマンド-56-実装-55未対応-1">1. FFS コマンド (56): 実装 55、未対応 1</h2>
 <table>
 <thead>
 <tr>
@@ -130,7 +130,7 @@ SAD 自身の .n を pysad のインタプリタで動かす (環境変数 <code
 <tr>
 <td><code>DRAW</code></td>
 <td>Fortran tffsa.f</td>
-<td>無視 (読み飛ばし、[pysad] FFS command … は未対応 と表示)</td>
+<td>実装 (v2.4.1 から。matplotlib で描く: <code>pysad/draw_mpl.py</code>。<code>DRAW [r1 [r2]] BX BY &amp; EX LAT;</code>。docs/21)</td>
 </tr>
 <tr>
 <td><code>DUMP</code></td>
@@ -360,7 +360,7 @@ SAD 自身の .n を pysad のインタプリタで動かす (環境変数 <code
 </tbody>
 </table>
 <p><strong>未対応</strong>: <code>SEED</code> (K64 でも obsolete)<br />
-<strong>無視 (読み飛ばし)</strong>: <code>DRAW</code>。k64 モードでは <code>MEASURE(MEA)</code> も (SADHelp の表にない <code>GEO</code>・<code>TRCOD</code> なども警告して無視)。v2 モードでは <code>MEASURE</code>・<code>TRCOD</code>・<code>LOGMEASURE</code>・<code>ORBITJITTER</code>・<code>PUTMEASURE</code>・<code>GETMEASURE</code> を実装した</p>
+<strong>無視 (読み飛ばし)</strong>: k64 モードでは <code>MEASURE(MEA)</code> (SADHelp の表にない <code>GEO</code>、k64 モードの <code>TRCOD</code> なども警告して無視)。v2 モードでは <code>MEASURE</code>・<code>TRCOD</code>・<code>LOGMEASURE</code>・<code>ORBITJITTER</code>・<code>PUTMEASURE</code>・<code>GETMEASURE</code> を実装した</p>
 <h2 id="2-sadscript--ffs-の関数-94pysad-実装-86">2. SADScript / FFS の関数 (94、pysad 実装 86)</h2>
 <p>数え方: 94 は <code>functions</code> 節の分類の中の関数の数 (CERN の SADHelp 1.4.0.0k64 の目次で 2026-11-17 に数えた)。分類に入らない <code>DownhillSimplex</code> (pysad 実装) を加えると 95。FFS-dedicated-functions は関数 28 と下位項目 3 (見出しの 31)。</p>
 <h3 id="data-manipulation-6pysad-実装-6">Data-Manipulation (6、pysad 実装 6)</h3>

@@ -38,7 +38,7 @@ gs と pysad の一致 (k64 モード): ○ 一致 (数値の相対差 1e-5 以�
 
 <!-- TABLE -->
 
-数値の判定は `tools/kek_ls_cmp.py` が、Print が出す行 (指定の接頭辞) の数値で自動で付けた (`kek_ls_cmp.py` の `SPEC`)。
+数値の判定は `example/tools/kek_ls_cmp.py` が、Print が出す行 (指定の接頭辞) の数値で自動で付けた (`kek_ls_cmp.py` の `SPEC`)。
 
 ## 使い方
 

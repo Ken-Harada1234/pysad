@@ -29,3 +29,18 @@ pysad は加速器設計コード SAD (K64 版) の Python への直訳 (v1 系)
 - 解説文書 (`docs/*.md`) は履歴なしの現状。経緯は `docs/history/` に書く。未確認・限界・使った条件 (エネルギー、磁場、周長) を必ず書く。
 - gs の 10-19 ビルドは、保存済みの参照 (10-14) と値が違うことがある (00_RESUME.md §8)。
 - コミットしてよいのは追跡対象 (00_RESUME.md §9) だけ。出力や中間ファイルを入れない。
+
+## 2026-11-29 の整理 (文書の点検で書き換えた行の変更前の全文)
+
+
+### 元の節: CLAUDE.md
+
+pysad は加速器設計コード SAD (K64 版) の Python への翻訳。既定の `v2` は K64 のバグを直した動作で、`PYSAD_COMPAT=k64` で K64 と同じ動作に切り替える。最新は v2.6.2 (2026-11-29、`pysad.__version__` = 2.6.2。Python 3.9 でも `pip install` できる (一応確認した範囲。主な対象は 3.10 以降)。GitHub (main・タグ `v2.6.2`・ブランチ `release/pypi-v2.6.2`) に push 済み。PyPI・GitHub のリリース (Latest) とも公開済み)。(v2.6.1 は他のコードのラティスの読み書きを追加し、PyPI・GitHub (main・タグ `v2.6.1`・リリース (Latest)・ブランチ `release/pypi-v2.6.1`) とも公開済み。v2.6.0 は 2026-11-28 に公開。v2.4.3 は単独では公開せず、v2.4.4 に含む)。pip のパッケージには、例 (`example/`)・文書 (`docs/`)・物理ガイド (`physics_guide/`)・試験を入れない (GitHub と GitHub Pages にある)。作業の前に次を読むこと。
+
+
+### 元の節: 要点
+
+- 試験の実行は `py -3.12 -m pytest pysad/tests -q -p no:cacheprovider --ignore=pysad/tests/script_tests/test_bend_feeddown.py --ignore=pysad/tests/script_tests/test_coord.py --ignore=pysad/tests/script_tests/test_sext_radiation.py` (旧式の 3 本を `--ignore`)、回帰は リポジトリのルートから `QUICK=1 py -3.12 -u pysad/tests/regression_tests/run_regression.py`。現在の通しは 2947 通過・23 skip・失敗 0 (2026-11-29、ファイルを 2 組に分けた 2 並列 (各 約 43〜71 分) と、遅い `test_v2_P5_micado_fitp_oy.py::test_fitp_final_solution_matches_gs_k64[five]` (約 67 分) の単独の実行の合計。skip は `PYSAD_SLOW=1` が要るもの・POSIX だけのもの・`PYSAD_ERR_LATTICE` が要るもの) (2026-11-28。回帰 `QUICK=1` 50 ベンチ FAIL 0。環境変数 `PYSAD_SAD_PACKAGES` なし (試験が同梱のコピーを使う)、`PYSAD_SAD_PACKAGES` つき、k64 が既定。内訳は README.md の試験の表)。GUI 系は、`script_tests/conftest.py` が `PYSAD_SAD_PACKAGES` の既定を同梱のコピーにするので、環境変数なしでも走る (画面が無く `tkinter.Tk()` が作れないときは skip)。SAD 本体 (gs) が無くても通る。各試験ファイルのあと、残った Tk のルート窓は `conftest.py` の autouse fixture が閉じる。`test_plot.py::test_fitgaussian_plot_matches_gs` は回帰と同時だと PermissionError で落ちることがあり、単独で通る。試験が走らせる SAD スクリプトと gs・pysad の画面表示は `pysad/tests/script_tests/scripts/`、対応表は `pysad/tests/script_tests/OUTPUTS.md` (`make_outputs_md.py` で作る)。
+
+- 文書・例に出してよいラティス: `pysad/tests/kek-ls_v03_12.lat` (clone のリポジトリにだけある。pip には入れない) (KEK-LS、大きなリング A。ESRF 型の HMBA で、ESRF の Pantaleo Raimondi 氏と Simone Liuzzo 氏の協力で設計した)・`example/kek_ls/lattice/*` (KEK-LS v03_68。3 GeV、周長 570.72 m)・`example/pf/lattice/*` (PF の履歴ラティス `pf_1981_460nmrad`・`pf_1986_128nmrad`・`pf_1997_036nmrad`・`pf_2005_036nmrad` を含む)・`example/astrid/lattice/*`・`example/ddba/lattice/*` (DDBA のラティス。5 GeV・2.5 GeV、周長 731〜757 m。複雑なセルの設計手順の例集 `example/ddba/`、最終版 `v07_14/`) と、名前だけ「SP8 (大きなリング B)」(SPring-8 型。デザインレポートより再現。8 GeV、周長 1436 m、矩形の偏向磁石 88 台。ラティスのファイルは追跡外なので、パスは書かない) だけ。それ以外の大きなリングはエネルギーと周長で書き、名前・パスを書かない。
+

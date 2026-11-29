@@ -51,6 +51,7 @@ pre .o { opacity:.8; }
 <li><a href="#全文検索と入口ページ">全文検索と入口ページ</a></li>
 <li><a href="#図の作り方svg-の方針">図の作り方・SVG の方針</a></li>
 <li><a href="#pysad-ヘルプのデータ-build_help_datapy">pysad ヘルプのデータ (build_help_data.py)</a></li>
+<li><a href="#文書の点検-check_docspy">文書の点検 (check_docs.py)</a></li>
 <li><a href="#限界">限界</a></li>
 <li><a href="#github-pages-で公開する">GitHub Pages で公開する</a></li>
 </ul>
@@ -151,6 +152,12 @@ py -3.12 tools/md_to_html.py README.md        # 1 ファイルだけ (-o 出力�
 py -3.12 tools/build_help_data.py --check    # 今のファイルと同じかだけ確かめる (試験 test_sadhelp.py も確かめる)
 </code></pre>
 <p>元は <code>docs/34_sad_help_index.md</code>・<code>docs/35_pysad_vs_sadhelp.md</code> の表と、<code>pysad/sad_copy/Packages/*.n</code> の定義。docs/34・35 を直したら、作り直して、JSON も一緒にコミットする。SADHelp の全文は、JSON には入れない。</p>
+<h2 id="文書の点検-check_docspy">文書の点検 (check_docs.py)</h2>
+<p>文書 (md) とコード・試験・例の食い違いを調べる。読むだけで、何も書き換えない。</p>
+<pre><code>py -3.12 tools/check_docs.py             # 全部の点検
+py -3.12 tools/check_docs.py --collect   # 上に加えて、試験の件数 (script_tests/README.md の表) も照合する (約 30 秒)
+</code></pre>
+<p>点検するのは、(1) md のリンク先とバッククォートで書いたパスの実在、(2) <code>docs/01_overview.md</code> のモジュール表 (全モジュールが載っているか・行数と本数)、(3) 環境変数 <code>PYSAD_*</code> が文書とコードで合っているか、(4) 文書の <code>from pysad... import ...</code> が import できるか、(5) 文書が参照する B 番号が <code>docs/30</code> にあるか、(6) <code>docs/</code> の本数、(7) (<code>--collect</code>) 試験の件数。<code>docs/history/</code> と <code>CHANGELOG.md</code> は履歴なので、旧い名前のままのリンクは数えない。出る「要確認」は文書を直す材料で、誤検出もありうる。文書や試験を足したあと、公開の前に走らせる。確認できないもの (文の内容が今のコードと合っているか) は、この道具では見られない。</p>
 <h2 id="限界">限界</h2>
 <ul>
 <li>数式の検出は書き方の規則による (上記)。規則に合わない短い式 (たとえば <code>$x$</code> でなく <code>$ x $</code>) は数式にならない。KaTeX が解釈できない TeX (<code>\lambdabar</code> など、マクロに足していない記法) は赤字になる。</li>

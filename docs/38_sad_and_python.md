@@ -27,7 +27,7 @@ Python のセル  ◀──  sad.register・PythonEval["式"]  ─────�
 | 向き | 書き方 | 内容 |
 |---|---|---|
 | Python → SAD | `%%sad lattice`・`%%sad`・`%%sad --continue` | セルに SAD のラティスと台本を貼って実行 ([`12`](12_pysad_api.md) §11b) |
-| Python → SAD | `pysad.run(src, lattice=None, cont=False, reset=False, out=None)` | 文字列の SAD を実行 (マジックなし) |
+| Python → SAD | `pysad.run(src, lattice=None, cont=False, reset=False, out=None, quiet=None)` | 文字列の SAD を実行 (マジックなし) |
 | Python → SAD | `sad.value('式')` | SAD の式を評価して、Python の値で受け取る (数は `float`、並びは `list`、`Null` は `None`) |
 | Python → SAD | `sad.set('名前', 値)` | Python の値を SAD の変数に入れる (台本の `名前 = 値;` と同じ経路) |
 | Python → SAD | `sad.run(src, cont=True)` | 前の状態の続きに台本を流す (`%%sad --continue` と同じ) |
@@ -332,4 +332,5 @@ apply_to_magnet(k1)
 - [`12_pysad_api.md`](12_pysad_api.md) §11b (`%%sad`・`sad.value`・`sad.set`)・§11e (`sad.register`・`PythonEval`、規則と限界)
 - [`21_graphics.md`](21_graphics.md) (`OpticsPlot`・`DRAW`・`MatplotlibDrawer`)
 - 試験: `pysad/tests/script_tests/test_python_in_sad.py` (22 件。EPICS・matplotlib は偽の関数と Agg)
+- 表示まわりの便利機能 (`%%sad -q`・`sad.table`・図の表示・`sad.zoom`・`sad.explore`): [`12_pysad_api.md`](12_pysad_api.md) §11b、例 `example/17_notebook/notebook_convenience.ipynb`
 - 例: [`example/17_notebook/`](../example/17_notebook/README.md)

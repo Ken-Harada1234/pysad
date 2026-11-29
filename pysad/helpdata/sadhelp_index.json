@@ -133,8 +133,11 @@
    "category": "FFS commands",
    "summary": "Usage: DRAW [begin end] fun1 [fun2..] [& fun11 [fun12..]] [element-pattern]",
    "sad_source": "Fortran tffsa.f",
-   "status": "無視",
-   "note": "読み飛ばし、[pysad] FFS command … は未対応 と表示"
+   "status": "実装",
+   "note": "v2.4.1 から。matplotlib で描く: `pysad/draw_mpl.py`。`DRAW [r1 [r2]] BX BY & EX LAT;`。docs/21",
+   "docs": [
+    "21_graphics.md"
+   ]
   },
   {
    "name": "DUMP",

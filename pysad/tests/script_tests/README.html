@@ -48,10 +48,11 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <li><a href="#区分-12-マッチングfit軌道補正">区分 12: マッチング・FIT・軌道補正</a></li>
 <li><a href="#区分-13-ラティス集例の確認">区分 13: ラティス集・例の確認</a></li>
 <li><a href="#区分-14-ツール測定">区分 14: ツール・測定</a></li>
+<li><a href="#区分-15-版ごとの追加の試験-v250v263-で足したもの">区分 15: 版ごとの追加の試験 (v2.5.0〜v2.6.3 で足したもの)</a></li>
 <li><a href="#部品データscripts">部品・データ・scripts/</a><ul>
 <li><a href="#部品-試験から-import-される">部品 (試験から import される)</a></li>
 <li><a href="#データ">データ</a></li>
-<li><a href="#scripts-1100-ファイル">scripts/ (1100 ファイル)</a></li>
+<li><a href="#scripts-1196-ファイル">scripts/ (1196 ファイル)</a></li>
 </ul>
 </li>
 <li><a href="#試験の足し方">試験の足し方</a></li>
@@ -61,7 +62,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <main>
 <div class="meta">元: README.md <span class="nav-links">| <a href="../../../search.html">検索</a> | <a href="../../../index.html">入口</a></span></div>
 <h1 id="script_tests-スクリプトテスト">script_tests/ (スクリプトテスト)</h1>
-<p>pysad の機能ごとの自動試験 (pytest)。198 本の試験ファイル <code>test_*.py</code>、収集 2534 件 (<code>PYSAD_SAD_PACKAGES</code> を設定し、旧式の 3 本を <code>--ignore</code> した <code>--collect-only</code> の値)。
+<p>pysad の機能ごとの自動試験 (pytest)。228 本の試験ファイル <code>test_*.py</code> (旧式の 3 本と、収集で 0 件になる 3 本を含む)、収集 3014 件 (旧式の 3 本を <code>--ignore</code> した <code>--collect-only</code> の値。2026-11-29。下の表の件数の合計と同じ)。
 各試験は、小さなラティスや SAD スクリプトを pysad で走らせ、(a) SAD (K64) で取って保存した出力、(b) 試験の中の解析式、(c) SAD・pysad のコードを使わない独立な数値計算 (<code>_*_indep.py</code> など) のどれかと比べる。SAD (K64) の実行は要らない。</p>
 <p>用語: 「SAD 照合」= 保存した SAD (K64) の出力との比較。「独立」= 独立な数値計算や解析式との比較。試験は <code>conftest.py</code> により既定で互換モード k64 (<code>PYSAD_COMPAT=k64</code>) で走る。v2 の動作の試験は、試験の中で <code>v2_mode</code> フィクスチャか <code>compat.set_mode('v2')</code> を明示する。</p>
 <p>SAD (K64) との照合ベンチは姉妹フォルダ <a href="../regression_tests/README.html"><code>../regression_tests/</code></a>。上位の説明は <a href="../README.html"><code>../README.md</code></a>。</p>
@@ -82,6 +83,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <li><a href="#区分-12-マッチングfit軌道補正">区分 12: マッチング・FIT・軌道補正</a></li>
 <li><a href="#区分-13-ラティス集例の確認">区分 13: ラティス集・例の確認</a></li>
 <li><a href="#区分-14-ツール測定">区分 14: ツール・測定</a></li>
+<li><a href="#区分-15-版ごとの追加の試験-v250v263-で足したもの">区分 15: 版ごとの追加の試験</a></li>
 <li><a href="#部品データscripts">部品・データ・scripts/</a></li>
 <li><a href="#試験の足し方">試験の足し方</a></li>
 </ol>
@@ -198,7 +200,7 @@ py -3.12 -m pytest pysad/tests/script_tests/test_wake.py -q  (1 ファイルだ�
 </tbody>
 </table>
 <h2 id="区分-2-要素ごとの試験-bendmultsextcoordmapundtcavapertcavi">区分 2: 要素ごとの試験 (BEND・MULT・SEXT・COORD・MAP・UND・TCAV・APERT・CAVI)</h2>
-<p>合計 27 ファイル 442 件。</p>
+<p>合計 32 ファイル 600 件。</p>
 <table>
 <thead>
 <tr>
@@ -1254,7 +1256,7 @@ py -3.12 -m pytest pysad/tests/script_tests/test_wake.py -q  (1 ファイルだ�
 </tbody>
 </table>
 <h2 id="区分-14-ツール測定">区分 14: ツール・測定</h2>
-<p>合計 6 ファイル 70 件。</p>
+<p>合計 7 ファイル 106 件。</p>
 <table>
 <thead>
 <tr>
@@ -1266,12 +1268,12 @@ py -3.12 -m pytest pysad/tests/script_tests/test_wake.py -q  (1 ファイルだ�
 <tbody>
 <tr>
 <td><a href="test_tools_md_to_html.py"><code>test_tools_md_to_html.py</code></a></td>
-<td>21</td>
+<td>34</td>
 <td>md→HTML 変換ツール (tools/md_to_html.py・build_html.py。数式の KaTeX 変換を含む。描画の試験は Node.js がなければ skip)</td>
 </tr>
 <tr>
 <td><a href="test_packaging_cli.py"><code>test_packaging_cli.py</code></a></td>
-<td>5</td>
+<td>14</td>
 <td>配布の内容: <code>pysad-run</code>・<code>pysad-share</code>、文書・例・物理ガイドを pip に入れない設定 (<code>setup.py</code> に <code>data_files</code> が無い、<code>MANIFEST.in</code> に <code>graft</code> が無い) と、clone でない (pip の) ときの <code>pysad-share</code> の URL 表示、版番号の一貫性</td>
 </tr>
 <tr>
@@ -1302,6 +1304,139 @@ py -3.12 -m pytest pysad/tests/script_tests/test_wake.py -q  (1 ファイルだ�
 </tbody>
 </table>
 <p>件数 0 の 6 本: <code>test_bend_feeddown.py</code>・<code>test_coord.py</code>・<code>test_sext_radiation.py</code> (旧式。上記 <code>--ignore</code>)、<code>test_error_spreading.py</code>・<code>test_new_features.py</code> (スクリプト形式で、import 時に実行される)、<code>test_emit_extra.py</code> (空)。</p>
+<h2 id="区分-15-版ごとの追加の試験-v250v263-で足したもの">区分 15: 版ごとの追加の試験 (v2.5.0〜v2.6.3 で足したもの)</h2>
+<p>合計 24 ファイル 286 件。</p>
+<table>
+<thead>
+<tr>
+<th>ファイル</th>
+<th>件数</th>
+<th>何を確かめるか</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="test_notebook_convenience.py"><code>test_notebook_convenience.py</code></a></td>
+<td>19</td>
+<td>notebook の便利・見やすさの機能の試験: <code>%%sad -q</code> (CALC の光学の表を隠す)、起動のバナーを 1 行に、<code>sad.table</code>、<code>sad.debug</code>・登録した関数のヘルプ、</td>
+</tr>
+<tr>
+<td><a href="test_notebook_magic.py"><code>test_notebook_magic.py</code></a></td>
+<td>19</td>
+<td>notebook からの SAD の実行 (<code>pysad.notebook</code>: <code>Session</code>・<code>pysad.run</code>・<code>%%sad</code> セルのマジック) の試験。</td>
+</tr>
+<tr>
+<td><a href="test_python_in_sad.py"><code>test_python_in_sad.py</code></a></td>
+<td>22</td>
+<td>SAD の台本から Python の関数を呼ぶ機能 (<code>pysad/pyfunc.py</code>、<code>sad.register</code>・<code>pysad.register_function</code>・<code>PythonEval["式"]</code>) の試験。</td>
+</tr>
+<tr>
+<td><a href="test_sadhelp.py"><code>test_sadhelp.py</code></a></td>
+<td>44</td>
+<td>pysad ヘルプ (pysad/sadhelp.py・helpdata/sadhelp_index.json・コマンド <code>pysad-help</code>・<code>python -m pysad</code>) と、説明文・import の副作用の試験。</td>
+</tr>
+<tr>
+<td><a href="test_v250_banner.py"><code>test_v250_banner.py</code></a></td>
+<td>5</td>
+<td>起動時の案内 (pysad/banner.py) の試験。</td>
+</tr>
+<tr>
+<td><a href="test_v250_bend_chi2.py"><code>test_v250_bend_chi2.py</code></a></td>
+<td>18</td>
+<td>v2.5.0: BEND の CHI2 (tchge の tbrote の dchi2) の翻訳の抜けの補い (翻訳の誤りの修正。K64 の誤りではない)。</td>
+</tr>
+<tr>
+<td><a href="test_v250_bstrl_table.py"><code>test_v250_bstrl_table.py</code></a></td>
+<td>5</td>
+<td>v2.5.0: ビームストラールングの光子エネルギーの逆引き表の累積 (docs/30 B335)。</td>
+</tr>
+<tr>
+<td><a href="test_v250_cavi_edge_beta.py"><code>test_v250_cavi_edge_beta.py</code></a></td>
+<td>23</td>
+<td>v2.5.0: CAVI の端の収束 (tcavfrin) の 1/β (docs/30 B330)。</td>
+</tr>
+<tr>
+<td><a href="test_v250_cavi_edge_symplectic.py"><code>test_v250_cavi_edge_symplectic.py</code></a></td>
+<td>6</td>
+<td>v2.5.0: CAVI の端 (tcavfrin) が、エネルギー変化 dh で p を変えるのに q = p_x/p を再スケールしない (docs/30 B332)。</td>
+</tr>
+<tr>
+<td><a href="test_v250_coord_dir.py"><code>test_v250_coord_dir.py</code></a></td>
+<td>7</td>
+<td>v2.5.0: COORD の DIR ≠ 0 の行列とヘルプの式の食い違い (physics_guide 11 章 付録 B。K64 の誤りではなく、ヘルプの積の順序の誤記と判断。コードは変えない)。</td>
+</tr>
+<tr>
+<td><a href="test_v250_mult_angle_fb_double.py"><code>test_v250_mult_angle_fb_double.py</code></a></td>
+<td>12</td>
+<td>v2.5.0: ANGLE ≠ 0 の MULT の追跡で、FB1・FB2 による長さ L' の補正が二重に入る (docs/30 B331)。</td>
+</tr>
+<tr>
+<td><a href="test_v250_mult_k1_fringe.py"><code>test_v250_mult_k1_fringe.py</code></a></td>
+<td>9</td>
+<td>v2.5.0: K1 ≠ 0・ANGLE ≠ 0 の MULT で、FB1・FB2 の端 (線形のフリンジ) が MULT の途中にも入る (docs/30 B340)。</td>
+</tr>
+<tr>
+<td><a href="test_v250_sideband_truncation.py"><code>test_v250_sideband_truncation.py</code></a></td>
+<td>1</td>
+<td>v2.5.0 (B341): Polarization の側帯の和 (spin.sideband_depolarization) の打ち切りの補正。</td>
+</tr>
+<tr>
+<td><a href="test_v250_sol_quad_rotation.py"><code>test_v250_sol_quad_rotation.py</code></a></td>
+<td>7</td>
+<td>v2.5.0: SOL 領域内の QUAD (tsolqu・tsolqum) の ΔH の運動量の回転が、更新後の px を py に使う (docs/30 B333)。</td>
+</tr>
+<tr>
+<td><a href="test_v250_spin_dbtz.py"><code>test_v250_spin_dbtz.py</code></a></td>
+<td>9</td>
+<td>v2.5.0: Emittance[] (POL) のスピン軌道結合の z 成分の微分 <code>dbtz = dxpzb/pr − dblz</code> (<code>photons.f:1550</code>) が pr² でなく pr で割る (docs/30 B336)。</td>
+</tr>
+<tr>
+<td><a href="test_v250_spin_edge_split.py"><code>test_v250_spin_edge_split.py</code></a></td>
+<td>7</td>
+<td>B137 (v2): BEND の端の縦磁場 ψ の歳差を、刻みの本体の歳差と別の回転として掛ける (compat.spin_edge_split)。</td>
+</tr>
+<tr>
+<td><a href="test_v250_spin_tbrote_gs.py"><code>test_v250_spin_tbrote_gs.py</code></a></td>
+<td>4</td>
+<td>v2.5.0: B56 (<code>tbrote</code> の srot の行の逐次更新) の gs での確認: スピンの 1 周の回転行列は直交行列でなければならない。</td>
+</tr>
+<tr>
+<td><a href="test_v250_tsolrot_tilt.py"><code>test_v250_tsolrot_tilt.py</code></a></td>
+<td>7</td>
+<td>v2.5.0: (E) <code>tsolrot</code> の傾いた枝 (SOL 領域内の MULT・QUAD の CHI1・CHI2・DZ、Bz ≠ 0) の dcosphi の符号の不整合 (docs/30 B337)、</td>
+</tr>
+<tr>
+<td><a href="test_v250_und_dv.py"><code>test_v250_und_dv.py</code></a></td>
+<td>9</td>
+<td>v2.5.0: UND の z の更新に −dv·L が無い (docs/30 B334)。</td>
+</tr>
+<tr>
+<td><a href="test_v250_wspac_axis.py"><code>test_v250_wspac_axis.py</code></a></td>
+<td>3</td>
+<td>v2.5.0: WSPAC (K64 の twspac) の縦の力の電位の基準 (翻訳の誤りの修正。v2 の WSPAC の追跡。k64 は追跡に WSPAC を入れない)。</td>
+</tr>
+<tr>
+<td><a href="test_v251_parallel_track.py"><code>test_v251_parallel_track.py</code></a></td>
+<td>8</td>
+<td>TrackParticles の並列化 (NWORKERS・PYSAD_WORKERS、track6n.ParallelTrackRun) と TrackSetup.track(workers=) の試験。</td>
+</tr>
+<tr>
+<td><a href="test_v251_space_path.py"><code>test_v251_space_path.py</code></a></td>
+<td>4</td>
+<td>空白を含むパスでの GUI (Tk) の接点: tclbridge.space_free_dir の試験。</td>
+</tr>
+<tr>
+<td><a href="test_v253_bend_k1_edge_closed_form.py"><code>test_v253_bend_k1_edge_closed_form.py</code></a></td>
+<td>9</td>
+<td>K1≠0 かつ E1・E2≠0 の偏向磁石 (複合機能) の 3 次の閉形式 (bendnl.bend_analytic_h3: 本体 (h/2)x(px²+py²) + (K1 h/6)x³ の Gauss 積分 + 端の閉形式) と、</td>
+</tr>
+<tr>
+<td><a href="test_v261_lattice_io.py"><code>test_v261_lattice_io.py</code></a></td>
+<td>29</td>
+<td>ラティスの読み書き (MAD-X・elegant・Ocelot・AT・SAD): pysad.latticeio、台本の ImportLattice[]・ExportLattice[]、コマンド pysad-convert。docs/37_lattice_io.md。</td>
+</tr>
+</tbody>
+</table>
 <h2 id="部品データscripts">部品・データ・scripts/</h2>
 <h3 id="部品-試験から-import-される">部品 (試験から import される)</h3>
 <table>
@@ -1519,7 +1654,7 @@ py -3.12 -m pytest pysad/tests/script_tests/test_wake.py -q  (1 ファイルだ�
 </tr>
 </tbody>
 </table>
-<h3 id="scripts-1100-ファイル">scripts/ (1100 ファイル)</h3>
+<h3 id="scripts-1196-ファイル">scripts/ (1196 ファイル)</h3>
 <p>試験が走らせた SAD 台本と、その画面出力の写し。対応表は <a href="OUTPUTS.html"><code>OUTPUTS.md</code></a> (<code>make_outputs_md.py</code> で作る)。</p>
 <ul>
 <li>名前: <code>&lt;試験ファイル名 (test_ を除く)&gt;__&lt;試験関数名&gt;[_2, _3, ...].{sad, gs.txt, pysad.txt}</code>。<code>.sad</code> = 台本、<code>.gs.txt</code> = 同じ台本を SAD (K64) で走らせた画面出力、<code>.pysad.txt</code> = pysad の画面出力。</li>

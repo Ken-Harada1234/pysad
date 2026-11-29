@@ -67,7 +67,7 @@ gs と pysad の一致 (k64 モード): ○ 一致 (数値の相対差 1e-5 以�
 | [`errors/KEKLS_correct_cod`](errors/KEKLS_correct_cod.md) | correct_cod.sad | COD・分散の補正 | 同上 + modules/modules_general.n・modules_errors.n | 補正前後の COD・分散 | 1 s / 37 s | △ |
 | [`errors/KEKLS_cod_response`](errors/KEKLS_cod_response.md) | write_cod_response.sad | COD 応答行列と解析式の照合 | 同上 | 応答行列の代表値・解析式との差 | 1 s / 9 s | ○ |
 
-数値の判定は `tools/kek_ls_cmp.py` が、Print が出す行 (指定の接頭辞) の数値で自動で付けた (`kek_ls_cmp.py` の `SPEC`)。
+数値の判定は `example/tools/kek_ls_cmp.py` が、Print が出す行 (指定の接頭辞) の数値で自動で付けた (`kek_ls_cmp.py` の `SPEC`)。
 
 ## 使い方
 

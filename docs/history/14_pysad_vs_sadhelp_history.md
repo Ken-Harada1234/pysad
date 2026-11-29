@@ -68,3 +68,20 @@
 - 要素のキーワード表 (§5) は 2026-11-16 の機械照合のまま。v2 で足したキーワード (`UND` の `FBX`・`FBY`、`PHSROT` の `PX PY PZ`・`Dij`・`Bij`、`SOL` の `DZ`・`CHI1..3`・`AUTOPHI`、`CAVI`・`MULT` の `AUTOPHI`、`MARK` の `JDX JDPX JDY JDPY` の読み方など) は反映していない (要確認)。
 ````
 
+
+## 2026-11-29 の整理 (文書の点検で書き換えた行の変更前の全文)
+
+
+### 元の節: pysad と SADHelp (1.4.4.2k64 Updated: 10/19/2026) の対応表 — SAD 側の定義場所つき
+
+最終更新: 2026-11-17 (現状のスナップショット。SADHelp は 1.4.4.2k64 Updated: 10/19/2026。pysad 側の列は 2026-11-16 の Interp.builtins と FFS の表から照合した)
+
+
+### 元の節: 1. FFS コマンド (56): 実装 53、未対応 1、無視 2
+
+## 1. FFS コマンド (56): 実装 53、未対応 1、無視 2
+
+| `DRAW` | Fortran tffsa.f | 無視 (読み飛ばし、[pysad] FFS command … は未対応 と表示) |
+
+**無視 (読み飛ばし)**: `DRAW`。k64 モードでは `MEASURE(MEA)` も (SADHelp の表にない `GEO`・`TRCOD` なども警告して無視)。v2 モードでは `MEASURE`・`TRCOD`・`LOGMEASURE`・`ORBITJITTER`・`PUTMEASURE`・`GETMEASURE` を実装した
+

@@ -1,6 +1,6 @@
 # script_tests/ (スクリプトテスト)
 
-pysad の機能ごとの自動試験 (pytest)。198 本の試験ファイル `test_*.py`、収集 2534 件 (`PYSAD_SAD_PACKAGES` を設定し、旧式の 3 本を `--ignore` した `--collect-only` の値)。
+pysad の機能ごとの自動試験 (pytest)。228 本の試験ファイル `test_*.py` (旧式の 3 本と、収集で 0 件になる 3 本を含む)、収集 3014 件 (旧式の 3 本を `--ignore` した `--collect-only` の値。2026-11-29。下の表の件数の合計と同じ)。
 各試験は、小さなラティスや SAD スクリプトを pysad で走らせ、(a) SAD (K64) で取って保存した出力、(b) 試験の中の解析式、(c) SAD・pysad のコードを使わない独立な数値計算 (`_*_indep.py` など) のどれかと比べる。SAD (K64) の実行は要らない。
 
 用語: 「SAD 照合」= 保存した SAD (K64) の出力との比較。「独立」= 独立な数値計算や解析式との比較。試験は `conftest.py` により既定で互換モード k64 (`PYSAD_COMPAT=k64`) で走る。v2 の動作の試験は、試験の中で `v2_mode` フィクスチャか `compat.set_mode('v2')` を明示する。
@@ -24,8 +24,9 @@ SAD (K64) との照合ベンチは姉妹フォルダ [`../regression_tests/`](..
 13. [区分 12: マッチング・FIT・軌道補正](#区分-12-マッチングfit軌道補正)
 14. [区分 13: ラティス集・例の確認](#区分-13-ラティス集例の確認)
 15. [区分 14: ツール・測定](#区分-14-ツール測定)
-16. [部品・データ・scripts/](#部品データscripts)
-17. [試験の足し方](#試験の足し方)
+16. [区分 15: 版ごとの追加の試験](#区分-15-版ごとの追加の試験-v250v263-で足したもの)
+17. [部品・データ・scripts/](#部品データscripts)
+18. [試験の足し方](#試験の足し方)
 
 ## 実行方法
 
@@ -70,7 +71,7 @@ py -3.12 -m pytest pysad/tests/script_tests/test_wake.py -q  (1 ファイルだ�
 
 ## 区分 2: 要素ごとの試験 (BEND・MULT・SEXT・COORD・MAP・UND・TCAV・APERT・CAVI)
 
-合計 27 ファイル 442 件。
+合計 32 ファイル 600 件。
 
 | ファイル | 件数 | 何を確かめるか |
 |---|---|---|
@@ -334,12 +335,12 @@ py -3.12 -m pytest pysad/tests/script_tests/test_wake.py -q  (1 ファイルだ�
 
 ## 区分 14: ツール・測定
 
-合計 6 ファイル 70 件。
+合計 7 ファイル 106 件。
 
 | ファイル | 件数 | 何を確かめるか |
 |---|---|---|
-| [`test_tools_md_to_html.py`](test_tools_md_to_html.py) | 21 | md→HTML 変換ツール (tools/md_to_html.py・build_html.py。数式の KaTeX 変換を含む。描画の試験は Node.js がなければ skip) |
-| [`test_packaging_cli.py`](test_packaging_cli.py) | 5 | 配布の内容: `pysad-run`・`pysad-share`、文書・例・物理ガイドを pip に入れない設定 (`setup.py` に `data_files` が無い、`MANIFEST.in` に `graft` が無い) と、clone でない (pip の) ときの `pysad-share` の URL 表示、版番号の一貫性 |
+| [`test_tools_md_to_html.py`](test_tools_md_to_html.py) | 34 | md→HTML 変換ツール (tools/md_to_html.py・build_html.py。数式の KaTeX 変換を含む。描画の試験は Node.js がなければ skip) |
+| [`test_packaging_cli.py`](test_packaging_cli.py) | 14 | 配布の内容: `pysad-run`・`pysad-share`、文書・例・物理ガイドを pip に入れない設定 (`setup.py` に `data_files` が無い、`MANIFEST.in` に `graft` が無い) と、clone でない (pip の) ときの `pysad-share` の URL 表示、版番号の一貫性 |
 | [`test_measure.py`](test_measure.py) | 1 | tlum が二つのガウスビームの重なり面積の解析値に近い |
 | [`test_v2_C_measure.py`](test_v2_C_measure.py) | 19 | MEASURE・TRCOD・LOGMEASURE と MAIN の TRACK TURNS=-1 |
 | [`test_v2_C2_measure.py`](test_v2_C2_measure.py) | 20 | FIXCOD・MVCOD・STNCOD・ALIGN・PUTMEASURE/GETMEASURE |
@@ -347,6 +348,37 @@ py -3.12 -m pytest pysad/tests/script_tests/test_wake.py -q  (1 ファイルだ�
 | [`test_v2_P5_measure.py`](test_v2_P5_measure.py) | 10 | MEASURE・TRCOD の統計を gs と比べる |
 
 件数 0 の 6 本: `test_bend_feeddown.py`・`test_coord.py`・`test_sext_radiation.py` (旧式。上記 `--ignore`)、`test_error_spreading.py`・`test_new_features.py` (スクリプト形式で、import 時に実行される)、`test_emit_extra.py` (空)。
+
+## 区分 15: 版ごとの追加の試験 (v2.5.0〜v2.6.3 で足したもの)
+
+合計 24 ファイル 286 件。
+
+| ファイル | 件数 | 何を確かめるか |
+|---|---|---|
+| [`test_notebook_convenience.py`](test_notebook_convenience.py) | 19 | notebook の便利・見やすさの機能の試験: `%%sad -q` (CALC の光学の表を隠す)、起動のバナーを 1 行に、`sad.table`、`sad.debug`・登録した関数のヘルプ、 |
+| [`test_notebook_magic.py`](test_notebook_magic.py) | 19 | notebook からの SAD の実行 (`pysad.notebook`: `Session`・`pysad.run`・`%%sad` セルのマジック) の試験。 |
+| [`test_python_in_sad.py`](test_python_in_sad.py) | 22 | SAD の台本から Python の関数を呼ぶ機能 (`pysad/pyfunc.py`、`sad.register`・`pysad.register_function`・`PythonEval["式"]`) の試験。 |
+| [`test_sadhelp.py`](test_sadhelp.py) | 44 | pysad ヘルプ (pysad/sadhelp.py・helpdata/sadhelp_index.json・コマンド `pysad-help`・`python -m pysad`) と、説明文・import の副作用の試験。 |
+| [`test_v250_banner.py`](test_v250_banner.py) | 5 | 起動時の案内 (pysad/banner.py) の試験。 |
+| [`test_v250_bend_chi2.py`](test_v250_bend_chi2.py) | 18 | v2.5.0: BEND の CHI2 (tchge の tbrote の dchi2) の翻訳の抜けの補い (翻訳の誤りの修正。K64 の誤りではない)。 |
+| [`test_v250_bstrl_table.py`](test_v250_bstrl_table.py) | 5 | v2.5.0: ビームストラールングの光子エネルギーの逆引き表の累積 (docs/30 B335)。 |
+| [`test_v250_cavi_edge_beta.py`](test_v250_cavi_edge_beta.py) | 23 | v2.5.0: CAVI の端の収束 (tcavfrin) の 1/β (docs/30 B330)。 |
+| [`test_v250_cavi_edge_symplectic.py`](test_v250_cavi_edge_symplectic.py) | 6 | v2.5.0: CAVI の端 (tcavfrin) が、エネルギー変化 dh で p を変えるのに q = p_x/p を再スケールしない (docs/30 B332)。 |
+| [`test_v250_coord_dir.py`](test_v250_coord_dir.py) | 7 | v2.5.0: COORD の DIR ≠ 0 の行列とヘルプの式の食い違い (physics_guide 11 章 付録 B。K64 の誤りではなく、ヘルプの積の順序の誤記と判断。コードは変えない)。 |
+| [`test_v250_mult_angle_fb_double.py`](test_v250_mult_angle_fb_double.py) | 12 | v2.5.0: ANGLE ≠ 0 の MULT の追跡で、FB1・FB2 による長さ L' の補正が二重に入る (docs/30 B331)。 |
+| [`test_v250_mult_k1_fringe.py`](test_v250_mult_k1_fringe.py) | 9 | v2.5.0: K1 ≠ 0・ANGLE ≠ 0 の MULT で、FB1・FB2 の端 (線形のフリンジ) が MULT の途中にも入る (docs/30 B340)。 |
+| [`test_v250_sideband_truncation.py`](test_v250_sideband_truncation.py) | 1 | v2.5.0 (B341): Polarization の側帯の和 (spin.sideband_depolarization) の打ち切りの補正。 |
+| [`test_v250_sol_quad_rotation.py`](test_v250_sol_quad_rotation.py) | 7 | v2.5.0: SOL 領域内の QUAD (tsolqu・tsolqum) の ΔH の運動量の回転が、更新後の px を py に使う (docs/30 B333)。 |
+| [`test_v250_spin_dbtz.py`](test_v250_spin_dbtz.py) | 9 | v2.5.0: Emittance[] (POL) のスピン軌道結合の z 成分の微分 `dbtz = dxpzb/pr − dblz` (`photons.f:1550`) が pr² でなく pr で割る (docs/30 B336)。 |
+| [`test_v250_spin_edge_split.py`](test_v250_spin_edge_split.py) | 7 | B137 (v2): BEND の端の縦磁場 ψ の歳差を、刻みの本体の歳差と別の回転として掛ける (compat.spin_edge_split)。 |
+| [`test_v250_spin_tbrote_gs.py`](test_v250_spin_tbrote_gs.py) | 4 | v2.5.0: B56 (`tbrote` の srot の行の逐次更新) の gs での確認: スピンの 1 周の回転行列は直交行列でなければならない。 |
+| [`test_v250_tsolrot_tilt.py`](test_v250_tsolrot_tilt.py) | 7 | v2.5.0: (E) `tsolrot` の傾いた枝 (SOL 領域内の MULT・QUAD の CHI1・CHI2・DZ、Bz ≠ 0) の dcosphi の符号の不整合 (docs/30 B337)、 |
+| [`test_v250_und_dv.py`](test_v250_und_dv.py) | 9 | v2.5.0: UND の z の更新に −dv·L が無い (docs/30 B334)。 |
+| [`test_v250_wspac_axis.py`](test_v250_wspac_axis.py) | 3 | v2.5.0: WSPAC (K64 の twspac) の縦の力の電位の基準 (翻訳の誤りの修正。v2 の WSPAC の追跡。k64 は追跡に WSPAC を入れない)。 |
+| [`test_v251_parallel_track.py`](test_v251_parallel_track.py) | 8 | TrackParticles の並列化 (NWORKERS・PYSAD_WORKERS、track6n.ParallelTrackRun) と TrackSetup.track(workers=) の試験。 |
+| [`test_v251_space_path.py`](test_v251_space_path.py) | 4 | 空白を含むパスでの GUI (Tk) の接点: tclbridge.space_free_dir の試験。 |
+| [`test_v253_bend_k1_edge_closed_form.py`](test_v253_bend_k1_edge_closed_form.py) | 9 | K1≠0 かつ E1・E2≠0 の偏向磁石 (複合機能) の 3 次の閉形式 (bendnl.bend_analytic_h3: 本体 (h/2)x(px²+py²) + (K1 h/6)x³ の Gauss 積分 + 端の閉形式) と、 |
+| [`test_v261_lattice_io.py`](test_v261_lattice_io.py) | 29 | ラティスの読み書き (MAD-X・elegant・Ocelot・AT・SAD): pysad.latticeio、台本の ImportLattice[]・ExportLattice[]、コマンド pysad-convert。docs/37_lattice_io.md。 |
 
 ## 部品・データ・scripts/
 
@@ -402,7 +434,7 @@ py -3.12 -m pytest pysad/tests/script_tests/test_wake.py -q  (1 ファイルだ�
 | `specfn_audit_ref.json` | 特殊関数の mpmath による高精度の参照値 (式・実部・虚部) | 46 KB |
 | `symbolic_ref.json` | 記号微分の gs の出力 | 3 KB |
 
-### scripts/ (1100 ファイル)
+### scripts/ (1196 ファイル)
 
 試験が走らせた SAD 台本と、その画面出力の写し。対応表は [`OUTPUTS.md`](OUTPUTS.md) (`make_outputs_md.py` で作る)。
 

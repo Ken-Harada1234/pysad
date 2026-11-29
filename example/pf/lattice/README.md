@@ -18,7 +18,7 @@ PF リングの低エミッタンスラティス (周長 187.035 m、28 台の�
 - 台本の末尾に、各 MARK のツイスの保存値が付いている (`INJ`、`U19` など)。`cell calc` を実行するたびに上書きされるので、そのまま使ってよい。
 
 ## 使い方
-- `FFS;` の前にラティスを置き、後ろに計算を続ける (gs はラインや要素の定義を `FFS;` の前に置く必要がある)。各例の `.sad` は、このラティスを先頭に貼った自己完結のファイル。作り方は `tools/mkpf.py` (`mk(rel, body, lat)`)。
+- `FFS;` の前にラティスを置き、後ろに計算を続ける (gs はラインや要素の定義を `FFS;` の前に置く必要がある)。各例の `.sad` は、このラティスを先頭に貼った自己完結のファイル。作り方は `example/tools/pf_astrid/mkpf.py` (`mk(rel, body, lat)`)。
 - `ON RAD FLUC COD RFSW RADCOD;` は KEK のチュートリアルと同じ (光学・チューン・放射の例)。追跡の例 (DA、位相空間、TrackParticles) は決定性のため `OFF RAD FLUC; ON COD RFSW RADCOD;`。
 
 ## 未確認・限界
