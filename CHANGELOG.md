@@ -8,7 +8,7 @@
 
 ## v2.6.2 (2026-11-29)
 
-- **Python 3.9 でも `pip install` できる** (`requires-python` を `>=3.10` から `>=3.9` に下げた)。**動作確認を一応した範囲で、公式の対応ではない** (「Python :: 3.9」のクラシファイアは足していない。主な対象は 3.10 以降)。確認: 制御サーバと同じ版 (Python 3.9.6、NumPy 1.20.3・SciPy 1.7.1・Numba 0.54.0・IPython 7.27.0・Matplotlib 3.4.3) で、`pysad/tests/` の全試験 (223 ファイル) を ipynb 上で動かした。3.9 で落ちた 15 ファイルの原因を直して再実行し、通った。
+- **Python 3.9 でも `pip install` できる** (`requires-python` を `>=3.10` から `>=3.9` に下げた)。**動作確認を一応した範囲で、公式の対応ではない** (「Python :: 3.9」のクラシファイアは足していない。主な対象は 3.10 以降)。確認: 3.9 を使っているサーバに対応するため、Python 3.9.6 と古い版のライブラリ (NumPy 1.20.3・SciPy 1.7.1・Numba 0.54.0・IPython 7.27.0・Matplotlib 3.4.3) の環境で、`pysad/tests/` の全試験 (223 ファイル) を ipynb 上で動かした。3.9 で落ちた 15 ファイルの原因を直して再実行し、通った。
 - **3.9 のためのコードの変更 (3 か所。3.10 以降の動作は変わらない)**: `optics.py`・`emit_extra.py` の先頭に `from __future__ import annotations` (3.9 では `X | None` の注釈が import で落ちた)。`ampnf.py` の `_ent` で、階乗を `float(math.factorial(...))` にした (NumPy 1.20 は大きな整数で割ると object 型になり、複素の配列に足せなかった。値は同じ)。
 - **3.9 の限界**: SciPy 1.7.1 の特殊関数 (`hyp2f1` の 1 < z、`erfinv`、複素引数の `LegendreP` など) は、基準から 1e-10〜1e-7 ずれる (3.9 でだけ、その試験を「期待される失敗」にした: `pysad/tests/script_tests/_oldstack.py`)。乱数を使う追跡の最終 seed を gs と厳密に比べる試験 1 件 (`DAPWIDTH = 1`) も、3.9 では 1 周違う。IPython 7.x では、`%%sad` のセルの中のタブ補完が使えない。
 - **notebook**: IPython が 8.6 より古く、`%%sad` のセルの中のタブ補完が使えないとき、`%load_ext pysad.notebook` の出力に、IPython の版と「使えない」ことを 1 行表示する (`%sad_help ` の後の補完は使える)。

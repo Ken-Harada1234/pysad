@@ -49,7 +49,7 @@ PyPI: <https://pypi.org/project/pysad-k64/>。import 名は `pysad` です (パ�
 ## 必要なもの
 
 Python 3.12 と numpy, scipy, numba, pytest (`py -3.12 -m pip install numpy scipy numba pytest`)。
-Python 3.10 以降が主な対象です。**3.9 でも `pip install` できます** (動作確認を一応した範囲です。公式の対応ではありません)。3.9 では、制御サーバと同じ古い NumPy 1.20.3・SciPy 1.7.1・Numba 0.54.0 で、全試験 (223 ファイル) を動かし、SciPy 1.7.1 の特殊関数の精度 (1e-10〜1e-7) と、乱数を使う追跡の最終 seed の一致だけが、3.10 以降と違いました。IPython 7.x では `%%sad` のセルの中のタブ補完が使えません。
+Python 3.10 以降が主な対象です。**3.9 でも `pip install` できます** (動作確認を一応した範囲です。公式の対応ではありません)。3.9 を使っているサーバに対応するため、3.9 では、古い NumPy 1.20.3・SciPy 1.7.1・Numba 0.54.0 で、全試験 (223 ファイル) を動かし、SciPy 1.7.1 の特殊関数の精度 (1e-10〜1e-7) と、乱数を使う追跡の最終 seed の一致だけが、3.10 以降と違いました。IPython 7.x では `%%sad` のセルの中のタブ補完が使えません。
 
 確認した Python の版: **3.12** は全試験を実施 (件数は「オリジナルの SAD (gs) との一致度」の節)。**3.10** は全試験が通ることを確認 (937 通過・4 skip、2026-11-17 の試験。現在の全試験は未実施)。**3.14** は GUI 系と D2 の試験 (計 115 件) が通ることを確認 (3.14 に同梱の Tcl/Tk は 9.0。全試験は未実施。詳細は [`docs/31_unimplemented_and_unverified.md`](docs/31_unimplemented_and_unverified.md) §3)。3.13 は未確認。
 
