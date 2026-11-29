@@ -215,29 +215,68 @@ pysad のラティスを各形式で書き、各コードで光学を計算し�
 <tr>
 <td>Ocelot</td>
 <td>1e-14 以内</td>
-<td>未確認 (Ocelot の chromaticity を計算していない。六極の <code>k2</code> の規約は MAD-X と同じと仮定)</td>
+<td>六極の寄与 Δξ は追跡で一致 (下)。自然クロマティシティは、水平は一致、ASTRID2 の垂直は 3% 違う (Ocelot の 2 次の写像 <code>SecondTM</code>)</td>
 </tr>
 </tbody>
 </table>
 <ul>
-<li><strong>六極 K2 の符号と大きさ</strong>: 六極をすべて 0 にしたリングと比べた、六極だけの寄与 Δξ = ξ(六極あり) − ξ(六極なし) で確かめました (ASTRID2: 24 台、PF: 64 台)。
-  行列から求めた値は、pysad・MAD-X の PTC・elegant の <code>SBEN</code>・pyAT (<code>steps = 100</code>) で 1e-5 以内に一致 (ASTRID2: +6.24144・+11.84066、PF: +13.29885・+17.25309)。
-  これは偏向磁石の模型の違い (上の表) を打ち消すので、AT でも比べられます。追跡と FFT でも確かめました: pyAT で δ = ±2e-3 の粒子を 2048 周追跡し、窓つき FFT のチューンの傾きを取ると、
-  Δξ は ASTRID2 で +6.2425・+11.8422 (行列の値との差 1e-3 程度。有限の δ・振幅による)、PF で 13.304・17.258 (水平のチューンの端数が 0.5 を超えるので、FFT の符号は反転して見える。大きさは一致)。符号が逆なら Δξ の符号が逆になるので、符号は合っています。
-  この確認は MAD-X・elegant・pyAT だけです。Ocelot の六極と、八極 (K3)・薄い MULT の <code>knl[2]</code> の符号は、クロマティシティでは確認していません (往復では一致)。</li>
-<li>AT の刻み数: FODO のチューンの MAD-X・pysad との差は、<code>steps = 10</code> で 3e-6、20 で 2e-7、50 で 5e-9、100 で 5e-10 と、4 次の精度で減ります。pyAT と Matlab AT (どちらも <code>steps = 10</code>) は同じ値です。</li>
-<li>四極とドリフトだけのリングでは、pyAT のクロマティシティは pysad と 1e-6 で一致するので、差は AT の偏向磁石の模型の違いです。</li>
-<li>Matlab 版 AT 2.6 は、pysad が書いた <code>.m</code> を 4 リングとも読めて、チューンが 3e-8 以内で一致しました。Matlab 版 AT 2.6 には <code>atoctupole</code> がないので、八極は <code>atmultipole</code> で書きます (pyAT の <code>save_m</code> は <code>atoctupole</code> と書き、Matlab 版では動きません)。</li>
-<li>書いて読み直す (往復): 4 リング × 6 形式 (<code>.madx</code>・<code>.lte</code>・<code>.py</code>・<code>.json</code>・<code>.m</code>・<code>.mat</code>) で、チューンの差は 0、クロマティシティの差は 1e-11 以内 (勾配つき偏向磁石は <code>k2 = −h K1</code> を経由して元の <code>log</code> の K1 に戻る)。</li>
-<li>他のコードが書いたファイルの読み込み: pyAT の <code>save_madx</code> (<code>sequence</code>・<code>at=</code>)・<code>save_elegant</code> (<code>&amp;</code> の継続行) が読めて、チューンが厳密な値と一致。
-  実在の MAD-8 流の deck (3 GeV、周長 523.5 m、2404 要素、<code>call</code>・<code>use name</code>・<code>CONSTANT</code>・8 文字のクラス名) が読めて、元の MAD の出力のチューン (47.600000・17.600003) と一致 (1 セルのクロマティシティ 0.1377 の 10 倍 1.377 に対して +1.37)。</li>
-<li>pysad が書いた MAD-X の deck は、Xsuite (<code>xt.load</code>) でも読めます (定義だけの deck。KEK-LS は未実施)。</li>
+<li><strong>六極 K2 の符号と大きさ</strong> (運動量偏差ありの色収差。再現は <code>example/18_lattice_io/k2_tracking/</code>): 六極をすべて 0 にしたリングと比べた、六極だけの寄与 Δξ = ξ(六極あり) − ξ(六極なし) で確かめました (ASTRID2: 24 台、PF: 64 台)。
+  Δξ は偏向磁石・四極の自然クロマティシティの模型の違い (上の表) を打ち消すので、AT・Ocelot でも比べられます。
+  追跡は、RF なしの 4 次元で、δ = ±2e-3 の粒子を、それぞれの閉軌道 (pyAT で求めた値) から 1e-5 m ずらして出発させ、2048 周、窓つき FFT のチューンの傾き (ν(+δ) − ν(−δ))/(4e-3) を ξ とします。</li>
 </ul>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>ASTRID2 Δξ (水平・垂直)</th>
+<th>PF Δξ (水平・垂直)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>行列 (pysad・MAD-X PTC・elegant <code>SBEN</code>・pyAT)</td>
+<td>+6.2414・+11.8407 (1e-5 以内で一致)</td>
+<td>+13.2989・+17.2531 (同)</td>
+</tr>
+<tr>
+<td>MAD-X PTC の追跡 (<code>ptc_track</code>、<code>nst = 40</code>)</td>
+<td>+6.2428・+11.8440</td>
+<td>13.3043・+17.2576</td>
+</tr>
+<tr>
+<td>elegant <code>SBEN</code> の追跡</td>
+<td>+6.2212・+11.8336</td>
+<td>13.3177・+17.2137</td>
+</tr>
+<tr>
+<td>pyAT の追跡 (<code>steps = 100</code>)</td>
+<td>+6.2425・+11.8422</td>
+<td>13.3042・+17.2583</td>
+</tr>
+<tr>
+<td>Ocelot の追跡 (<code>SecondTM</code>)</td>
+<td>+6.2422・+11.8437</td>
+<td>13.3042・+17.2576</td>
+</tr>
+</tbody>
+</table>
+<p>行列の値との差は、追跡で 1e-3 (MAD-X PTC・pyAT・Ocelot)〜3e-3 (elegant) 程度です (有限の δ と振幅、elegant は 2 次の写像による)。
+  PF の水平はチューンの端数が 0.5 を超えるので FFT の符号は反転して見えます (大きさは一致)。符号が逆なら Δξ の符号が逆になるので、K2 の符号と大きさは、MAD-X・elegant・AT・Ocelot で合っています。
+  Ocelot の既定の線形の写像 (<code>TransferMap</code>) はチューンが δ にも六極にも依らないので、2 次の写像 (<code>SecondTM</code>) を使います (<code>MagneticLattice(ring, method=MethodTM({'global': SecondTM}))</code>)。
+  Ocelot の自然クロマティシティ (六極なし) は、水平が pysad と 1e-3 で一致、垂直は ASTRID2 で −12.169 対 −11.806 (3%) と違います (PF の垂直は 1e-3 で一致)。Ocelot の写像の模型の違いで、K2 の規約の問題ではありません (原因は未特定)。
+  八極 (K3)・薄い MULT の <code>knl[2]</code> の符号は、クロマティシティでは確認していません (往復では一致)。振幅依存のチューンシフトは確認していません (振幅 1e-5 m)。
+- AT の刻み数: FODO のチューンの MAD-X・pysad との差は、<code>steps = 10</code> で 3e-6、20 で 2e-7、50 で 5e-9、100 で 5e-10 と、4 次の精度で減ります。pyAT と Matlab AT (どちらも <code>steps = 10</code>) は同じ値です。
+- 四極とドリフトだけのリングでは、pyAT のクロマティシティは pysad と 1e-6 で一致するので、差は AT の偏向磁石の模型の違いです。
+- Matlab 版 AT 2.6 は、pysad が書いた <code>.m</code> を 4 リングとも読めて、チューンが 3e-8 以内で一致しました。Matlab 版 AT 2.6 には <code>atoctupole</code> がないので、八極は <code>atmultipole</code> で書きます (pyAT の <code>save_m</code> は <code>atoctupole</code> と書き、Matlab 版では動きません)。
+- 書いて読み直す (往復): 4 リング × 6 形式 (<code>.madx</code>・<code>.lte</code>・<code>.py</code>・<code>.json</code>・<code>.m</code>・<code>.mat</code>) で、チューンの差は 0、クロマティシティの差は 1e-11 以内 (勾配つき偏向磁石は <code>k2 = −h K1</code> を経由して元の <code>log</code> の K1 に戻る)。
+- 他のコードが書いたファイルの読み込み: pyAT の <code>save_madx</code> (<code>sequence</code>・<code>at=</code>)・<code>save_elegant</code> (<code>&amp;</code> の継続行) が読めて、チューンが厳密な値と一致。
+  実在の MAD-8 流の deck (3 GeV、周長 523.5 m、2404 要素、<code>call</code>・<code>use name</code>・<code>CONSTANT</code>・8 文字のクラス名) が読めて、元の MAD の出力のチューン (47.600000・17.600003) と一致 (1 セルのクロマティシティ 0.1377 の 10 倍 1.377 に対して +1.37)。
+- pysad が書いた MAD-X の deck は、Xsuite (<code>xt.load</code>) でも読めます (定義だけの deck。KEK-LS は未実施)。</p>
 <h2 id="5-限界未確認">5. 限界・未確認</h2>
 <ul>
 <li><strong>対応しないもの</strong>: 要素の誤差 (DX・DY・ROTATION・ROTATE・K0 の kick)、スキュー成分、tilt、ソレノイド、キッカー・コリメーター (長さだけ残す)、L &gt; 0 の複合多極 (厚い MULT はドリフト + 薄い多極)、
   elegant の rpn 式・<code>&amp;load_parameters</code>、MAD-X のマクロ・<code>if</code>・<code>while</code>・<code>seqedit</code> (読み飛ばして警告)。書き出しは要素の「定義」と「並び」だけで、解析の命令 (<code>twiss</code> など) は書かない。</li>
-<li><strong>Ocelot</strong>: <code>Multipole</code> の <code>kn</code> の規約 (MAD-X の <code>knl</code> と同じとした)、<code>RBend</code> の長さと端の角、RF の位相は未確認。読み込みは <code>ast</code> で定義だけを解釈し、許可した要素のクラスと数値の式以外は警告して読み飛ばします (実行しない)。</li>
+<li><strong>Ocelot</strong>: <code>Multipole</code> の <code>kn</code> の規約 (MAD-X の <code>knl</code> と同じとした)、<code>RBend</code> の長さと端の角、RF の位相、自然クロマティシティの垂直の 3% の差 (§4) は未確認。六極の <code>k2</code> は追跡で確認 (§4)。読み込みは <code>ast</code> で定義だけを解釈し、許可した要素のクラスと数値の式以外は警告して読み飛ばします (実行しない)。</li>
 <li><strong>elegant</strong>: <code>MULT</code> の <code>KNL</code> の規約、<code>RBEN</code> (弧の長さ = L、端の角 = ANGLE/2 + E とした) は未確認。<code>CSBEND</code> の垂直のクロマティシティの違い (§4)。値は数値だけ (rpn 式は読めない)。</li>
 <li><strong>AT</strong>: Matlab 版は AT 2.6 だけ確認 (最新の 2.7 は物理定数が CODATA 2022 になるなどの変更あり。未確認)。<code>atrbend</code>・厚い多極 (複数の次数) は未確認。<code>.mat</code> を Matlab で読むことは未確認 (pyAT と scipy では読める)。</li>
 <li><strong>MAD-X</strong>: PTC を使わない通常の <code>twiss</code> のクロマティシティは、端の非線形効果を含まず pysad と違う (検証は PTC で)。<code>rbend</code> は、直線の長さを弧の長さに直し、端の角 = angle/2 + e として扇形にした (MAD-8 流の deck の実リングで使われ、チューンは一致)。

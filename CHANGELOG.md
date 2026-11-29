@@ -13,7 +13,7 @@
 - **BEND の K1 の定義の変換**: SAD の K1 ('log') の BEND は、他のコードの定義 ('lin': B' 一様) に直し、本体に k2 = −h K1 を足して書く。読み込みで k2 = −h K1 なら、元の SAD の K1 に戻る (複合機能磁石を含む ASTRID2・KEK-LS で確認)。外部の 'lin' の BEND を pysad で使うときは `compat.set_bend_k1_def('lin')` (v2 のみ)。
 - **RF 空洞の位相**: SAD の φ = 0 の対応だけ確認 (MAD-X `lag = 0.5 − φ/2π`、elegant `PHASE = 180° − φ`、AT `TimeLag = (φ/2π) c/f`)。φ ≠ 0 の符号は未確認。Ocelot の `Cavity` は長さ 0 を扱えないので、L = 0 の RF はマーカーにする。
 - **限界・未確認**: 要素の誤差・スキュー・tilt・ソレノイド・キッカーは書かない (警告)。Ocelot の `Multipole`・`RBend`・RF の位相、elegant の `MULT`・`RBEN`、Matlab 版 AT 2.7 以降、`.mat` を Matlab で読むこと、他の OS・陽子・イオンは未確認。
-- **六極 K2 の確認**: 六極の有無の差 Δξ を、pysad・MAD-X の PTC・elegant の `SBEN`・pyAT で 1e-5 以内に確認し、pyAT の追跡 + FFT でも符号と大きさを確認した (ASTRID2・PF)。Ocelot の六極と八極・`knl[2]` は未確認。
+- **六極 K2 の確認** (運動量偏差ありの色収差): 六極の有無の差 Δξ を、行列 (pysad・MAD-X の PTC・elegant の `SBEN`・pyAT) で 1e-5 以内、追跡 + FFT (MAD-X PTC・elegant・pyAT・Ocelot の `SecondTM`、δ = ±2e-3、2048 周、ASTRID2・PF) で 1e-3〜3e-3 以内に確認した (符号も合う)。Ocelot の自然クロマティシティは ASTRID2 の垂直が 3% 違う (原因未特定)。八極・`knl[2]` の符号と振幅依存のチューンシフトは未確認。再現は `example/18_lattice_io/k2_tracking/`。
 - **直したこと**: 読み込んだ格子 (k2 = −h K1 の BEND) の `bend_k1_def` が `lin` と記録され、その格子をもう一度書くと k2 = −h K1 が落ちた (ASTRID2 のクロマティシティが 0.03 から 0.8 になる)。`log` と判定するようにした。
 - 試験: `test_v261_lattice_io.py` (29 件。MAD-X・pyAT との比較は、無い環境では skip)。ヘルプに `ImportLattice`・`ExportLattice` を追加 (`test_sadhelp.py`)。
 - 文書の修正: `docs/01_overview.md` の `sadhelp.py` の行数が `%d` のままだったのを直した。

@@ -21,10 +21,15 @@ Matlab R2026a + Accelerator Toolbox 2.6 (`.mltbx` には MEX がなく、MinGW-w
 8. **コメントは ASCII にする**: 書き出すファイルに日本語のコメントがあると、他のコードの読み込み (文字コード) で壊れうるので、英語の ASCII にした (警告は戻り値で返す)。
 9. 往復 (書く → 読む) は 4 リング × 6 形式で完全一致。K1 の定義の変換 (k2 = −h K1) を経由して、複合機能磁石が元の SAD の K1 に戻る。
 
+## 六極 K2 の確認 (2026-11-29)
+`bend_k1_def` の誤りを見つけたきっかけ: 六極の有無の差 Δξ を各コードで比べていると、読み込んで作った ASTRID2 の格子を再び書いたものだけ、MAD-X・elegant の自然クロマティシティが 0.8 違った。`to_pysad` が `lin` と記録し、再び書くと k2 = −h K1 が落ちていた (往復の試験は pysad 内のクロマティシティだけを比べていて、見逃していた)。直して、試験を足した。
+Δξ は、行列 (pysad・PTC・elegant `SBEN`・pyAT) で 1e-5 以内。追跡 + FFT は、MAD-X (`track` は薄レンズが要るので PTC の `ptc_track`)・elegant (`WATCH`、SDDS の入力)・pyAT・Ocelot で、1e-3〜3e-3 以内。
+Ocelot の既定の `TransferMap` は線形で δ にも六極にも依らないので、`SecondTM` を使った。Ocelot の自然クロマティシティは ASTRID2 の垂直が 3% 違う (原因未特定)。PF の水平は FFT の符号が反転して見える (端数 > 0.5)。
+
 ## 使ったもの・判断
 - pyAT は変換のハブとして使える (MAD-X・elegant・Xsuite の読み書き) が、pysad の読み書きは pyAT に依存しない自前の実装にした (pyAT は検証だけで使う)。
 - 比較の基準: チューン = 全コード。クロマティシティ = MAD-X は PTC、elegant は `SBEN`。通常の `twiss`・`CSBEND`・AT の既定は、模型の違いとして表に残した (pysad の書き出しの誤りではない。四極だけのリングで一致、`SBEN`・PTC で一致、で切り分けた)。
 - `exact=True` (AT) と `bend_type='SBEN'` (elegant) は、検証のためのオプションとして残した。
 
 ## 未確認として残したもの
-Ocelot の chromaticity・`Multipole` の `kn` の規約・`RBend`、elegant の `MULT` の `KNL`・`RBEN`、RF の φ ≠ 0、Matlab 版 AT 2.7 以降 (物理定数 CODATA 2022)、`.mat` を Matlab で読むこと、KEK-LS の Xsuite、他の OS、陽子・イオン。
+Ocelot の `Multipole` の `kn` の規約・`RBend`、elegant の `MULT` の `KNL`・`RBEN`、RF の φ ≠ 0、Matlab 版 AT 2.7 以降 (物理定数 CODATA 2022)、`.mat` を Matlab で読むこと、KEK-LS の Xsuite、他の OS、陽子・イオン。

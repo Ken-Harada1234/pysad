@@ -6162,7 +6162,7 @@
    "kind": "function",
    "category": "pysad only",
    "summary": "Write the current beam line in the format of another code (MAD-X, elegant, Ocelot, AT, SAD).",
-   "summary_ja": "いまのビームラインを、他のコード (MAD-X・elegant・Ocelot・AT・SAD) の形式で書き出す。SAD の積分値 K1・K2 は局所値 (k1 = K1/L、k2 = K2/L)、E1・E2 は ANGLE を掛けた角度 [rad] に直す。BEND の K1 は SAD が (1+hx)∂b/∂x 一様、他のコードが B′ 一様なので、本体に k2 = −h K1 を足して書く (KDefinition->\"lin\" ならそのまま)。六極の k2 の符号と大きさは、MAD-X の PTC・elegant・pyAT と一致を確認 (docs/37 §4)。RF の位相は φ = 0 だけ確認。",
+   "summary_ja": "いまのビームラインを、他のコード (MAD-X・elegant・Ocelot・AT・SAD) の形式で書き出す。SAD の積分値 K1・K2 は局所値 (k1 = K1/L、k2 = K2/L)、E1・E2 は ANGLE を掛けた角度 [rad] に直す。BEND の K1 は SAD が (1+hx)∂b/∂x 一様、他のコードが B′ 一様なので、本体に k2 = −h K1 を足して書く (KDefinition->\"lin\" ならそのまま)。六極の k2 の符号と大きさは、六極の有無のクロマティシティの差 Δξ を、MAD-X の PTC・elegant・pyAT (行列) と、MAD-X・elegant・pyAT・Ocelot の追跡 (δ = ±2e-3 + FFT) で確認 (docs/37 §4)。RF の位相は φ = 0 だけ確認。",
    "status": "pysad のみ",
    "note": "SAD (gs) には無い pysad の関数",
    "docs": [
