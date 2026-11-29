@@ -203,14 +203,41 @@ def _complete(ip, text):
         return [c.text for c in ip.Completer.completions(text, len(text))]
 
 
+def _has_cell_completion():
+    """`%%sad` のセルの中の補完は、IPython 8.6 以降の context_matcher を使う。それより前の IPython (たとえば 7.x) では入らない設計"""
+    try:
+        from IPython.core.completer import context_matcher  # noqa: F401
+        return True
+    except ImportError:
+        return False
+
+
 def test_tab_completion_of_sad_names_in_sad_cells_and_in_sad_help():
     ip = _shell()
-    assert 'Twiss' in _complete(ip, '%%sad\nFFS;\nUSE RING; CELL; Twi')
-    assert {'CALC4D', 'CALCULATE'} <= set(_complete(ip, '%%sad\nFFS;\nCAL'))
-    assert 'RFSW' in _complete(ip, '%%sad\nFFS;\nRFS')
+    if _has_cell_completion():
+        assert 'Twiss' in _complete(ip, '%%sad\nFFS;\nUSE RING; CELL; Twi')
+        assert {'CALC4D', 'CALCULATE'} <= set(_complete(ip, '%%sad\nFFS;\nCAL'))
+        assert 'RFSW' in _complete(ip, '%%sad\nFFS;\nRFS')
     assert 'Twiss' in _complete(ip, '%sad_help Twi')
     assert 'Twiss' not in _complete(ip, 'x = Twi')                   # ふつうの Python のセルには入らない
     assert 'Twiss' not in _complete(ip, '%%sad Twi')                  # 1 行目 (マジックの指定) には入らない
+
+
+def test_notice_when_cell_completion_is_unavailable(monkeypatch, capsys):
+    """補完が使えない IPython (8.6 未満) では、起動時 (`%load_ext`) に、IPython の版と「使えない」ことを知らせる。使えるときは何も出さない"""
+    ip = _shell()
+    monkeypatch.setattr(notebook, '_CELL_MATCHER', None)
+    monkeypatch.setattr(notebook, '_make_cell_matcher', lambda: None)
+    monkeypatch.setattr(notebook, '_ipython_version', lambda: '7.27.0')
+    capsys.readouterr()
+    notebook.load_ipython_extension(ip)
+    out = capsys.readouterr().out
+    assert 'IPython 7.27.0' in out and '8.6' in out and 'タブ補完は使えません' in out and '%sad_help' in out
+    # 使えるとき (既に作ってある) は、何も出さない
+    monkeypatch.undo()
+    notebook.load_ipython_extension(ip)
+    if _has_cell_completion():
+        assert 'タブ補完は使えません' not in capsys.readouterr().out
 
 
 def test_unload_extension_removes_magics_and_completer(capsys):
@@ -219,7 +246,9 @@ def test_unload_extension_removes_magics_and_completer(capsys):
     assert 'sad_help' not in ip.magics_manager.magics['line'] and 'sad' not in ip.magics_manager.magics['cell']
     assert 'Twiss' not in _complete(ip, '%%sad\nFFS;\nTwi')
     ip.run_line_magic('load_ext', 'pysad.notebook')
-    assert 'Twiss' in _complete(ip, '%%sad\nFFS;\nTwi')
+    if _has_cell_completion():
+        assert 'Twiss' in _complete(ip, '%%sad\nFFS;\nTwi')
+    assert 'Twiss' in _complete(ip, '%sad_help Twi')
 
 
 # ---------------------------------------------------------------------- 本物の Jupyter のカーネル
@@ -283,7 +312,9 @@ def test_tab_completion_in_a_real_kernel():
             code = '%%sad\nFFS;\nUSE RING; CELL; Twi'
             msg_id = kc.complete(code, len(code))
             reply = kc.get_shell_msg(timeout=60)
-            assert reply['content']['status'] == 'ok' and 'Twiss' in reply['content']['matches']
+            assert reply['content']['status'] == 'ok'
+            if _has_cell_completion():                  # IPython 8.6 未満では %%sad のセルの補完は入らない設計
+                assert 'Twiss' in reply['content']['matches']
             code2 = '%sad_help Twi'
             kc.complete(code2, len(code2))
             reply2 = kc.get_shell_msg(timeout=60)

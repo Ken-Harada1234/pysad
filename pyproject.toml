@@ -4,10 +4,10 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pysad-k64"
-version = "2.6.1"
+version = "2.6.2"
 description = "Python translation of SAD (Strategic Accelerator Design, K64 version): optics, tracking, emittance and the SADScript interpreter. v2 fixes K64 bugs and adds features; PYSAD_COMPAT=k64 reproduces K64"
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.9"
 license = { file = "LICENSE" }
 authors = [{ name = "pysad-k64 authors" }]
 keywords = ["accelerator", "SAD", "beam optics", "particle tracking", "storage ring"]

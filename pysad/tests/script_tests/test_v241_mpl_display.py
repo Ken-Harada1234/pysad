@@ -438,7 +438,7 @@ def test_primitives_line_polygon_circle_rectangle_text(tmp_path):
     (ln,) = fr.rec['lines']
     assert _xy(ln) == ([0.0, 5.0, 10.0], [0.0, 5.0, 0.0])
     assert ln.get_color() == pytest.approx(md.sad_color('red')) and ln.get_linewidth() == pytest.approx(3 * md.LW_PT)
-    on, off = ln._dash_pattern[1]
+    on, off = ln._dash_pattern[1] if hasattr(ln, '_dash_pattern') else ln._dashSeq          # Matplotlib 3.4 には _dash_pattern がない
     assert on == pytest.approx(0.2 * md.PT_PER_INCH) and off == pytest.approx(0.1 * md.PT_PER_INCH)
     (poly,) = fr.rec['polys']
     assert [tuple(v) for v in poly.get_xy()[:3]] == [(1.0, 1.0), (3.0, 1.0), (2.0, 3.0)]

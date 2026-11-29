@@ -60,6 +60,7 @@ SynchroBetaEmittance は pysad/synchrobeta.py。未移植: Region (部分区間)
   emittance_rules(..., matrix=False) の戻り dict を SADScript の規則リストに変換すればよい
   (キー名が SAD と同じなので Rule[Symbol[key], value] を並べるだけ)。
 """
+from __future__ import annotations  # for Python 3.9 (X | None annotations)
 
 import math
 from typing import List, Optional

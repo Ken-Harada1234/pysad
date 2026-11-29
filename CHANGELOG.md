@@ -6,6 +6,15 @@
 - **v1 系: ソースに忠実な翻訳。** SAD (K64 版) のソースの動作を、そのまま Python に写すことを目的とします。K64 のバグや癖も、gs の実動作に合わせて再現します (癖は [`docs/11_sad_quirks.md`](docs/11_sad_quirks.md)、K64 側の不具合の記録は [`docs/21_sad_bug_report.md`](docs/21_sad_bug_report.md))。v1.x のマイナー・パッチは、翻訳の漏れの追加と、翻訳の誤りの修正です。
 - **v2 系: ソースのバグの修正と機能の追加。** K64 のバグを直し、ソースにない機能を加えた版です。gs と同じ結果にならない箇所が出てきます。v1 との違いは、リリースごとにここに書きます。
 
+## v2.6.2 (2026-11-29)
+
+- **Python 3.9 でも `pip install` できる** (`requires-python` を `>=3.10` から `>=3.9` に下げた)。**動作確認を一応した範囲で、公式の対応ではない** (「Python :: 3.9」のクラシファイアは足していない。主な対象は 3.10 以降)。確認: 制御サーバと同じ版 (Python 3.9.6、NumPy 1.20.3・SciPy 1.7.1・Numba 0.54.0・IPython 7.27.0・Matplotlib 3.4.3) で、`pysad/tests/` の全試験 (223 ファイル) を ipynb 上で動かした。3.9 で落ちた 15 ファイルの原因を直して再実行し、通った。
+- **3.9 のためのコードの変更 (3 か所。3.10 以降の動作は変わらない)**: `optics.py`・`emit_extra.py` の先頭に `from __future__ import annotations` (3.9 では `X | None` の注釈が import で落ちた)。`ampnf.py` の `_ent` で、階乗を `float(math.factorial(...))` にした (NumPy 1.20 は大きな整数で割ると object 型になり、複素の配列に足せなかった。値は同じ)。
+- **3.9 の限界**: SciPy 1.7.1 の特殊関数 (`hyp2f1` の 1 < z、`erfinv`、複素引数の `LegendreP` など) は、基準から 1e-10〜1e-7 ずれる (3.9 でだけ、その試験を「期待される失敗」にした: `pysad/tests/script_tests/_oldstack.py`)。乱数を使う追跡の最終 seed を gs と厳密に比べる試験 1 件 (`DAPWIDTH = 1`) も、3.9 では 1 周違う。IPython 7.x では、`%%sad` のセルの中のタブ補完が使えない。
+- **notebook**: IPython が 8.6 より古く、`%%sad` のセルの中のタブ補完が使えないとき、`%load_ext pysad.notebook` の出力に、IPython の版と「使えない」ことを 1 行表示する (`%sad_help ` の後の補完は使える)。
+- **試験**: `tomllib` (Python 3.11 以降) が無い版でも `pyproject.toml` を読めるようにした (`tomllib` → `tomli` → 簡易の読み取り。`_pyproject.py`)。古い Matplotlib (3.4)・NumPy (1.x) に合わせた (`_dash_pattern`・`np.trapezoid`・独立な基準の積分の平方根の下限)。補完の試験は、IPython 8.6 未満では `%%sad` セルの補完の確認を省く。
+- **確認していない**: 3.9 では、修正後に全試験をもう一度通しては動かしていない (失敗した 15 ファイルだけ再実行。他のファイルは、修正の前の通しで通っていた)。3.12 では、変えたコード・試験の 17 ファイルを動かして、すべて通った。全試験の通しは 119 / 222 ファイルで止めた (失敗 0)。回帰 (`run_regression.py` の 50 ベンチ) は動かしていない。
+
 ## v2.6.1 (2026-11-29)
 
 - **他のコード (MAD-X・elegant・Ocelot・AT) のラティスの読み書き** (`pysad/latticeio.py`・`lio_model.py`・`lio_madx.py`・`lio_elegant.py`・`lio_ocelot.py`・`lio_at.py`・`lio_sad.py`。使い方・単位・確認した範囲・限界は [`docs/37_lattice_io.md`](docs/37_lattice_io.md)、API は docs/12 §11d、例は `example/18_lattice_io/`): `pysad.import_lattice(path)`・`pysad.export_lattice(lat, path)`・`Lattice.export(path)`・`pysad.convert_lattice(src, dst)`、SAD の台本の関数 `ImportLattice[]`・`ExportLattice[]` (要素とビームラインを SAD の環境に定義して `USE` で使う)、コマンド `pysad-convert`・`python -m pysad convert`。形式は拡張子で判定: MAD-X (`.madx` `.mad` `.seq`。`line`・`sequence`・式・`rbend`・継承・`call`。MAD-8 流の deck (行末が文の終わり) も読める)、elegant (`.lte`)、Ocelot (`.py`。読み込みはファイルを実行せず `ast` で定義だけを解釈する)、AT (`.m`・`.mat`・`.json`。Matlab 版 AT と pyAT)、SAD (`.sad`)。対応する要素は、ドリフト・四極・偏向磁石 (K1・E1・E2・ギャップ・FINT)・六極・八極・薄い多極・RF 空洞・マーカー・モニター。

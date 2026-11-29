@@ -23,6 +23,7 @@ Twiss パラメータは辞書で保持:
     'nz': ψz,                            # 縦 (6D計算時)
   }
 """
+from __future__ import annotations  # for Python 3.9 (X | None annotations)
 
 import numpy as np
 from numpy.linalg import det

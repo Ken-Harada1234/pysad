@@ -215,7 +215,7 @@ def maxwell_steer(fb1, fb2, al, K0, y0, delta=0.0):
             x, px, y, py = v
             Fs = F0 + b0 * (s - sa) + 0.5 * bp * (s - sa)**2
             pi = px - Fs + 0.5 * y * y * bp
-            pz = math.sqrt((1 + delta)**2 - pi * pi - py * py)
+            pz = math.sqrt(max((1 + delta)**2 - pi * pi - py * py, 1e-300))      # 試し刻みで負になっても落ちない (古い SciPy の DOP853 で起きた)。その刻みは誤差の制御で棄却される
             return [pi / pz, 0.0, py / pz, -(pi / pz) * y * bp]
         sol = solve_ivp(rhs, (sa, sb), state, method='DOP853', rtol=1e-13, atol=1e-20)
         state = sol.y[:, -1]

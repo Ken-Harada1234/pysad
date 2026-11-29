@@ -93,7 +93,7 @@ def test_total_energy_per_arc_angle_matches_larmor():
         f = radiation_field(tr, o)
         tau = f[:, 0]
         e2 = f[:, 1] ** 2 + f[:, 2] ** 2 + f[:, 3] ** 2
-        tot += C.EPS0 * C.C * D ** 2 * math.cos(th) * np.trapezoid(e2[40:-40], tau[40:-40]) * dth
+        tot += C.EPS0 * C.C * D ** 2 * math.cos(th) * (getattr(np, 'trapezoid', None) or np.trapz)(e2[40:-40], tau[40:-40]) * dth
     beta = P.beta
     want = C.E0 ** 2 * GAMMA ** 4 * beta ** 3 / (6 * math.pi * C.EPS0 * 1.0)
     assert abs(tot / want - 1) < 1.5e-3, tot / want

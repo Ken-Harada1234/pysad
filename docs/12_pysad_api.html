@@ -845,7 +845,7 @@ FFS; USE RING; CELL; CALC; ...
 <li>実行は最初からやり直すので、<code>%%sad</code> のセルごとに <code>CALC</code> が走る (結果は再現できるが、重い計算は毎回走る)。<code>--continue</code> は実行の順序で結果が変わる。</li>
 <li>Tk の GUI は notebook では動かない。SAD の描画関数 (Plot 系) の notebook 内の表示は未確認 (<code>sad.value()</code> で値を取り出して matplotlib で描く例は動く)。</li>
 <li>セルを実行中の中断 (Interrupt) で、インタプリタが途中の状態のまま残るかどうかは未確認。</li>
-<li>タブ補完は、本物のカーネル (ipykernel 7.4.0) に補完の要求を送って確かめた。JupyterLab・VS Code の画面での補完の表示 (候補の見え方) は未確認。IPython 8.6 より前では、<code>%%sad</code> のセルの中の補完は入らない (<code>%sad_help</code> の補完は入る)。</li>
+<li>タブ補完は、本物のカーネル (ipykernel 7.4.0) に補完の要求を送って確かめた。JupyterLab・VS Code の画面での補完の表示 (候補の見え方) は未確認。IPython 8.6 より前では、<code>%%sad</code> のセルの中の補完は入らない (<code>%sad_help</code> の補完は入る)。そのときは <code>%load_ext pysad.notebook</code> の出力に、IPython の版と「使えない」ことを 1 行表示する (7.27.0 で確認)。</li>
 </ul>
 <h3 id="11c-sadhelppy--pysad-ヘルプ-sad-の関数コマンドの説明">11c. sadhelp.py — pysad ヘルプ (SAD の関数・コマンドの説明)</h3>
 <p>SAD の FFS コマンド・SADScript の関数・特別変数・フラグ・要素と、同梱の SAD の <code>.n</code> の関数・Tkinter のウィジェットを、名前で引いて、説明と pysad の状態を出す。オリジナルの SAD の <code>Help</code> に当たる。Python の関数・クラスの説明は、Python の <code>help()</code>・Jupyter の <code>?</code> で読む (別のもの)。</p>

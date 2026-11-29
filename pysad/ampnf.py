@@ -175,9 +175,9 @@ def _ent(k, L):
     Cs = np.zeros_like(zs)
     t = np.ones_like(zs)
     for n in range(14):
-        cs += t / math.factorial(2 * n)
-        Ss += t / math.factorial(2 * n + 1)
-        Cs += t / math.factorial(2 * n + 2)
+        cs += t / float(math.factorial(2 * n))             # float にする: 大きな整数で割ると、古い NumPy (1.20) は object 型になり、複素の配列に足せない
+        Ss += t / float(math.factorial(2 * n + 1))
+        Cs += t / float(math.factorial(2 * n + 2))
         t = -t * zs
     c[small], S[small], C1[small] = cs, Ss * L, Cs * L * L
     big = ~small

@@ -12,6 +12,8 @@ import re
 
 import pytest
 
+from ._oldstack import xfail_old
+
 _NUM = r'(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?'
 _REF = os.path.join(os.path.dirname(__file__), 'specfn_audit_ref.json')
 
@@ -66,6 +68,7 @@ def _s(e, mode='v2'):
 
 
 # ------------------------------------------------------------------------------ mpmath との比較
+@xfail_old('SciPy 1.7.1 の hyp2f1 (1 < z の実数) などが、基準の mpmath から 1e-7 ほどずれる')
 def test_v2_agrees_with_mpmath_reference():
     ref = json.load(open(_REF))
     got = _evals([r[0] for r in ref], 'v2')
@@ -115,6 +118,7 @@ _GS_TRUE = [
 ]
 
 
+@xfail_old('SciPy 1.7.1 の hyp2f1 (1 < z の実数) が、基準から 1e-7 ほどずれる')
 @pytest.mark.parametrize('mode', ['k64', 'v2'])
 def test_values_gs_computes_correctly_are_true_in_both_modes(mode):
     got = _evals([e for e, _ in _GS_TRUE], mode)
@@ -280,6 +284,7 @@ def test_lerch_phi_negative_z_integral_matches_series_and_functional_eq():
         assert abs(p0 - (a ** -s + z * p1)) < 1e-11 * abs(p0), (z, s, a)
 
 
+@xfail_old('SciPy 1.7.1 の hyp2f1 (1 < z の実数) が、1e-8 ほどずれる')
 def test_hyp2f1_above_cut_is_from_below():
     # 2F1(1/2,1/2;3/2;z) = ArcSin[√z]/√z。z = 2 は ArcSin[√2] = π/2 - i arccosh(√2) (切断線の下側)
     z = _parse(_s('Hypergeometric2F1[.5,.5,1.5,2.]'))

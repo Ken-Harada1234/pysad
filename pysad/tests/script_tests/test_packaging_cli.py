@@ -135,12 +135,33 @@ def test_warmup_full_run_then_check(capsys):
 
 def test_sad_copy_is_included_in_wheel_and_sdist_configuration():
     """pysad/sad_copy/** (SAD からコピーした Packages・KBFrame・LICENSE) が wheel (package-data) と sdist (MANIFEST.in) に入る設定になっている"""
-    import tomllib
-    with open(os.path.join(ROOT, 'pyproject.toml'), 'rb') as f:
-        cfg = tomllib.load(f)
+    from pysad.tests.script_tests._pyproject import load_pyproject      # tomllib (3.11 以降) → tomli → 簡易の読み取り
+    cfg = load_pyproject(ROOT)
     pd = cfg['tool']['setuptools']['package-data']['pysad']
     assert any('sad_copy' in p for p in pd), pd
     man = open(os.path.join(ROOT, 'MANIFEST.in'), encoding='utf-8').read().splitlines()
     assert 'graft pysad/sad_copy' in [ln.strip() for ln in man]
     for rel in ('Packages/correction.n', 'KBFrame', 'LICENSE', 'README.md', 'MANIFEST.sha256'):
         assert os.path.exists(os.path.join(ROOT, 'pysad', 'sad_copy', rel)), rel
+
+
+def test_mini_toml_matches_tomllib_on_pyproject():
+    """`_pyproject.mini_toml` (tomllib も tomli も無い版で使う簡易の読み取り) が、本物の読み取りと同じ値を返す (試験で見るキーすべて)"""
+    try:
+        import tomllib as lib
+    except ImportError:
+        lib = pytest.importorskip('tomli')
+    from pysad.tests.script_tests._pyproject import mini_toml
+    path = os.path.join(ROOT, 'pyproject.toml')
+    with open(path, 'rb') as f:
+        real = lib.load(f)
+    mini = mini_toml(open(path, encoding='utf-8').read())
+    assert mini['tool']['setuptools']['package-data'] == real['tool']['setuptools']['package-data']
+    assert mini['project']['scripts'] == real['project']['scripts']
+    assert mini['project']['requires-python'] == real['project']['requires-python']
+    assert mini['project']['dependencies'] == real['project']['dependencies']
+    assert mini['project']['optional-dependencies'] == real['project']['optional-dependencies']
+    assert mini['build-system']['requires'] == real['build-system']['requires']
+    # 複数行のリストと、文字列の中の # を含む値も読めること
+    t = mini_toml('[a.b]\nx = ["p", # c\n  "q#r"]\ny = "s"  # コメント\n')
+    assert t == {'a': {'b': {'x': ['p', 'q#r'], 'y': 's'}}}, t

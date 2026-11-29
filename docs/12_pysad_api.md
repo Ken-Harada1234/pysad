@@ -369,7 +369,7 @@ FFS; USE RING; CELL; CALC; ...
 - 実行は最初からやり直すので、`%%sad` のセルごとに `CALC` が走る (結果は再現できるが、重い計算は毎回走る)。`--continue` は実行の順序で結果が変わる。
 - Tk の GUI は notebook では動かない。SAD の描画関数 (Plot 系) の notebook 内の表示は未確認 (`sad.value()` で値を取り出して matplotlib で描く例は動く)。
 - セルを実行中の中断 (Interrupt) で、インタプリタが途中の状態のまま残るかどうかは未確認。
-- タブ補完は、本物のカーネル (ipykernel 7.4.0) に補完の要求を送って確かめた。JupyterLab・VS Code の画面での補完の表示 (候補の見え方) は未確認。IPython 8.6 より前では、`%%sad` のセルの中の補完は入らない (`%sad_help` の補完は入る)。
+- タブ補完は、本物のカーネル (ipykernel 7.4.0) に補完の要求を送って確かめた。JupyterLab・VS Code の画面での補完の表示 (候補の見え方) は未確認。IPython 8.6 より前では、`%%sad` のセルの中の補完は入らない (`%sad_help` の補完は入る)。そのときは `%load_ext pysad.notebook` の出力に、IPython の版と「使えない」ことを 1 行表示する (7.27.0 で確認)。
 
 ### 11c. sadhelp.py — pysad ヘルプ (SAD の関数・コマンドの説明)
 

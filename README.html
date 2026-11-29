@@ -163,7 +163,8 @@ pre .o { opacity:.8; }
 <p>PyPI: <a href="https://pypi.org/project/pysad-k64/">https://pypi.org/project/pysad-k64/</a>。import 名は <code>pysad</code> です (パッケージ名と違います)。K64 のバグの修正と機能の追加を含み、互換モード <code>PYSAD_COMPAT=k64</code> で K64 と同じ動作をします (直訳ではありません)。インストールした版は <code>pysad.__version__</code> で確認できます。ソースに忠実な翻訳 (v1 系) は <code>pip install pysad-k64==1.0.0</code> で入ります。</p>
 <p>図入りの HTML (数式・コードの色分けつき) は、ダウンロードなしでブラウザから読めます: <a href="https://ken-harada1234.github.io/pysad/">https://ken-harada1234.github.io/pysad/</a> (入口)。全文検索は <a href="https://ken-harada1234.github.io/pysad/search.html">https://ken-harada1234.github.io/pysad/search.html</a>。公開の設定は <a href="tools/README.html"><code>tools/README.md</code></a> の「GitHub Pages で公開する」。</p>
 <h2 id="必要なもの">必要なもの</h2>
-<p>Python 3.12 と numpy, scipy, numba, pytest (<code>py -3.12 -m pip install numpy scipy numba pytest</code>)。</p>
+<p>Python 3.12 と numpy, scipy, numba, pytest (<code>py -3.12 -m pip install numpy scipy numba pytest</code>)。
+Python 3.10 以降が主な対象です。<strong>3.9 でも <code>pip install</code> できます</strong> (動作確認を一応した範囲です。公式の対応ではありません)。3.9 では、制御サーバと同じ古い NumPy 1.20.3・SciPy 1.7.1・Numba 0.54.0 で、全試験 (223 ファイル) を動かし、SciPy 1.7.1 の特殊関数の精度 (1e-10〜1e-7) と、乱数を使う追跡の最終 seed の一致だけが、3.10 以降と違いました。IPython 7.x では <code>%%sad</code> のセルの中のタブ補完が使えません。</p>
 <p>確認した Python の版: <strong>3.12</strong> は全試験を実施 (件数は「オリジナルの SAD (gs) との一致度」の節)。<strong>3.10</strong> は全試験が通ることを確認 (937 通過・4 skip、2026-11-17 の試験。現在の全試験は未実施)。<strong>3.14</strong> は GUI 系と D2 の試験 (計 115 件) が通ることを確認 (3.14 に同梱の Tcl/Tk は 9.0。全試験は未実施。詳細は <a href="docs/31_unimplemented_and_unverified.html"><code>docs/31_unimplemented_and_unverified.md</code></a> §3)。3.13 は未確認。</p>
 <h2 id="使い方">使い方</h2>
 <p>SAD の <code>gs</code> に渡すのと同じ順にファイルを並べる (複数ファイルは連結される。<code>Get[]</code> は最後のファイルのフォルダ基準)。</p>
@@ -219,7 +220,7 @@ USE RING; CELL; CALC;
 <li>確認した環境は Windows・Python 3.12・JupyterLab 4.6.6 (ipykernel 7.4.0)。VS Code の notebook・Colab・他の OS は未確認です。</li>
 <li><code>%%sad</code> は、PyPI の公開版 (<code>pip install pysad-k64</code>) では 2.6.0 から入っています (2.5.3 以前には入っていません)。</li>
 <li>仕様と限界は <a href="docs/12_pysad_api.html"><code>docs/12_pysad_api.md</code></a> §11b、出力つきの notebook は <a href="example/17_notebook/README.html"><code>example/17_notebook/</code></a>。</li>
-<li><code>%%sad</code> のセルの中では、SAD の名前 (<code>Twi</code> → <code>Twiss</code>) がタブ補完できます。説明は <code>%sad_help Twiss</code> (下の「pysad ヘルプ」)。</li>
+<li><code>%%sad</code> のセルの中では、SAD の名前 (<code>Twi</code> → <code>Twiss</code>) がタブ補完できます (IPython 8.6 以降。それより前では <code>%sad_help</code> の後だけ)。説明は <code>%sad_help Twiss</code> (下の「pysad ヘルプ」)。</li>
 </ul>
 <h3 id="pysad-ヘルプ-sad-の関数コマンドの説明">pysad ヘルプ (SAD の関数・コマンドの説明)</h3>
 <p>SAD の FFS コマンド・関数・特別変数・フラグ・要素と、同梱の SAD の <code>.n</code> の関数・Tkinter のウィジェットを、名前で引けます (オリジナルの SAD の <code>Help</code> に当たります)。</p>

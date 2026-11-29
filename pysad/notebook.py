@@ -296,6 +296,17 @@ def _make_cell_matcher():
 
 
 _CELL_MATCHER = None
+_NO_CELL_COMPLETION = ('(pysad) IPython {version} は 8.6 より古いので、`%%sad` のセルの中のタブ補完は使えません '
+                       '(`%sad_help ` の後の補完は使えます)。')
+
+
+def _ipython_version() -> str:
+    """IPython's version string. IPython の版。"""
+    try:
+        import IPython
+        return IPython.__version__
+    except Exception:
+        return '?'
 
 
 def load_ipython_extension(ip) -> None:
@@ -311,6 +322,8 @@ def load_ipython_extension(ip) -> None:
         pass
     if _CELL_MATCHER is None:
         _CELL_MATCHER = _make_cell_matcher()
+        if _CELL_MATCHER is None:            # 古い IPython: 使えないことだけ知らせる (`%load_ext` のたびに。`%sad_help ` の後の補完は使える)
+            print(_NO_CELL_COMPLETION.format(version=_ipython_version()))
     comp = getattr(ip, 'Completer', None)
     if _CELL_MATCHER is not None and comp is not None and _CELL_MATCHER not in comp.custom_matchers:
         comp.custom_matchers.append(_CELL_MATCHER)

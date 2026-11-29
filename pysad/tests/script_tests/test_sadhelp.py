@@ -315,9 +315,8 @@ def test_index_is_up_to_date_with_docs():
 
 
 def test_helpdata_is_in_wheel_and_sdist_configuration_and_command_is_registered():
-    import tomllib
-    with open(os.path.join(ROOT, 'pyproject.toml'), 'rb') as f:
-        cfg = tomllib.load(f)
+    from pysad.tests.script_tests._pyproject import load_pyproject      # tomllib (3.11 以降) → tomli → 簡易の読み取り
+    cfg = load_pyproject(ROOT)
     assert any('helpdata' in p for p in cfg['tool']['setuptools']['package-data']['pysad'])
     assert cfg['project']['scripts']['pysad-help'] == 'pysad.cli:help_main'
     man = [ln.strip() for ln in open(os.path.join(ROOT, 'MANIFEST.in'), encoding='utf-8').read().splitlines()]
