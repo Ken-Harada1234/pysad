@@ -58,13 +58,13 @@ pysad の要素は、SAD のファイルの積分値を局所値に直して持�
 | 量 | SAD のファイル | pysad の要素・他のコード |
 |---|---|---|
 | 四極の K1 | 積分値 K1 [1/m] | 局所 k1 = K1 / L [1/m²] |
-| 六極の K2 | 積分値 [1/m²] | 局所 k2 = K2 / L [1/m³] (L = 0 は MULT) |
+| 六極の K2 | 積分値 [1/m²] | 局所 k2 = K2 / L [1/m³] (L = 0 は MULT)。MAD-X の `k2`・elegant の `K2`・Ocelot の `k2` は同じ規約 (k2 = (1/Bρ) ∂²By/∂x²。符号も同じ)。AT の `PolynomB[2]` は k2/2 (pysad が書き出すときに変換) |
 | 偏向磁石の E1・E2 | ANGLE との比 | 角度 e1 = E1 × ANGLE [rad] |
 | 薄い多極 | MULT の K_n | MAD-X の `knl[n]` と同じ規約 (n! で割らない積分強度) |
 
 **BEND の K1 の定義** (docs/29 A59、docs/25 §11.7): SAD の K1 (k64・v2 の既定) は (1 + hx) ∂b/∂x が一様 (`log`)、MAD-X・elegant・AT・Ocelot の K1 は B' が一様 (`lin`) です。
 `lin` = `log` + 本体に六極成分 k2 = +h K1 なので、pysad の BEND を書くときは本体に **k2 = −h K1** を足します。読み込むときに k2 = −h K1 なら、pysad の `log` の K1 にそのまま戻ります
-(書き出して読み直した BEND は元と同じです)。それ以外の `lin` の BEND (K1 ≠ 0 で k2 が −h K1 でない) は、K1 だけを持ち、警告します。pysad で使うときは `compat.set_bend_k1_def('lin')` (v2 のみ) を設定します。
+(書き出して読み直した BEND は元と同じで、読み込んだ格子の `bend_k1_def` は `log` になります。読み込んだ格子をもう一度書いても、k2 = −h K1 が付きます)。それ以外の `lin` の BEND (K1 ≠ 0 で k2 が −h K1 でない) は、K1 だけを持ち、警告します。pysad で使うときは `compat.set_bend_k1_def('lin')` (v2 のみ) を設定します。
 
 **RF 空洞の位相**: SAD の φ = 0 (放射なしの安定な位相) は、MAD-X で `lag = 0.5 − φ/2π` (φ = 0 は `lag = 0.5`)、elegant で `PHASE = 180° − φ`、AT で `TimeLag = (φ/2π) c/f` (φ = 0 は 0) です。
 φ = 0 の対応だけを確認しました (MAD-X の PTC で縦方向が安定)。φ ≠ 0 の符号は確認していません。Ocelot の `Cavity` は長さ 0 を扱えない (0 で割る) ので、L = 0 の RF はマーカーにして警告します (線形の光学には入りません)。
@@ -87,6 +87,11 @@ pysad のラティスを各形式で書き、各コードで光学を計算し�
 | pyAT・Matlab AT (`steps=100`) | 1e-9 以内 (KEK-LS 2e-8)。`.json`・`.m`・`.mat` は同じ値 | AT の既定の BEND (`BndMPoleSymplectic4Pass`) は FODO で 4.5% 違う。`exact=True` (ExactSectorBendPass) にすると垂直は FODO・PF で一致するが、水平のチューンが 1e-7〜8e-5 ずれる |
 | Ocelot | 1e-14 以内 | 未確認 (Ocelot の chromaticity を計算していない。六極の `k2` の規約は MAD-X と同じと仮定) |
 
+- **六極 K2 の符号と大きさ**: 六極をすべて 0 にしたリングと比べた、六極だけの寄与 Δξ = ξ(六極あり) − ξ(六極なし) で確かめました (ASTRID2: 24 台、PF: 64 台)。
+  行列から求めた値は、pysad・MAD-X の PTC・elegant の `SBEN`・pyAT (`steps = 100`) で 1e-5 以内に一致 (ASTRID2: +6.24144・+11.84066、PF: +13.29885・+17.25309)。
+  これは偏向磁石の模型の違い (上の表) を打ち消すので、AT でも比べられます。追跡と FFT でも確かめました: pyAT で δ = ±2e-3 の粒子を 2048 周追跡し、窓つき FFT のチューンの傾きを取ると、
+  Δξ は ASTRID2 で +6.2425・+11.8422 (行列の値との差 1e-3 程度。有限の δ・振幅による)、PF で 13.304・17.258 (水平のチューンの端数が 0.5 を超えるので、FFT の符号は反転して見える。大きさは一致)。符号が逆なら Δξ の符号が逆になるので、符号は合っています。
+  この確認は MAD-X・elegant・pyAT だけです。Ocelot の六極と、八極 (K3)・薄い MULT の `knl[2]` の符号は、クロマティシティでは確認していません (往復では一致)。
 - AT の刻み数: FODO のチューンの MAD-X・pysad との差は、`steps = 10` で 3e-6、20 で 2e-7、50 で 5e-9、100 で 5e-10 と、4 次の精度で減ります。pyAT と Matlab AT (どちらも `steps = 10`) は同じ値です。
 - 四極とドリフトだけのリングでは、pyAT のクロマティシティは pysad と 1e-6 で一致するので、差は AT の偏向磁石の模型の違いです。
 - Matlab 版 AT 2.6 は、pysad が書いた `.m` を 4 リングとも読めて、チューンが 3e-8 以内で一致しました。Matlab 版 AT 2.6 には `atoctupole` がないので、八極は `atmultipole` で書きます (pyAT の `save_m` は `atoctupole` と書き、Matlab 版では動きません)。

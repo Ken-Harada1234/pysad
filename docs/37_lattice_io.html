@@ -149,7 +149,7 @@ elegant の <code>bend_type='CSBEND'|'SBEN'</code>、AT の <code>steps=</code> 
 <tr>
 <td>六極の K2</td>
 <td>積分値 [1/m²]</td>
-<td>局所 k2 = K2 / L [1/m³] (L = 0 は MULT)</td>
+<td>局所 k2 = K2 / L [1/m³] (L = 0 は MULT)。MAD-X の <code>k2</code>・elegant の <code>K2</code>・Ocelot の <code>k2</code> は同じ規約 (k2 = (1/Bρ) ∂²By/∂x²。符号も同じ)。AT の <code>PolynomB[2]</code> は k2/2 (pysad が書き出すときに変換)</td>
 </tr>
 <tr>
 <td>偏向磁石の E1・E2</td>
@@ -165,7 +165,7 @@ elegant の <code>bend_type='CSBEND'|'SBEN'</code>、AT の <code>steps=</code> 
 </table>
 <p><strong>BEND の K1 の定義</strong> (docs/29 A59、docs/25 §11.7): SAD の K1 (k64・v2 の既定) は (1 + hx) ∂b/∂x が一様 (<code>log</code>)、MAD-X・elegant・AT・Ocelot の K1 は B' が一様 (<code>lin</code>) です。
 <code>lin</code> = <code>log</code> + 本体に六極成分 k2 = +h K1 なので、pysad の BEND を書くときは本体に <strong>k2 = −h K1</strong> を足します。読み込むときに k2 = −h K1 なら、pysad の <code>log</code> の K1 にそのまま戻ります
-(書き出して読み直した BEND は元と同じです)。それ以外の <code>lin</code> の BEND (K1 ≠ 0 で k2 が −h K1 でない) は、K1 だけを持ち、警告します。pysad で使うときは <code>compat.set_bend_k1_def('lin')</code> (v2 のみ) を設定します。</p>
+(書き出して読み直した BEND は元と同じで、読み込んだ格子の <code>bend_k1_def</code> は <code>log</code> になります。読み込んだ格子をもう一度書いても、k2 = −h K1 が付きます)。それ以外の <code>lin</code> の BEND (K1 ≠ 0 で k2 が −h K1 でない) は、K1 だけを持ち、警告します。pysad で使うときは <code>compat.set_bend_k1_def('lin')</code> (v2 のみ) を設定します。</p>
 <p><strong>RF 空洞の位相</strong>: SAD の φ = 0 (放射なしの安定な位相) は、MAD-X で <code>lag = 0.5 − φ/2π</code> (φ = 0 は <code>lag = 0.5</code>)、elegant で <code>PHASE = 180° − φ</code>、AT で <code>TimeLag = (φ/2π) c/f</code> (φ = 0 は 0) です。
 φ = 0 の対応だけを確認しました (MAD-X の PTC で縦方向が安定)。φ ≠ 0 の符号は確認していません。Ocelot の <code>Cavity</code> は長さ 0 を扱えない (0 で割る) ので、L = 0 の RF はマーカーにして警告します (線形の光学には入りません)。</p>
 <p><strong>書き出すファイルのコメント</strong>は、他のコードの読み込みで文字コードの問題が出ないよう、ASCII の英語にしてあります。</p>
@@ -220,6 +220,11 @@ pysad のラティスを各形式で書き、各コードで光学を計算し�
 </tbody>
 </table>
 <ul>
+<li><strong>六極 K2 の符号と大きさ</strong>: 六極をすべて 0 にしたリングと比べた、六極だけの寄与 Δξ = ξ(六極あり) − ξ(六極なし) で確かめました (ASTRID2: 24 台、PF: 64 台)。
+  行列から求めた値は、pysad・MAD-X の PTC・elegant の <code>SBEN</code>・pyAT (<code>steps = 100</code>) で 1e-5 以内に一致 (ASTRID2: +6.24144・+11.84066、PF: +13.29885・+17.25309)。
+  これは偏向磁石の模型の違い (上の表) を打ち消すので、AT でも比べられます。追跡と FFT でも確かめました: pyAT で δ = ±2e-3 の粒子を 2048 周追跡し、窓つき FFT のチューンの傾きを取ると、
+  Δξ は ASTRID2 で +6.2425・+11.8422 (行列の値との差 1e-3 程度。有限の δ・振幅による)、PF で 13.304・17.258 (水平のチューンの端数が 0.5 を超えるので、FFT の符号は反転して見える。大きさは一致)。符号が逆なら Δξ の符号が逆になるので、符号は合っています。
+  この確認は MAD-X・elegant・pyAT だけです。Ocelot の六極と、八極 (K3)・薄い MULT の <code>knl[2]</code> の符号は、クロマティシティでは確認していません (往復では一致)。</li>
 <li>AT の刻み数: FODO のチューンの MAD-X・pysad との差は、<code>steps = 10</code> で 3e-6、20 で 2e-7、50 で 5e-9、100 で 5e-10 と、4 次の精度で減ります。pyAT と Matlab AT (どちらも <code>steps = 10</code>) は同じ値です。</li>
 <li>四極とドリフトだけのリングでは、pyAT のクロマティシティは pysad と 1e-6 で一致するので、差は AT の偏向磁石の模型の違いです。</li>
 <li>Matlab 版 AT 2.6 は、pysad が書いた <code>.m</code> を 4 リングとも読めて、チューンが 3e-8 以内で一致しました。Matlab 版 AT 2.6 には <code>atoctupole</code> がないので、八極は <code>atmultipole</code> で書きます (pyAT の <code>save_m</code> は <code>atoctupole</code> と書き、Matlab 版では動きません)。</li>

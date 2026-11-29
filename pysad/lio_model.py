@@ -184,6 +184,26 @@ def from_pysad(lat, momentum_eV: Optional[float] = None, kdef: Optional[str] = N
 # ---------------------------------------------------------------------------------------------
 # LatticeData -> pysad Lattice
 # ---------------------------------------------------------------------------------------------
+def _bend_k1_def_of(data: LatticeData) -> str:
+    """K1 の定義を決める。'lin' のデータでも、K1 != 0 の BEND がすべて k2 = -h K1 ('log' の BEND を書き出した形) なら、
+    pysad に取り込んだ K1 は 'log' の値になる ('log' を返す)。そうでなければ data.kdef (外部の 'lin' の K1 のまま)。"""
+    if data.kdef == 'log':
+        return 'log'
+    found = False
+    for e in data.elements:
+        if e.kind != 'bend':
+            continue
+        k1, k2 = float(e.p.get('k1', 0.0)), float(e.p.get('k2', 0.0))
+        ang = float(e.p.get('angle', 0.0))
+        if k1 == 0.0 and k2 == 0.0:
+            continue
+        if k1 != 0.0 and ang != 0.0 and e.L > 0 and abs(k2 + (ang / e.L) * k1) < 1e-9 * max(abs(k2), 1e-30):
+            found = True
+            continue
+        return data.kdef
+    return 'log' if found else data.kdef
+
+
 def to_pysad(data: LatticeData):
     """Convert `LatticeData` to a pysad `Lattice` (the result has `.momentum_eV`, `.bend_k1_def` and `.io_warnings`).
     LatticeData から pysad の Lattice を作る。`.bend_k1_def` はこの格子の BEND の K1 の定義 ('lin' なら compat.set_bend_k1_def('lin') (v2 のみ) で使う)。"""
@@ -232,7 +252,7 @@ def to_pysad(data: LatticeData):
             out.append(E.Marker(name=e.name))
     lat = Lattice(out, name=data.name)
     lat.momentum_eV = data.momentum_eV
-    lat.bend_k1_def = data.kdef
+    lat.bend_k1_def = _bend_k1_def_of(data)
     lat.io_warnings = w
     return lat
 

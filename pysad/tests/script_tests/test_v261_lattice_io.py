@@ -130,8 +130,23 @@ def test_log_bend_gets_k2_equal_to_minus_h_k1(tmp_path):
     d2 = from_pysad(lat, momentum_eV=0.58e9, kdef='lin')
     assert all(not e.p.get('k2') for e in d2.elements if e.kind == 'bend')
     lat2 = to_pysad(d)
-    assert lat2.bend_k1_def == 'lin'
+    assert lat2.bend_k1_def == 'log'            # k2 = -h K1 の BEND は、pysad では 'log' の K1 に戻る
     assert not any('六極成分' in w for w in lat2.io_warnings)
+
+
+def test_imported_lattice_reexport_keeps_chromaticity(tmp_path):
+    """読み込んだ格子を、もう一度書いても、本体の k2 = -h K1 が落ちない (bend_k1_def が 'log' になる)。"""
+    lat = load_sad_file(ASTRID).build_lattice('RING')
+    xi0 = lat.chromaticity()
+    lat1 = to_pysad(from_pysad(lat, momentum_eV=0.58e9, kdef='log'))
+    f = str(tmp_path / 'again.madx')
+    L.export_lattice(lat1, f, format='madx', momentum_eV=0.58e9, name='ring')
+    lat2 = L.import_lattice(f, line='ring')
+    xi = lat2.chromaticity()
+    assert lat2.bend_k1_def == 'log'
+    assert xi[0] == pytest.approx(xi0[0], abs=1e-6) and xi[1] == pytest.approx(xi0[1], abs=1e-6)
+    d = L.read_data(f, 'madx', line='ring')
+    assert any(e.p.get('k2') for e in d.elements if e.kind == 'bend')       # k2 = -h K1 が書かれている
 
 
 def test_external_lin_bend_warns_and_sad_writer_warns(tmp_path):
