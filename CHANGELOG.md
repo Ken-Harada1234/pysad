@@ -6,6 +6,16 @@
 - **v1 系: ソースに忠実な翻訳。** SAD (K64 版) のソースの動作を、そのまま Python に写すことを目的とします。K64 のバグや癖も、gs の実動作に合わせて再現します (癖は [`docs/11_sad_quirks.md`](docs/11_sad_quirks.md)、K64 側の不具合の記録は [`docs/21_sad_bug_report.md`](docs/21_sad_bug_report.md))。v1.x のマイナー・パッチは、翻訳の漏れの追加と、翻訳の誤りの修正です。
 - **v2 系: ソースのバグの修正と機能の追加。** K64 のバグを直し、ソースにない機能を加えた版です。gs と同じ結果にならない箇所が出てきます。v1 との違いは、リリースごとにここに書きます。
 
+## 未公開 (次の版)
+
+- **SAD の台本から Python の関数を呼ぶ** (`pysad/pyfunc.py`): `sad.register('名前', 関数)`・`@sad.function('名前')`・`pysad.register_function` で登録した Python の関数を、台本の中で `名前[引数]` と書いて呼ぶ。式の単位なので、`Do[]`・`If[]`・`Module[]` の中でも、SAD の構造と評価の順序は、そのまま。登録せずに `PythonEval["式"]` (notebook の名前空間で評価。式でなければ文として実行) も使える。EPICS を pyepics で、Tk の描画の代わりに matplotlib を直接、などの使い方を想定 (docs/12 §11e)。
+- **規則**: 値の変換 (SAD の `Null` ↔ Python の `None`、`bool`・`int` → `float`、numpy → リスト・`float`)、最後の `名前->値` は Python のキーワード引数、`interp` という名前の引数には今の解釈器、例外は `???Python::error` を出して `$Failed` を返し台本は続く、SAD がすでに持つ名前は `override=True` でない限り拒否。実行ずみの解釈器 (`--continue` の続き) にも、最初からの実行 (新しい解釈器) にも効く。
+- **説明文書** `docs/38_sad_and_python.md` (SAD の中で Python、Python の中で SAD。動機は、台本の `CaGet`・`CaPut` の部分だけを pyepics に、描画の部分だけを matplotlib に、Python の制御プログラムに SAD の結果を反映、の 3 つ) と、実例の notebook `example/17_notebook/sad_and_python.ipynb` (出力つき)。実例の「制御系」と PV の名前は偽。
+- **`sad.set('名前', 値)`** (`sad.value` の反対): Python の値を SAD の変数に入れる。台本の `名前 = 値;` と同じ経路 (FFS の変数にも効く)。値の変換は `pyfunc.to_sad` と同じ。
+- **ヘルプ**: `sad_help('PythonEval')` を追加 (登録した名前は、まだ引けない)。
+- **試験**: `test_python_in_sad.py` (22 件。Python 3.12 と 3.9 で通過。IPython・matplotlib が無い環境では 2 件 skip)。実例: `example/17_notebook/python_in_sad.ipynb`。
+- **確認していない**: 本物の EPICS・pyepics (偽の関数だけ)。JupyterLab・VS Code の画面での図の表示。`Return[]`・`Catch[]`・`Throw[]`・`Hold` 系の引数との組み合わせ。全試験の通し (関係する 13 ファイル 316 件は通った)。
+
 ## v2.6.2 (2026-11-29)
 
 - **Python 3.9 でも `pip install` できる** (`requires-python` を `>=3.10` から `>=3.9` に下げた)。**動作確認を一応した範囲で、公式の対応ではない** (「Python :: 3.9」のクラシファイアは足していない。主な対象は 3.10 以降)。確認: 3.9 を使っているサーバに対応するため、Python 3.9.6 と古い版のライブラリ (NumPy 1.20.3・SciPy 1.7.1・Numba 0.54.0・IPython 7.27.0・Matplotlib 3.4.3) の環境で、`pysad/tests/` の全試験 (223 ファイル) を ipynb 上で動かした。3.9 で落ちた 15 ファイルの原因を直して再実行し、通った。

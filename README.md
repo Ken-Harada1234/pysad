@@ -120,6 +120,22 @@ pysad.sad_help('Twiss')                ← Python
 - Python の関数・クラスの説明は、Python の `help()`・Jupyter の `?` で読めます (英語と日本語)。
 - 仕様と限界は [`docs/12_pysad_api.md`](docs/12_pysad_api.md) §11c。
 
+### SAD の台本の途中を Python にする (EPICS・matplotlib など)
+
+SAD の台本の `名前[引数]` の 1 か所だけを、Python の関数にできます。`Do[]`・`If[]` の中でも、SAD の構造はそのままです (式の単位で呼ぶため)。
+
+```python
+import epics
+sad.register('CaGet', lambda pv: epics.caget(pv))     # 台本の CaGet[...] が、この Python の関数になる
+```
+```
+%%sad --continue
+Do[ v = CaGet["DEMO:BPM:X"][1]; If[v > 0.5, Break[], Null], {i, 1, 10}];
+```
+
+- Python の関数の中で matplotlib を呼べば、図はそのセルの出力に出ます (X サーバは要りません)。`PythonEval["式"]` は、登録せずに Python の式を評価します。
+- 例外は `???Python::error` を出して `$Failed` を返し、台本は続きます。値の変換・名前の規則・限界は [`docs/12_pysad_api.md`](docs/12_pysad_api.md) §11e。**本物の EPICS では確認していません** (偽の関数での試験だけ)。
+
 
 ## オリジナルの SAD にない機能 (pysad で追加)
 
@@ -363,6 +379,7 @@ pysad の試験が走らせる台本と、その gs・pysad の画面表示は [
 | [`34_sad_help_index.md`](docs/34_sad_help_index.md) | SADHelp (CERN 版) から機械的に抽出したコマンド・関数・変数の一覧 |
 | [`35_pysad_vs_sadhelp.md`](docs/35_pysad_vs_sadhelp.md) | SADHelp の項目と pysad の対応表 |
 | [`36_sadhelp_purpose_policy.md`](docs/36_sadhelp_purpose_policy.md) | SADHelp の項目の目的別分類と翻訳方針 |
+| [`38_sad_and_python.md`](docs/38_sad_and_python.md) | SAD と Python を行き来する (SAD の中で Python: `sad.register`・`PythonEval`、Python の中で SAD: `%%sad`・`sad.value`・`sad.set`)。実例つき |
 | [`sadhelp_summary.html`](docs/sadhelp_summary.html) | SADHelp 対応文書 (34・35・36) の要約 (リポジトリ外の `perf_work/sadhelp_html.py` で md から生成) |
 | 各 md の HTML | md と同じフォルダに同名の `.html` (`tools/build_html.py` で作る。追跡しない)。K64 の wake まわりの SIGSEGV 3 件 (B31〜B33) の修正の差分は [`docs/history/sad_patch/wake_sigsegv_fixes.patch`](docs/history/sad_patch/wake_sigsegv_fixes.patch) |
 

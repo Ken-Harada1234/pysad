@@ -53,6 +53,14 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <td><a href="sad_in_notebook.ipynb"><code>sad_in_notebook.ipynb</code></a></td>
 <td>6 つの使い方の例 (出力つきで保存してあります): (1) <code>%%sad lattice</code> でラティスを貼る、(2) <code>%%sad</code> でコマンドを貼って実行する、(3) <code>sad.value()</code> で結果を Python に取り出して matplotlib で描く、(4) <code>%%sad --continue</code> で前の状態の続きを流す、(5) マジックを使わずに <code>pysad.run()</code> に文字列で渡す、(6) <code>%sad_help</code> で SAD の関数・コマンドの説明を引く (名前のタブ補完・<code>--search</code>・<code>--full</code>)</td>
 </tr>
+<tr>
+<td><a href="sad_and_python.ipynb"><code>sad_and_python.ipynb</code></a></td>
+<td><strong>SAD の中で Python、Python の中で SAD</strong> を行き来する、あらすじのある例 (出力つきで保存してあります。説明は <code>docs/38_sad_and_python.md</code>): 題材は、水平チューンを 7.0 に合わせること。A (Python の中で SAD): <code>%%sad</code>・<code>sad.value</code>・<code>sad.set</code>・<code>sad.run(..., cont=True)</code> で、結果を受け取って図にし、K1 を Python のループで振る。B (SAD の中で Python): 台本の <code>Do[]</code>・<code>If[]</code> の中から、Python の割線法 (<code>Secant</code>)・記録 (<code>LogStep</code>) を呼んで合わせ、<code>interp</code> 引数で SAD の変数を読み書きする。C: 合った K1 を、電流に直して、(偽の) 制御系に書く (dry-run)。制御系と PV の名前は偽です</td>
+</tr>
+<tr>
+<td><a href="python_in_sad.ipynb"><code>python_in_sad.ipynb</code></a></td>
+<td>SAD の台本の途中の 1 か所だけを Python の関数にする例 (出力つきで保存してあります。仕様は <code>docs/12_pysad_api.md</code> §11e): (1) <code>sad.register</code> で <code>CaGet</code>・<code>CaPut</code> を (偽の制御系の) Python の関数にして、<code>Do[]</code>・<code>If[]</code>・<code>Break[]</code> の中から呼ぶ、(2) <code>Do[]</code> の中から matplotlib を直接呼んで図を出す (引数の最後の <code>title-&gt;"..."</code> は Python のキーワード引数)、(3) 登録せずに <code>PythonEval["式"]</code>、(4) Python の関数が例外を出したとき (<code>???Python::error</code>・<code>$Failed</code>、台本は続く)、(5) <code>OpticsPlot[..., DisplayFunction-&gt;Identity]</code> の図を <code>mpl_display.render</code> で notebook に残す</td>
+</tr>
 </tbody>
 </table>
 <p>実在のリングの例 (ラティスを冒頭で読み込み、例のコマンドを <code>%%sad --continue</code> で順に流す): <a href="../pf/PF_in_notebook.ipynb"><code>pf/PF_in_notebook.ipynb</code></a>・<a href="../astrid/ASTRID2_in_notebook.ipynb"><code>astrid/ASTRID2_in_notebook.ipynb</code></a>・<a href="../kek_ls/KEKLS_in_notebook.ipynb"><code>kek_ls/KEKLS_in_notebook.ipynb</code></a>。</p>
@@ -67,6 +75,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <li>(5) の格子は、(1) と別の簡単な FODO リング (1 セルに偏向磁石 1 台、24 セル) です。</li>
 <li><code>--continue</code> で流せるのは FFS 部の文だけです。要素・LINE の定義は、新しい <code>%%sad</code> のセルに書きます。</li>
 <li>(6) の <code>%sad_help</code> の全文 (<code>--full</code>) は、同梱の SAD のコピーの <code>HelpMessages.n</code> から出る分だけです (SADHelp 由来の 538 項目のうち 363 項目)。タブ補完の候補の見え方 (JupyterLab の画面) は確認していません。</li>
+<li><code>python_in_sad.ipynb</code> の「制御系」は、辞書で作った偽のものです。本物の EPICS・pyepics では確認していません。登録した Python の関数は、任意の Python のコードが動く (信頼できない台本で呼ばない) ことと、カーネルの再起動で消えることに注意。</li>
 <li>Tk の GUI は notebook では動きません。SAD の描画関数 (Plot 系) の notebook 内の表示は未確認です。</li>
 <li>notebook を開き直したときは、<code>%load_ext pysad.notebook</code> と、ラティスのセルを、もう一度実行してください (保存したラティスは、カーネルの中にあります)。</li>
 </ul>

@@ -124,7 +124,7 @@ __all__ = [
     # ffs
     "FFSState", "SADList",
     # run SAD text from Python (notebook), SAD help
-    "run", "sad_help",
+    "run", "sad_help", "register_function", "unregister_function",
     # lattices of other codes (MAD-X, elegant, Ocelot, AT)
     "import_lattice", "export_lattice", "convert_lattice",
 ]
@@ -142,6 +142,19 @@ def sad_help(name=None, search=None, full=False, kind=None, out=None):
     SAD の FFS コマンド・関数・特別変数・フラグ・要素の説明を出す。名前で引く (`sad_help('Twiss')`)、キーワードで探す (`search='tune'`)、引数なしで概要。"""
     from .sadhelp import sad_help as _sad_help
     return _sad_help(name, search, full, kind, out)
+
+
+def register_function(name, fn=None, override=False):
+    """Register Python function `fn` as SAD function `name`, so that a SAD script run by `pysad.run` or a `%%sad` cell can call `name[args]` (decorator form when `fn` is omitted; see pysad.pyfunc).
+    Python の関数 `fn` を SAD の関数 `name` として登録する。`pysad.run` や `%%sad` で動かす台本の中の `name[引数]` が、その関数を呼ぶ (`fn` を省くとデコレータ。詳しくは pysad.pyfunc)。"""
+    from .notebook import session
+    return session.register(name, fn, override=override)
+
+
+def unregister_function(name):
+    """Remove a Python function registered with `register_function` (True if it was registered). `register_function` で登録した Python の関数を外す (登録されていたら True)。"""
+    from .notebook import session
+    return session.unregister(name)
 
 
 def import_lattice(path, format=None, line=None, momentum_eV=None, **opts):

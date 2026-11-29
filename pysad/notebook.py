@@ -122,6 +122,63 @@ class Session:
             return None
         return r
 
+    def set(self, name: str, value) -> None:
+        """Set SAD variable `name` to a Python value in the last run (like `name = value;` in a script; the reverse of `sad.value`).
+        最後の実行の状態で、SAD の変数 `name` に Python の値を入れる (台本の `name = 値;` と同じ経路。`sad.value` の反対)。
+        値の変換は `pysad.pyfunc.to_sad` (None→Null、bool・int→float、numpy・tuple→リスト)。まだ実行していなければ RuntimeError。
+        `%%sad` を (--continue なしで) 実行し直すと、解釈器が新しくなるので、入れた値は消える。"""
+        if self.interp is None:
+            raise RuntimeError('まだ SAD を実行していません (先に `%%sad` のセルを実行してください)')
+        from . import pyfunc
+        import io
+        if not isinstance(name, str) or not re.match(r'^[A-Za-z$][A-Za-z0-9$]*$', name):
+            raise ValueError('SAD の変数の名前は、英字か $ で始まる、英数字と $ だけです: %r' % (name,))
+        v = pyfunc.to_sad(value)
+        I = self.interp
+        saved_out, saved_echo = I.out, getattr(I, 'echo_out', False)
+        buf = io.StringIO()
+        self._resume_state(buf)
+        I.echo_out = False
+        I.globals['$PySet$'] = v                      # 値は一時の変数に入れて渡す (文字列にしない)。代入は台本の `name = $PySet$;` と同じ経路を通る
+        try:
+            I.run('%s = $PySet$;' % name, 'ffs')
+        finally:
+            I.globals.pop('$PySet$', None)
+            I.out = saved_out
+            I.echo_out = saved_echo
+            if self.ffs is not None:
+                self.ffs.out = saved_out
+        msgs = [l for l in buf.getvalue().split('\n') if l.startswith('???')]
+        if msgs:
+            raise RuntimeError('%s に代入できません: %s' % (name, ' '.join(msgs)))
+
+    # ------------------------------------------------------------------ Python の関数を SAD の台本から呼ぶ (pyfunc.py)
+    def register(self, name: str, fn=None, override: bool = False):
+        """Register Python function `fn` as SAD function `name`, so that `name[args]` in a `%%sad` cell calls it (decorator form when `fn` is omitted).
+        Python の関数 `fn` を SAD の関数 `name` として登録する。`%%sad` のセルの中の `name[引数]` が、その関数を呼ぶ (`fn` を省くとデコレータ)。
+        例: `sad.register('CaGet', lambda pv: epics.caget(pv))`。SAD がすでに持つ名前は override=True でない限り拒否。詳しくは `pysad/pyfunc.py`。"""
+        from . import pyfunc
+        interps = [self.interp] if self.interp is not None else []         # 実行ずみの解釈器 (--continue の続き) にも入れる
+        return pyfunc.register(name, fn, override=override, interps=interps)
+
+    def function(self, name: Optional[str] = None, override: bool = False):
+        """Decorator: `@sad.function('ShowOrbit')` registers the function under that SAD name (default: the function's own name).
+        デコレータ: `@sad.function('ShowOrbit')` で、その SAD の名前で登録する (名前を省くと関数自身の名前)。"""
+        def deco(f):
+            self.register(name or f.__name__, f, override=override)
+            return f
+        return deco
+
+    def unregister(self, name: str) -> bool:
+        """Remove a registered Python function. 登録した Python の関数を外す (登録されていたら True)。"""
+        from . import pyfunc
+        return pyfunc.unregister(name, [self.interp] if self.interp is not None else [])
+
+    def functions(self) -> Dict[str, object]:
+        """Registered Python functions (name -> function). 登録した Python の関数の一覧 (名前 → 関数)。"""
+        from . import pyfunc
+        return pyfunc.registered()
+
 
 session = Session()
 
@@ -316,6 +373,8 @@ def load_ipython_extension(ip) -> None:
     ip.register_magic_function(sad_magic, magic_kind='line_cell', magic_name='sad')
     ip.register_magic_function(sad_help_magic, magic_kind='line', magic_name='sad_help')
     ip.user_ns.setdefault('sad', session)
+    from . import pyfunc
+    pyfunc.NAMESPACE = ip.user_ns            # PythonEval["式"] を、notebook の名前空間で評価する (SAD の台本から Python を呼ぶ。pyfunc.py)
     try:
         ip.set_hook('complete_command', _complete_sad_help, str_key='%sad_help')
     except Exception:
@@ -340,3 +399,6 @@ def unload_ipython_extension(ip) -> None:
     comp = getattr(ip, 'Completer', None)
     if _CELL_MATCHER is not None and comp is not None and _CELL_MATCHER in comp.custom_matchers:
         comp.custom_matchers.remove(_CELL_MATCHER)
+    from . import pyfunc
+    if pyfunc.NAMESPACE is ip.user_ns:
+        pyfunc.NAMESPACE = {}               # PythonEval["式"] の名前空間を元に戻す (登録した関数は、そのまま残る)

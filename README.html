@@ -51,6 +51,7 @@ pre .o { opacity:.8; }
 <li><a href="#使い方">使い方</a><ul>
 <li><a href="#jupyter-の-notebook-ipynb-でファイルを丸ごとコピペして実行する">Jupyter の notebook (ipynb) で、ファイルを丸ごとコピペして実行する</a></li>
 <li><a href="#pysad-ヘルプ-sad-の関数コマンドの説明">pysad ヘルプ (SAD の関数・コマンドの説明)</a></li>
+<li><a href="#sad-の台本の途中を-python-にする-epicsmatplotlib-など">SAD の台本の途中を Python にする (EPICS・matplotlib など)</a></li>
 </ul>
 </li>
 <li><a href="#オリジナルの-sad-にない機能-pysad-で追加">オリジナルの SAD にない機能 (pysad で追加)</a></li>
@@ -235,6 +236,18 @@ pysad.sad_help('Twiss')                ← Python
 <li>全文は、同梱の SAD のコピーの <code>HelpMessages.n</code> から出せるものと出せないものがあります (SADHelp 由来の 538 項目のうち 363 項目)。出せないものは、手元の <code>SADHelp.html</code> (環境変数 <code>SADHELP_HTML</code>) があれば出ます。</li>
 <li>Python の関数・クラスの説明は、Python の <code>help()</code>・Jupyter の <code>?</code> で読めます (英語と日本語)。</li>
 <li>仕様と限界は <a href="docs/12_pysad_api.html"><code>docs/12_pysad_api.md</code></a> §11c。</li>
+</ul>
+<h3 id="sad-の台本の途中を-python-にする-epicsmatplotlib-など">SAD の台本の途中を Python にする (EPICS・matplotlib など)</h3>
+<p>SAD の台本の <code>名前[引数]</code> の 1 か所だけを、Python の関数にできます。<code>Do[]</code>・<code>If[]</code> の中でも、SAD の構造はそのままです (式の単位で呼ぶため)。</p>
+<pre><code class="language-python"><span class="k">import</span> epics
+sad<span class="o">.</span>register(<span class="s">'</span><span class="s">CaGet</span><span class="s">'</span>, <span class="k">lambda</span> pv: epics<span class="o">.</span>caget(pv))     <span class="c"># 台本の CaGet[...] が、この Python の関数になる</span>
+</code></pre>
+<pre><code>%%sad --continue
+Do[ v = CaGet[&quot;DEMO:BPM:X&quot;][1]; If[v &gt; 0.5, Break[], Null], {i, 1, 10}];
+</code></pre>
+<ul>
+<li>Python の関数の中で matplotlib を呼べば、図はそのセルの出力に出ます (X サーバは要りません)。<code>PythonEval["式"]</code> は、登録せずに Python の式を評価します。</li>
+<li>例外は <code>???Python::error</code> を出して <code>$Failed</code> を返し、台本は続きます。値の変換・名前の規則・限界は <a href="docs/12_pysad_api.html"><code>docs/12_pysad_api.md</code></a> §11e。<strong>本物の EPICS では確認していません</strong> (偽の関数での試験だけ)。</li>
 </ul>
 <h2 id="オリジナルの-sad-にない機能-pysad-で追加">オリジナルの SAD にない機能 (pysad で追加)</h2>
 <p>pysad は直訳に加えて、<strong>オリジナルの SAD (K64) にない解析機能</strong>を持ちます。入門は <a href="docs/24_adts_rdt_primer.html"><code>docs/24_adts_rdt_primer.md</code></a>、台本ごとの数値のまとめは <a href="example/14_nonlinear_dynamics/adts_rdt/ADTS_summary.html"><code>ADTS_summary.md</code></a>・<a href="example/14_nonlinear_dynamics/frequency_map/FMAP_summary.html"><code>FMAP_summary.md</code></a>、例の索引は <a href="example/14_nonlinear_dynamics/README.html"><code>example/14_nonlinear_dynamics/README.md</code></a>・<a href="example/15_lma_touschek/README.html"><code>example/15_lma_touschek/README.md</code></a> です。</p>
@@ -1047,6 +1060,10 @@ pysad.sad_help('Twiss')                ← Python
 <tr>
 <td><a href="docs/36_sadhelp_purpose_policy.html"><code>36_sadhelp_purpose_policy.md</code></a></td>
 <td>SADHelp の項目の目的別分類と翻訳方針</td>
+</tr>
+<tr>
+<td><a href="docs/38_sad_and_python.html"><code>38_sad_and_python.md</code></a></td>
+<td>SAD と Python を行き来する (SAD の中で Python: <code>sad.register</code>・<code>PythonEval</code>、Python の中で SAD: <code>%%sad</code>・<code>sad.value</code>・<code>sad.set</code>)。実例つき</td>
 </tr>
 <tr>
 <td><a href="docs/sadhelp_summary.html"><code>sadhelp_summary.html</code></a></td>

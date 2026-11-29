@@ -1,0 +1,335 @@
+# SAD と Python を行き来する (SAD の中で Python、Python の中で SAD)
+
+この文書で分かること: SAD の台本の**途中の 1 か所だけ**を Python にする方法 (`sad.register`・`PythonEval["式"]`) と、Python の中から SAD を動かして結果を受け取る方法 (`%%sad`・`pysad.run`・`sad.value`・`sad.set`) を、実際に動かした出力つきで説明します。
+前提: pysad の notebook の対応 ([`12_pysad_api.md`](12_pysad_api.md) §11b) を使えること。仕様の細目と限界は [`12_pysad_api.md`](12_pysad_api.md) §11e (実装は `pysad/pyfunc.py`)。
+実例の notebook (出力つきで保存してある): [`example/17_notebook/sad_and_python.ipynb`](../example/17_notebook/sad_and_python.ipynb) (この文書の A・B・C)、[`python_in_sad.ipynb`](../example/17_notebook/python_in_sad.ipynb) (`CaGet`・`CaPut`・matplotlib・例外)。
+用語: **「SAD の中で Python」** は、SAD の台本が主で、Python の関数が部品。**「Python の中で SAD」** は、Python が主で、SAD の計算が部品。
+
+## 1. 動機 — 何のために行き来するか
+
+台本全体を書き直さずに、**必要な 1 か所だけ**を入れ替える、またはつなぐためです。
+
+| やりたいこと | 向き | 使うもの | 実例 |
+|---|---|---|---|
+| SAD の台本の中の `CaGet[]`・`CaPut[]` の部分だけを、pyepics (Python の EPICS のライブラリ) にしたい | SAD の中で Python | `sad.register('CaGet', 関数)` | §6.1 |
+| 台本の中の描画 (`Plot`・`DRAW` などの Tk) の部分だけを、matplotlib で直接書きたい | SAD の中で Python | `sad.register('名前', 関数)` (関数の中で matplotlib)、または `OpticsPlot` + `mpl_display.render` | §6.2 |
+| Python で書いた制御プログラムに、SAD のシミュレーションの結果を反映したい | Python の中で SAD | `sad.value`・`sad.set`・`pysad.run` | §6.3 |
+
+運転用の台本の多くは、EPICS には `CaGet[PV名]` と `CaPut[PV名, 値]` しか使いません。その 2 つの名前を、Python の関数にするだけで、台本の残り (繰り返し・分岐・SAD の計算) は、そのまま動きます。
+
+## 2. 全体像
+
+```
+Python のセル  ──  %%sad・pysad.run・sad.value・sad.set・sad.run  ──▶  SAD の台本
+Python のセル  ◀──  sad.register・PythonEval["式"]  ──────────────    SAD の台本
+```
+
+| 向き | 書き方 | 内容 |
+|---|---|---|
+| Python → SAD | `%%sad lattice`・`%%sad`・`%%sad --continue` | セルに SAD のラティスと台本を貼って実行 ([`12`](12_pysad_api.md) §11b) |
+| Python → SAD | `pysad.run(src, lattice=None, cont=False, reset=False, out=None)` | 文字列の SAD を実行 (マジックなし) |
+| Python → SAD | `sad.value('式')` | SAD の式を評価して、Python の値で受け取る (数は `float`、並びは `list`、`Null` は `None`) |
+| Python → SAD | `sad.set('名前', 値)` | Python の値を SAD の変数に入れる (台本の `名前 = 値;` と同じ経路) |
+| Python → SAD | `sad.run(src, cont=True)` | 前の状態の続きに台本を流す (`%%sad --continue` と同じ) |
+| SAD → Python | `sad.register('名前', 関数)`・`@sad.function('名前')` | Python の関数を、台本の `名前[引数]` で呼ぶ |
+| SAD → Python | `PythonEval["式"]` (台本の中) | 登録せずに、Python の式を notebook の名前空間で評価 |
+
+## 3. 準備
+
+最初のセルで拡張を読み込み、ラティスを貼ります。以下の実例は、すべて、このラティスです (FODO リング。3 GeV、24 セル、周長 105.6 m、偏向磁石 1 セルに 1 台、六極は強さ 0、RF 空洞つき)。
+
+```
+%load_ext pysad.notebook
+```
+```
+%%sad lattice
+MOMENTUM = 3GEV;
+DRIFT D1 = (L=1.0) D2 = (L=0.5) DS = (L=0.1);
+QUAD  QF = (L=0.3 K1=0.7) QD = (L=0.3 K1=-0.6);
+SEXT  SF = (L=0.2 K2=0) SD = (L=0.2 K2=0);
+BEND  B  = (L=1.2 ANGLE=0.2617993877991494 E1=0.1308996938995747 E2=0.1308996938995747);
+MARK  ORIGIN = ();
+CAVI RF = (L=0 VOLT=1.5E6 FREQ=5.0E8 PHI=0);
+LINE CELL = (SF DS QF D2 B D2 QD DS SD D1);
+LINE RING = (ORIGIN RF 24*CELL);
+```
+
+## 4. A. Python の中で SAD (Python が主)
+
+### 4.1 SAD を実行して、結果を Python の値で受け取る
+```
+%%sad
+FFS;
+USE RING; CELL; CALC;
+Print["NX (位相進み, rad) = ", Twiss["NX","$$$"]];
+```
+```
+NX (位相進み, rad) = 42.07427561351298
+```
+```python
+import numpy as np
+qx = sad.value('Twiss["NX","$$$"]') / (2 * np.pi)          # SAD の式の値が、Python の float で返る
+print('水平チューン Qx = %.6f' % qx)
+```
+```
+水平チューン Qx = 6.696329
+```
+
+### 4.2 全要素の値を取り出して、matplotlib で描く
+```python
+import matplotlib.pyplot as plt
+s  = sad.value('Twiss["S","*"]')                             # 全要素の s [m] (Python の list)
+bx = sad.value('Twiss["BX","*"]')
+by = sad.value('Twiss["BY","*"]')
+plt.figure(figsize=(6, 2.4))
+plt.plot(s, bx, label='betax'); plt.plot(s, by, label='betay')
+plt.xlabel('s [m]'); plt.ylabel('beta [m]'); plt.legend(); plt.tight_layout(); plt.show()
+print(len(s), '要素')                                         # → 243 要素
+```
+
+![SAD で求めたベータ関数を Python の matplotlib で描いた図](figures/38_sad_python_beta.png)
+
+### 4.3 Python のループで四極の K1 を振り、SAD に計算させる
+
+`sad.set('kqf', 値)` で Python の値を SAD の変数に入れ、`sad.run(台本, cont=True)` で、前の状態の続きに台本を流します。
+```python
+import io
+ks, qs = [], []
+for k in np.linspace(0.66, 0.74, 5):
+    sad.set('kqf', k)                                         # Python の値 → SAD の変数
+    sad.run('LINE["K1","QF"] = kqf; CALC;', cont=True, out=io.StringIO())   # 出力は捨てる
+    ks.append(k); qs.append(sad.value('Twiss["NX","$$$"]') / (2 * np.pi))
+for k, q in zip(ks, qs):
+    print('K1(QF) = %.3f   Qx = %.5f' % (k, q))
+```
+```
+K1(QF) = 0.660   Qx = 6.18602
+K1(QF) = 0.680   Qx = 6.44044
+K1(QF) = 0.700   Qx = 6.69633
+K1(QF) = 0.720   Qx = 6.95491
+K1(QF) = 0.740   Qx = 7.21752
+```
+Qx = 7.0 になる K1 は、0.72 と 0.74 の間にあります。
+
+- `sad.set` は、台本の `名前 = 値;` と同じ経路で入れるので、FFS の変数 (`LOSSAMPL` など) にも効きます。名前に使えるのは、英字か `$` で始まる英数字と `$` だけです。実行前に呼ぶと `RuntimeError`、名前が不正だと `ValueError`、SAD の値にできない型は `TypeError`。
+- `%%sad` を `--continue` なしで実行し直すと、解釈器が新しくなるので、`sad.set` で入れた値は消えます。
+
+## 5. B. SAD の中で Python (SAD の台本が主)
+
+Python の関数を登録すると、台本の `名前[引数]` が、その関数を呼びます。**式の単位**で呼ぶので、`Do[]`・`If[]`・`Module[]` の中でも、SAD の構造と評価の順序は、そのままです。
+
+### 5.1 Python の関数を登録する
+```python
+def secant(kp, qp, kc, qc, target):
+    """割線法の次の K1: (kp, qp)・(kc, qc) の 2 点から、q = target になる k"""
+    return kc + (target - qc) * (kc - kp) / (qc - qp)
+
+history = []
+def logstep(i, k, q):
+    history.append((int(i), k, q))                            # 台本の値 (float) が Python の値で届く
+    return len(history)                                       # 戻り値は SAD の値になる
+
+sad.register('Secant', secant)                                # 台本の Secant[...] が、この関数を呼ぶ
+sad.register('LogStep', logstep);
+```
+
+### 5.2 台本の `Do[]`・`If[]` の中から呼ぶ
+
+水平チューンを 7.0 に合わせます。繰り返し・分岐・`Break[]` は SAD のままで、`Secant` と `LogStep` の部分だけが Python です。
+```
+%%sad --continue
+target = 7.0;
+kp = 0.70; LINE["K1","QF"] = kp; CALC; qp = Twiss["NX","$$$"] / (2 Pi);
+kc = 0.74; LINE["K1","QF"] = kc; CALC; qc = Twiss["NX","$$$"] / (2 Pi);
+Do[
+  kn = Secant[kp, qp, kc, qc, target];                        ! Python の割線法
+  kp = kc; qp = qc; kc = kn;
+  LINE["K1","QF"] = kc; CALC; qc = Twiss["NX","$$$"] / (2 Pi);
+  LogStep[i, kc, qc];                                         ! Python で記録
+  Print["iter ", i, "   K1=", kc, "   Qx=", qc];
+  If[Abs[qc - target] < 1e-6, Break[], Null],                 ! 合ったら止める (許容は 1e-6。下の注意)
+  {i, 1, 10}];
+```
+```
+iter 1   K1=.723306091556883   Qx=6.998000993412001
+iter 2   K1=.7234581138466938   Qx=6.999985309082413
+iter 3   K1=.7234592393465143   Qx=7.000000014999274
+```
+`iter 3` で `Qx` が 7 に 1.5e-8 まで合い、`Break[]` で止まりました。
+
+**注意 (許容)**: 許容を `1e-9` にすると、`Break[]` せずに `iter 3` のあとも繰り返し、チューンの計算の雑音 (約 1e-8。`CALC` の収束の許容と思われるが、原因は未確認) を割線法が拾って、`K1` が飛びました (`iter 6` で戻る。この実例の ラティスで確認)。Qx の変化より小さい K1 の差で割ると、雑音が増幅されます。許容は、`CALC` の精度 (約 1e-8) より、緩くします。
+
+### 5.3 結果を Python に戻す (A と B がつながる)
+```python
+print('合った K1(QF) = %.10f   Qx = %.10f' % (sad.value('kc'), sad.value('qc')))
+print('Python に残った記録:', len(history), '行')
+```
+```
+合った K1(QF) = 0.7234592393   Qx = 7.0000000150
+Python に残った記録: 3 行
+```
+
+![割線法の収束 (|Qx − 7| が繰り返しごとに小さくなる)](figures/38_sad_python_convergence.png)
+
+### 5.4 Python の関数から、SAD の変数を読み書きする (`interp` 引数)
+
+関数が `interp` という名前の引数を持つと、今の解釈器が渡ります。台本の途中で、SAD の変数を、Python の側から読み書きできます。
+```python
+def report(interp):
+    k, q = interp.get('kc'), interp.get('qc')                 # SAD の変数を読む
+    interp.assign('converged', 1.0 if abs(q - 7.0) < 1e-6 else 0.0)   # SAD の変数を書く
+    return 'K1=%.6f, Qx=%.6f' % (k, q)
+
+sad.register('Report', report);
+```
+```
+%%sad --continue
+text = Report[];
+Print[text, "   converged=", converged];
+```
+```
+K1=0.723459, Qx=7.000000   converged=1
+```
+
+### 5.5 そのほか
+
+- **キーワード引数**: 引数の最後の `名前->値` は、Python の `名前=値` になります (`ShowOrbit[pos, title->"over"]` → `show_orbit(pos, title='over')`)。
+- **登録せずに 1 行**: `PythonEval["式"]` は、notebook の名前空間で、Python の式を評価します。式でなければ、文として実行します (代入など。値は `Null`)。
+- **例外**: Python の関数が例外を出すと、`???Python::error: 名前[...]: 型: 内容` を表示して、`$Failed` を返し、台本は続きます (SAD のエラーと同じ流儀)。実例は [`python_in_sad.ipynb`](../example/17_notebook/python_in_sad.ipynb)。
+- 値の変換・名前の規則 (`_` は使えない、SAD がすでに持つ名前の登録は `override=True` が要る) の表は [`12`](12_pysad_api.md) §11e。
+
+## 6. 3 つの動機の実例
+
+### 6.1 台本の `CaGet`・`CaPut` の部分だけを、pyepics にする
+
+下の「制御系」は、辞書で作った**偽のもの**で、PV の名前も偽です。本物にするときは、`fake_caget`・`fake_caput` の中身を、`epics.caget`・`epics.caput` に替えます。
+```python
+# 偽の制御系 (辞書)。本物は epics.caget(pv)・epics.caput(pv, v, wait=True) に替える
+PV = {'DEMO:BPM:X': [0.1, 0.2, 0.3, 0.4], 'DEMO:MAG:CUR': 10.0}
+
+def fake_caget(pv):
+    return PV[pv]
+
+def fake_caput(pv, v):
+    PV[pv] = v                      # 偽なので、実際に書き込んでよい (本物では、確認してから)
+    return PV[pv]                   # 書いたあとの値を返す
+
+sad.register('CaGet', fake_caget)   # SAD の自動読み込みの名前 (CaGet) も、登録が優先される
+sad.register('CaPut', fake_caput)
+```
+```
+%%sad --continue
+Do[
+  x = CaGet["DEMO:BPM:X"][1];                        ! 戻り値のリストの 1 番目
+  r = CaPut["DEMO:MAG:CUR", x * 10 + i];
+  If[r > 4, Print["i=", i, " r=", r, "  -> Break"]; Break[], Print["i=", i, " r=", r]],
+  {i, 1, 5}];
+```
+```
+i=1 r=2
+i=2 r=3
+i=3 r=4
+i=4 r=5  -> Break
+```
+`Do[]`・`If[]`・`Break[]` は SAD のもので、`CaGet`・`CaPut` の部分だけが Python です。本物の pyepics に替えたときの形 (**本物の EPICS では確認していません**):
+```python
+import epics
+DRY_RUN = True                                       # True の間は、書き込まない (記録だけ)
+
+def caget(pv):
+    return epics.caget(pv)
+
+def caput(pv, v):
+    if DRY_RUN:
+        print('[dry-run] caput', pv, v); return epics.caget(pv)
+    epics.caput(pv, v, wait=True)                    # 書き込み。確認してから DRY_RUN を False にする
+    return epics.caget(pv)                           # 書いたあとの値を返す (SAD の CaWrite と同じ形)
+
+sad.register('CaGet', caget)
+sad.register('CaPut', caput)
+```
+書き込みを伴う関数の安全 (`DRY_RUN`・確認) は、Python の関数の側に書きます。pysad は、EPICS を知りません (必須の依存でもありません)。
+
+### 6.2 描画の部分だけを、matplotlib で直接書く
+
+**(a) 台本の途中から、matplotlib を直接呼ぶ。** 図は、そのセルの出力に出ます (X サーバは要りません。`Do[]` の繰り返しごとに 1 枚)。
+```python
+import matplotlib.pyplot as plt
+
+def show_orbit(pos, title='orbit'):
+    plt.figure(figsize=(5, 2.2))
+    plt.plot(pos, 'o-'); plt.title(title); plt.xlabel('BPM'); plt.ylabel('x [mm]')
+    plt.tight_layout(); plt.show()
+    return len(pos)                 # 戻り値は SAD の値になる (数)
+
+sad.register('ShowOrbit', show_orbit);
+```
+```
+%%sad --continue
+Do[
+  n = ShowOrbit[{0.1, 0.3, 0.2, 0.5, 0.4 * i}, title->"step"//ToString[i]];
+  Print["step ", i, ": ", n, " points"],
+  {i, 1, 2}];
+```
+(2 枚の図と、`step 1: 5 points`・`step 2: 5 points` が出ます。)
+
+**(b) SAD の描画関数 `OpticsPlot` の図を、notebook に残す。** `DisplayFunction->Identity` で、描かずに、描画の式 (`Graphics`) を変数に入れ、Python のセルで matplotlib の図にします。
+```
+%%sad --continue
+g = OpticsPlot[{{"BX","BY"},{"EX"}}, PlotLabel->"FODO ring 3 GeV", DisplayFunction->Identity];
+```
+```python
+from pysad import mpl_display
+mpl_display.render(sad.interp, sad.interp.get('g'))          # セルの最後の式にすると、図が出る
+```
+`DRAW` は、`%%sad` のセルでは、notebook に図を出しません (ファイルへの保存か、対話の画面だけ。[`21_graphics.md`](21_graphics.md) §5・§6)。同じ内容は `OpticsPlot` で書きます。
+
+### 6.3 Python の制御プログラムに、SAD のシミュレーションの結果を反映する
+
+Python で書いた制御プログラムが、SAD のシミュレーションで求めた値を、機器の設定値にして、制御系に書く形です。ここでは、5.2 で合わせた K1 を、電流に直して、偽の PV に書きます (`DRY_RUN` の間は、書きません)。
+```python
+PV = {'DEMO:QF:CUR': 10.0}                     # 偽の制御系 (四極の電源の電流の設定値)
+DRY_RUN = True                                 # True の間は、書かない (記録だけ)
+AMP_PER_K1 = 14.0                              # 仮の換算 [A / (1/m^2)]。本物は励磁曲線から決める
+
+def apply_to_magnet(k1):
+    current = k1 * AMP_PER_K1
+    if DRY_RUN:
+        print('[dry-run] caput DEMO:QF:CUR %.3f   (今の設定値 %.3f)' % (current, PV['DEMO:QF:CUR']))
+        return current
+    PV['DEMO:QF:CUR'] = current                # 本物では epics.caput(pv, current, wait=True)
+    return current
+
+k1 = sad.value('kc')                           # SAD のシミュレーションの結果 (5.2 で合わせた K1)
+apply_to_magnet(k1)
+```
+```
+[dry-run] caput DEMO:QF:CUR 10.128   (今の設定値 10.000)
+```
+換算の係数 `AMP_PER_K1` は、この実例の仮の値です (電源・磁石の特性で決まるもので、pysad は知りません)。`apply_to_magnet` を `sad.register('ApplyMagnet', apply_to_magnet)` で登録すれば、台本の中から `ApplyMagnet[kc]` と呼ぶこともできます (5.1 の形)。
+
+## 7. どう動くか
+
+- `sad.register` は、Python の関数を、プロセスで 1 つの登録の表 (`pysad.pyfunc.REGISTRY`) に入れます。`%%sad` は、実行のたびに、新しい SAD の解釈器 (`Interp`) を作りますが、`Interp.__init__` の最後で、その表の関数を、解釈器の組み込み関数の表 (`builtins`) に入れます。実行ずみの解釈器 (`--continue` の続き) には、登録のときに入れます。
+- 台本が `名前[引数]` を評価するとき、引数が評価されて、Python の値に直され (`to_py`)、関数が呼ばれ、戻り値が SAD の値に直されます (`to_sad`)。ですから、`Do[]`・`If[]` の評価の順序は、SAD のままです。
+- `sad.set` は、値を一時の変数に入れ、台本の `名前 = 値;` を実行します (値を文字列にしません)。
+- `PythonEval["式"]` は、`eval` で評価し、`SyntaxError` なら `exec` で文として実行します。名前空間は、notebook では IPython の名前空間です (`%load_ext pysad.notebook` で結びつき、`%unload_ext` で元に戻ります)。
+
+## 8. 注意・限界・未確認
+
+- **使った条件**: Windows、Python 3.12.4、IPython 9.19.1、NumPy 2.5.4、matplotlib 3.11.2。ラティスは §3 (FODO リング、3 GeV、周長 105.6 m)。Python 3.9 (サーバと同じ古い版: NumPy 1.20.3・SciPy 1.7.1・Numba 0.54.0・IPython 7.27.0) でも、試験 (`test_python_in_sad.py`) は通りました。この文書の notebook の実行は、3.12 だけです。
+- **任意の Python のコードが動きます** (notebook に自分で書くコードと同じ)。信頼できない台本を、`PythonEval[...]` や、登録した関数を呼ぶ形で、動かさないでください。
+- **本物の EPICS・pyepics では確認していません。** 実例の制御系は、辞書で作った偽のもので、PV の名前も偽です。書き込みを伴う関数の安全は、Python の関数の側に書きます。
+- JupyterLab・VS Code の画面での図の表示は未確認です。`Return[]`・`Catch[]`・`Throw[]`・評価されない引数 (`Hold` 系) を渡す形、スレッドからの呼び出しは、確認していません。評価前の式は渡りません (評価した値だけが渡ります)。
+- Python の関数の中から、同じ解釈器に `sad.run(...)` で、台本を流す (入れ子の実行) ことは、確認していません。台本の途中の Python の関数からは、`interp.get`・`interp.assign` で変数を読み書きするだけにしてください。
+- 登録は、プロセスで 1 つの表です。カーネルを再起動すると消えるので、最初のセルの近くに書きます。
+- SAD 自身の Python の組み込み (C のソース `tfPyInter_.c` の `PyEvalString[]`、`Tkinter.n` の `Python` (対話)) は、pysad では翻訳していません。名前がぶつからないよう、pysad の式の評価は `PythonEval` にしました。
+- チューンを台本の中で合わせるとき、`CALC` の精度 (約 1e-8) より厳しい許容にしないでください (§5.2 の注意)。
+- `sad.help('登録した名前')` は、まだ引けません (ヘルプの索引にあるのは `PythonEval` だけです)。
+
+## 9. 関連
+
+- [`12_pysad_api.md`](12_pysad_api.md) §11b (`%%sad`・`sad.value`・`sad.set`)・§11e (`sad.register`・`PythonEval`、規則と限界)
+- [`21_graphics.md`](21_graphics.md) (`OpticsPlot`・`DRAW`・`MatplotlibDrawer`)
+- 試験: `pysad/tests/script_tests/test_python_in_sad.py` (22 件。EPICS・matplotlib は偽の関数と Agg)
+- 例: [`example/17_notebook/`](../example/17_notebook/README.md)

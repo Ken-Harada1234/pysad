@@ -62,6 +62,7 @@ pre .o { opacity:.8; }
 <li><a href="#11b-notebookpy--jupyter--ipython-のセルに貼った-sad-の実行-sad">11b. notebook.py — Jupyter / IPython のセルに貼った SAD の実行 (%%sad)</a></li>
 <li><a href="#11c-sadhelppy--pysad-ヘルプ-sad-の関数コマンドの説明">11c. sadhelp.py — pysad ヘルプ (SAD の関数・コマンドの説明)</a></li>
 <li><a href="#11d-latticeiopy--他のコードのラティスの読み書き-mad-xelegantocelotatsad">11d. latticeio.py — 他のコードのラティスの読み書き (MAD-X・elegant・Ocelot・AT・SAD)</a></li>
+<li><a href="#11e-pyfuncpy--sad-の台本から-python-の関数を呼ぶ-sadregisterpythoneval式">11e. pyfunc.py — SAD の台本から Python の関数を呼ぶ (sad.register・PythonEval["式"])</a></li>
 </ul>
 </li>
 <li><a href="#12-calc6dpy--calc6d-qcell6d">12. calc6d.py — CALC6D (qcell6d)</a></li>
@@ -819,6 +820,10 @@ FFS; USE RING; CELL; CALC; ...
 <td>SAD の式を評価して Python の値で返す (数は <code>float</code>、並びは <code>list</code>、Null は <code>None</code>)。出力は書かない。<code>PI</code> は未評価の記号なので <code>Pi</code> と書く</td>
 </tr>
 <tr>
+<td><code>sad.set('名前', 値)</code></td>
+<td>SAD の変数に Python の値を入れる (<code>sad.value</code> の反対)。台本の <code>名前 = 値;</code> と同じ経路なので、FFS の変数 (<code>LOSSAMPL</code> など) にも効く。値の変換は §11e (<code>None</code>→<code>Null</code>、<code>bool</code>・<code>int</code>→<code>float</code>、numpy・<code>tuple</code>→リスト)。まだ実行していなければ <code>RuntimeError</code>、名前が不正なら <code>ValueError</code>。<code>%%sad</code> を <code>--continue</code> なしで実行し直すと解釈器が新しくなるので、入れた値は消える</td>
+</tr>
+<tr>
 <td><code>sad.ffs</code>・<code>sad.interp</code></td>
 <td>最後の実行の <code>FFS</code> と <code>Interp</code></td>
 </tr>
@@ -923,6 +928,73 @@ FFS; USE RING; CELL; CALC; ...
 <p>形式は <code>madx</code> (<code>.madx</code> <code>.mad</code> <code>.seq</code>)・<code>elegant</code> (<code>.lte</code>)・<code>ocelot</code> (<code>.py</code>)・<code>at</code> (<code>.m</code> <code>.mat</code> <code>.json</code>)・<code>sad</code> (<code>.sad</code>)。内部は <code>lio_model.py</code> の中立の表現 (<code>LatticeData</code>) を経由し、形式ごとに
 <code>lio_madx.py</code>・<code>lio_elegant.py</code>・<code>lio_ocelot.py</code>・<code>lio_at.py</code>・<code>lio_sad.py</code> が読み書きします。</p>
 <p>試験: <code>test_v261_lattice_io.py</code> (28 件。外部のコードとの比較 (MAD-X・pyAT) は、無い環境では skip)。</p>
+<h3 id="11e-pyfuncpy--sad-の台本から-python-の関数を呼ぶ-sadregisterpythoneval式">11e. pyfunc.py — SAD の台本から Python の関数を呼ぶ (<code>sad.register</code>・<code>PythonEval["式"]</code>)</h3>
+<p>実例つきの説明は <a href="38_sad_and_python.html"><code>38_sad_and_python.md</code></a> (SAD の中で Python、Python の中で SAD)。</p>
+<p>SAD の台本の中の <code>名前[引数]</code> の 1 か所だけを、Python の関数にする。<strong>式の単位</strong>で呼ぶので、<code>Do[]</code>・<code>If[]</code>・<code>Module[]</code> の中でも、SAD の構造と評価の順序は、そのまま。
+EPICS を pyepics で読み書きする、Tk の描画の代わりに matplotlib を直接呼ぶ、台本の途中で scipy・pandas の計算を呼ぶ、などに使う。</p>
+<pre><code>import epics
+sad.register('CaGet', lambda pv: epics.caget(pv))        # 台本の CaGet[...] が、この Python の関数になる
+
+@sad.function('ShowOrbit')                                 # デコレータの形
+def show_orbit(pos, title='orbit'):
+    import matplotlib.pyplot as plt
+    plt.plot(pos); plt.title(title); plt.show()
+</code></pre>
+<pre><code>%%sad --continue
+Do[ v = CaGet[&quot;DEMO:BPM:X&quot;][1];
+    If[v &gt; 0.5, ShowOrbit[{1,2,3,i}, title-&gt;&quot;over&quot;]; Break[], Null], {i, 1, 10}];
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>書き方</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sad.register(名前, 関数, override=False)</code></td>
+<td>SAD の関数 <code>名前</code> として Python の関数を登録 (<code>関数</code> を省くとデコレータ)。<code>pysad.run</code> の台本にも効く</td>
+</tr>
+<tr>
+<td><code>@sad.function('名前')</code></td>
+<td>デコレータ。名前を省くと関数自身の名前 (<code>_</code> を含む名前は SAD の名前にできないので、指定する)</td>
+</tr>
+<tr>
+<td><code>sad.unregister('名前')</code>・<code>sad.functions()</code></td>
+<td>登録を外す・登録の一覧 (名前 → 関数)</td>
+</tr>
+<tr>
+<td><code>pysad.register_function(名前, 関数)</code>・<code>pysad.unregister_function(名前)</code></td>
+<td>マジックを使わない形 (<code>pysad.run</code> と同じ登録の表)</td>
+</tr>
+<tr>
+<td><code>PythonEval["式"]</code> (台本の中)</td>
+<td>登録せずに、Python の式の文字列を notebook の名前空間で評価。式でなければ文として実行 (代入など。値は <code>Null</code>)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>規則</strong></p>
+<ul>
+<li>登録は、プロセスで 1 つの表 (<code>pyfunc.REGISTRY</code>)。<code>%%sad</code> は実行のたびに新しい解釈器を作るので、<code>Interp.__init__</code> の最後で表の関数を入れる。実行ずみの解釈器 (<code>--continue</code> の続き) にも、登録のときに入れる。</li>
+<li><strong>値の変換</strong>: SAD → Python は、数 (<code>True</code> は 1.0) → <code>float</code>、文字列 → <code>str</code>、リスト → <code>list</code> (中身も)、複素数 → <code>complex</code>、<code>Null</code> → <code>None</code>。Python → SAD は、<code>None</code> → <code>Null</code>、<code>bool</code>・<code>int</code> → <code>float</code>、<code>tuple</code> → リスト、numpy の配列・スカラー → リスト・<code>float</code>。それ以外の型は <code>TypeError</code> (表示して <code>$Failed</code>)。</li>
+<li><strong>キーワード引数</strong>: 引数の最後にまとまった <code>名前-&gt;値</code> は、Python の <code>名前=値</code> になる (<code>ShowOrbit[pos, title-&gt;"over"]</code> → <code>show_orbit(pos, title='over')</code>)。</li>
+<li><strong><code>interp</code> 引数</strong>: 関数が <code>interp</code> という名前の引数を持つときは、今の解釈器が渡る (<code>interp.get('x')</code>・<code>interp.assign('x', 値)</code> で SAD の変数を読み書きできる。notebook のセルからは <code>sad.value('x')</code>・<code>sad.set('x', 値)</code>、§11b)。</li>
+<li><strong>例外</strong>: Python の関数が例外を出すと、<code>???Python::error: 名前[...]: 型: 内容</code> を表示して <code>$Failed</code> を返し、台本は続く (SAD のエラーと同じ流儀)。セルの中断 (<code>KeyboardInterrupt</code>) は通す。</li>
+<li><strong>名前</strong>: 英字か <code>$</code> で始まる英数字と <code>$</code> だけ (<code>_</code> は SAD ではパターンの記号なので使えない)。SAD がすでに持つ名前 (<code>Print</code>・<code>Twiss</code> など) は、<code>override=True</code> でない限り拒否 (<code>ValueError</code>)。SAD のパッケージが自動で読み込む名前 (<code>CaGet</code> など) は登録できる (登録が優先)。<code>PythonEval</code> は予約。</li>
+<li>Python の <code>print</code> は標準出力に出る (SAD の出力の流れとは別)。</li>
+</ul>
+<p><strong>図を notebook に残す</strong>: Python の関数の中で matplotlib を呼べば、図はそのセルの出力に出る (X サーバは要らない)。SAD の描画関数 <code>OpticsPlot</code> は、<code>g = OpticsPlot[..., DisplayFunction-&gt;Identity];</code> で <code>g</code> に入れ、Python のセルで <code>from pysad import mpl_display; mpl_display.render(sad.interp, sad.interp.get('g'))</code> (セルの最後の式にすると図が出る)。<code>DRAW</code> は、<code>%%sad</code> のセルでは notebook に図を出さない (ファイル保存か、対話の画面だけ。<code>docs/21</code> §5・§6)。</p>
+<p><strong>確認したこと</strong>: 偽の関数で、値の変換、<code>Do[]</code> の中での呼び出しと <code>Break[]</code>、例外、引数の数の違い、キーワード引数、<code>interp</code> の受け渡し、<code>--continue</code> と最初からの実行の両方での呼び出し、登録の取り消し、<code>PythonEval["式"]</code> (IPython の名前空間を含む)、名前の拒否、matplotlib (Agg) の図を台本の <code>Do[]</code> の中から作ること。Python 3.12 と 3.9 (NumPy 1.20.3・SciPy 1.7.1・Numba 0.54.0・IPython 7.27.0) で、<code>test_python_in_sad.py</code> (22 件。IPython・matplotlib が無い環境では 2 件が skip)。例: <a href="../example/17_notebook/README.html"><code>example/17_notebook/</code></a> の <code>python_in_sad.ipynb</code>。</p>
+<p><strong>限界・未確認</strong></p>
+<ul>
+<li>任意の Python のコードが動く (notebook に自分で書くコードと同じ)。信頼できない台本を、<code>PythonEval["式"]</code> や、登録した関数を呼ぶ形で、動かさない。</li>
+<li><strong>本物の EPICS・pyepics では、確認していない</strong> (偽の関数だけ)。<code>CaGet</code>・<code>CaPut</code> を pysad が提供する、SAD の <code>CaSad.n</code> の翻訳は、していない (保留。docs/31)。書き込みを伴う関数の安全は、利用者の Python の関数に任せる。</li>
+<li>JupyterLab・VS Code の画面での、図の表示は未確認。<code>Return[]</code>・<code>Catch[]</code>・<code>Throw[]</code> との組み合わせ、評価されない引数 (<code>Hold</code> 系) を渡す形、スレッドからの呼び出しは、確認していない。評価前の式は渡らない (評価した値だけが渡る)。</li>
+<li>SAD 自身の Python の組み込み (C のソース <code>tfPyInter_.c</code> の <code>PyEvalString[]</code>、<code>Tkinter.n</code> の <code>Python</code> (対話)) は、pysad では翻訳していない。名前がぶつからないよう、pysad の式の評価は <code>PythonEval</code> にした。</li>
+<li>登録の表は、プロセスで 1 つ。notebook のカーネルを再起動すると、登録は消える (最初のセルに登録を書く)。</li>
+<li><code>sad.help('登録した名前')</code> は、まだ引けない (ヘルプの索引にあるのは、<code>PythonEval</code> だけ)。</li>
+</ul>
 <h2 id="12-calc6dpy--calc6d-qcell6d">12. calc6d.py — CALC6D (qcell6d)</h2>
 <p>対応: <code>qcell.f qcell6d</code> → <code>temit</code> (tcod, tturne, tecalc) → <code>tsetetwiss</code> / <code>tfetwiss</code> (<code>tffs.f</code>) / <code>tfadjustn</code>、分数位置は <code>qtwiss.f qtwissfrac</code>。</p>
 <table>
@@ -1323,6 +1395,11 @@ score, result <span class="o">=</span> dynamic_aperture(lat<span class="o">.</sp
 <td><code>sadhelp.py</code></td>
 <td>pysad ヘルプ (<code>pysad.sad_help</code>・<code>%sad_help</code>・<code>pysad-help</code>)。SAD の関数・コマンドの説明の最初の行と pysad の状態を <code>helpdata/sadhelp_index.json</code> から引き、全文は同梱の <code>Packages/HelpMessages.n</code> (構文だけ解析) か手元の SADHelp.html から出す。§11c</td>
 <td>互換モードによらない</td>
+</tr>
+<tr>
+<td><code>pyfunc.py</code></td>
+<td>SAD の台本から Python の関数を呼ぶ (<code>sad.register</code>・<code>pysad.register_function</code>・<code>PythonEval["式"]</code>)。登録の表・値の変換・例外の扱い (§11e)</td>
+<td></td>
 </tr>
 <tr>
 <td><code>notebook.py</code></td>

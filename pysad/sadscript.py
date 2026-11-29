@@ -1410,6 +1410,8 @@ class Interp:
         self.set_hooks['$Context'] = self._hook_context
         self.set_hooks['$ContextPath'] = self._hook_contextpath
         self._ctx_publish()
+        from . import pyfunc                # 登録した Python の関数と Python[...] を入れる (SAD の台本から Python を呼ぶ。pyfunc.py)
+        pyfunc.attach(self)
 
     # ------------------------------------------------------------------ 文脈 (名前空間)
     def _ctx_publish(self):

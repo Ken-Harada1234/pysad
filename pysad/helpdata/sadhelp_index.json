@@ -6170,6 +6170,21 @@
    ]
   },
   {
+   "name": "PythonEval",
+   "keys": [
+    "PythonEval"
+   ],
+   "kind": "function",
+   "category": "pysad only",
+   "summary": "Evaluate a Python expression string in the notebook namespace (a statement is executed and gives Null). Python functions registered with sad.register are called as Name[args].",
+   "summary_ja": "Python の式の文字列を notebook の名前空間で評価する (式でなければ文として実行して Null)。`sad.register` で登録した Python の関数は、`名前[引数]` で呼ぶ。",
+   "status": "pysad のみ",
+   "note": "SAD (gs) には無い pysad の関数",
+   "docs": [
+    "12_pysad_api.md"
+   ]
+  },
+  {
    "name": "NAFF",
    "keys": [
     "NAFF"

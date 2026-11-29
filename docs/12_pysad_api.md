@@ -354,6 +354,7 @@ FFS; USE RING; CELL; CALC; ...
 | `%%sad --continue` (`-c`) | 前の実行のインタプリタに `Interp.run(本文, 'ffs')` で流す。`stop;` のあとでも使える (停止の印を解除する)。まだ実行していなければエラー |
 | `%%sad --reset` (`-r`)、`%sad --reset` | 保存したラティスと実行の状態を捨てる (`%%sad --reset` は捨ててからこのセルを実行) |
 | `sad.value('式')` | SAD の式を評価して Python の値で返す (数は `float`、並びは `list`、Null は `None`)。出力は書かない。`PI` は未評価の記号なので `Pi` と書く |
+| `sad.set('名前', 値)` | SAD の変数に Python の値を入れる (`sad.value` の反対)。台本の `名前 = 値;` と同じ経路なので、FFS の変数 (`LOSSAMPL` など) にも効く。値の変換は §11e (`None`→`Null`、`bool`・`int`→`float`、numpy・`tuple`→リスト)。まだ実行していなければ `RuntimeError`、名前が不正なら `ValueError`。`%%sad` を `--continue` なしで実行し直すと解釈器が新しくなるので、入れた値は消える |
 | `sad.ffs`・`sad.interp` | 最後の実行の `FFS` と `Interp` |
 | `%sad_help 名前`、`sad.help('名前')` | SAD の関数・コマンドの説明を引く (§11c)。`%sad_help --search キーワード`・`--full` も。`%sad_help?`・`%%sad?` に使い方 (英語・日本語) |
 | `pysad.run(文字列, lattice=None, cont=False, reset=False)` | マジックを使わない書き方 (`pysad.notebook.run` と同じ)。`r'''...'''` の生文字列なら引用符・バックスラッシュをそのまま書ける。`Session` を返す |
@@ -421,6 +422,57 @@ SAD の FFS コマンド・SADScript の関数・特別変数・フラグ・要�
 `lio_madx.py`・`lio_elegant.py`・`lio_ocelot.py`・`lio_at.py`・`lio_sad.py` が読み書きします。
 
 試験: `test_v261_lattice_io.py` (28 件。外部のコードとの比較 (MAD-X・pyAT) は、無い環境では skip)。
+
+### 11e. pyfunc.py — SAD の台本から Python の関数を呼ぶ (`sad.register`・`PythonEval["式"]`)
+
+実例つきの説明は [`38_sad_and_python.md`](38_sad_and_python.md) (SAD の中で Python、Python の中で SAD)。
+
+SAD の台本の中の `名前[引数]` の 1 か所だけを、Python の関数にする。**式の単位**で呼ぶので、`Do[]`・`If[]`・`Module[]` の中でも、SAD の構造と評価の順序は、そのまま。
+EPICS を pyepics で読み書きする、Tk の描画の代わりに matplotlib を直接呼ぶ、台本の途中で scipy・pandas の計算を呼ぶ、などに使う。
+
+```
+import epics
+sad.register('CaGet', lambda pv: epics.caget(pv))        # 台本の CaGet[...] が、この Python の関数になる
+
+@sad.function('ShowOrbit')                                 # デコレータの形
+def show_orbit(pos, title='orbit'):
+    import matplotlib.pyplot as plt
+    plt.plot(pos); plt.title(title); plt.show()
+```
+```
+%%sad --continue
+Do[ v = CaGet["DEMO:BPM:X"][1];
+    If[v > 0.5, ShowOrbit[{1,2,3,i}, title->"over"]; Break[], Null], {i, 1, 10}];
+```
+
+| 書き方 | 内容 |
+|---|---|
+| `sad.register(名前, 関数, override=False)` | SAD の関数 `名前` として Python の関数を登録 (`関数` を省くとデコレータ)。`pysad.run` の台本にも効く |
+| `@sad.function('名前')` | デコレータ。名前を省くと関数自身の名前 (`_` を含む名前は SAD の名前にできないので、指定する) |
+| `sad.unregister('名前')`・`sad.functions()` | 登録を外す・登録の一覧 (名前 → 関数) |
+| `pysad.register_function(名前, 関数)`・`pysad.unregister_function(名前)` | マジックを使わない形 (`pysad.run` と同じ登録の表) |
+| `PythonEval["式"]` (台本の中) | 登録せずに、Python の式の文字列を notebook の名前空間で評価。式でなければ文として実行 (代入など。値は `Null`) |
+
+**規則**
+- 登録は、プロセスで 1 つの表 (`pyfunc.REGISTRY`)。`%%sad` は実行のたびに新しい解釈器を作るので、`Interp.__init__` の最後で表の関数を入れる。実行ずみの解釈器 (`--continue` の続き) にも、登録のときに入れる。
+- **値の変換**: SAD → Python は、数 (`True` は 1.0) → `float`、文字列 → `str`、リスト → `list` (中身も)、複素数 → `complex`、`Null` → `None`。Python → SAD は、`None` → `Null`、`bool`・`int` → `float`、`tuple` → リスト、numpy の配列・スカラー → リスト・`float`。それ以外の型は `TypeError` (表示して `$Failed`)。
+- **キーワード引数**: 引数の最後にまとまった `名前->値` は、Python の `名前=値` になる (`ShowOrbit[pos, title->"over"]` → `show_orbit(pos, title='over')`)。
+- **`interp` 引数**: 関数が `interp` という名前の引数を持つときは、今の解釈器が渡る (`interp.get('x')`・`interp.assign('x', 値)` で SAD の変数を読み書きできる。notebook のセルからは `sad.value('x')`・`sad.set('x', 値)`、§11b)。
+- **例外**: Python の関数が例外を出すと、`???Python::error: 名前[...]: 型: 内容` を表示して `$Failed` を返し、台本は続く (SAD のエラーと同じ流儀)。セルの中断 (`KeyboardInterrupt`) は通す。
+- **名前**: 英字か `$` で始まる英数字と `$` だけ (`_` は SAD ではパターンの記号なので使えない)。SAD がすでに持つ名前 (`Print`・`Twiss` など) は、`override=True` でない限り拒否 (`ValueError`)。SAD のパッケージが自動で読み込む名前 (`CaGet` など) は登録できる (登録が優先)。`PythonEval` は予約。
+- Python の `print` は標準出力に出る (SAD の出力の流れとは別)。
+
+**図を notebook に残す**: Python の関数の中で matplotlib を呼べば、図はそのセルの出力に出る (X サーバは要らない)。SAD の描画関数 `OpticsPlot` は、`g = OpticsPlot[..., DisplayFunction->Identity];` で `g` に入れ、Python のセルで `from pysad import mpl_display; mpl_display.render(sad.interp, sad.interp.get('g'))` (セルの最後の式にすると図が出る)。`DRAW` は、`%%sad` のセルでは notebook に図を出さない (ファイル保存か、対話の画面だけ。`docs/21` §5・§6)。
+
+**確認したこと**: 偽の関数で、値の変換、`Do[]` の中での呼び出しと `Break[]`、例外、引数の数の違い、キーワード引数、`interp` の受け渡し、`--continue` と最初からの実行の両方での呼び出し、登録の取り消し、`PythonEval["式"]` (IPython の名前空間を含む)、名前の拒否、matplotlib (Agg) の図を台本の `Do[]` の中から作ること。Python 3.12 と 3.9 (NumPy 1.20.3・SciPy 1.7.1・Numba 0.54.0・IPython 7.27.0) で、`test_python_in_sad.py` (22 件。IPython・matplotlib が無い環境では 2 件が skip)。例: [`example/17_notebook/`](../example/17_notebook/README.md) の `python_in_sad.ipynb`。
+
+**限界・未確認**
+- 任意の Python のコードが動く (notebook に自分で書くコードと同じ)。信頼できない台本を、`PythonEval["式"]` や、登録した関数を呼ぶ形で、動かさない。
+- **本物の EPICS・pyepics では、確認していない** (偽の関数だけ)。`CaGet`・`CaPut` を pysad が提供する、SAD の `CaSad.n` の翻訳は、していない (保留。docs/31)。書き込みを伴う関数の安全は、利用者の Python の関数に任せる。
+- JupyterLab・VS Code の画面での、図の表示は未確認。`Return[]`・`Catch[]`・`Throw[]` との組み合わせ、評価されない引数 (`Hold` 系) を渡す形、スレッドからの呼び出しは、確認していない。評価前の式は渡らない (評価した値だけが渡る)。
+- SAD 自身の Python の組み込み (C のソース `tfPyInter_.c` の `PyEvalString[]`、`Tkinter.n` の `Python` (対話)) は、pysad では翻訳していない。名前がぶつからないよう、pysad の式の評価は `PythonEval` にした。
+- 登録の表は、プロセスで 1 つ。notebook のカーネルを再起動すると、登録は消える (最初のセルに登録を書く)。
+- `sad.help('登録した名前')` は、まだ引けない (ヘルプの索引にあるのは、`PythonEval` だけ)。
 
 ## 12. calc6d.py — CALC6D (qcell6d)
 
@@ -623,6 +675,7 @@ print(score)                                               # 144
 | `naff.py` | NAFF 風のチューン抽出 (Laskar の数値的な周波数解析)。周波数の単位は 1/周回、符号は exp(+2πiνn) の向き。`naff(z, nfreq=1, window=1, fmin=-0.5, fmax=0.5, pad=8, tol=1e-14)` (複素信号 z_n = Σ a_k exp(2πi ν_k n) の周波数 ν_k と複素振幅 a_k を大きい順に nfreq 個。Hann 窓つき、FFT のピークをゼロ詰めで探し、窓つきの内積の最大化 (Brent 法) で精密化し、見つけた成分を Gram-Schmidt で引いて次へ。振幅は窓つき最小二乗)、`naff_real(x, nfreq=1, window=1, remove_mean=True)` (実数の信号。解析信号にして `naff`。周波数は 0〜0.5)、`twiss_normalize(x, px, alpha, beta)`、`tune_xp(x, px, alpha=0.0, beta=1.0, window=1, nfreq=1)` ((x, px) の列と Twiss から z = x̂ − i p̂ を作り符号つきのチューン ν (−0.5〜0.5) を返す。SAD の追跡の座標は px = dx/ds なので x̂ = x/√β、p̂ = (α x + β px)/√β に直す)、`tunes_from_coords(coords, twiss=None, window=1)` (`track_particles` の座標列 (ターン × 6) から (νx, νy, νz))。確認: 既知の信号で周波数 1e-11、追跡の座標列 (1024 周) が CALC と 12 セル FODO 3e-9・大きなリング A 6e-10・PF 1.4e-10・ASTRID2 5e-11。MAIN の TRACK の `wtunem` (FFT の放物線補間) は 4e-5〜2e-4。限界: 周波数の間隔が約 2/N 未満の成分は分離できない、放射減衰のある列 (放射を切って使う)、共鳴線の近傍 | docs/28、[`example/05_tracking/fn_NAFF_tunes.py`](../example/05_tracking/fn_NAFF_tunes.py) |
 | `warmup.py` | numba のカーネルの事前コンパイル (コマンド `pysad-warmup`、`py -3.12 -m pysad.warmup` でもよい)。小さな FODO を土台にした埋め込みの台本 10 本 (光学・エミッタンス・追跡・放射、BEND の K1・フリンジ、ステアリング、MULT・OCT・APERT、COORD・TCAVI、UND・PHSROT、空洞の横方向電圧、BEAMBEAM・WAKE、SOL 領域、TRPT の加速) を 1 回ずつ走らせ、カーネル 195 本のうち 191〜192 本の機械語をキャッシュに作る (残りの 3〜4 本は、この入力では呼ばれず、使うときに変換される。SOL の領域内の粒子が早く落ちるかどうかで 1 本変わる)。`--check` はキャッシュが有効か (CPU・numba の版・ソースが一致するか) を調べて終了コード 0/1、`--clear` は pysad のキャッシュだけを消す。キャッシュの場所は numba の規則 (`NUMBA_CACHE_DIR` があればその下、なければ `pysad/__pycache__`、書き込めなければユーザーのキャッシュ)。`pysad.nbcache` の依存先の記録も更新する。変換の時間は 1 台の PC (Python 3.12・numba 0.68) で 80〜90 秒 (キャッシュは 27.5 MB。作り直しの 2 回目は 4 秒)。実行時は `pysad-warmup` と同じ `NUMBA_CACHE_DIR` にすること。別の CPU・numba の版では使われず再変換される | docs/01 |
 | `sadhelp.py` | pysad ヘルプ (`pysad.sad_help`・`%sad_help`・`pysad-help`)。SAD の関数・コマンドの説明の最初の行と pysad の状態を `helpdata/sadhelp_index.json` から引き、全文は同梱の `Packages/HelpMessages.n` (構文だけ解析) か手元の SADHelp.html から出す。§11c | 互換モードによらない |
+| `pyfunc.py` | SAD の台本から Python の関数を呼ぶ (`sad.register`・`pysad.register_function`・`PythonEval["式"]`)。登録の表・値の変換・例外の扱い (§11e) |
 | `notebook.py` | Jupyter の notebook のセルに貼った SAD のラティスとコマンドの実行 (`%%sad`・`pysad.run`・`sad.value`・`sad.help`)、`%sad_help`、SAD の名前のタブ補完。§11b | 互換モードによらない |
 | `specfn_cx.py` | 複素の特殊関数 (mpmath が無いので自前)。`zeta_c(s)`・`hurwitz_c(s, a)` (Euler–Maclaurin)、`polylog_c(s, z)` (冪級数・μ = ln z の展開・倍角の公式の再帰)、`hyperu_c(a, b, z)` (積分表示・多項式・漸化式と Kummer の変換)。SADScript の `Zeta`・`HurwitzZeta`・`PolyLog`・`HypergeometricU` が複素の引数のときに呼ぶ。範囲は docs/06 | docs/06 |
 | `specfn_cx2.py` | 複素の特殊関数の追加。scipy の複素対応 (`exp1`・`expi`・`digamma`・`sici`・`fresnel`・`lambertw`・`hyp1f1`・`hyp2f1`)、整数次の ExpIntegralE の漸化式・級数、`polygamma` (Hurwitz ゼータ経由)、複素の次数の BesselJ の級数 (\|x\| ≤ 25)、Whittaker W (`specfn_cx.hyperu_c`)。`specfn.install` が複素の引数で切り替える (実数の引数では切り替えない)。両モード |

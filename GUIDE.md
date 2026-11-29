@@ -72,7 +72,7 @@ NX=42.07427561351298  NY=30.82565922589416
 
 ### 手順 4: 結果を Python で使う
 
-`sad.value('式')` は、SAD の式を評価して、Python の値で返します (数は `float`、並びは `list`)。次は、全要素のベータ関数を取り出して、matplotlib で描いた例です。
+`sad.value('式')` は、SAD の式を評価して、Python の値で返します (数は `float`、並びは `list`)。反対に、Python の値を SAD の変数に入れるのは `sad.set('名前', 値)` です (そのあとの `%%sad --continue` の台本で、その変数を使えます)。次は、全要素のベータ関数を取り出して、matplotlib で描いた例です。
 
 ![手順 4: 結果を Python で使う](guide_images/nb3_plot.png)
 
@@ -143,6 +143,29 @@ CorrectOrbit  [SAD package (.n) function / correction.n]
 ```
 
 上の出力は、`py -3.12 -m pysad help ...` で実際に出したものです (notebook でも同じ文字が出ます)。説明の最初の行が長いものは、途中で切れていて、切れたものには ` ...` が付きます。
+
+### 手順 7: 台本の途中の 1 か所だけを Python にする (EPICS・matplotlib など)
+
+SAD の台本の `名前[引数]` を、Python の関数にできます。`Do[]`・`If[]` の中でも、SAD の構造と評価の順序は、そのままです。
+
+```python
+def show_orbit(pos, title='orbit'):
+    import matplotlib.pyplot as plt
+    plt.figure(figsize=(6, 2.5)); plt.plot(pos); plt.title(title); plt.show()
+
+sad.register('ShowOrbit', show_orbit)           # 台本の ShowOrbit[...] が、この関数になる
+```
+```
+%%sad --continue
+Do[ ShowOrbit[{1, 2, 3, i}, title->"step"], {i, 1, 2}];
+```
+
+- 図は、その `Do[]` の繰り返しごとに、セルの出力に出ます。
+- 登録の名前は、英字で始まる英数字だけです (`_` は使えません)。`Print` など、SAD がすでに持つ名前は、登録できません。
+- 引数の最後の `title->"step"` は、Python のキーワード引数 `title='step'` になります。
+- 登録せずに 1 行だけなら、`PythonEval["式"]` です (notebook の変数が使えます)。
+- Python の関数が例外を出すと、`???Python::error ...` と出て、台本は続きます (戻り値は `$Failed`)。
+- 詳しい規則と限界は `docs/12_pysad_api.md` §11e。実例つきの説明は `docs/38_sad_and_python.md`、実例は `example/17_notebook/python_in_sad.ipynb`・`sad_and_python.ipynb`。
 
 ## 3. 貼るときの決まり
 
