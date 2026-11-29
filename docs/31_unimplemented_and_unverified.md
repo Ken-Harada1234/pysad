@@ -139,6 +139,7 @@ v2 モードの実装は、特記がなければ**gs と比べていない** (gs
 
 | 差 | モード | 状況 |
 |---|---|---|
+| `USE` する LINE の先頭が MARK でないとき | 両 | gs (K64) は `The first element must be a MARK element.` と出して abort する (`tffs.f` の `tffsalloc`。docs/29 C11)。pysad は先頭が MARK でなくても動く (`USE BeamLine[...]` の式の形だけ、K64 と同じ `FFS::firstmark` のエラー)。`CELL`・`CALC`・`EMIT` の結果は周期解で決まるので、MARK の有無で物理は変わらない。先頭の MARK は初期値 (`EMITX`・`DP`・入口の Twiss など) の入れ物なので、MARK が無いとそれらは既定値になる。入口条件が要る `INS`・`MEASURE` では MARK を置く (`MEASURE` は `Missing entrance condition of beam.` と出す)。**意図した緩和** (ユーザーの判断、2026-11-29) |
 | 不安定なラティスの 1e199 級の値・NaN | 両 | K64 の桁あふれの値は再現しない。安定域は gs と一致 (旧 17 §6・旧 19 §11.4) |
 | 旧 API (`ffs.py`・`matching.py`・`tracking.py`・`optics.py`) | 両 | SAD と未照合の独自実装で、非推奨。`tracking.py` の放射係数に疑いがある。`__init__.py` の export は旧 API のまま (DA は `dapert.py` が現行)。現状は未再確認 (旧 19 §9.4) |
 | SOL 内の四極 + RAD | k64 | gs が RAD ON・BZ≠0 の領域内で四極の力を入れていない疑いが強い (gs 側の欠陥。B68)。v2 の領域内の四極は物理 (Thomas-BMT・運動方程式の積分) に合わせた。現在の gs と bench_level9 の保存値が違う |

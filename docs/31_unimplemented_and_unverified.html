@@ -701,6 +701,11 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 </thead>
 <tbody>
 <tr>
+<td><code>USE</code> する LINE の先頭が MARK でないとき</td>
+<td>両</td>
+<td>gs (K64) は <code>The first element must be a MARK element.</code> と出して abort する (<code>tffs.f</code> の <code>tffsalloc</code>。docs/29 C11)。pysad は先頭が MARK でなくても動く (<code>USE BeamLine[...]</code> の式の形だけ、K64 と同じ <code>FFS::firstmark</code> のエラー)。<code>CELL</code>・<code>CALC</code>・<code>EMIT</code> の結果は周期解で決まるので、MARK の有無で物理は変わらない。先頭の MARK は初期値 (<code>EMITX</code>・<code>DP</code>・入口の Twiss など) の入れ物なので、MARK が無いとそれらは既定値になる。入口条件が要る <code>INS</code>・<code>MEASURE</code> では MARK を置く (<code>MEASURE</code> は <code>Missing entrance condition of beam.</code> と出す)。<strong>意図した緩和</strong> (ユーザーの判断、2026-11-29)</td>
+</tr>
+<tr>
 <td>不安定なラティスの 1e199 級の値・NaN</td>
 <td>両</td>
 <td>K64 の桁あふれの値は再現しない。安定域は gs と一致 (旧 17 §6・旧 19 §11.4)</td>

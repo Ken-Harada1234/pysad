@@ -213,6 +213,7 @@ FFS; USE RING; CELL; COD; CALC;
 | `ModuleNotFoundError: No module named 'pysad'` | カーネルの Python から `pysad` が見えません。`pip install pysad-k64` を、JupyterLab を動かしているのと同じ Python で実行したか (または、GitHub のソースを使う場合は、`PYTHONPATH` を設定した PowerShell から JupyterLab を起動したか) 確認してください |
 | `%load_ext pysad.notebook` が見つからない | 2.6.0 より前の版です。`pip install -U pysad-k64` で更新してください |
 | `sad.register`・`sad.zoom`・`sad.table` などが見つからない (`AttributeError`) | 2.6.3 より前の版です。`pip install -U pysad-k64` で更新してください |
+| 図が `<Figure size ...>` という文字で出る、または `DRAW` の図が出ない | 2.6.3 の不具合です。`pip install -U pysad-k64` で 2.6.4 以降にしてください。更新できないときは、notebook の最初に `%matplotlib inline` を実行します |
 | `sad.zoom`・`sad.explore` で ipywidgets のエラーが出る | `pip install ipywidgets` が要ります (サーバでは入れられないときは、図と表だけ使えます) |
 | `--continue: 続きにする実行がまだありません` | 先に、`--continue` なしの `%%sad` のセルを実行してください |
 | カーネルを再起動した | `%load_ext pysad.notebook` と、ラティスのセル (`%%sad lattice`) を、もう一度実行してください (保存したラティスは、カーネルの中にあります) |
