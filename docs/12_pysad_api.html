@@ -869,7 +869,7 @@ FFS; USE RING; CELL; CALC; ...
 <li>出力は今のセルの標準出力に出る。SAD のエラーは、SAD と同じく表示して次の文へ進む。</li>
 <li>起動時の案内 (バナー) は、プロセスの最初の 1 回だけ標準エラー出力に出る (標準エラー出力なので、notebook では stderr の出力として表示される。<code>PYSAD_QUIET=1</code> で出さない)。</li>
 <li><strong>タブ補完</strong>: <code>%%sad</code> のセルの 2 行目以降で、SAD の名前 (FFS コマンド・関数・特別変数・フラグ・要素。<code>Twi</code> → <code>Twiss</code>、<code>CAL</code> → <code>CALCULATE</code> など) を補完する。<code>%sad_help</code> の後も同じ。普通の Python のセルと、<code>%%sad</code> の 1 行目には入らない。補完するのは名前だけで、引数やオプションは補完しない。文字列の中でも名前が候補に出る。</li>
-<li>例: <a href="../example/17_notebook/README.html"><code>example/17_notebook/</code></a>。試験: <code>test_notebook_magic.py</code> (19 件。IPython・nbformat・ipykernel がない環境では 9 件が skip)、<code>test_notebook_convenience.py</code> (19 件。<code>sad.table</code>・<code>-q</code>・<code>sad.zoom</code>・<code>sad.explore</code> など。ipywidgets・pandas・matplotlib がない環境ではその分が skip)。</li>
+<li>例: <a href="../example/17_notebook/README.html"><code>example/17_notebook/</code></a>。試験: <code>test_notebook_magic.py</code> (19 件。IPython・nbformat・ipykernel がない環境では 9 件が skip)、<code>test_notebook_convenience.py</code> (20 件。<code>sad.table</code>・<code>-q</code>・<code>sad.zoom</code>・<code>sad.explore</code> など。ipywidgets・pandas・matplotlib がない環境ではその分が skip)。</li>
 </ul>
 <p><strong>限界・未確認</strong></p>
 <ul>

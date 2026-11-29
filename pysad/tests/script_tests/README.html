@@ -62,7 +62,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <main>
 <div class="meta">元: README.md <span class="nav-links">| <a href="../../../search.html">検索</a> | <a href="../../../index.html">入口</a></span></div>
 <h1 id="script_tests-スクリプトテスト">script_tests/ (スクリプトテスト)</h1>
-<p>pysad の機能ごとの自動試験 (pytest)。228 本の試験ファイル <code>test_*.py</code> (旧式の 3 本と、収集で 0 件になる 3 本を含む)、収集 3014 件 (旧式の 3 本を <code>--ignore</code> した <code>--collect-only</code> の値。2026-11-29。下の表の件数の合計と同じ)。
+<p>pysad の機能ごとの自動試験 (pytest)。228 本の試験ファイル <code>test_*.py</code> (旧式の 3 本と、収集で 0 件になる 3 本を含む)、収集 3015 件 (旧式の 3 本を <code>--ignore</code> した <code>--collect-only</code> の値。2026-11-29。下の表の件数の合計と同じ)。
 各試験は、小さなラティスや SAD スクリプトを pysad で走らせ、(a) SAD (K64) で取って保存した出力、(b) 試験の中の解析式、(c) SAD・pysad のコードを使わない独立な数値計算 (<code>_*_indep.py</code> など) のどれかと比べる。SAD (K64) の実行は要らない。</p>
 <p>用語: 「SAD 照合」= 保存した SAD (K64) の出力との比較。「独立」= 独立な数値計算や解析式との比較。試験は <code>conftest.py</code> により既定で互換モード k64 (<code>PYSAD_COMPAT=k64</code>) で走る。v2 の動作の試験は、試験の中で <code>v2_mode</code> フィクスチャか <code>compat.set_mode('v2')</code> を明示する。</p>
 <p>SAD (K64) との照合ベンチは姉妹フォルダ <a href="../regression_tests/README.html"><code>../regression_tests/</code></a>。上位の説明は <a href="../README.html"><code>../README.md</code></a>。</p>
@@ -1305,7 +1305,7 @@ py -3.12 -m pytest pysad/tests/script_tests/test_wake.py -q  (1 ファイルだ�
 </table>
 <p>件数 0 の 6 本: <code>test_bend_feeddown.py</code>・<code>test_coord.py</code>・<code>test_sext_radiation.py</code> (旧式。上記 <code>--ignore</code>)、<code>test_error_spreading.py</code>・<code>test_new_features.py</code> (スクリプト形式で、import 時に実行される)、<code>test_emit_extra.py</code> (空)。</p>
 <h2 id="区分-15-版ごとの追加の試験-v250v263-で足したもの">区分 15: 版ごとの追加の試験 (v2.5.0〜v2.6.3 で足したもの)</h2>
-<p>合計 24 ファイル 286 件。</p>
+<p>合計 24 ファイル 287 件。</p>
 <table>
 <thead>
 <tr>
@@ -1317,7 +1317,7 @@ py -3.12 -m pytest pysad/tests/script_tests/test_wake.py -q  (1 ファイルだ�
 <tbody>
 <tr>
 <td><a href="test_notebook_convenience.py"><code>test_notebook_convenience.py</code></a></td>
-<td>19</td>
+<td>20</td>
 <td>notebook の便利・見やすさの機能の試験: <code>%%sad -q</code> (CALC の光学の表を隠す)、起動のバナーを 1 行に、<code>sad.table</code>、<code>sad.debug</code>・登録した関数のヘルプ、</td>
 </tr>
 <tr>

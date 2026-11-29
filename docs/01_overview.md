@@ -124,7 +124,7 @@ MAIN 層 (toplvl.f)   要素定義 / LINE / 数値代入 / FFS, TRACK, EMIT の�
 
 ## 5. pysad のモジュール地図
 
-pysad は `pysad/` の 117 本の Python ファイル (計 84886 行。2026-11-29 に実測) でできている。次の表は、SAD の機能ごとにどのモジュールが受け持つか (内容)、行数、翻訳元の SAD のファイル (直訳元) を並べたものである。表は上から、MAIN 部・光学・エミッタンス・マッチング・追跡・機能別・台本・FFS の順に近い。
+pysad は `pysad/` の 117 本の Python ファイル (計 84907 行。2026-11-29 に実測) でできている。次の表は、SAD の機能ごとにどのモジュールが受け持つか (内容)、行数、翻訳元の SAD のファイル (直訳元) を並べたものである。表は上から、MAIN 部・光学・エミッタンス・マッチング・追跡・機能別・台本・FFS の順に近い。
 
 | モジュール | 行数 | 内容 | 直訳元 |
 |---|---:|---|---|
@@ -177,7 +177,7 @@ pysad は `pysad/` の 117 本の Python ファイル (計 84886 行。2026-11-2
 | sadhelp.py | 430 | pysad ヘルプ (SAD の関数・コマンドの説明を引く。`pysad.sad_help`・`%sad_help`・`pysad-help`。docs/12 §11c) | — |
 | pyfunc.py | 214 | SAD の台本から Python の関数を呼ぶ (`sad.register`・`pysad.register_function`・`PythonEval["式"]`。`Do[]`・`If[]` の中でも、SAD の構造のまま。docs/38、docs/12 §11e) | — |
 | notebook.py | 539 | Jupyter の notebook に貼った SAD のラティスとコマンドの実行 (`%%sad`、`-q`)・`%sad_help`・タブ補完・`sad.table`・図のインライン表示 (docs/12 §11b) | — |
-| widgets.py | 275 | notebook の ipywidgets 部品: `sad.zoom` (磁石配置つきの光学図の区間の拡大・縮小)・`sad.explore` (滑り棒) (docs/12 §11b) | — |
+| widgets.py | 273 | notebook の ipywidgets 部品: `sad.zoom` (磁石配置つきの光学図の区間の拡大・縮小)・`sad.explore` (滑り棒) (docs/12 §11b) | — |
 | latticeio.py / lio_model.py / lio_madx.py / lio_elegant.py / lio_ocelot.py / lio_at.py / lio_sad.py | 132 / 281 / 684 / 348 / 325 / 432 / 164 | 他のコード (MAD-X・elegant・Ocelot・AT) のラティスの読み書き。台本の `ImportLattice[]`・`ExportLattice[]`、コマンド `pysad-convert` (docs/37、docs/12 §11d) | — |
 | fitroot.py / miscfn.py / fileops.py | 692 / 605 / 618 | Fit・FindRoot・NIntegrate・FitGaussian、DownhillSimplex、SingularValues、システム・ファイル関数、Parallelize (docs/06) | tffindroot.f, Fit.n, D.n, optimize.n, Matrix.n, FileSystem.n, shared.n |
 | corr.py / pkgload.py | 296 / 167 | ResponseMatrix・LinearSolveConditioned・Master と、Packages/*.n (CorrectOrbit・MakeBump・Monitor・Steer・OptimizeOptics・D・rational など) の自動読み込み (docs/06) | pgrmat.f, pgsolvcond.f, pmicad.f, pgmast.f, correction.n ほか |
@@ -200,7 +200,7 @@ pysad は `pysad/` の 117 本の Python ファイル (計 84886 行。2026-11-2
 | quadbody.py | 182 | 四極の本体の積分器の共通部 (K64 の Strang 分割と、v2 モードの方式の切り替え) | tsolqu.f, tsolque.f の bz=0 の枝 |
 | radbeta.py | 177 | 放射の β の因子 (β < 1 の粒子: 陽子・イオン・低い γ の放射の補正係数。v2 モード) | K64 にない追加 (厳密な放射のスペクトルから決めた補正) |
 | touschek_bunch.py | 216 | Touschek の損失率にバンチ内の δ の分布 (対の重心の δ) を入れる (v2 モードの既定。k64 は入れない) | K64 にない追加 |
-| draw_mpl.py | 1195 | FFS の `DRAW` コマンドを matplotlib で実装 (CANVASDRAW.n の構文解析・OpticsPlot.n の点列と図形の作成の移植)。docs/21 | CANVASDRAW.n, OpticsPlot.n |
+| draw_mpl.py | 1218 | FFS の `DRAW` コマンドを matplotlib で実装 (CANVASDRAW.n の構文解析・OpticsPlot.n の点列と図形の作成の移植)。docs/21 | CANVASDRAW.n, OpticsPlot.n |
 | mpl_display.py | 1346 | `$DisplayFunction` の `MatplotlibDrawer` (Plot・ListPlot・OpticsPlot・GeometryPlot などの Graphics を matplotlib に描く。環境変数 `PYSAD_DISPLAY=mpl` で切り替え)。docs/21 | Canvas.n の `CanvasDrawer` に代わる実装 |
 | dxf_lattice.py | 818 | ラティスの平面図 (と立体の外形) をテキストの DXF で書き出す。docs/22 | drawmagvw3d.n の幾何の考え方を参考にした自前版 |
 | run_sad.py (<repo> 直下) |  | `py -3.12 run_sad.py lattice script …` = `gs` に複数ファイルを連結して渡すのと同じ | — |

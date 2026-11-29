@@ -369,7 +369,7 @@ FFS; USE RING; CELL; CALC; ...
 - 出力は今のセルの標準出力に出る。SAD のエラーは、SAD と同じく表示して次の文へ進む。
 - 起動時の案内 (バナー) は、プロセスの最初の 1 回だけ標準エラー出力に出る (標準エラー出力なので、notebook では stderr の出力として表示される。`PYSAD_QUIET=1` で出さない)。
 - **タブ補完**: `%%sad` のセルの 2 行目以降で、SAD の名前 (FFS コマンド・関数・特別変数・フラグ・要素。`Twi` → `Twiss`、`CAL` → `CALCULATE` など) を補完する。`%sad_help ` の後も同じ。普通の Python のセルと、`%%sad` の 1 行目には入らない。補完するのは名前だけで、引数やオプションは補完しない。文字列の中でも名前が候補に出る。
-- 例: [`example/17_notebook/`](../example/17_notebook/README.md)。試験: `test_notebook_magic.py` (19 件。IPython・nbformat・ipykernel がない環境では 9 件が skip)、`test_notebook_convenience.py` (19 件。`sad.table`・`-q`・`sad.zoom`・`sad.explore` など。ipywidgets・pandas・matplotlib がない環境ではその分が skip)。
+- 例: [`example/17_notebook/`](../example/17_notebook/README.md)。試験: `test_notebook_magic.py` (19 件。IPython・nbformat・ipykernel がない環境では 9 件が skip)、`test_notebook_convenience.py` (20 件。`sad.table`・`-q`・`sad.zoom`・`sad.explore` など。ipywidgets・pandas・matplotlib がない環境ではその分が skip)。
 
 **限界・未確認**
 - 確認した環境は、Windows・Python 3.12 (IPython 9.19.1・ipykernel 7.4.0・nbclient 0.11.0。本物のカーネルを起動して notebook を実行する試験を含む。画面は JupyterLab 4.6.6・ipywidgets 8.1.9・pandas 3.1.1 で確認) と、Python 3.9.6 (IPython 7.27.0・ipykernel 6.2.0・Notebook 6.4.3・ipywidgets 7.6.3・pandas 1.3.2・NumPy 1.20.3・SciPy 1.7.1。3.9 を使っているサーバと同じ構成の手元の環境。画面もここで確認)。**VS Code の notebook・Colab・他の OS、実際のサーバでの画面は未確認。**

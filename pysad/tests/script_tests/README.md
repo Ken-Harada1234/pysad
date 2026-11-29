@@ -1,6 +1,6 @@
 # script_tests/ (スクリプトテスト)
 
-pysad の機能ごとの自動試験 (pytest)。228 本の試験ファイル `test_*.py` (旧式の 3 本と、収集で 0 件になる 3 本を含む)、収集 3014 件 (旧式の 3 本を `--ignore` した `--collect-only` の値。2026-11-29。下の表の件数の合計と同じ)。
+pysad の機能ごとの自動試験 (pytest)。228 本の試験ファイル `test_*.py` (旧式の 3 本と、収集で 0 件になる 3 本を含む)、収集 3015 件 (旧式の 3 本を `--ignore` した `--collect-only` の値。2026-11-29。下の表の件数の合計と同じ)。
 各試験は、小さなラティスや SAD スクリプトを pysad で走らせ、(a) SAD (K64) で取って保存した出力、(b) 試験の中の解析式、(c) SAD・pysad のコードを使わない独立な数値計算 (`_*_indep.py` など) のどれかと比べる。SAD (K64) の実行は要らない。
 
 用語: 「SAD 照合」= 保存した SAD (K64) の出力との比較。「独立」= 独立な数値計算や解析式との比較。試験は `conftest.py` により既定で互換モード k64 (`PYSAD_COMPAT=k64`) で走る。v2 の動作の試験は、試験の中で `v2_mode` フィクスチャか `compat.set_mode('v2')` を明示する。
@@ -351,11 +351,11 @@ py -3.12 -m pytest pysad/tests/script_tests/test_wake.py -q  (1 ファイルだ�
 
 ## 区分 15: 版ごとの追加の試験 (v2.5.0〜v2.6.3 で足したもの)
 
-合計 24 ファイル 286 件。
+合計 24 ファイル 287 件。
 
 | ファイル | 件数 | 何を確かめるか |
 |---|---|---|
-| [`test_notebook_convenience.py`](test_notebook_convenience.py) | 19 | notebook の便利・見やすさの機能の試験: `%%sad -q` (CALC の光学の表を隠す)、起動のバナーを 1 行に、`sad.table`、`sad.debug`・登録した関数のヘルプ、 |
+| [`test_notebook_convenience.py`](test_notebook_convenience.py) | 20 | notebook の便利・見やすさの機能の試験: `%%sad -q` (CALC の光学の表を隠す)、起動のバナーを 1 行に、`sad.table`、`sad.debug`・登録した関数のヘルプ、 |
 | [`test_notebook_magic.py`](test_notebook_magic.py) | 19 | notebook からの SAD の実行 (`pysad.notebook`: `Session`・`pysad.run`・`%%sad` セルのマジック) の試験。 |
 | [`test_python_in_sad.py`](test_python_in_sad.py) | 22 | SAD の台本から Python の関数を呼ぶ機能 (`pysad/pyfunc.py`、`sad.register`・`pysad.register_function`・`PythonEval["式"]`) の試験。 |
 | [`test_sadhelp.py`](test_sadhelp.py) | 44 | pysad ヘルプ (pysad/sadhelp.py・helpdata/sadhelp_index.json・コマンド `pysad-help`・`python -m pysad`) と、説明文・import の副作用の試験。 |
