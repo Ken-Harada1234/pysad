@@ -360,7 +360,7 @@ FFS; USE RING; CELL; CALC; ...
 | `sad.zoom('DX DY', region=(s1, s2))` | `DRAW` と同じ図 (磁石配置つき) を、一部の区間だけ拡大して出す ipywidgets の部品。`region` は s の値 (m)、または要素の名前の組 (`('QFX', 'QD.4')`)。画面の「拡大」「縮小」「◀」「▶」「全周」のボタン、区間の滑り棒、要素の名前での指定がある。要素の名前は、同じ名前が複数あるときだけ `.1`・`.2` が付く (SAD の決まり)。名前が違うと、似た名前を添えた `ValueError`。縦軸は区間に合わせて取り直す。図は画像で、マウスでの拡大縮小ではない |
 | `sad.explore({'kqf': (下限, 上限, 刻み, 初期値)}, 'SAD の文')` | 滑り棒で変数を動かし、そのたびに SAD の文 (例 `LINE["K1","QF"] = kqf; CALC;`) を実行して、チューンとベータ関数の図を更新する。戻り値の `.state` に実行回数・エラー |
 | `sad.debug` | `True` で、登録した Python の関数の例外の traceback を SAD の出力に出す (既定は 1 行の `???Python::error` のみ) |
-| 図の表示 | `DRAW`・`OpticsPlot` などの描画は、notebook ではセルの下にそのまま図として残る (Tk の窓を開かない。`%load_ext pysad.notebook` で有効)。起動の案内 (バナー) も 1 行に短くなる |
+| 図の表示 | `DRAW`・`OpticsPlot` などの描画は、notebook ではセルの下にそのまま図として残る (Tk の窓を開かない。`%load_ext pysad.notebook` で有効)。図は PNG にして出すので、matplotlib の backend が何でも、`%matplotlib inline` を実行していないカーネルでも、画像で出る (`draw_mpl.display_png`)。起動の案内 (バナー) も 1 行に短くなる |
 | 登録した Python の関数 | `%sad_help 名前` で説明 (docstring) を引け、`%%sad` のタブ補完の候補にも出る |
 | `sad.ffs`・`sad.interp` | 最後の実行の `FFS` と `Interp` |
 | `%sad_help 名前`、`sad.help('名前')` | SAD の関数・コマンドの説明を引く (§11c)。`%sad_help --search キーワード`・`--full` も。`%sad_help?`・`%%sad?` に使い方 (英語・日本語) |

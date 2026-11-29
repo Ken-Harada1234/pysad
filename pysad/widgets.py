@@ -45,11 +45,9 @@ def _pyplot():
 
 
 def _show_figure(fig) -> None:
-    """Figure を、今の Output の中に出して、閉じる (pyplot の図を残さない)"""
-    from IPython.display import display
-    plt = _pyplot()
-    display(fig)
-    plt.close(fig)
+    """Figure を、今の Output の中に画像で出して、閉じる (pyplot の図を残さない)。backend に依らない (Agg の kernel でも画像で出る)"""
+    from . import draw_mpl
+    draw_mpl.display_png(fig)
 
 
 def _beta_plot(sad):

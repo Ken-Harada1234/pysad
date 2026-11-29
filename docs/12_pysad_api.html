@@ -845,7 +845,7 @@ FFS; USE RING; CELL; CALC; ...
 </tr>
 <tr>
 <td>図の表示</td>
-<td><code>DRAW</code>・<code>OpticsPlot</code> などの描画は、notebook ではセルの下にそのまま図として残る (Tk の窓を開かない。<code>%load_ext pysad.notebook</code> で有効)。起動の案内 (バナー) も 1 行に短くなる</td>
+<td><code>DRAW</code>・<code>OpticsPlot</code> などの描画は、notebook ではセルの下にそのまま図として残る (Tk の窓を開かない。<code>%load_ext pysad.notebook</code> で有効)。図は PNG にして出すので、matplotlib の backend が何でも、<code>%matplotlib inline</code> を実行していないカーネルでも、画像で出る (<code>draw_mpl.display_png</code>)。起動の案内 (バナー) も 1 行に短くなる</td>
 </tr>
 <tr>
 <td>登録した Python の関数</td>

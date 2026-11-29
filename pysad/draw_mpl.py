@@ -805,8 +805,20 @@ def _import_mpl():
         return None
 
 
+def _in_kernel() -> bool:
+    """Jupyter のカーネルの中か (IPython の `kernel` を持つとき)。窓を開く backend でも、notebook ではセルの出力に出すために使う"""
+    try:
+        from IPython import get_ipython
+        ip = get_ipython()
+        return ip is not None and getattr(ip, 'kernel', None) is not None
+    except Exception:                                                    # noqa: BLE001
+        return False
+
+
 def _interactive_backend(matplotlib) -> bool:
     b = str(matplotlib.get_backend()).lower()
+    if INLINE_DISPLAY and _in_kernel():
+        return False                                                     # notebook (`%load_ext pysad.notebook`): 窓は開かず、セルの出力に出す
     return b not in _NONINTERACTIVE and 'inline' not in b
 
 
@@ -814,14 +826,25 @@ INLINE_DISPLAY = False       # True のとき、notebook (inline の backend) �
 
 
 def _inline_backend(matplotlib) -> bool:
-    """notebook の inline の backend で、図をセルの出力に出す設定か (INLINE_DISPLAY)。既定は False (従来どおり、何も出さない)"""
-    return INLINE_DISPLAY and 'inline' in str(matplotlib.get_backend()).lower()
+    """notebook で、図をセルの出力に出す設定か (INLINE_DISPLAY)。inline の backend のとき、または Jupyter のカーネルの中のとき (backend が Agg でも)。既定は False (従来どおり、何も出さない)"""
+    return INLINE_DISPLAY and ('inline' in str(matplotlib.get_backend()).lower() or _in_kernel())
+
+
+def display_png(fig):
+    """図を PNG にして、今の出力 (セル、または ipywidgets の Output) に出して閉じる。backend に依らない (Agg でも、`%matplotlib inline` を実行していない inline の backend でも、画像で出る)"""
+    import io
+    import matplotlib.pyplot as plt
+    from IPython.display import display, Image
+    buf = io.BytesIO()
+    fig.savefig(buf, format='png', bbox_inches='tight')
+    display(Image(data=buf.getvalue(), format='png'))
+    plt.close(fig)
 
 
 def _show_inline(fig):
-    """inline の backend: 開いている図をセルの出力に出して閉じる (pyplot の図なので、plt.show() でよい)"""
-    import matplotlib.pyplot as plt
-    plt.show()
+    """notebook: 図をセルの出力に画像で出して閉じる。backend に依らない (inline の backend でも、`%matplotlib inline` を実行していないカーネルでは、
+    plt.show() や display(fig) が `<Figure size ...>` という文字になる。サーバの Python 3.9 のカーネルで起きた)"""
+    display_png(fig)
 
 
 def render(data: PlotData, lat=None, info: bool = True, grid=(False, True), figsize=None, tunes: bool = False,

@@ -528,3 +528,35 @@ def test_widgets_work_in_a_real_kernel():
                 res[line[1]] = line[2:]
     assert res['explore'] == ['2', 'None', '0.72'], res
     assert res['zoom'][1] == 'None' and int(res['zoom'][0]) >= 3 and res['zoom'][2] == '20.0', res
+
+
+def test_figures_are_images_even_when_the_kernel_backend_is_not_inline(monkeypatch):
+    """カーネルの matplotlib の backend が inline でない (Agg。サーバの設定で起きる) ときも、`DRAW` の図と、`sad.zoom`・`sad.explore` の図は、
+    文字 (`<Figure size ...>`) でなく画像 (image/png) で出る (本物のカーネル)"""
+    nbformat = pytest.importorskip('nbformat')
+    nbclient = pytest.importorskip('nbclient')
+    pytest.importorskip('ipykernel')
+    pytest.importorskip('matplotlib')
+    from nbformat.v4 import new_code_cell, new_notebook
+    monkeypatch.setenv('MPLBACKEND', 'Agg')
+    root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+    cells = [
+        new_code_cell("import os, sys\nsys.path.insert(0, %r)\nos.environ['PYSAD_QUIET'] = '1'\nimport matplotlib\nprint('RESULT backend', matplotlib.get_backend())\n%%load_ext pysad.notebook" % root),
+        new_code_cell('%%sad lattice\n' + LAT),
+        new_code_cell('%%sad -q\nFFS;\nUSE RING; CELL; CALC;'),
+        new_code_cell('%%sad --continue\nDRAW BX BY LAT;'),
+        new_code_cell("from IPython.utils.capture import capture_output\nfrom pysad import widgets\nfig = widgets._beta_plot(sad)\n"
+                      "with capture_output() as cap:\n    widgets._show_figure(fig)\n"
+                      "print('RESULT widget', [sorted(o.data.keys()) for o in cap.outputs])"),
+    ]
+    nb = new_notebook(cells=cells)
+    nbclient.NotebookClient(nb, timeout=180, kernel_name='python3', resources={'metadata': {'path': root}}).execute()
+    text = ''
+    for o in nb.cells[0].get('outputs', []) + nb.cells[4].get('outputs', []):
+        assert o.output_type != 'error', o
+        if o.output_type == 'stream':
+            text += o.text
+    assert 'RESULT backend agg' in text.replace('Agg', 'agg'), text                   # matplotlib の版で 'agg' と 'Agg' がある
+    assert "RESULT widget [['image/png', 'text/plain']]" in text, text
+    draw_out = nb.cells[3].get('outputs', [])
+    assert [o for o in draw_out if o.output_type == 'display_data' and 'image/png' in o.data], draw_out     # DRAW の図が画像で出る
