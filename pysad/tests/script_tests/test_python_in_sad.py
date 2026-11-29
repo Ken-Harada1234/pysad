@@ -286,6 +286,7 @@ def test_ipython_namespace_is_used_by_python_expression():
     pytest.importorskip('IPython')
     from IPython.core.interactiveshell import InteractiveShell
     ip = InteractiveShell.instance()
+    ip.extension_manager.unload_extension('pysad.notebook')      # 他の試験で読み込み済みでも、読み込み直して確かめる
     ip.run_line_magic('load_ext', 'pysad.notebook')
     try:
         assert pyfunc.NAMESPACE is ip.user_ns

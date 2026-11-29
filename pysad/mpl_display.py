@@ -261,7 +261,9 @@ def _name(v) -> Optional[str]:
 
 
 def _truth(v, default=False) -> bool:
-    """SAD の真偽 (True は 1.0、False は 0.0。記号 True・False・None も受ける)"""
+    """SAD の真偽 (True は 1.0、False は 0.0。記号 True・False・None も受ける。Python の bool は、そのまま)"""
+    if isinstance(v, bool):
+        return v
     if is_num(v):
         return v != 0
     n = _name(v)
@@ -1177,6 +1179,7 @@ class _Driver:
         dpi = float(dpi) if is_num(dpi) else float(os.environ.get('PYSAD_DISPLAY_DPI', '100'))
         mpl = draw_mpl._import_mpl()
         interactive = draw_mpl._interactive_backend(mpl)
+        inline = draw_mpl._inline_backend(mpl)                      # notebook (inline): セルの出力に出す (draw_mpl.INLINE_DISPLAY)
         if file_:
             path = draw_mpl._next_path(file_)
             try:
@@ -1190,10 +1193,14 @@ class _Driver:
                 self.write(f'[pysad] MatplotlibDrawer: 保存できません: {e}')
             if _truth(show, False) and interactive:
                 draw_mpl._show(fig, mpl)
+            elif _truth(show, False) and inline:
+                draw_mpl._show_inline(fig)
             else:
                 plt.close(fig)
         elif (show is None or _truth(show, True)) and interactive:
             draw_mpl._show(fig, mpl)
+        elif (show is None or _truth(show, True)) and inline:
+            draw_mpl._show_inline(fig)                              # notebook: セルの出力に出す
         else:
             plt.close(fig)                                          # Agg など非対話: 何も出さない (last_figure() で取り出せる)
 
@@ -1274,10 +1281,13 @@ def _tick_kind(v) -> str:
 # ---------------------------------------------------------------------------------------------------------------------
 # 5. インタプリタへの登録・環境変数・Python API
 # ---------------------------------------------------------------------------------------------------------------------
+DEFAULT_MODE: Optional[str] = None      # 環境変数 PYSAD_DISPLAY が未設定のときの既定 ('mpl' など)。`%load_ext pysad.notebook` が、matplotlib があれば 'mpl' にする
+
+
 def display_mode_from_env() -> Optional[str]:
-    """Read the display mode ('mpl', 'tk', 'none') from the environment variable PYSAD_DISPLAY; None if unset or unknown.
-    環境変数 PYSAD_DISPLAY → 'mpl'・'tk'・'none'。未設定・知らない値は None (従来の決め方)"""
-    v = os.environ.get('PYSAD_DISPLAY', '').strip().lower()
+    """Read the display mode ('mpl', 'tk', 'none') from the environment variable PYSAD_DISPLAY (if unset: DEFAULT_MODE); None if unset or unknown.
+    環境変数 PYSAD_DISPLAY → 'mpl'・'tk'・'none'。未設定のときは DEFAULT_MODE (notebook は 'mpl')。知らない値は None (従来の決め方)"""
+    v = os.environ.get('PYSAD_DISPLAY', '').strip().lower() or (DEFAULT_MODE or '')
     if v in ('mpl', 'matplotlib'):
         return 'mpl'
     if v in ('tk', 'canvas', 'canvasdrawer'):

@@ -27,10 +27,52 @@ IPython の仕様で、セルのマジックの本文は変換されずに渡る
 """
 from __future__ import annotations
 
+import os
 import re
 import shlex
 import sys
 from typing import Dict, Optional
+
+
+_TABLE_ROW = re.compile(r'^\S+\s+[f ]\s*[A-Z][A-Z0-9]{0,5}\s+(?:#+|[-+]?[0-9][0-9.eE+-]*)\s+[#0-9]\s+[-+]?[0-9]')
+_MATCHED = re.compile(r'^\s*Matched\.')
+
+
+def _is_table_line(line: str) -> bool:
+    """CALC・GO のあとに出る光学の表の行 (` Matched. (…)` の行と、`名前 f 関数 目標 点数 現在値` の行) か。Print の出力・エラー (???)・FIT の経過は、含まない"""
+    return bool(_MATCHED.match(line) or _TABLE_ROW.match(line))
+
+
+class _QuietOut:
+    """Wrap an output stream and drop only the optics-table lines of CALC/GO (everything else, including Print output and `???` errors, passes through).
+    出力の流れを包んで、CALC・GO の光学の表の行だけを捨てる (`%%sad -q`)。Print の出力・エラー・FIT の経過は、そのまま通す。行ごとに見るので、
+    1 行に満たない出力は、改行が来るまで持ち、`finish()` で出す。"""
+
+    def __init__(self, out) -> None:
+        self._out = out
+        self._buf = ''
+
+    def write(self, s):
+        self._buf += s
+        *lines, self._buf = self._buf.split('\n')
+        for ln in lines:
+            if not _is_table_line(ln):
+                self._out.write(ln + '\n')
+        return len(s)
+
+    def flush(self) -> None:
+        if hasattr(self._out, 'flush'):
+            self._out.flush()
+
+    def finish(self) -> None:
+        """改行で終わっていない残りを出す"""
+        if self._buf:
+            if not _is_table_line(self._buf):
+                self._out.write(self._buf)
+            self._buf = ''
+
+    def __getattr__(self, name):
+        return getattr(self._out, name)
 
 
 class Session:
@@ -41,6 +83,7 @@ class Session:
         self.lattices: Dict[str, str] = {}      # 名前 → ラティスの文字列 (挿入順に連結する。同じ名前は置き換える)
         self.ffs = None
         self.interp = None
+        self.quiet = False                      # True なら、`%%sad` の CALC の光学の表を、セルごとの -q なしでも隠す (`sad.quiet = True`)
 
     def __repr__(self) -> str:
         return '<pysad.notebook.Session lattices=%s, ran=%s>' % (list(self.lattices), self.interp is not None)
@@ -64,25 +107,32 @@ class Session:
         self.interp = None
 
     # ------------------------------------------------------------------ 実行
-    def run(self, src: str, cont: bool = False, out=None) -> None:
+    def run(self, src: str, cont: bool = False, out=None, quiet: Optional[bool] = None) -> None:
         """Run `src`: from scratch (stored lattices + src, like `gs lattice command`), or with cont=True in the state of the previous run (FFS statements only; RuntimeError if there is none).
         `src` を実行する。
         cont=False: 保存したラティス + src を連結して、最初から実行する (gs の `ラティス コマンド` と同じ。FFS の文の前に `FFS;` が要る)。
         cont=True: 前の実行の状態に、src の FFS の文を流す。まだ実行していなければ RuntimeError。"""
         out = out if out is not None else sys.stdout
-        if cont:
-            if self.interp is None:
-                raise RuntimeError('--continue: 続きにする実行がまだありません。先に `%%sad` のセルを (--continue なしで) 実行してください')
-            self._resume_state(out)
-            try:
-                self.interp.run(src, 'ffs')
-            except SystemExit:
-                pass
-            return
-        from .ffscmd import run_sad_string
-        text = ''.join(t.rstrip('\n') + '\n' for t in self.lattices.values()) + src
-        ffs, interp = run_sad_string(text, out=out)
-        self.ffs, self.interp = ffs, interp
+        q = self.quiet if quiet is None else quiet           # quiet=True: CALC の光学の表の行だけを隠す (Print の出力とエラーは残す)
+        qout = _QuietOut(out) if q else None
+        use = qout if qout is not None else out
+        try:
+            if cont:
+                if self.interp is None:
+                    raise RuntimeError('--continue: 続きにする実行がまだありません。先に `%%sad` のセルを (--continue なしで) 実行してください')
+                self._resume_state(use)
+                try:
+                    self.interp.run(src, 'ffs')
+                except SystemExit:
+                    pass
+                return
+            from .ffscmd import run_sad_string
+            text = ''.join(t.rstrip('\n') + '\n' for t in self.lattices.values()) + src
+            ffs, interp = run_sad_string(text, out=use)
+            self.ffs, self.interp = ffs, interp
+        finally:
+            if qout is not None:
+                qout.finish()
 
     def _resume_state(self, out) -> None:
         """出力先を今のセルに向け、`stop;` の印を解除する。"""
@@ -121,6 +171,64 @@ class Session:
         if r.__class__.__name__ == '_Null':
             return None
         return r
+
+    def explore(self, params, command: str, **kw):
+        """Sliders for SAD variables: each change sets them, runs `command` (SAD statements, CALC table hidden) and redraws. See `pysad.widgets.explore` (needs ipywidgets).
+        スライダーで SAD の変数を動かし、`command` (SAD の文) を流して、チューンと図を更新する。`sad.explore({'kqf': (0.6, 0.8, 0.005, 0.7)}, 'LINE["K1","QF"] = kqf; CALC;')`。ipywidgets が要る。"""
+        from . import widgets
+        return widgets.explore(self, params, command, **kw)
+
+    def zoom(self, spec: str = 'BX BY & EX', **kw):
+        """Optics plot with the magnet layout whose range you can zoom/pan (range slider, buttons, element names). See `pysad.widgets.zoom` (needs ipywidgets and matplotlib).
+        磁石配置つきの光学関数の図 (`DRAW` と同じ書き方) の、見たい範囲だけを拡大・縮小・移動する。`sad.zoom('DX DY & BX BY')`。ipywidgets と matplotlib が要る。"""
+        from . import widgets
+        return widgets.zoom(self, spec, **kw)
+
+    def table(self, names=None, element: bool = True, kind: bool = False):
+        """Return the optics of all elements as a table: a pandas DataFrame (a dict of lists if pandas is not installed). Columns: NAME, then `names`.
+        全要素の光学関数を表にして返す。pandas があれば `DataFrame`、無ければ列名 → リストの辞書。列は NAME と `names` (既定は S・BX・BY・EX・QX・QY)。
+        `names` は Twiss の関数名 (S・BX・BY・AX・AY・EX・EPX・EY・EPY・NX・NY など)。`QX`・`QY` は位相進み NX・NY を 2π で割ったチューン (NX・NY は位相進み [rad])。
+        `kind=True` で要素の種類 (QUAD など) の列も付ける。まだ実行していなければ RuntimeError。"""
+        if self.interp is None:
+            raise RuntimeError('まだ SAD を実行していません (先に `%%sad` のセルで USE・CALC を実行してください)')
+        import math
+        names = list(names) if names is not None else ['S', 'BX', 'BY', 'EX', 'QX', 'QY']
+        cols: Dict[str, object] = {}
+        if element:
+            cols['NAME'] = self.value('LINE["NAME","*"]')
+        if kind:
+            cols['TYPE'] = self.value('LINE["TYPENAME","*"]')
+        for n in names:
+            key = str(n).upper()
+            if not re.match(r'^[A-Z][A-Z0-9]*$', key):
+                raise ValueError('光学関数の名前が不正です: %r' % (n,))
+            if key in ('QX', 'QY'):
+                v = self.value('Twiss["N%s","*"]' % key[1])
+                v = [x / (2 * math.pi) for x in v] if isinstance(v, list) else v
+            else:
+                v = self.value('Twiss["%s","*"]' % key)
+            if not isinstance(v, list):
+                raise ValueError('光学関数 %r を全要素について取り出せません (名前を確かめてください)' % (n,))
+            cols[key] = v
+        sizes = {len(v) for v in cols.values()}
+        if len(sizes) != 1:
+            raise RuntimeError('列の長さが揃いません: %s' % {k: len(v) for k, v in cols.items()})
+        try:
+            import pandas as pd
+        except ImportError:
+            return cols
+        return pd.DataFrame(cols)
+
+    @property
+    def debug(self) -> bool:
+        """True なら、登録した Python の関数の例外で、Python のトレースバックも出す。`sad.debug = True`。"""
+        from . import pyfunc
+        return pyfunc.TRACEBACK
+
+    @debug.setter
+    def debug(self, on: bool) -> None:
+        from . import pyfunc
+        pyfunc.TRACEBACK = bool(on)
 
     def set(self, name: str, value) -> None:
         """Set SAD variable `name` to a Python value in the last run (like `name = value;` in a script; the reverse of `sad.value`).
@@ -183,7 +291,8 @@ class Session:
 session = Session()
 
 
-def run(src: str, lattice: Optional[str] = None, cont: bool = False, reset: bool = False, out=None, sess: Optional[Session] = None) -> Session:
+def run(src: str, lattice: Optional[str] = None, cont: bool = False, reset: bool = False, out=None, sess: Optional[Session] = None,
+        quiet: Optional[bool] = None) -> Session:
     """Run SAD text from Python (a string), without the magic: optional lattice text, cont (continue the previous state), reset (forget stored lattices first).
     文字列の SAD のテキストを実行する (マジックなしの書き方)。
     lattice: ラティスの文字列 (任意。無ければ src にラティスも書く)、cont: 前の状態の続き、reset: 保存を捨ててから。"""
@@ -192,13 +301,13 @@ def run(src: str, lattice: Optional[str] = None, cont: bool = False, reset: bool
         s.reset()
     if lattice:
         s.add_lattice(lattice)
-    s.run(src, cont=cont, out=out)
+    s.run(src, cont=cont, out=out, quiet=quiet)
     return s
 
 
 # ---------------------------------------------------------------------- IPython のマジック
 _USAGE = ('使い方: `%%sad` (保存したラティス + このセルを最初から実行) / `%%sad lattice [名前]` (ラティスを保存。実行しない) / '
-          '`%%sad --continue` (前の状態の続きに FFS の文を流す) / `%%sad --reset` (保存を捨ててから実行)')
+          '`%%sad --continue` (前の状態の続きに FFS の文を流す) / `%%sad --reset` (保存を捨ててから実行) / `%%sad --quiet` (CALC の光学の表を隠す)')
 
 
 def _parse_line(line: str):
@@ -210,6 +319,8 @@ def _parse_line(line: str):
             cont = True
         elif t in ('--reset', '-r'):
             reset = True
+        elif t in ('--quiet', '-q', '--verbose', '-v'):
+            pass                                                    # 出力の量。_quiet_option が読む
         elif t.startswith('-'):
             raise ValueError('不明なオプション %s。%s' % (t, _USAGE))
         else:
@@ -225,12 +336,24 @@ def _parse_line(line: str):
     return 'run', 'main', cont, reset
 
 
+def _quiet_option(line: str) -> Optional[bool]:
+    """`%%sad` の行の `-q`・`--quiet` なら True、`-v`・`--verbose` なら False、どちらもなければ None (Session.quiet に従う)"""
+    q = None
+    for t in shlex.split(line or ''):
+        if t in ('--quiet', '-q'):
+            q = True
+        elif t in ('--verbose', '-v'):
+            q = False
+    return q
+
+
 def sad_magic(line: str, cell: Optional[str] = None):
     """Run SAD lattice/command text pasted into a cell. セルに貼った SAD のラティスとコマンドを実行する。
 
     %%sad lattice [name]   save the cell as a lattice (not run; the same name replaces). ラティスを保存する (実行しない。同じ名前は置き換える)
     %%sad                  run the stored lattices + this cell from scratch (like `gs lattice command`). 保存したラティス + このセルを最初から実行する
     %%sad --continue (-c)  run FFS statements in the state of the previous run. 前の実行の状態の続きに FFS の文を流す
+    %%sad --quiet (-q)     hide the optics tables printed by CALC (Print output and errors stay); --verbose (-v) shows them. CALC の光学の表を隠す (Print の出力とエラーは残す)。-v で出す
     %%sad --reset (-r)     forget stored lattices and the last run (then run this cell). 保存したラティスと実行の状態を捨てる (そのあと、このセルを実行)
     %sad --reset           forget them without running anything. 実行せずに捨てる
 
@@ -258,7 +381,7 @@ def sad_magic(line: str, cell: Optional[str] = None):
             name, cell.count('\n') + 1, ', '.join(session.lattices)))
         return None
     try:
-        session.run(cell, cont=cont)
+        session.run(cell, cont=cont, quiet=_quiet_option(line))
     except RuntimeError as e:
         raise UsageError(str(e))
     return None
@@ -322,7 +445,9 @@ def _sad_names():
                 if re.match(r'^[A-Za-z$][A-Za-z0-9$]*$', n):
                     names.add(n)
         _NAMES = sorted(names, key=str.lower)
-    return _NAMES
+    from . import pyfunc
+    extra = [n for n in pyfunc.REGISTRY if n not in _NAMES]          # `sad.register` で登録した名前も補完する
+    return sorted(_NAMES + extra, key=str.lower) if extra else _NAMES
 
 
 def _complete_sad_help(self, event):
@@ -375,6 +500,12 @@ def load_ipython_extension(ip) -> None:
     ip.user_ns.setdefault('sad', session)
     from . import pyfunc
     pyfunc.NAMESPACE = ip.user_ns            # PythonEval["式"] を、notebook の名前空間で評価する (SAD の台本から Python を呼ぶ。pyfunc.py)
+    from . import banner, draw_mpl, mpl_display
+    banner.COMPACT = True                    # バナーを 1 行にして標準出力に出す (赤い枠の 5 行を避ける)
+    draw_mpl.INLINE_DISPLAY = True           # DRAW・Plot・OpticsPlot の図を、セルの出力に出す (inline の backend のとき)
+    import importlib.util
+    if importlib.util.find_spec('matplotlib') is not None:
+        mpl_display.DEFAULT_MODE = 'mpl'     # Plot 系の出口を、Tk でなく matplotlib にする (環境変数 PYSAD_DISPLAY が優先。環境は変えない)
     try:
         ip.set_hook('complete_command', _complete_sad_help, str_key='%sad_help')
     except Exception:
@@ -402,3 +533,7 @@ def unload_ipython_extension(ip) -> None:
     from . import pyfunc
     if pyfunc.NAMESPACE is ip.user_ns:
         pyfunc.NAMESPACE = {}               # PythonEval["式"] の名前空間を元に戻す (登録した関数は、そのまま残る)
+    from . import banner, draw_mpl, mpl_display
+    banner.COMPACT = False
+    draw_mpl.INLINE_DISPLAY = False
+    mpl_display.DEFAULT_MODE = None

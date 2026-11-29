@@ -824,6 +824,34 @@ FFS; USE RING; CELL; CALC; ...
 <td>SAD の変数に Python の値を入れる (<code>sad.value</code> の反対)。台本の <code>名前 = 値;</code> と同じ経路なので、FFS の変数 (<code>LOSSAMPL</code> など) にも効く。値の変換は §11e (<code>None</code>→<code>Null</code>、<code>bool</code>・<code>int</code>→<code>float</code>、numpy・<code>tuple</code>→リスト)。まだ実行していなければ <code>RuntimeError</code>、名前が不正なら <code>ValueError</code>。<code>%%sad</code> を <code>--continue</code> なしで実行し直すと解釈器が新しくなるので、入れた値は消える</td>
 </tr>
 <tr>
+<td><code>%%sad -q</code> (<code>--quiet</code>)、<code>-v</code></td>
+<td>CALC が出す光学関数の長い表 (行が数値の列だけのもの) を出さない。<code>Print</code> などの他の出力と、エラーは出る。<code>sad.quiet = True</code> で既定にできる。<code>-v</code> でその回だけ全部出す</td>
+</tr>
+<tr>
+<td><code>sad.table(['S','BX',...])</code></td>
+<td>光学関数 (Twiss) を表にして返す。pandas があれば <code>DataFrame</code>、なければ列名 → 値のリストの辞書。列名は SAD の <code>Twiss[名前,"*"]</code> の名前。先に CALC が要る</td>
+</tr>
+<tr>
+<td><code>sad.zoom('DX DY', region=(s1, s2))</code></td>
+<td><code>DRAW</code> と同じ図 (磁石配置つき) を、一部の区間だけ拡大して出す ipywidgets の部品。<code>region</code> は s の値 (m)、または要素の名前の組 (<code>('QFX', 'QD.4')</code>)。画面の「拡大」「縮小」「◀」「▶」「全周」のボタン、区間の滑り棒、要素の名前での指定がある。要素の名前は、同じ名前が複数あるときだけ <code>.1</code>・<code>.2</code> が付く (SAD の決まり)。名前が違うと、似た名前を添えた <code>ValueError</code>。縦軸は区間に合わせて取り直す。図は画像で、マウスでの拡大縮小ではない</td>
+</tr>
+<tr>
+<td><code>sad.explore({'kqf': (下限, 上限, 刻み, 初期値)}, 'SAD の文')</code></td>
+<td>滑り棒で変数を動かし、そのたびに SAD の文 (例 <code>LINE["K1","QF"] = kqf; CALC;</code>) を実行して、チューンとベータ関数の図を更新する。戻り値の <code>.state</code> に実行回数・エラー</td>
+</tr>
+<tr>
+<td><code>sad.debug</code></td>
+<td><code>True</code> で、登録した Python の関数の例外の traceback を SAD の出力に出す (既定は 1 行の <code>???Python::error</code> のみ)</td>
+</tr>
+<tr>
+<td>図の表示</td>
+<td><code>DRAW</code>・<code>OpticsPlot</code> などの描画は、notebook ではセルの下にそのまま図として残る (Tk の窓を開かない。<code>%load_ext pysad.notebook</code> で有効)。起動の案内 (バナー) も 1 行に短くなる</td>
+</tr>
+<tr>
+<td>登録した Python の関数</td>
+<td><code>%sad_help 名前</code> で説明 (docstring) を引け、<code>%%sad</code> のタブ補完の候補にも出る</td>
+</tr>
+<tr>
 <td><code>sad.ffs</code>・<code>sad.interp</code></td>
 <td>最後の実行の <code>FFS</code> と <code>Interp</code></td>
 </tr>

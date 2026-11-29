@@ -73,7 +73,10 @@ def _restore_global_state_per_module():
     old_div = list(emit6d.EMITDIV)
     old_mode = compat._mode
     old_env = {k: v for k, v in os.environ.items() if k.startswith('PYSAD_')}
+    from pysad import banner, draw_mpl, mpl_display, pyfunc
+    old_flags = (banner.COMPACT, draw_mpl.INLINE_DISPLAY, mpl_display.DEFAULT_MODE, pyfunc.TRACEBACK)       # `%load_ext pysad.notebook`・`sad.debug` が変える設定値
     yield
+    banner.COMPACT, draw_mpl.INLINE_DISPLAY, mpl_display.DEFAULT_MODE, pyfunc.TRACEBACK = old_flags
     emit6d.EMITDIV[:] = old_div
     compat.set_mode(old_mode)
     for k in [k for k in os.environ if k.startswith('PYSAD_') and k not in old_env]:

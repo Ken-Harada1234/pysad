@@ -810,6 +810,20 @@ def _interactive_backend(matplotlib) -> bool:
     return b not in _NONINTERACTIVE and 'inline' not in b
 
 
+INLINE_DISPLAY = False       # True のとき、notebook (inline の backend) では、図をセルの出力に出す。`%load_ext pysad.notebook` が True にする
+
+
+def _inline_backend(matplotlib) -> bool:
+    """notebook の inline の backend で、図をセルの出力に出す設定か (INLINE_DISPLAY)。既定は False (従来どおり、何も出さない)"""
+    return INLINE_DISPLAY and 'inline' in str(matplotlib.get_backend()).lower()
+
+
+def _show_inline(fig):
+    """inline の backend: 開いている図をセルの出力に出して閉じる (pyplot の図なので、plt.show() でよい)"""
+    import matplotlib.pyplot as plt
+    plt.show()
+
+
 def render(data: PlotData, lat=None, info: bool = True, grid=(False, True), figsize=None, tunes: bool = False,
            names_overlap: bool = True):
     """Render PlotData into a matplotlib Figure with stacked panels sharing the s axis and the lattice plot at the bottom.
@@ -1034,7 +1048,8 @@ def _sym_name(v) -> str:
 def _display_mode(ffs) -> str:
     """'off' (K64 と同じく何もしない)・'mpl'。`$DisplayFunction` が Identity なら off、CanvasDrawer・MatplotlibDrawer なら mpl。
     環境変数 PYSAD_DISPLAY=mpl は $DisplayFunction に依らず mpl"""
-    if os.environ.get('PYSAD_DISPLAY', '').lower() in ('mpl', 'matplotlib'):
+    from . import mpl_display
+    if (os.environ.get('PYSAD_DISPLAY', '') or (mpl_display.DEFAULT_MODE or '')).lower() in ('mpl', 'matplotlib'):
         return 'mpl'
     try:
         df = ffs.I.globals.get('$DisplayFunction')
@@ -1112,10 +1127,14 @@ def run_draw(ffs, words: List[str], i: int) -> int:
             ffs.write(f'[pysad] DRAW: 保存できません: {e}\n')
         if _sym_name(opts.get('SHOW', 'False')) == 'True' and _interactive_backend(mpl):
             _show(fig, mpl)
+        elif _sym_name(opts.get('SHOW', 'False')) == 'True' and _inline_backend(mpl):
+            _show_inline(fig)
         else:
             plt.close(fig)
     elif _interactive_backend(mpl):
         _show(fig, mpl)
+    elif _inline_backend(mpl):
+        _show_inline(fig)                                   # notebook: セルの出力に出す
     else:
         plt.close(fig)                                      # Agg など: 何も出さない
     return used

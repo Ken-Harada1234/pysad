@@ -355,6 +355,13 @@ FFS; USE RING; CELL; CALC; ...
 | `%%sad --reset` (`-r`)、`%sad --reset` | 保存したラティスと実行の状態を捨てる (`%%sad --reset` は捨ててからこのセルを実行) |
 | `sad.value('式')` | SAD の式を評価して Python の値で返す (数は `float`、並びは `list`、Null は `None`)。出力は書かない。`PI` は未評価の記号なので `Pi` と書く |
 | `sad.set('名前', 値)` | SAD の変数に Python の値を入れる (`sad.value` の反対)。台本の `名前 = 値;` と同じ経路なので、FFS の変数 (`LOSSAMPL` など) にも効く。値の変換は §11e (`None`→`Null`、`bool`・`int`→`float`、numpy・`tuple`→リスト)。まだ実行していなければ `RuntimeError`、名前が不正なら `ValueError`。`%%sad` を `--continue` なしで実行し直すと解釈器が新しくなるので、入れた値は消える |
+| `%%sad -q` (`--quiet`)、`-v` | CALC が出す光学関数の長い表 (行が数値の列だけのもの) を出さない。`Print` などの他の出力と、エラーは出る。`sad.quiet = True` で既定にできる。`-v` でその回だけ全部出す |
+| `sad.table(['S','BX',...])` | 光学関数 (Twiss) を表にして返す。pandas があれば `DataFrame`、なければ列名 → 値のリストの辞書。列名は SAD の `Twiss[名前,"*"]` の名前。先に CALC が要る |
+| `sad.zoom('DX DY', region=(s1, s2))` | `DRAW` と同じ図 (磁石配置つき) を、一部の区間だけ拡大して出す ipywidgets の部品。`region` は s の値 (m)、または要素の名前の組 (`('QFX', 'QD.4')`)。画面の「拡大」「縮小」「◀」「▶」「全周」のボタン、区間の滑り棒、要素の名前での指定がある。要素の名前は、同じ名前が複数あるときだけ `.1`・`.2` が付く (SAD の決まり)。名前が違うと、似た名前を添えた `ValueError`。縦軸は区間に合わせて取り直す。図は画像で、マウスでの拡大縮小ではない |
+| `sad.explore({'kqf': (下限, 上限, 刻み, 初期値)}, 'SAD の文')` | 滑り棒で変数を動かし、そのたびに SAD の文 (例 `LINE["K1","QF"] = kqf; CALC;`) を実行して、チューンとベータ関数の図を更新する。戻り値の `.state` に実行回数・エラー |
+| `sad.debug` | `True` で、登録した Python の関数の例外の traceback を SAD の出力に出す (既定は 1 行の `???Python::error` のみ) |
+| 図の表示 | `DRAW`・`OpticsPlot` などの描画は、notebook ではセルの下にそのまま図として残る (Tk の窓を開かない。`%load_ext pysad.notebook` で有効)。起動の案内 (バナー) も 1 行に短くなる |
+| 登録した Python の関数 | `%sad_help 名前` で説明 (docstring) を引け、`%%sad` のタブ補完の候補にも出る |
 | `sad.ffs`・`sad.interp` | 最後の実行の `FFS` と `Interp` |
 | `%sad_help 名前`、`sad.help('名前')` | SAD の関数・コマンドの説明を引く (§11c)。`%sad_help --search キーワード`・`--full` も。`%sad_help?`・`%%sad?` に使い方 (英語・日本語) |
 | `pysad.run(文字列, lattice=None, cont=False, reset=False)` | マジックを使わない書き方 (`pysad.notebook.run` と同じ)。`r'''...'''` の生文字列なら引用符・バックスラッシュをそのまま書ける。`Session` を返す |

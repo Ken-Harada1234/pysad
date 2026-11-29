@@ -15,6 +15,7 @@ import sys
 URL = 'https://github.com/Ken-Harada1234/pysad'
 PAGES = 'https://ken-harada1234.github.io/pysad/'
 _shown = False
+COMPACT = False       # True のとき、1 行にして標準出力に出す (notebook 用。`%load_ext pysad.notebook` が True にする。赤い枠 (標準エラー出力) の 5 行を避ける)
 
 
 def text() -> str:
@@ -31,6 +32,14 @@ def text() -> str:
     )
 
 
+def compact_text() -> str:
+    """Return the one-line banner for notebooks. notebook 用の 1 行のバナー。"""
+    from . import __version__, compat
+    mode = compat.mode() if hasattr(compat, 'mode') else getattr(compat, '_mode', 'v2')
+    return (f'pysad {__version__} (SAD K64 版の Python 翻訳。互換モード {mode}。SAD は K. Oide 氏 (KEK) のもの。同梱の SAD のコピーは KEK の BSD ライセンス: '
+            'pysad/sad_copy/README.md。この表示を消すには PYSAD_QUIET=1)\n')
+
+
 def show(force: bool = False, file=None) -> bool:
     """Print the banner to standard error only the first time, returning True if printed (suppressed when `PYSAD_QUIET` is set).
     最初の 1 回だけ、バナーを標準エラー出力に出す。出したとき True。`PYSAD_QUIET` が設定されているときは出さない"""
@@ -40,9 +49,9 @@ def show(force: bool = False, file=None) -> bool:
     _shown = True
     if os.environ.get('PYSAD_QUIET', '').strip().lower() in ('1', 'true', 'yes', 'on') and not force:
         return False
-    f = file if file is not None else sys.stderr
+    f = file if file is not None else (sys.stdout if COMPACT else sys.stderr)
     try:
-        f.write(text())
+        f.write(compact_text() if (COMPACT and file is None) else text())
         f.flush()
     except Exception:
         return False

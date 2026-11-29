@@ -337,11 +337,40 @@ def format_entry(e: dict, full: bool = False, path: Optional[str] = None) -> str
     return '\n'.join(lines)
 
 
+def _registered_help(name: str) -> str:
+    """`sad.register` で登録した Python の関数のヘルプ (名前・署名・説明文・登録元)。登録がなければ空"""
+    import inspect
+    from . import pyfunc
+    fn = pyfunc.registered().get(name)
+    if fn is None:
+        return ''
+    try:
+        sig = str(inspect.signature(fn))
+    except (TypeError, ValueError):
+        sig = '(...)'
+    doc = inspect.getdoc(fn) or '(説明文なし)'
+    lines = ['%s  [function / Python の関数 (sad.register で登録)]' % name,
+             '  署名    : %s%s' % (getattr(fn, '__name__', name), sig),
+             '  呼び方  : 台本の中で %s[...] (引数は Python の値に直されて渡り、戻り値は SAD の値になる)' % name]
+    for k, ln in enumerate(doc.splitlines()[:8]):
+        lines.append(('  説明    : ' if k == 0 else '            ') + ln)
+    try:
+        src = '%s:%d' % (inspect.getsourcefile(fn) or '?', inspect.getsourcelines(fn)[1])
+    except (OSError, TypeError):
+        src = getattr(fn, '__module__', '?')
+    lines.append('  登録元  : %s (%s)' % (getattr(fn, '__module__', '?'), src))
+    return '\n'.join(lines)
+
+
 def text(name: Optional[str] = None, search_for: Optional[str] = None, full: bool = False, kind: Optional[str] = None,
          path: Optional[str] = None, limit: int = 60) -> str:
     """Return the help text for a name, a keyword search (`search_for`), or (no arguments) an overview.
     名前・キーワード検索・(引数なしで) 概要のヘルプ文字列を返す。"""
     if name:
+        reg = _registered_help(_clean(name))
+        if reg:
+            r0 = lookup(name, kind)
+            return reg + ('\n\nSAD 側の項目:\n' + '\n\n'.join(format_entry(e, full, path) for e in r0) if r0 else '')
         r = lookup(name, kind)
         if not r:
             near = [e for e in search(_clean(name), kind)][:8]

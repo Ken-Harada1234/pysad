@@ -38,6 +38,7 @@ REGISTRY: Dict[str, Callable] = {}          # 名前 → Python の関数 (プ�
 NAMESPACE: Dict[str, Any] = {}              # PythonEval["式"] を評価する名前空間 (notebook では IPython の user_ns に差し替える)
 _NAME_RE = re.compile(r'^[A-Za-z$][A-Za-z0-9$]*$')
 _RESERVED = {'PythonEval'}
+TRACEBACK = False                           # True のとき、例外の Python のトレースバックも出す (`sad.debug = True`)
 _BASE: Optional[frozenset] = None           # SAD が自分で持つ名前 (組み込み関数・SAD で書かれた関数)。衝突の検査に使う
 
 
@@ -104,6 +105,13 @@ def _split_args(args):
     return [to_py(a) for a in pos], kw
 
 
+def _write_traceback(interp) -> None:
+    """TRACEBACK が True のとき、今の例外の Python のトレースバックを、SAD の出力の流れに書く"""
+    if TRACEBACK:
+        import traceback
+        interp.out.write(traceback.format_exc())
+
+
 def _make(interp, name: str) -> Callable:
     def call(args):
         fn = REGISTRY.get(name)
@@ -117,6 +125,7 @@ def _make(interp, name: str) -> Callable:
             return to_sad(fn(*pos, **kw))
         except Exception as e:                            # SAD のエラーと同じ流儀: 表示して $Failed を返し、台本は続く (中断の KeyboardInterrupt は通す)
             interp.out.write('???Python::error: %s[...]: %s: %s\n' % (name, type(e).__name__, e))
+            _write_traceback(interp)
             return _failed()
     return call
 
@@ -136,6 +145,7 @@ def _make_python_eval(interp) -> Callable:
             return to_sad(value)
         except Exception as e:
             interp.out.write('???Python::error: PythonEval[...]: %s: %s\n' % (type(e).__name__, e))
+            _write_traceback(interp)
             return _failed()
     return call
 
