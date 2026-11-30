@@ -109,12 +109,12 @@ def check_modules():
             for n, c in zip(names, nums):
                 if n in mods and int(c) != mods[n]:
                     note('docs/01: %s.py の行数 文書 %s 実測 %d' % (n, c, mods[n]))
-    rd = (ROOT / 'README.md').read_text(encoding='utf-8')
+    rd = (ROOT / 'README_detail.md').read_text(encoding='utf-8')
     for n in sorted(mods):
         if n in ('__init__', '__main__'):
             continue
         if n + '.py' not in rd:
-            note('README.md の pysad/ の表に載っていないモジュール: %s.py' % n)
+            note('README_detail.md の pysad/ の表に載っていないモジュール: %s.py' % n)
 
 
 def check_env():
@@ -179,7 +179,7 @@ def check_bnumbers():
 def check_docs_count():
     say('6. docs/ の本数')
     n = len([p for p in (ROOT / 'docs').glob('*.md')])
-    for f, pat in (('README.md', r'`docs/` \((\d+) 本の解説文書\)'), ('docs/01_overview.md', r'全 (\d+) 本')):
+    for f, pat in (('README_detail.md', r'`docs/` \((\d+) 本の解説文書\)'), ('docs/01_overview.md', r'全 (\d+) 本')):
         txt = (ROOT / f).read_text(encoding='utf-8')
         for m in re.finditer(pat, txt):
             if int(m.group(1)) != n:

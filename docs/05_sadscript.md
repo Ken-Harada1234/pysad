@@ -271,7 +271,7 @@ parse はできるが未実装、または parse できないもの:
 
 ## 7. 検証・試験
 
-- 試験は [`pysad/tests/`](../pysad/tests/) (pytest。件数は README.md の「オリジナルの SAD (gs) との一致度」の節) と `pysad/tests/regression_tests/run_regression.py` (`QUICK=1` で 50 ベンチ FAIL 0。k64 モード)。
+- 試験は [`pysad/tests/`](../pysad/tests/) (pytest。件数は README_detail.md の「オリジナルの SAD (gs) との一致度」の節) と `pysad/tests/regression_tests/run_regression.py` (`QUICK=1` で 50 ベンチ FAIL 0。k64 モード)。
 - K64 (SAD の gs) との比較では、FIT/FREE/GO の台本 (`bench_level13a`・`13b`) の出力、色収差スキャンの台本 (`bench_level14a`、チューン 21 点が 2e-8 以内)、Element/BeamLine 系 (`bench_level24f`、164 タグ一致) が一致する。詳細な突き合わせは [27_benchmarks.md](27_benchmarks.md)。
 - 未確認・限界は §6 の各項と [31_unimplemented_and_unverified.md](31_unimplemented_and_unverified.md)。
 - 同梱の SAD のコピー (`pysad/sad_copy`) を元の SAD と比べたのは、3 つの例 (`fn_CorrectOrbit_Monitor_Steer`・`fn_CorrectLocal`・`fn_CSROYMatrix`) の出力の一致だけ。SAD の最新版との差は確認していない。GUI の接点を同梱のコピーだけ (環境変数なし、`PYSAD_GUI=1`) で動かした確認は、1 つの試験 (Tk のバージョンとフォント系の取得) だけ。

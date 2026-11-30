@@ -30,7 +30,7 @@ def indexed(rel):
     parts = rel.split('/')
     if '_deletable' in parts or rel.startswith('docs/history/'):
         return False
-    return (rel.startswith('docs/') or rel.startswith('example/') or rel == 'README.md' or rel == 'tools/README.md'
+    return (rel.startswith('docs/') or rel.startswith('example/') or rel in ('README.md', 'README_detail.md') or rel == 'tools/README.md'
             or (rel.startswith('pysad/tests/') and parts[-1] == 'README.md') or rel.startswith('physics_guide/'))
 
 

@@ -594,7 +594,7 @@ EvenQ OddQ Positive.. Binomial FractionalPart Round Floor Ceiling Mod Max Min Le
 </ul>
 <h2 id="7-検証試験">7. 検証・試験</h2>
 <ul>
-<li>試験は <a href="../pysad/tests/"><code>pysad/tests/</code></a> (pytest。件数は README.md の「オリジナルの SAD (gs) との一致度」の節) と <code>pysad/tests/regression_tests/run_regression.py</code> (<code>QUICK=1</code> で 50 ベンチ FAIL 0。k64 モード)。</li>
+<li>試験は <a href="../pysad/tests/"><code>pysad/tests/</code></a> (pytest。件数は README_detail.md の「オリジナルの SAD (gs) との一致度」の節) と <code>pysad/tests/regression_tests/run_regression.py</code> (<code>QUICK=1</code> で 50 ベンチ FAIL 0。k64 モード)。</li>
 <li>K64 (SAD の gs) との比較では、FIT/FREE/GO の台本 (<code>bench_level13a</code>・<code>13b</code>) の出力、色収差スキャンの台本 (<code>bench_level14a</code>、チューン 21 点が 2e-8 以内)、Element/BeamLine 系 (<code>bench_level24f</code>、164 タグ一致) が一致する。詳細な突き合わせは <a href="27_benchmarks.html">27_benchmarks.md</a>。</li>
 <li>未確認・限界は §6 の各項と <a href="31_unimplemented_and_unverified.html">31_unimplemented_and_unverified.md</a>。</li>
 <li>同梱の SAD のコピー (<code>pysad/sad_copy</code>) を元の SAD と比べたのは、3 つの例 (<code>fn_CorrectOrbit_Monitor_Steer</code>・<code>fn_CorrectLocal</code>・<code>fn_CSROYMatrix</code>) の出力の一致だけ。SAD の最新版との差は確認していない。GUI の接点を同梱のコピーだけ (環境変数なし、<code>PYSAD_GUI=1</code>) で動かした確認は、1 つの試験 (Tk のバージョンとフォント系の取得) だけ。</li>
