@@ -475,7 +475,7 @@ Do[ v = CaGet["DEMO:BPM:X"][1];
 
 **限界・未確認**
 - 任意の Python のコードが動く (notebook に自分で書くコードと同じ)。信頼できない台本を、`PythonEval["式"]` や、登録した関数を呼ぶ形で、動かさない。
-- **本物の EPICS・pyepics では、確認していない** (偽の関数だけ)。`CaGet`・`CaPut` を pysad が提供する、SAD の `CaSad.n` の翻訳は、していない (保留。docs/31)。書き込みを伴う関数の安全は、利用者の Python の関数に任せる。
+- 本物の EPICS での確認は、読み取りだけ (`pysad.epicssad` の読み取り専用版、§11f。docs/38 §6.1)。`CaGet`・`CaPut` の SAD の `CaSad.n` の翻訳は、`pysad.epicssad` が pyepics で提供する。書き込みを伴う関数の安全は、利用者の Python の関数に任せる (`pysad.epicssad` は、既定で書き込まない)。
 - JupyterLab・VS Code の画面での、図の表示は未確認。`Return[]`・`Catch[]`・`Throw[]` との組み合わせ、評価されない引数 (`Hold` 系) を渡す形、スレッドからの呼び出しは、確認していない。評価前の式は渡らない (評価した値だけが渡る)。
 - SAD 自身の Python の組み込み (C のソース `tfPyInter_.c` の `PyEvalString[]`、`Tkinter.n` の `Python` (対話)) は、pysad では翻訳していない。名前がぶつからないよう、pysad の式の評価は `PythonEval` にした。
 - 登録の表は、プロセスで 1 つ。notebook のカーネルを再起動すると、登録は消える (最初のセルに登録を書く)。
@@ -585,7 +585,9 @@ SAD の台本の `CaGet[PV]`・`CaPut[PV, 値]`・`CaRead`・`CaWrite`・`CaOpen
 
 `CaGet[PVのリスト]` は、接続を並列に、数値の PV を一括で読む (300 個で 0.4 秒。1 つずつだと 17 秒)。NaN・無限大の書き込みは拒否。書き込みの時間切れ (pyepics は `-1` を返す) はエラー。
 
-限界: 本物の制御系では未確認 (偽の IOC (caproto) と pyepics の試験 24 件だけ。Python 3.12・3.9.6)。`CaMonitor`・文字列の配列の書き込み・alarm の重大度は未対応。
+確認: 偽の IOC (caproto) と pyepics の試験 24 件 (Python 3.12・3.9.6)。本物の制御系では、読み取り専用版で、実在の PV 4 つ (double・float の配列・short・文字列) の読み取りだけ (Python 3.9.6・pyepics 3.5.0)。
+
+限界: 本物で未確認: enum・char の配列・多数の PV の速さ・書き込み (読み取り専用版は持たない)・現在の SAD (gs) の `CaGet` との戻り値の照合。`CaMonitor`・文字列の配列の書き込み・alarm の重大度は未対応。
 
 ### 16.1 組み込み関数の登録場所 (一覧)
 

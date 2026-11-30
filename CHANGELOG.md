@@ -14,7 +14,8 @@
 - **確認**: 偽の IOC (caproto 1.3.0。`DEMO:` の偽の PV。手元の空いているポートだけ) に pyepics 3.5.10 でつなぐ試験 24 件 (`test_epics_pyepics.py`。pyepics・caproto が無ければ skip。Python 3.12 と 3.9.6 で通過)。別の実装 (caproto のクライアント) との値の一致、型 (short・float・long・文字列・char・enum)、大きな配列 (160 kB)、書き込みの既定の禁止・`allow`、配列・文字列・enum の書き込み、書き込み禁止の PV・つながらない PV・時間切れ・IOC の停止と復帰、`Do[]` の中の読み書き、300 個の PV の読み出しの速さ。
 - **安全と速度の工夫**: NaN・無限大の書き込みを拒否する。書き込みの時間切れ (pyepics は例外でなく `-1` を返す) をエラーにする。PV のリストは、接続を並列に、数値の PV を一括で読む (300 個で 0.4 秒。1 つずつだと 17 秒)。pyepics の素の例外は、SAD 流の `CA::read`・`CA::write` のエラーにする。
 - **読み取り専用版** (`tools/build_epicssad_readonly.py`): `epicssad.py` から、書き込みの処理 (put) を取り除いた版を作る。`CaPut`・`CaWrite` は、環境変数・`write=True`・`allow` のどれでも、必ずエラー。制御系に近い計算機に渡すためのもの。試験を足した (計 24 件)。
-- **未確認**: 本物の制御系、レコードの機能 (alarm・scan)、`CaMonitor`、接続が切れるときの動作、現在の SAD のビルドの `CaRead2` との戻り値の照合 (古い SAD のソースと `CaSad.n` から読んだ)。
+- **本物の制御系での確認 (読み取りだけ)**: 読み取り専用版を、実際の EPICS の制御系に届く Linux の計算機の Jupyter (Python 3.9.6・pysad 2.6.4・pyepics 3.5.0) で、実在の PV 4 つ (double・float の配列 260 点・short・文字列) に対して試し、`CaGet` が `epics.caget` と一致、存在しない PV と `CaPut` はエラー (値は変わらない) だった。
+- **未確認**: 本物で、enum・char の配列・多数の PV の速さ・レコードの機能 (alarm・scan)・`CaMonitor`・接続が切れるときの動作、現在の SAD (gs) の `CaGet` との戻り値の照合 (古い SAD のソースと `CaSad.n` から読んだ)。
 
 ## v2.6.4 (2026-11-29)
 

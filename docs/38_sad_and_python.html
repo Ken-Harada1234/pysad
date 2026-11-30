@@ -359,7 +359,8 @@ ep<span class="o">.</span>install(write<span class="o">=</span><span class="k">T
 <li>Python 3.12 (NumPy 2.5) と、サーバと同じ版の Python 3.9.6 (NumPy 1.20.3。pyepics・caproto は別の環境の 3.12 用の wheel を同じ版のまま使った) で、23 件とも通りました。サーバの pyepics の版は未確認です。</li>
 <li>整数の PV に小数を書くと、IOC が切り捨てます (3.7 → 3。pysad は変換しません)。</li>
 <li><strong>読み取り専用版</strong>: テキストに <code>.put(</code> が無いこと、環境変数・<code>write=True</code>・<code>allow</code> のどれでも書けないこと、書き込みの関数を直接呼んでもエラーになること、読み出しはできて IOC の値が変わらないことを、試験しています。
-<strong>本物の制御系では確認していません。</strong> 偽の IOC は、caproto が作る、単純な PV です (レコードの機能 (alarm・scan)・<code>CaMonitor</code>・大きな配列・接続が切れるときの動作は確認していません)。戻り値の型は、古い SAD のソース (<code>tfefun2.f</code>) と <code>CaSad.n</code> から読んだもので、現在の SAD のビルドとは照合していません。</li>
+<strong>本物の制御系で、読み取りだけを確認した</strong> (実際の EPICS の制御系に届く Linux の計算機の Jupyter。Python 3.9.6・pysad 2.6.4・pyepics 3.5.0。<strong>読み取り専用版</strong>で、実在の PV 4 つ: 実数 (double) のスカラー・float の配列 (260 点)・short・文字列 (DBF_STRING。空文字))。<code>CaGet</code> の値が <code>epics.caget</code> と一致 (配列は全点)、<code>CaGet[...][1]</code> と <code>Do[]</code> の中での読み出し、存在しない PV の <code>CA::open</code> のエラー (台本は続く)、<code>CaPut</code> の <code>CA::write</code> のエラー (値は変わらない) が、手元の偽の IOC と同じ動き。
+未確認 (本物で): enum・char の配列、中身のある文字列、多数の PV を 1 つのリストで読むときの速さ、レコードの機能 (alarm・scan)・<code>CaMonitor</code>・接続が切れるときの動作、現在の SAD (gs) の <code>CaGet</code> との戻り値の照合 (戻り値の型は、古い SAD のソース (<code>tfefun2.f</code>) と <code>CaSad.n</code> から読んだもの)。 偽の IOC は、caproto が作る、単純な PV です。</li>
 </ul>
 <h3 id="62-描画の部分だけをmatplotlib-で直接書く">6.2 描画の部分だけを、matplotlib で直接書く</h3>
 <p><strong>(a) 台本の途中から、matplotlib を直接呼ぶ。</strong> 図は、そのセルの出力に出ます (X サーバは要りません。<code>Do[]</code> の繰り返しごとに 1 枚)。</p>
@@ -419,7 +420,7 @@ apply_to_magnet(k1)
 <ul>
 <li><strong>使った条件</strong>: Windows、Python 3.12.4、IPython 9.19.1、NumPy 2.5.4、matplotlib 3.11.2。ラティスは §3 (FODO リング、3 GeV、周長 105.6 m)。Python 3.9 (サーバと同じ古い版: NumPy 1.20.3・SciPy 1.7.1・Numba 0.54.0・IPython 7.27.0) でも、試験 (<code>test_python_in_sad.py</code>) は通りました。この文書の notebook の実行は、3.12 だけです。</li>
 <li><strong>任意の Python のコードが動きます</strong> (notebook に自分で書くコードと同じ)。信頼できない台本を、<code>PythonEval[...]</code> や、登録した関数を呼ぶ形で、動かさないでください。</li>
-<li><strong>本物の EPICS では確認していません。</strong> §6.1 の実例の制御系は辞書で作った偽のもので、PV の名前も偽です。<code>pysad.epicssad</code> は、偽の IOC (caproto) に pyepics でつないだ試験だけです (§6.1)。</li>
+<li><strong>本物の EPICS での確認は、読み取りだけ・4 つの PV だけです</strong> (§6.1)。§6.1 の実例の制御系は辞書で作った偽のもので、PV の名前も偽です。書き込みは、本物では試していません (読み取り専用版は、書き込みの処理を持ちません)。</li>
 <li>JupyterLab・VS Code の画面での図の表示は未確認です。<code>Return[]</code>・<code>Catch[]</code>・<code>Throw[]</code>・評価されない引数 (<code>Hold</code> 系) を渡す形、スレッドからの呼び出しは、確認していません。評価前の式は渡りません (評価した値だけが渡ります)。</li>
 <li>Python の関数の中から、同じ解釈器に <code>sad.run(...)</code> で、台本を流す (入れ子の実行) ことは、確認していません。台本の途中の Python の関数からは、<code>interp.get</code>・<code>interp.assign</code> で変数を読み書きするだけにしてください。</li>
 <li>登録は、プロセスで 1 つの表です。カーネルを再起動すると消えるので、最初のセルの近くに書きます。</li>
