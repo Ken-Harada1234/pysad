@@ -129,8 +129,9 @@ def test_caget_return_forms_match_sad(ioc):
     out, I = _run('a = CaGet["DEMO:BPM:X"]; b = CaGet["DEMO:BPM:ORBIT"]; c = CaGet["DEMO:CNT"]; d = CaGet["DEMO:NAME"];'
                   ' e = CaGet["DEMO:MODE"]; f = CaGet["DEMO:DESC"]; g = CaGet[{"DEMO:BPM:X", "DEMO:CNT"}];')
     assert out.strip() == ''
-    assert V(I.get('a')) == 0.25 and V(I.get('b')) == [0.1, 0.2, 0.3, 0.4] and V(I.get('c')) == 7.0
-    assert V(I.get('d')) == 'demo' and V(I.get('e')) == 'Off' and V(I.get('f')) == 'beam position'
+    assert V(I.get('a')) == 0.25 and V(I.get('b')) == [0.1, 0.2, 0.3, 0.4, 0.0, 0.0, 0.0, 0.0] and V(I.get('c')) == 7.0          # 配列は PV の要素数 (8) まで 0 で埋める (gs と同じ)
+    assert V(I.get('d')) == 'demo' and V(I.get('e')) == 'Off'
+    assert V(I.get('f'))[:13] == list('beam position') and len(V(I.get('f'))) == 40 and set(V(I.get('f'))[13:]) == {''}      # char の配列は 1 文字の文字列のリスト (gs と同じ)
     assert [V(x) for x in I.get('g')] == [0.25, 7.0]
 
 
@@ -144,7 +145,7 @@ def test_caget_has_the_same_four_element_form_as_gs(ioc):
                   'ls = Length[s]; la = Length[a]; s1 = CaGet["DEMO:BPM:X"][1]; a1 = CaGet["DEMO:BPM:ORBIT"][1]; a11 = CaGet["DEMO:BPM:ORBIT"][1][1];')
     assert out.strip() == ''
     assert I.get('ls') == 4.0 and I.get('la') == 4.0                                    # 配列でも、4 要素 (値の中に配列が入る)
-    assert I.get('s1') == 0.25 and I.get('a1') == [0.1, 0.2, 0.3, 0.4] and I.get('a11') == 0.1
+    assert I.get('s1') == 0.25 and I.get('a1') == [0.1, 0.2, 0.3, 0.4, 0.0, 0.0, 0.0, 0.0] and I.get('a11') == 0.1
     now = time.time() - epicssad.EPICS_EPOCH_OFFSET
     for k in 'sate':
         x = I.get(k)
@@ -165,7 +166,7 @@ def test_list_read_equals_reading_one_by_one(ioc):
     for i, n in enumerate(names):
         one = I.get('one%d' % i)
         assert len(many[i]) == 4 and many[i][:3] == one[:3], (n, many[i][:3], one[:3])       # 値・状態・重大度は同じ (時刻は、読んだ時刻で、少し違いうる)
-    assert V(many[2]) == 'Off' and V(many[1]) == 'demo' and V(many[3]) == [0.1, 0.2, 0.3, 0.4]
+    assert V(many[2]) == 'Off' and V(many[1]) == 'demo' and V(many[3]) == [0.1, 0.2, 0.3, 0.4, 0.0, 0.0, 0.0, 0.0]
 
 
 def test_alarm_status_and_severity_are_in_gs_order(ioc):
@@ -190,7 +191,7 @@ def test_values_match_independent_caproto_client(ioc):
     out, I = _run('x = CaGet["DEMO:BPM:X"][1]; o = CaGet["DEMO:BPM:ORBIT"][1]; n = CaGet["DEMO:CNT"][1];')
     assert out.strip() == ''
     assert I.get('x') == pytest.approx(float(read('DEMO:BPM:X', timeout=5).data[0]))
-    assert I.get('o') == pytest.approx([float(v) for v in read('DEMO:BPM:ORBIT', timeout=5).data])
+    assert I.get('o')[:4] == pytest.approx([float(v) for v in read('DEMO:BPM:ORBIT', timeout=5).data]) and I.get('o')[4:] == [0.0] * 4     # 4 要素 + 0 で埋めた分
     assert I.get('n') == float(read('DEMO:CNT', timeout=5).data[0])
 
 
@@ -251,7 +252,7 @@ def test_array_write_and_list_forms(ioc):
     epicssad.install(write=True, allow=('DEMO:MAG:',))
     out, I = _run('r = CaPut["DEMO:MAG:VEC", {4, 5, 6}]; s = CaPut[{"DEMO:MAG:CUR", "DEMO:MAG:VEC"}, {13.0, {7, 8}}];')
     assert out.strip() == ''
-    assert V(I.get('r')) == [4.0, 5.0, 6.0] and [V(x) for x in I.get('s')] == [13.0, [7.0, 8.0]]
+    assert V(I.get('r')) == [4.0, 5.0, 6.0] + [0.0] * 5 and [V(x) for x in I.get('s')] == [13.0, [7.0, 8.0] + [0.0] * 6]
     _run('CaPut["DEMO:MAG:CUR", 10.0]; CaPut["DEMO:MAG:VEC", {1, 2, 3}];')
     assert epics.caget('DEMO:MAG:CUR') == 10.0
 
@@ -389,12 +390,38 @@ def test_nan_and_inf_are_refused_on_write(ioc):
 
 
 def test_bad_values_give_sad_style_errors(ioc):
-    """enum にない文字列・数に直せない文字列・長すぎる文字列は、pyepics の素の例外でなく CA::write のエラー"""
+    """enum にない文字列・数に直せない文字列は、pyepics の素の例外でなく CA::write のエラー。長い文字列は、gs と同じく 39 文字で切って書く (エラーにしない)"""
     from pysad import epicssad
-    epicssad.install(write=True, allow=('DEMO:',))
+    epicssad.install(write=True, allow=('DEMO:',), timeout=10.0)          # 全試験を並列で動かして CPU が混んでも、読み戻しが時間切れにならないように
     out, I = _run('a = CaPut["DEMO:MODE", "Bogus"]; b = CaPut["DEMO:MAG:CUR", "abc"]; c = CaPut["DEMO:NAME", "%s"]; Print["after"];' % ('x' * 60))
-    assert out.count('CA::write') == 3 and 'after' in out
-    assert all(str(I.get(k)) == '$Failed' for k in 'abc')
+    assert out.count('CA::write') == 2 and 'after' in out
+    assert all(str(I.get(k)) == '$Failed' for k in 'ab')
+    assert V(I.get('c')) == 'x' * 39                                     # 長い文字列は 39 文字で切られる (gs と同じ。EPICS の文字列は 40 バイト)
+
+
+def test_write_conversions_match_gs(ioc):
+    """gs と同じ変換 (K64 の gs を、同じ偽の IOC に対して動かして比べた。K64_EPICS_build_test の compare_pysad_v001): 実数は整数の PV に 0 の方へ切り捨て、
+    配列の PV に実数 1 つは先頭の 1 要素、実数は文字列の PV に Python の表記 ('12.0')、char の PV に数 (1 文字の文字列で読める)。
+    pysad が gs と違うのは、型の範囲の外・enum の選択肢の外・NaN・無限大・書けない PV を、書かずにエラーにすること (gs は、書かないか異常終了するか NaN を書く)"""
+    import epics
+    from pysad import epicssad
+    epicssad.install(write=True, allow=('DEMO:',), timeout=10.0)
+    out, I = _run('a = CaPut["DEMO:CNT", 12.7]; b = CaPut["DEMO:MAG:VEC", 7.5]; c = CaPut["DEMO:NAME", 12]; d = CaPut["DEMO:CHAR1", 66];'
+                  ' e = CaPut["DEMO:SHORT", 70000]; f = CaPut["DEMO:MODE", 9]; g = CaPut["DEMO:MODE", 2]; h = CaPut["DEMO:SHORT", -3.9];')
+    assert V(I.get('a')) == 12.0 and V(I.get('b')) == [7.5] + [0.0] * 7 and V(I.get('c')) == '12.0' and V(I.get('d')) == 'B'
+    assert str(I.get('e')) == '$Failed' and str(I.get('f')) == '$Failed' and out.count('CA::write') == 2       # 範囲外は、書かずにエラー
+    assert V(I.get('g')) == 'Auto' and V(I.get('h')) == -3.0
+    assert epics.caget('DEMO:SHORT') == -3 and epics.caget('DEMO:MODE', as_string=True) == 'Auto'
+    _run('CaPut["DEMO:CNT", 7]; CaPut["DEMO:SHORT", 5]; CaPut["DEMO:MODE", 0]; CaPut["DEMO:NAME", "demo"]; CaPut["DEMO:CHAR1", 65]; CaPut["DEMO:MAG:VEC", {1, 2, 3}];')
+
+
+def test_char_array_is_a_list_of_one_character_strings(ioc):
+    """char の配列は、gs と同じく 1 文字の文字列のリスト (コード 0 は空文字列、PV の要素数まで空文字列で埋める)。要素数 1 の char は 1 文字の文字列"""
+    from pysad import epicssad
+    epicssad.install()
+    out, I = _run('a = CaGet["DEMO:CHARARR"][1]; b = CaGet["DEMO:CHAR1"][1]; la = Length[a];')
+    assert out.strip() == ''
+    assert I.get('a') == [chr(1), chr(2), chr(3), '', chr(5), '', '', ''] and I.get('b') == 'A' and I.get('la') == 8.0
 
 
 def test_many_pvs_are_read_in_parallel(ioc):
@@ -474,10 +501,10 @@ def test_packaged_readonly_module_reads_but_cannot_write(ioc, monkeypatch):
     import epics
     from pysad import epicssad_readonly as ro
     monkeypatch.setenv('PYSAD_EPICS_WRITE', '1')
-    ro.install(timeout=2.0)
+    ro.install(timeout=10.0)                                              # CPU が混んでも、時間切れにならないように
     before = epics.caget('DEMO:MAG:CUR')
     out, I = _run('a = CaGet["DEMO:MAG:CUR"]; b = CaPut["DEMO:MAG:CUR", 77.0]; c = CaGet["DEMO:BPM:ORBIT"]; Print["after"];')
-    assert V(I.get('a')) == before and V(I.get('c')) == [0.1, 0.2, 0.3, 0.4]
+    assert V(I.get('a')) == before and V(I.get('c')) == [0.1, 0.2, 0.3, 0.4, 0.0, 0.0, 0.0, 0.0]
     assert str(I.get('b')) == '$Failed' and '読み取り専用' in out and 'after' in out
     assert epics.caget('DEMO:MAG:CUR') == before
 

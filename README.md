@@ -352,6 +352,7 @@ Git で追跡するのは [`pysad/`](pysad/)、[`docs/`](docs/)、[`example/`](e
 | [`notebook.py`](pysad/notebook.py) | Jupyter の notebook に貼った SAD のラティスとコマンドの実行 (`%%sad`・`pysad.run()`・`sad.value`・`sad.set`・`sad.table`、`%sad_help`・タブ補完)。docs/12 §11b |
 | [`widgets.py`](pysad/widgets.py) | notebook の ipywidgets 部品: `sad.zoom` (磁石配置つきの光学図の区間の拡大・縮小)・`sad.explore` (滑り棒)。docs/12 §11b |
 | [`pyfunc.py`](pysad/pyfunc.py) | SAD の台本から Python の関数を呼ぶ (`sad.register`・`PythonEval["式"]`)。docs/12 §11e、docs/38 |
+| [`epicssad.py`](pysad/epicssad.py)、[`epicssad_readonly.py`](pysad/epicssad_readonly.py) | SAD の EPICS の関数 (`CaGet`・`CaPut` など) を pyepics で動かす。`epicssad_readonly.py` は書き込みの処理を持たない読み取り専用版。docs/38 §6.1 |
 | [`sadhelp.py`](pysad/sadhelp.py) | pysad ヘルプ (`pysad.sad_help`・`%sad_help`・`pysad-help`)。docs/12 §11c |
 | [`latticeio.py`](pysad/latticeio.py)、`lio_model.py`・`lio_madx.py`・`lio_elegant.py`・`lio_ocelot.py`・`lio_at.py`・`lio_sad.py` | 他のコード (MAD-X・elegant・Ocelot・AT) のラティスの読み書き (`pysad.import_lattice`・`export_lattice`、台本の `ImportLattice[]`・`ExportLattice[]`)。docs/37 |
 | [`cli.py`](pysad/cli.py)、[`__main__.py`](pysad/__main__.py)、[`banner.py`](pysad/banner.py)、[`warmup.py`](pysad/warmup.py) | コマンド (`pysad-run`・`pysad-share`・`pysad-warmup`・`pysad-help`・`pysad-convert`。`python -m pysad`)、起動の案内 (notebook では 1 行)、numba のカーネルの事前コンパイル |

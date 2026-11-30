@@ -100,6 +100,21 @@ def _is_text(t: str) -> bool:
     return t in ('string', 'char', 'enum')
 
 
+def _char_array(p) -> bool:
+    """要素数が 2 以上の char の PV (gs は、1 文字の文字列のリストで返す。文字列ではない)"""
+    return _base_type(p) == 'char' and (p.count or 1) > 1
+
+
+def _char_list(v, count: int) -> list:
+    """char の配列を、gs と同じ形 (1 文字の文字列のリスト。コード 0 は空文字列) にして、PV の要素数まで、空文字列で埋める"""
+    if hasattr(v, 'tolist'):
+        v = v.tolist()
+    if isinstance(v, (bytes, str)):
+        v = [ord(c) for c in (v.decode('latin-1') if isinstance(v, bytes) else v)]
+    out = [chr(int(x) & 0xFF) if int(x) != 0 else '' for x in v]
+    return out + [''] * max(0, count - len(out))
+
+
 def _resolve(ch) -> str:
     """文字列の PV 名か、CaOpen のハンドル (実数) から、PV の名前にする"""
     if isinstance(ch, str):
@@ -114,20 +129,27 @@ def _resolve(ch) -> str:
 EPICS_EPOCH_OFFSET = 631152000.0            # EPICS の基準時 (1990-01-01) と UNIX の基準時 (1970-01-01) の差 [s]
 
 
-def _scalar_or_list(v, count, text: bool, name: str):
-    """値の形: 要素数 1 の PV は数値 (文字列は str)、2 以上は、そのリスト (gs の CaGet と同じ)"""
+def _scalar_or_list(v, count, text: bool, name: str, chars: bool = False):
+    """値の形: 要素数 1 の PV は数値 (文字列は str)、2 以上は、そのリスト (gs の CaGet と同じ)。
+    配列は、PV の要素数 (count) まで 0 で埋める (gs は、PV の要素数の配列を作って、サーバが返した分だけ入れる。返ってこなかった分は 0)。
+    char の配列は、1 文字の文字列のリスト (gs と同じ)"""
     if v is None:
         raise EpicsSadError('CA::read: 読めません: %s' % name)
+    if chars:
+        return _char_list(v, int(count or 0))
     if text:
         return str(v)
     if hasattr(v, 'tolist'):
         v = v.tolist()
     if isinstance(v, (list, tuple)):
-        return float(v[0]) if (count == 1 and len(v) == 1) else [float(x) for x in v]
+        if count == 1 and len(v) == 1:
+            return float(v[0])
+        out = [float(x) for x in v]
+        return out + [0.0] * max(0, int(count or 0) - len(out))
     return float(v)
 
 
-def _pack(md, count, text: bool, name: str):
+def _pack(md, count, text: bool, name: str, chars: bool = False):
     """pyepics のメタデータ付きの値 (dict) を、gs の CaGet と同じ `[値, 状態 (alarm status), 重大度 (alarm severity), 時刻 (EPICS の基準時からの秒)]` にする"""
     if md is None:
         raise EpicsSadError('CA::read: 読めません: %s' % name)
@@ -139,17 +161,18 @@ def _pack(md, count, text: bool, name: str):
         ts = float(md['timestamp']) - EPICS_EPOCH_OFFSET
     else:
         ts = 0.0
-    return [_scalar_or_list(md.get('value'), count, text, name), st, sv, ts]
+    return [_scalar_or_list(md.get('value'), count, text, name, chars), st, sv, ts]
 
 
 def _read_pv(p, name: str):
     """1 つの PV を読む: `[値, 状態, 重大度, 時刻]`。値は、要素数 1 なら数値・文字列、2 以上ならリスト (string・char・enum は文字列)"""
-    text = _is_text(_base_type(p))
+    chars = _char_array(p)
+    text = _is_text(_base_type(p)) and not chars
     try:
         md = p.get_with_metadata(as_string=text, use_monitor=False, timeout=STATE['timeout'])
     except (AttributeError, TypeError):                   # メタデータ付きの読み出しが無い古い pyepics: 値だけ読む (状態・重大度・時刻は 0)
         md = {'value': p.get(as_string=text, timeout=STATE['timeout'])}
-    return _pack(md, p.count, text, name)
+    return _pack(md, p.count, text, name, chars)
 
 
 def _read_one(name: str):
@@ -162,7 +185,7 @@ def _read_many(names):
     pvs = _connect_all(names)
     out = [None] * len(pvs)
     # enum は、選択肢の文字列 (enum_strs) を別に引く必要があるので、一括から外して、1 つずつ読む (低水準の API は、選択肢の番号の文字列 '0' を返す)
-    batch = [i for i, p in enumerate(pvs) if _base_type(p) != 'enum']
+    batch = [i for i, p in enumerate(pvs) if _base_type(p) != 'enum' and not _char_array(p)]
     try:
         from epics import ca
         texts = {i: _is_text(_base_type(pvs[i])) for i in batch}
@@ -228,20 +251,55 @@ def _put(p, name: str, value):
         raise EpicsSadError('CA::write: 書き込みが完了しません (時間切れ。IOC には届いていて、あとで反映される可能性があります): %s' % name)
 
 
+_INT_RANGE = {'short': (-32768, 32767), 'int': (-2 ** 31, 2 ** 31 - 1), 'long': (-2 ** 31, 2 ** 31 - 1),
+              'char': (-128, 255), 'uchar': (0, 255), 'ushort': (0, 65535), 'uint': (0, 2 ** 32 - 1), 'ulong': (0, 2 ** 32 - 1)}
+_MAX_STRING = 39                                           # EPICS の文字列 (DBF_STRING) は、40 バイト (終端の 0 を含む)。gs も 39 文字で切る
+
+
+def _convert_number(p, name: str, x: float):
+    """実数を、PV の型に合わせる (gs は、実数で送って、サーバが PV の型に直す)。整数の PV には、0 の方へ切り捨てる (12.7 → 12。gs と同じ)。
+    型の範囲の外・enum の選択肢の外は、書かずにエラー (gs は書かない・または、落ちる (K64 の enum の範囲外は gs が異常終了する))。
+    文字列の PV には、Python の表記 ('12.0'・'0.1'。gs が相手にした IOC (caproto) の変換と同じ。本物の IOC の変換とは、書き方が違うことがある)"""
+    t = _base_type(p)
+    if t == 'string':
+        return repr(float(x))
+    if t == 'enum':
+        n = int(x)
+        strs = list(getattr(p, 'enum_strs', None) or [])
+        if n != x or n < 0 or (strs and n >= len(strs)):
+            raise EpicsSadError('CA::write: enum の選択肢の番号の外です (0〜%d): %s = %r' % (max(len(strs) - 1, 0), name, x))
+        return n
+    if t in _INT_RANGE:
+        lo, hi = _INT_RANGE[t]
+        n = int(x)                                         # 0 の方へ切り捨て
+        if n < lo or n > hi:
+            raise EpicsSadError('CA::write: %s の範囲 (%d〜%d) の外です: %s = %r' % (t, lo, hi, name, x))
+        return n
+    return float(x)
+
+
 def _put_value(p, name: str, val):
+    t = _base_type(p)
+    n = int(p.count or 1)
     if isinstance(val, bool):
         val = float(val)
     if isinstance(val, str):
+        if t == 'string':
+            b = val.encode('utf-8')[:_MAX_STRING]          # 39 バイトで切る (gs と同じ。長い文字列は、黙って切られる)
+            val = b.decode('utf-8', errors='ignore')
         _put(p, name, val)
         return
     if isinstance(val, (int, float)):
-        val = _finite(float(val), name)
-        _put(p, name, val)
+        x = _finite(float(val), name)
+        v = _convert_number(p, name, x)
+        if n > 1 and t != 'string':
+            v = [v]                                        # 配列の PV に実数 1 つ: 先頭の 1 要素だけ書く (gs と同じ)
+        _put(p, name, v)
         return
     if isinstance(val, (list, tuple)):
         if val and isinstance(val[0], str):
             raise EpicsSadError('CA::write: 文字列の配列は書けません (SAD も未対応): %s' % name)
-        _put(p, name, [_finite(float(x), name) for x in val])
+        _put(p, name, [_convert_number(p, name, _finite(float(x), name)) for x in val][:n])
         return
     raise EpicsSadError('CA::write: 実数・文字列・実数のリストだけ書けます: %r' % (val,))
 

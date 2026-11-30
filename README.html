@@ -894,6 +894,10 @@ Do[ v = CaGet[&quot;DEMO:BPM:X&quot;][1]; If[v &gt; 0.5, Break[], Null], {i, 1, 
 <td>SAD の台本から Python の関数を呼ぶ (<code>sad.register</code>・<code>PythonEval["式"]</code>)。docs/12 §11e、docs/38</td>
 </tr>
 <tr>
+<td><a href="pysad/epicssad.py"><code>epicssad.py</code></a>、<a href="pysad/epicssad_readonly.py"><code>epicssad_readonly.py</code></a></td>
+<td>SAD の EPICS の関数 (<code>CaGet</code>・<code>CaPut</code> など) を pyepics で動かす。<code>epicssad_readonly.py</code> は書き込みの処理を持たない読み取り専用版。docs/38 §6.1</td>
+</tr>
+<tr>
 <td><a href="pysad/sadhelp.py"><code>sadhelp.py</code></a></td>
 <td>pysad ヘルプ (<code>pysad.sad_help</code>・<code>%sad_help</code>・<code>pysad-help</code>)。docs/12 §11c</td>
 </tr>

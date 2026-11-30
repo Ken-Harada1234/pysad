@@ -296,7 +296,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 </table>
 <p>フラグ (RAD, RFSW, FLUC/DAMPONLY, CELL/INS, RADCOD, INTRES…) は tffs.f の <code>type flagset</code> と tflag.f。初期値は initb1.f の defflg と track.f のコピー。</p>
 <h2 id="5-pysad-のモジュール地図">5. pysad のモジュール地図</h2>
-<p>pysad は <code>pysad/</code> の 117 本の Python ファイル (計 84907 行。2026-11-29 に実測) でできている。次の表は、SAD の機能ごとにどのモジュールが受け持つか (内容)、行数、翻訳元の SAD のファイル (直訳元) を並べたものである。表は上から、MAIN 部・光学・エミッタンス・マッチング・追跡・機能別・台本・FFS の順に近い。</p>
+<p>pysad は <code>pysad/</code> の 119 本の Python ファイル (計 85629 行。2026-11-29 に実測) でできている。次の表は、SAD の機能ごとにどのモジュールが受け持つか (内容)、行数、翻訳元の SAD のファイル (直訳元) を並べたものである。表は上から、MAIN 部・光学・エミッタンス・マッチング・追跡・機能別・台本・FFS の順に近い。</p>
 <table>
 <thead>
 <tr>
@@ -591,8 +591,14 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 </tr>
 <tr>
 <td>pyfunc.py</td>
-<td style="text-align: right;">214</td>
+<td style="text-align: right;">244</td>
 <td>SAD の台本から Python の関数を呼ぶ (<code>sad.register</code>・<code>pysad.register_function</code>・<code>PythonEval["式"]</code>。<code>Do[]</code>・<code>If[]</code> の中でも、SAD の構造のまま。docs/38、docs/12 §11e)</td>
+<td>—</td>
+</tr>
+<tr>
+<td>epicssad.py / epicssad_readonly.py</td>
+<td style="text-align: right;">377 / 315</td>
+<td>SAD の EPICS の関数 (<code>CaGet</code>・<code>CaPut</code>・<code>CaRead</code>・<code>CaWrite</code>・<code>CaOpen</code>・<code>CaClose</code>) を pyepics で動かす (<code>pysad.epicssad</code>。戻り値は gs と同じ <code>{値, 状態, 重大度, 時刻}</code>、書き込みは既定で実行しない)。<code>epicssad_readonly.py</code> は、書き込みの処理を持たない読み取り専用版 (<code>tools/build_epicssad_readonly.py</code> が作る)。docs/38 §6.1</td>
 <td>—</td>
 </tr>
 <tr>

@@ -95,6 +95,21 @@ def _is_text(t: str) -> bool:
     return t in ('string', 'char', 'enum')
 
 
+def _char_array(p) -> bool:
+    """要素数が 2 以上の char の PV (gs は、1 文字の文字列のリストで返す。文字列ではない)"""
+    return _base_type(p) == 'char' and (p.count or 1) > 1
+
+
+def _char_list(v, count: int) -> list:
+    """char の配列を、gs と同じ形 (1 文字の文字列のリスト。コード 0 は空文字列) にして、PV の要素数まで、空文字列で埋める"""
+    if hasattr(v, 'tolist'):
+        v = v.tolist()
+    if isinstance(v, (bytes, str)):
+        v = [ord(c) for c in (v.decode('latin-1') if isinstance(v, bytes) else v)]
+    out = [chr(int(x) & 0xFF) if int(x) != 0 else '' for x in v]
+    return out + [''] * max(0, count - len(out))
+
+
 def _resolve(ch) -> str:
     """文字列の PV 名か、CaOpen のハンドル (実数) から、PV の名前にする"""
     if isinstance(ch, str):
@@ -109,20 +124,27 @@ def _resolve(ch) -> str:
 EPICS_EPOCH_OFFSET = 631152000.0            # EPICS の基準時 (1990-01-01) と UNIX の基準時 (1970-01-01) の差 [s]
 
 
-def _scalar_or_list(v, count, text: bool, name: str):
-    """値の形: 要素数 1 の PV は数値 (文字列は str)、2 以上は、そのリスト (gs の CaGet と同じ)"""
+def _scalar_or_list(v, count, text: bool, name: str, chars: bool = False):
+    """値の形: 要素数 1 の PV は数値 (文字列は str)、2 以上は、そのリスト (gs の CaGet と同じ)。
+    配列は、PV の要素数 (count) まで 0 で埋める (gs は、PV の要素数の配列を作って、サーバが返した分だけ入れる。返ってこなかった分は 0)。
+    char の配列は、1 文字の文字列のリスト (gs と同じ)"""
     if v is None:
         raise EpicsSadError('CA::read: 読めません: %s' % name)
+    if chars:
+        return _char_list(v, int(count or 0))
     if text:
         return str(v)
     if hasattr(v, 'tolist'):
         v = v.tolist()
     if isinstance(v, (list, tuple)):
-        return float(v[0]) if (count == 1 and len(v) == 1) else [float(x) for x in v]
+        if count == 1 and len(v) == 1:
+            return float(v[0])
+        out = [float(x) for x in v]
+        return out + [0.0] * max(0, int(count or 0) - len(out))
     return float(v)
 
 
-def _pack(md, count, text: bool, name: str):
+def _pack(md, count, text: bool, name: str, chars: bool = False):
     """pyepics のメタデータ付きの値 (dict) を、gs の CaGet と同じ `[値, 状態 (alarm status), 重大度 (alarm severity), 時刻 (EPICS の基準時からの秒)]` にする"""
     if md is None:
         raise EpicsSadError('CA::read: 読めません: %s' % name)
@@ -134,17 +156,18 @@ def _pack(md, count, text: bool, name: str):
         ts = float(md['timestamp']) - EPICS_EPOCH_OFFSET
     else:
         ts = 0.0
-    return [_scalar_or_list(md.get('value'), count, text, name), st, sv, ts]
+    return [_scalar_or_list(md.get('value'), count, text, name, chars), st, sv, ts]
 
 
 def _read_pv(p, name: str):
     """1 つの PV を読む: `[値, 状態, 重大度, 時刻]`。値は、要素数 1 なら数値・文字列、2 以上ならリスト (string・char・enum は文字列)"""
-    text = _is_text(_base_type(p))
+    chars = _char_array(p)
+    text = _is_text(_base_type(p)) and not chars
     try:
         md = p.get_with_metadata(as_string=text, use_monitor=False, timeout=STATE['timeout'])
     except (AttributeError, TypeError):                   # メタデータ付きの読み出しが無い古い pyepics: 値だけ読む (状態・重大度・時刻は 0)
         md = {'value': p.get(as_string=text, timeout=STATE['timeout'])}
-    return _pack(md, p.count, text, name)
+    return _pack(md, p.count, text, name, chars)
 
 
 def _read_one(name: str):
@@ -157,7 +180,7 @@ def _read_many(names):
     pvs = _connect_all(names)
     out = [None] * len(pvs)
     # enum は、選択肢の文字列 (enum_strs) を別に引く必要があるので、一括から外して、1 つずつ読む (低水準の API は、選択肢の番号の文字列 '0' を返す)
-    batch = [i for i, p in enumerate(pvs) if _base_type(p) != 'enum']
+    batch = [i for i, p in enumerate(pvs) if _base_type(p) != 'enum' and not _char_array(p)]
     try:
         from epics import ca
         texts = {i: _is_text(_base_type(pvs[i])) for i in batch}

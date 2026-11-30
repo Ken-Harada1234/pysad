@@ -358,10 +358,30 @@ ep<span class="o">.</span>install(write<span class="o">=</span><span class="k">T
 <li><strong>失敗</strong>: 書き込み禁止の PV・つながらない PV・読み出しの時間切れ・enum にない文字列・数に直せない文字列・長すぎる文字列は、pyepics の素の例外でなく、SAD 流の <code>???Python::error: ... CA::read</code> または <code>CA::write</code> と <code>$Failed</code> で、台本は続きます。IOC が止まると失敗し、戻ると、つなぎ直さずに読めます。</li>
 <li><strong>速度</strong> (手元の Windows、偽の IOC): 300 個の PV を 1 つのリストで読むと、並列に接続し、数値の PV は一括で読んで 0.4 秒程度です。1 つずつ接続して読むと 17 秒かかります (PV のリストを渡す形 <code>CaGet[{...}]</code> にすると速い)。1 回ずつの <code>CaGet</code> は、約 15 ms かかります (手元の Windows の <code>libca</code> の待ち。pyepics の <code>caget</code> と同じ)。</li>
 <li>Python 3.12 (NumPy 2.5) と、サーバと同じ版の Python 3.9.6 (NumPy 1.20.3。pyepics・caproto は別の環境の 3.12 用の wheel を同じ版のまま使った) で、23 件とも通りました。サーバの pyepics の版は未確認です。</li>
-<li>整数の PV に小数を書くと、IOC が切り捨てます (3.7 → 3。pysad は変換しません)。</li>
+<li>整数の PV に小数を書くと、0 の方へ切り捨てます (3.7 → 3。2.7.2 から pysad が変換します。gs と同じ)。</li>
 <li><strong>読み取り専用版</strong>: テキストに <code>.put(</code> が無いこと、環境変数・<code>write=True</code>・<code>allow</code> のどれでも書けないこと、書き込みの関数を直接呼んでもエラーになること、読み出しはできて IOC の値が変わらないことを、試験しています。
 <strong>本物の制御系で、読み取りだけを確認した</strong> (実際の EPICS の制御系に届く Linux の計算機の Jupyter。Python 3.9.6・pysad 2.6.4・pyepics 3.5.0。<strong>読み取り専用版</strong>で、実在の PV (<code>cainfo</code> で型を確認): 実数 (double) のスカラー・double の配列 (78 点。値は 0 でない)・float の配列 (260 点・130 点。値はどちらも全部 0)・short・文字列 (DBF_STRING。中身のある <code>.DESC</code> と <code>.RTYP</code>)・enum (<code>.SEVR</code>。<code>['NO_ALARM']</code> のように選択肢の文字列のリストで出る))。<code>CaGet</code> の値が <code>epics.caget</code> と一致 (配列は全点。2.7.0 での確認で、このときの戻り値の形は <code>[値]</code> だったが、gs の形と違ったので、2.7.1 で <code>[値, 状態, 重大度, 時刻]</code> に直した)、<code>CaGet[...][1]</code> と <code>Do[]</code> の中での読み出し、存在しない PV の <code>CA::open</code> のエラー (台本は続く)、<code>CaPut</code> の <code>CA::write</code> のエラー (値は変わらない) が、手元の偽の IOC と同じ動き。<strong>pysad 2.7.1 (戻り値を gs と同じ 4 要素に直した版) でも、同じ環境 (Python 3.9.6・pyepics 3.5.0) で確認した</strong>: スカラー・double の配列 (78 点)・float の配列 (130 点。全部 0)・short・文字列で、<code>CaGet</code> が <code>epics.caget</code> と一致し、状態・重大度は 0 (アラームなし)、時刻は EPICS の基準時からの秒 (1.16e9 台)。台本の出力 (スカラーは <code>{値,0,0,時刻}</code>、配列は <code>Length[v]=4</code>・<code>v[1]</code> が配列全体、文字列は <code>{"…",0,0,時刻}</code>) が、サーバの gs の出力と同じ形になり、<code>CaPut</code> はエラーで値は変わらなかった。未確認: アラームのある PV (実際の制御系で。状態・重大度の順序は、偽の IOC で確認)・0 でない値の float の配列。
 未確認 (本物で): <strong>0 でない値の float の配列</strong> (確認した float の配列は、値が全部 0)、char の配列、多数の PV を 1 つのリストで読むときの速さ、レコードの機能 (alarm・scan)・<code>CaMonitor</code>・接続が切れるときの動作、alarm の状態・重大度が 0 でない PV。<strong>戻り値の形は、サーバの gs (SAD Ver.1.0.10.5.14a5) の出力と、C のソース (<code>CaSearch_.c</code>) で確かめて合わせました</strong> (スカラー・配列 (78 点)・整数・文字列・enum)。違うのは、存在しない PV のときの流れです: gs は、その文を中断 (<code>General::abort</code>) し、pysad は <code>???Python::error</code> を出して <code>$Failed</code> を返し、続けます (メッセージも違います)。偽の IOC は、caproto が作る、単純な PV です。</li>
+</ul>
+<p><strong>K64 の gs との照合 (pysad 2.7.2)</strong>: EPICS ありでビルドした K64 の gs (SAD Ver.1.4.4.2k64。WSL) と pysad を、<strong>同じ偽の IOC に対して、同じ台本で動かして、出力を比べた</strong> (読み出し 20 項目・ハンドル 17 項目・書き込み 23 項目 (1 項目 1 台本)・char 7 項目・失敗の経路・多数の PV)。台本と出力は、利用者の手元の記録にある (リポジトリには入れていない)。これで、2.7.1 までの読み出しの形に、3 か所の違いが見つかったので、直した:</p>
+<ul>
+<li><strong>配列は、PV の要素数まで 0 で埋めて返す</strong>: gs は、PV の要素数 (CA の native count) の配列を作り、サーバが返した分だけ入れる。2.7.1 までの pysad は、返ってきた分だけ (偽の IOC で、要素数 8 の PV に 4 点を入れたとき 4 点) だった。</li>
+<li><strong>char の配列は、1 文字の文字列のリスト</strong>: コード 0 は空文字列、PV の要素数まで空文字列で埋める (gs と同じ)。2.7.1 までは、1 つの文字列だった。要素数 1 の char は 1 文字の文字列 (どちらも同じ)。</li>
+<li><strong>書き込みの型変換を、gs に合わせた</strong>: 実数は、整数の PV に 0 の方へ切り捨て (12.7 → 12)、配列の PV に実数 1 つは先頭の 1 要素、文字列の PV には Python の表記 (<code>'12.0'</code>。<strong>本物の IOC の変換とは、書き方が違うことがあります</strong>)、char の PV には数 (1 文字の文字列で読める)。長い文字列は、39 文字で切って書く (エラーにしない)。
+一致した主なもの: スカラー (double・long・short・float・文字列・enum・char)・アラームの状態と重大度・PV のリスト・<code>CaOpen</code> が同じ PV に同じハンドルを返すこと・<code>CaClose</code>・<code>CaWrite</code>・リストの書き込み・<code>CaPut</code> の戻り値 (書いたあとに読み直した 4 要素)。書き込み 23 項目のうち、19 項目が gs と同じです。</li>
+</ul>
+<p><strong>gs と違うままにしたもの</strong> (安全のため、または意図した差):</p>
+<ul>
+<li><strong>存在しない PV</strong>: gs は、エラーを 4 行出して、その文 (<code>Do[]</code> の中なら繰り返し全体) を打ち切ります。pysad は、エラーを 1 行出して <code>$Failed</code> を返し、台本は続きます (SAD のほかの関数のエラーと同じ流儀)。<strong><code>Do[]</code> の中で <code>CaGet</code> が失敗したとき、gs は止まるが pysad は続く</strong>ので、失敗したら止めたい台本は、戻り値が <code>$Failed</code> でないかを、台本で確かめてください。</li>
+<li><strong>書き込めない PV (書き込み禁止)</strong>: gs は、CA の警告を出して、読み直した値を返します。pysad は、エラーと <code>$Failed</code> です。</li>
+<li><strong>NaN・無限大</strong>: gs は、そのまま書きます。pysad は拒否します (制御系に書くと危険なので)。</li>
+<li><strong>型の範囲の外</strong> (<code>short</code> に 70000 など)・<strong>enum の選択肢の外の番号</strong>・<strong>enum にない文字列</strong>: pysad は、書かずにエラーにします (2.7.1 までは、範囲外の整数が黙って丸められました)。gs は、書かない、または別の動きをします。</li>
+<li><strong>char の配列に文字列</strong>: pysad は書きます。gs は、書き込みが通らず、値が変わりません。</li>
+<li><strong>待ち時間</strong>: gs は、0.5 秒から始めて、数回やり直します (1.5 秒かかる PV の読み出しは失敗し、遅い書き込みは、完了を待たずに古い値を返します)。pysad は、<code>timeout</code> (既定 2 秒) まで待ちます。</li>
+<li><strong>ハンドル</strong>: <code>CaOpen</code> の戻り値は、gs では大きな数 (ポインタに由来)、pysad は 1 からの番号です (どちらも、<code>CaRead[ハンドル]</code> に渡せます)。<code>CaClose[]</code>・<code>CaOpen[]</code> (引数なし) は、gs は式のまま、pysad は <code>Null</code>・<code>{}</code> です。</li>
+<li><strong>制御文字を含む文字列の表示</strong>: gs は <code>"\001"</code> のように書き、pysad は文字そのものを出します (pysad の文字列の表示の違い)。</li>
+<li><strong><code>CaMonitor</code></strong> は、pysad に実装がありません (gs にはあります)。
+<strong>この照合は、偽の IOC (caproto) に対してです。本物の IOC (R3.13 など) との照合は、していません</strong> (要素数より短い配列の PV の返り方・型の変換の書き方は、IOC の実装で違いうる)。</li>
 </ul>
 <h3 id="62-描画の部分だけをmatplotlib-で直接書く">6.2 描画の部分だけを、matplotlib で直接書く</h3>
 <p><strong>(a) 台本の途中から、matplotlib を直接呼ぶ。</strong> 図は、そのセルの出力に出ます (X サーバは要りません。<code>Do[]</code> の繰り返しごとに 1 枚)。</p>

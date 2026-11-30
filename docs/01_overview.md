@@ -124,7 +124,7 @@ MAIN 層 (toplvl.f)   要素定義 / LINE / 数値代入 / FFS, TRACK, EMIT の�
 
 ## 5. pysad のモジュール地図
 
-pysad は `pysad/` の 117 本の Python ファイル (計 84907 行。2026-11-29 に実測) でできている。次の表は、SAD の機能ごとにどのモジュールが受け持つか (内容)、行数、翻訳元の SAD のファイル (直訳元) を並べたものである。表は上から、MAIN 部・光学・エミッタンス・マッチング・追跡・機能別・台本・FFS の順に近い。
+pysad は `pysad/` の 119 本の Python ファイル (計 85629 行。2026-11-29 に実測) でできている。次の表は、SAD の機能ごとにどのモジュールが受け持つか (内容)、行数、翻訳元の SAD のファイル (直訳元) を並べたものである。表は上から、MAIN 部・光学・エミッタンス・マッチング・追跡・機能別・台本・FFS の順に近い。
 
 | モジュール | 行数 | 内容 | 直訳元 |
 |---|---:|---|---|
@@ -175,7 +175,8 @@ pysad は `pysad/` の 117 本の Python ファイル (計 84907 行。2026-11-2
 | warmup.py | 420 | numba のカーネルの事前コンパイル (コマンド `pysad-warmup`。インストールの直後に 1 回走らせると、初回の約 1 分の変換待ち (測定: 光学・追跡・エミッタンスの最初の実行で約 57 秒、キャッシュがあると 1〜2 秒)がなくなる。`--check`・`--clear`。docs/12 §16.7) | — |
 | banner.py / cli.py | 58 / 155 | 起動の案内 (バナー。notebook では 1 行) とコマンド (`pysad-run`・`pysad-share`・`pysad-warmup`・`pysad-help`・`pysad-convert` の入口。`python -m pysad`) | — |
 | sadhelp.py | 430 | pysad ヘルプ (SAD の関数・コマンドの説明を引く。`pysad.sad_help`・`%sad_help`・`pysad-help`。docs/12 §11c) | — |
-| pyfunc.py | 214 | SAD の台本から Python の関数を呼ぶ (`sad.register`・`pysad.register_function`・`PythonEval["式"]`。`Do[]`・`If[]` の中でも、SAD の構造のまま。docs/38、docs/12 §11e) | — |
+| pyfunc.py | 244 | SAD の台本から Python の関数を呼ぶ (`sad.register`・`pysad.register_function`・`PythonEval["式"]`。`Do[]`・`If[]` の中でも、SAD の構造のまま。docs/38、docs/12 §11e) | — |
+| epicssad.py / epicssad_readonly.py | 377 / 315 | SAD の EPICS の関数 (`CaGet`・`CaPut`・`CaRead`・`CaWrite`・`CaOpen`・`CaClose`) を pyepics で動かす (`pysad.epicssad`。戻り値は gs と同じ `{値, 状態, 重大度, 時刻}`、書き込みは既定で実行しない)。`epicssad_readonly.py` は、書き込みの処理を持たない読み取り専用版 (`tools/build_epicssad_readonly.py` が作る)。docs/38 §6.1 | — |
 | notebook.py | 539 | Jupyter の notebook に貼った SAD のラティスとコマンドの実行 (`%%sad`、`-q`)・`%sad_help`・タブ補完・`sad.table`・図のインライン表示 (docs/12 §11b) | — |
 | widgets.py | 273 | notebook の ipywidgets 部品: `sad.zoom` (磁石配置つきの光学図の区間の拡大・縮小)・`sad.explore` (滑り棒) (docs/12 §11b) | — |
 | latticeio.py / lio_model.py / lio_madx.py / lio_elegant.py / lio_ocelot.py / lio_at.py / lio_sad.py | 132 / 281 / 684 / 348 / 325 / 432 / 164 | 他のコード (MAD-X・elegant・Ocelot・AT) のラティスの読み書き。台本の `ImportLattice[]`・`ExportLattice[]`、コマンド `pysad-convert` (docs/37、docs/12 §11d) | — |

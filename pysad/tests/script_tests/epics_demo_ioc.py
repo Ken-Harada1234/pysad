@@ -31,6 +31,8 @@ class DemoIOC(PVGroup):
     cnt = pvproperty(name='CNT', value=7, dtype=int)                                              # 整数 (long)
     label = pvproperty(name='NAME', value='demo', dtype=ChannelType.STRING)                       # 文字列 (DBF_STRING)
     desc = pvproperty(name='DESC', value='beam position', dtype=ChannelType.CHAR, max_length=40)  # char の配列 (文字列として読む)
+    chr1 = pvproperty(name='CHAR1', value=[65], dtype=ChannelType.CHAR, max_length=1)                        # char の要素数 1 (DBR_CHAR のスカラー)
+    uchr = pvproperty(name='CHARARR', value=[1, 2, 3, 0, 5], dtype=ChannelType.CHAR, max_length=8)           # char の配列 (数値 + 0 を含む)
     mode = pvproperty(name='MODE', value='Off', dtype=ChannelType.ENUM, enum_strings=['Off', 'On', 'Auto'])   # enum
     vec = pvproperty(name='MAG:VEC', value=[1.0, 2.0, 3.0], dtype=float, max_length=8)           # 書ける配列
     short = pvproperty(name='SHORT', value=5, dtype=ChannelType.INT)                              # DBF_SHORT

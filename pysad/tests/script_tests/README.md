@@ -1,6 +1,6 @@
 # script_tests/ (スクリプトテスト)
 
-pysad の機能ごとの自動試験 (pytest)。228 本の試験ファイル `test_*.py` (旧式の 3 本と、収集で 0 件になる 3 本を含む)、収集 3015 件 (旧式の 3 本を `--ignore` した `--collect-only` の値。2026-11-29。下の表の件数の合計と同じ)。
+pysad の機能ごとの自動試験 (pytest)。230 本の試験ファイル `test_*.py` (旧式の 3 本と、収集で 0 件になる 4 本を含む)、収集 3025 件 (旧式の 3 本を `--ignore` した `--collect-only` の値。2026-11-30。下の表の件数の合計と同じ)。
 各試験は、小さなラティスや SAD スクリプトを pysad で走らせ、(a) SAD (K64) で取って保存した出力、(b) 試験の中の解析式、(c) SAD・pysad のコードを使わない独立な数値計算 (`_*_indep.py` など) のどれかと比べる。SAD (K64) の実行は要らない。
 
 用語: 「SAD 照合」= 保存した SAD (K64) の出力との比較。「独立」= 独立な数値計算や解析式との比較。試験は `conftest.py` により既定で互換モード k64 (`PYSAD_COMPAT=k64`) で走る。v2 の動作の試験は、試験の中で `v2_mode` フィクスチャか `compat.set_mode('v2')` を明示する。
@@ -351,7 +351,7 @@ py -3.12 -m pytest pysad/tests/script_tests/test_wake.py -q  (1 ファイルだ�
 
 ## 区分 15: 版ごとの追加の試験 (v2.5.0〜v2.6.3 で足したもの)
 
-合計 24 ファイル 287 件。
+合計 26 ファイル 297 件。
 
 | ファイル | 件数 | 何を確かめるか |
 |---|---|---|
@@ -379,6 +379,8 @@ py -3.12 -m pytest pysad/tests/script_tests/test_wake.py -q  (1 ファイルだ�
 | [`test_v251_space_path.py`](test_v251_space_path.py) | 4 | 空白を含むパスでの GUI (Tk) の接点: tclbridge.space_free_dir の試験。 |
 | [`test_v253_bend_k1_edge_closed_form.py`](test_v253_bend_k1_edge_closed_form.py) | 9 | K1≠0 かつ E1・E2≠0 の偏向磁石 (複合機能) の 3 次の閉形式 (bendnl.bend_analytic_h3: 本体 (h/2)x(px²+py²) + (K1 h/6)x³ の Gauss 積分 + 端の閉形式) と、 |
 | [`test_v261_lattice_io.py`](test_v261_lattice_io.py) | 29 | ラティスの読み書き (MAD-X・elegant・Ocelot・AT・SAD): pysad.latticeio、台本の ImportLattice[]・ExportLattice[]、コマンド pysad-convert。docs/37_lattice_io.md。 |
+| [`test_epicssad_readonly.py`](test_epicssad_readonly.py) | 10 | EPICS の関数の読み取り専用版 (`pysad/epicssad_readonly.py`): 元との一致・書き込みの処理が無いこと・どの設定でも書けないこと |
+| [`test_epics_pyepics.py`](test_epics_pyepics.py) | 0 | EPICS の関数 (`pysad/epicssad.py`) を、偽の IOC (caproto・`epics_demo_ioc.py`) と pyepics で試験する (**41 件のうち 31 件**。pyepics・caproto が無い環境では skip で、収集は 0 件。`PYSAD_EPICS_SITE`・`PYSAD_EPICS_PYTHON` で別の環境のものを指定できる)。戻り値の形・書き込みの型変換 (K64 の gs と比べて合わせた)・失敗・速度・読み取り専用版 |
 
 ## 部品・データ・scripts/
 
