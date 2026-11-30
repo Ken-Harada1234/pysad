@@ -50,6 +50,8 @@ def _epics():
         import epics
     except ImportError as e:                # pyepics が無い
         raise EpicsSadError('pyepics が入っていません (pip install pyepics)') from e
+    except Exception as e:                  # 読み込めるが壊れている (libca が見つからない・CA の初期化に失敗、など)
+        raise EpicsSadError('pyepics を読み込めません (libca が見つからない・環境変数の誤りなど): %s: %s' % (type(e).__name__, e)) from e
     return epics
 
 

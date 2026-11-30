@@ -1168,8 +1168,8 @@ score, result <span class="o">=</span> dynamic_aperture(lat<span class="o">.</sp
 <td><code>(PV, 値, 'written' または 'skipped')</code> の記録</td>
 </tr>
 <tr>
-<td><code>tools/build_epicssad_readonly.py</code></td>
-<td>読み取り専用版 (書き込みの処理 <code>put</code> をテキストから取り除いたもの) を作る。<code>CaPut</code>・<code>CaWrite</code> は、どんな設定でもエラー。制御系に近い計算機に渡すのは、この版</td>
+<td><code>pysad/epicssad_readonly.py</code></td>
+<td><strong>読み取り専用版</strong> (書き込みの処理 <code>put</code> を持たない。<code>import pysad.epicssad_readonly as ep</code>。<code>install()</code>・<code>CaGet</code> の使い方は <code>epicssad</code> と同じ)。<code>CaPut</code>・<code>CaWrite</code> は、どんな設定でもエラー。<code>tools/build_epicssad_readonly.py</code> で <code>epicssad.py</code> から作り、試験が元との一致を確かめる。制御系に近い計算機で使うのは、この版</td>
 </tr>
 </tbody>
 </table>

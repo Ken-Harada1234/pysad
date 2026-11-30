@@ -262,7 +262,8 @@ ep.install(write=True, allow=('DEMO:MAG:',))        # 書き込みを許す。al
 - **書き込みは既定で実行しません。** `[EPICS 書き込みなし] CaPut[PV, 値]` を表示して `epicssad.LOG` に記録し、現在の値を返します。書くには `install(write=True)` か、環境変数 `PYSAD_EPICS_WRITE=1`。
 - 失敗 (つながらない・書き込み禁止・型が合わない) は、`???Python::error` と `$Failed` で、台本は続きます (SAD のエラーと同じ流儀)。
 - pyepics が無いと、`install()` が分かりやすいエラーを出します (pyepics は必須の依存ではありません)。
-- **読み取り専用版**: 制御系に近い計算機に渡すときは、書き込みの処理そのものを取り除いた版を使います。`py -3.12 tools/build_epicssad_readonly.py 出力.py` で、`epicssad.py` から作ります (出力に `.put(` が残っていないことを、作るたびに確かめます)。この版では、`CaPut`・`CaWrite` は、環境変数・`write=True`・`allow` のどれでも、必ずエラーになります (`install(write=True)` も `ValueError`)。設定の間違いで書き込めることが、構造としてありません。監視 (`CaMonitor`) は、実装していません。
+- **読み取り専用版 `pysad.epicssad_readonly`** (同梱): 制御系に近い計算機では、書き込みの処理そのものを持たない、こちらを import します: `import pysad.epicssad_readonly as ep`。使い方 (`install()`・`CaGet`・`CaPut`) は `pysad.epicssad` と同じで、import の 1 行で切り替えます。フラグや環境変数ではなく、ファイルが違うので、`CaPut`・`CaWrite` は、環境変数・`write=True`・`allow` のどれでも必ずエラーになります (`install(write=True)` も `ValueError`)。元の `epicssad.py` から `py -3.12 tools/build_epicssad_readonly.py pysad/epicssad_readonly.py` で作り (出力に `.put(` が残っていないことを、作るたびに確かめます)、試験 `test_epicssad_readonly.py` が、元との一致を確かめます。監視 (`CaMonitor`) は、実装していません。
+- **pyepics が無い・読み込めないとき**: `install()` が、`pyepics が入っていません (pip install pyepics)`、または `pyepics を読み込めません (libca が見つからない…)` の `EpicsSadError` を出します。`install()` を呼ぶ前に、台本で `CaGet`・`CaPut` を使うと、`???EPICS::notinstalled` と使い方を表示して `$Failed` を返します (台本は続きます)。
 
 **偽の IOC での確認** (`pysad/tests/script_tests/test_epics_pyepics.py` 24 件。caproto で作った偽の IOC (PV は `DEMO:` の偽の名前だけ) を、手元 `127.0.0.1` の空いているポートで別のプロセスに立て、pyepics が探す相手もそこに閉じます。環境変数 `EPICS_CA_ADDR_LIST=127.0.0.1`・`EPICS_CA_AUTO_ADDR_LIST=NO`。手元の外へは、探索も流しません):
 - **読み出し**: スカラー・配列・整数・short・float・大きな long・文字列・char・enum。大きな配列 (4000 点 32 kB・20000 点 160 kB。CA の既定の配列の上限 16 kB より大きい) も欠けずに読めます。別の実装 (caproto の純 Python のクライアント) で読んだ値と一致。読むたびに IOC に問い合わせます (監視の値のキャッシュを使いません)。

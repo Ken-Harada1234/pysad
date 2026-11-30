@@ -29,7 +29,7 @@ pysad は numba を要るので、通常の `py -3.12` で試験を走らせ、p
 - Python 3.9.6 (NumPy 1.20.3、サーバと同じ版) で、23 件とも通った (pyepics・caproto は別の環境の 3.12 用の wheel をそのまま使った。サーバの pyepics の版は未確認)。
 
 ## 読み取り専用版 (2026-11-30)
-制御系に近い計算機 (サーバ) に渡すものには、「書き込みは絶対に不可」の要望があった。`write=False` の既定や `allow` は、設定で守るだけで、間違えれば書ける。そこで、`tools/build_epicssad_readonly.py` が、書き込みの処理 (`_finite`・`_put`・`_put_value`) をテキストから取り除き、`CaWrite` を常にエラー、`_write_allowed` を常に False にした版を作る。出力に `.put(` が残っていないことを、作るたびに確かめる。サーバ用のノートブックも、読み込みのセルで、ファイルに `.put(` が無いことを確かめて、あれば止まる。
+制御系に近い計算機 (サーバ) に渡すものには、「書き込みは絶対に不可」の要望があった。`write=False` の既定や `allow` は、設定で守るだけで、間違えれば書ける。そこで、`tools/build_epicssad_readonly.py` が、書き込みの処理 (`_finite`・`_put`・`_put_value`) をテキストから取り除き、`CaWrite` を常にエラー、`_write_allowed` を常に False にした版を作る。出力に `.put(` が残っていないことを、作るたびに確かめる。のちに、生成した内容を `pysad/epicssad_readonly.py` として同梱し (`import pysad.epicssad_readonly as ep`)、元との一致を試験で確かめるようにした。サーバ用のノートブックも、読み込みのセルで、ファイルに `.put(` が無いことを確かめて、あれば止まる。
 
 ## 本物の制御系での確認 (2026-11-30、読み取りだけ)
 読み取り専用版 (`tools/build_epicssad_readonly.py`) を、実際の EPICS の制御系に届く Linux の計算機の Jupyter (Python 3.9.6・pysad 2.6.4・pyepics 3.5.0) で、確認用のノートブック (セルを貼って実行) で試した。実在の PV (`cainfo` で型を確かめた: DBF_DOUBLE のスカラー・DBF_DOUBLE の配列 78 点・DBF_FLOAT の配列 260 点と 130 点・DBF_SHORT・DBF_STRING・DBF_ENUM)。

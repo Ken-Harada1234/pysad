@@ -150,13 +150,28 @@ def _make_python_eval(interp) -> Callable:
     return call
 
 
+EPICS_NAMES = ('CaGet', 'CaPut', 'CaRead', 'CaWrite', 'CaOpen', 'CaClose')       # SAD の EPICS の関数 (pysad は、登録されるまで、これらを持たない)
+
+
+def _make_epics_hint(interp, name: str) -> Callable:
+    """EPICS の関数を登録する前に呼ばれたとき、使い方を表示して `$Failed` を返す (何も言わずに、式がそのまま返るのを防ぐ)"""
+    def call(args):
+        interp.out.write('???EPICS::notinstalled: %s[...]: pysad の EPICS の関数は、`import pysad.epicssad_readonly as ep; ep.install()` のあとで使えます '
+                         '(pyepics が要ります。書き込みを許す版は `pysad.epicssad`。docs/38 §6.1)\n' % name)
+        return _failed()
+    return call
+
+
 def attach(interp) -> None:
     """Put the registered Python functions and `PythonEval[...]` into an interpreter's builtins (called at the end of Interp.__init__).
     登録した Python の関数と `PythonEval[...]` を、解釈器の builtins に入れる (Interp.__init__ の最後に呼ぶ)。"""
     for name in REGISTRY:
         interp.builtins[name] = _make(interp, name)
+    for name in EPICS_NAMES:                                  # EPICS の関数が登録されていないとき: 黙って式が返るのでなく、使い方を案内する
+        if name not in REGISTRY:
+            interp.builtins[name] = _make_epics_hint(interp, name)
     interp.builtins['PythonEval'] = _make_python_eval(interp)
-    interp._pyfunc_names = set(REGISTRY) | _RESERVED
+    interp._pyfunc_names = set(REGISTRY) | _RESERVED | set(EPICS_NAMES)
 
 
 def _base_names() -> frozenset:

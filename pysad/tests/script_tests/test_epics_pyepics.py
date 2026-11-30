@@ -401,6 +401,19 @@ def test_readonly_build_has_no_write_code_and_cannot_write(ioc, tmp_path, monkey
     sys.modules.pop('pysad.epicssad_ro', None)
 
 
+def test_packaged_readonly_module_reads_but_cannot_write(ioc, monkeypatch):
+    """同梱の `pysad.epicssad_readonly` を import して使う: CaGet で読めて、環境変数を付けても CaPut はエラー、IOC の値は変わらない"""
+    import epics
+    from pysad import epicssad_readonly as ro
+    monkeypatch.setenv('PYSAD_EPICS_WRITE', '1')
+    ro.install(timeout=2.0)
+    before = epics.caget('DEMO:MAG:CUR')
+    out, I = _run('a = CaGet["DEMO:MAG:CUR"]; b = CaPut["DEMO:MAG:CUR", 77.0]; c = CaGet["DEMO:BPM:ORBIT"]; Print["after"];')
+    assert I.get('a') == [before] and I.get('c') == [0.1, 0.2, 0.3, 0.4]
+    assert str(I.get('b')) == '$Failed' and '読み取り専用' in out and 'after' in out
+    assert epics.caget('DEMO:MAG:CUR') == before
+
+
 def test_install_without_pyepics_message(monkeypatch):
     """pyepics が無いと、install() は分かりやすいエラーを出す"""
     from pysad import epicssad
