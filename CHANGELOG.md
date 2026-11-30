@@ -8,6 +8,10 @@
 - **v1 系: ソースに忠実な翻訳。** SAD (K64 版) のソースの動作を、そのまま Python に写すことを目的とします。K64 のバグや癖も、gs の実動作に合わせて再現します (癖は [`docs/11_sad_quirks.md`](docs/11_sad_quirks.md)、K64 側の不具合の記録は [`docs/21_sad_bug_report.md`](docs/21_sad_bug_report.md))。v1.x のマイナー・パッチは、翻訳の漏れの追加と、翻訳の誤りの修正です。
 - **v2 系: ソースのバグの修正と機能の追加。** K64 のバグを直し、ソースにない機能を加えた版です。gs と同じ結果にならない箇所が出てきます。v1 との違いは、リリースごとにここに書きます。
 
+## 未公開
+
+- **試験**: `epicssad` の試験に、float (32 ビット) の配列で 0 でない値 (130 点) を足した (`test_float32_array_with_nonzero_values`)。実際の制御系で確認できた float の配列 (260 点・130 点) が、どちらも全部 0 で、値の中身を確認できていないため、偽の IOC で、`CaGet` が pyepics の値と全点で一致することを確かめた。実際の制御系での、0 でない値の float の配列は、未確認のまま。
+
 ## v2.7.0 (2026-11-30)
 
 - **SAD の EPICS の関数を pyepics で動かす** (`pysad/epicssad.py`。`epicssad.install()`): `CaGet`・`CaPut`・`CaRead`・`CaWrite`・`CaOpen`・`CaClose` を、SAD の `CaSad.n` と同じ戻り値の形 (数値の PV は実数のリスト、文字列・char・enum は文字列のリスト、`CaPut` は読み直した値) で `sad.register` に登録する。**書き込みは既定で実行しない** (`write=True` か環境変数 `PYSAD_EPICS_WRITE=1`、`allow=` で PV の前置きを絞れる)。pyepics は必須の依存ではない。

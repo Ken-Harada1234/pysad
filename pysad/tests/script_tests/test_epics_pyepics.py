@@ -272,6 +272,21 @@ def test_large_arrays(ioc, pv, n):
         assert w[1234] == pytest.approx(1.234) and w[-1] == pytest.approx(3.999)
 
 
+def test_float32_array_with_nonzero_values(ioc):
+    """float (32 ビット) の配列で、0 でない値 (130 点): pyepics の値と全点で一致し、32 ビットの丸めのまま (double に直した値) で届く。
+    (実際の制御系で確認できた float の配列は、値が全部 0 だったので、値の中身は、この試験で確かめる)"""
+    import numpy as np
+    import epics
+    from pysad import epicssad
+    epicssad.install()
+    out, I = _run('w = CaGet["DEMO:FWAVE"];')
+    w = I.get('w')
+    raw = epics.caget('DEMO:FWAVE')
+    assert out.strip() == '' and len(w) == 130 and raw.dtype == np.float32
+    assert w == [float(x) for x in raw]                                                  # pyepics の値 (float32) を、そのまま double にした値
+    assert sum(1 for x in w if x != 0.0) == 129 and min(w) == pytest.approx(-3.0, abs=1e-6) and max(w) == pytest.approx(9.9, abs=1e-5)
+
+
 def test_every_read_is_a_fresh_read(ioc):
     """読むたびに IOC に問い合わせる (監視の値のキャッシュを使わない): 読むたびに増える PV が、1・2・3 と増える"""
     from pysad import epicssad

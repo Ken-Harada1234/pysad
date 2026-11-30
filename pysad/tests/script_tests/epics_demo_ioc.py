@@ -38,6 +38,7 @@ class DemoIOC(PVGroup):
     big_int = pvproperty(name='BIGINT', value=2000000000, dtype=ChannelType.LONG)                 # DBF_LONG の大きな値
     wave = pvproperty(name='WAVE', value=[0.001 * i for i in range(4000)], dtype=float, max_length=4000)        # 大きな配列 (32 kB)
     wave2 = pvproperty(name='WAVE2', value=[0.5] * 20000, dtype=float, max_length=20000)                         # さらに大きな配列 (160 kB)
+    fwave = pvproperty(name='FWAVE', value=[0.1 * i - 3.0 for i in range(130)], dtype=ChannelType.FLOAT, max_length=130)   # float (32 ビット) の配列。0 でない値 (130 点)
     slow_cur = pvproperty(name='SLOW:CUR', value=1.0, dtype=float)                                # 書き込みの応答が遅い PV (1.5 秒)
     slow_rd = pvproperty(name='SLOW:RD', value=2.0, dtype=float, read_only=True)                  # 読み出しの応答が遅い PV (1.5 秒)
     tick = pvproperty(name='TICK', value=0, dtype=int, read_only=True)                            # 読むたびに増える (キャッシュされていないことの確認)
