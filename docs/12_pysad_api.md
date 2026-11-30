@@ -570,6 +570,20 @@ print(score)                                               # 144
 組み込み関数は `Interp.builtins` (名前 → f(引数のリスト)) に登録される。ここでは前節までに無い物を書く。
 各項目の gs との一致の程度と限界は、対応する要素別の文書 (docs/13〜22) と docs/27 にある。ここの関数名と引数の形は `pysad/*.py` のソース (登録箇所とドキュメント文字列) で確認したもので、実行して値を確かめたものではない。
 
+### 11f. epicssad.py — SAD の EPICS の関数 (`CaGet`・`CaPut` など) を pyepics で動かす
+
+SAD の台本の `CaGet[PV]`・`CaPut[PV, 値]`・`CaRead`・`CaWrite`・`CaOpen`・`CaClose` を、pyepics で実装して `sad.register` (§11e) に登録する。説明と実例は [`38_sad_and_python.md`](38_sad_and_python.md) §6.1。
+
+| 関数 | 内容 |
+|---|---|
+| `epicssad.install(write=None, allow=None, timeout=2.0, interps=())` | Ca* の関数を登録する (ここで pyepics を import)。`write`: 書き込みを許すか (None は環境変数 `PYSAD_EPICS_WRITE`。**既定は書かない**)。`allow`: 書いてよい PV の前置きの並び。`timeout`: 接続・読み書きの待ち時間 [s] |
+| `epicssad.uninstall(interps=())` | 登録を外す |
+| `epicssad.CaGet(pv)`・`CaRead(pv)` | 数値の PV は実数のリスト、文字列・char・enum は文字列のリスト。PV のリストは、リストのリスト |
+| `epicssad.CaPut(pv, 値)`・`CaWrite` | 書いたあとに読み直した値を返す。書き込みを許していないときは、表示と `epicssad.LOG` への記録だけで、現在の値を返す |
+| `epicssad.LOG` | `(PV, 値, 'written' または 'skipped')` の記録 |
+
+限界: 本物の制御系では未確認 (偽の IOC (caproto) と pyepics の試験 13 件だけ)。`CaMonitor`・文字列の配列の書き込み・alarm の重大度は未対応。
+
 ### 16.1 組み込み関数の登録場所 (一覧)
 
 | モジュール | 登録される名前 (`B['...']`) |

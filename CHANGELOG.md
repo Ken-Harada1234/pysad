@@ -8,6 +8,12 @@
 - **v1 系: ソースに忠実な翻訳。** SAD (K64 版) のソースの動作を、そのまま Python に写すことを目的とします。K64 のバグや癖も、gs の実動作に合わせて再現します (癖は [`docs/11_sad_quirks.md`](docs/11_sad_quirks.md)、K64 側の不具合の記録は [`docs/21_sad_bug_report.md`](docs/21_sad_bug_report.md))。v1.x のマイナー・パッチは、翻訳の漏れの追加と、翻訳の誤りの修正です。
 - **v2 系: ソースのバグの修正と機能の追加。** K64 のバグを直し、ソースにない機能を加えた版です。gs と同じ結果にならない箇所が出てきます。v1 との違いは、リリースごとにここに書きます。
 
+## 未公開
+
+- **SAD の EPICS の関数を pyepics で動かす** (`pysad/epicssad.py`。`epicssad.install()`): `CaGet`・`CaPut`・`CaRead`・`CaWrite`・`CaOpen`・`CaClose` を、SAD の `CaSad.n` と同じ戻り値の形 (数値の PV は実数のリスト、文字列・char・enum は文字列のリスト、`CaPut` は読み直した値) で `sad.register` に登録する。**書き込みは既定で実行しない** (`write=True` か環境変数 `PYSAD_EPICS_WRITE=1`、`allow=` で PV の前置きを絞れる)。pyepics は必須の依存ではない。
+- **確認**: 偽の IOC (caproto 1.3.0。`DEMO:` の偽の PV。手元の空いているポートだけ) に pyepics 3.5.10 でつなぐ試験 13 件 (`test_epics_pyepics.py`。pyepics・caproto が無ければ skip)。別の実装 (caproto のクライアント) との値の一致、書き込みの既定の禁止・`allow`、配列・文字列・enum の書き込み、書き込み禁止の PV・つながらない PV の失敗、`Do[]` の中の読み書き。
+- **未確認**: 本物の制御系、レコードの機能 (alarm・scan)、`CaMonitor`、接続が切れるときの動作、現在の SAD のビルドの `CaRead2` との戻り値の照合 (古い SAD のソースと `CaSad.n` から読んだ)。
+
 ## v2.6.4 (2026-11-29)
 
 - **notebook の図が、`%matplotlib inline` を実行していないカーネルでも、画像で出る**: `DRAW`・`OpticsPlot` の図、`sad.zoom`・`sad.explore` の図を、図を PNG にして出す方式にした (`draw_mpl.display_png`)。2.6.3 では、`%matplotlib inline` を実行していないカーネル (3.9 のサーバのカーネルで起きた。backend は inline でも、画像にならない) で、`sad.zoom`・`sad.explore` の図が `<Figure size ...>` という文字になり、`DRAW` の図が出なかった。2.6.3 での対処は、notebook の最初に `%matplotlib inline` を実行すること。Jupyter のカーネルの中では、窓を開く backend (TkAgg など) でも、窓は開かず、セルの出力に出す。試験 `test_figures_are_images_even_when_the_kernel_backend_is_not_inline` (backend が Agg の本物のカーネル) を足した。確認: 手元の Python 3.9.6 (Notebook 6.4.3・ipywidgets 7.6.3) と 3.12 で、関係する試験が通った。サーバの classic Notebook で、`%matplotlib inline` を実行したあとの `sad.zoom`・`sad.explore` の表示 (画面)。**この修正を入れた版 (2.6.4) でのサーバの画面は、未確認。**

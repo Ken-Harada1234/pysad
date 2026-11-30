@@ -250,6 +250,23 @@ sad.register('CaPut', caput)
 ```
 書き込みを伴う関数の安全 (`DRY_RUN`・確認) は、Python の関数の側に書きます。pysad は、EPICS を知りません (必須の依存でもありません)。
 
+**登録を済ませた部品: `pysad.epicssad`。** 上の `caget`・`caput` を、毎回自分で書かなくてよいように、SAD の `CaSad.n` と同じ形 (戻り値・名前) の部品にしてあります。
+```python
+import pysad.epicssad as ep
+ep.install()                                         # 読み取りだけ。CaPut は、表示と記録だけで、書かない
+ep.install(write=True, allow=('DEMO:MAG:',))        # 書き込みを許す。allow は、書いてよい PV の前置き (省くと全部)
+```
+- 登録する名前: `CaGet`・`CaPut`・`CaRead`・`CaWrite`・`CaOpen`・`CaClose` (`CaGet[PV]` は `CaRead`、`CaPut[PV, 値]` は `CaWrite` と同じ)。台本は、そのままです。
+- **戻り値は SAD と同じ形**: 数値の PV は実数の**リスト** (スカラーも長さ 1。台本の `CaGet[...][1]`)、文字列・char・enum の PV は文字列のリスト (enum は選択肢の文字列)。PV のリストを渡すと、リストのリスト。
+  `CaPut[PV, 値]` は、書いたあとに読み直した値 (`CaGet` と同じ形) を返す。値は、実数・文字列 (enum は選択肢の文字列)・実数のリスト (配列の PV)。
+- **書き込みは既定で実行しません。** `[EPICS 書き込みなし] CaPut[PV, 値]` を表示して `epicssad.LOG` に記録し、現在の値を返します。書くには `install(write=True)` か、環境変数 `PYSAD_EPICS_WRITE=1`。
+- 失敗 (つながらない・書き込み禁止・型が合わない) は、`???Python::error` と `$Failed` で、台本は続きます (SAD のエラーと同じ流儀)。
+- pyepics が無いと、`install()` が分かりやすいエラーを出します (pyepics は必須の依存ではありません)。
+
+**偽の IOC での確認** (`pysad/tests/script_tests/test_epics_pyepics.py` 13 件。caproto で作った偽の IOC (PV は `DEMO:` の偽の名前だけ) を、手元 `127.0.0.1` の空いているポートで別のプロセスに立て、pyepics が探す相手もそこに閉じます。環境変数 `EPICS_CA_ADDR_LIST=127.0.0.1`・`EPICS_CA_AUTO_ADDR_LIST=NO`):
+スカラー・配列・整数・文字列・char・enum の読み出し、別の実装 (caproto の純 Python のクライアント) で読んだ値との一致、書き込みが既定で実行されないこと、`allow` の前置き、配列・文字列・enum の書き込み、書き込み禁止の PV・つながらない PV の失敗 (台本は続く)、`CaOpen` のハンドル、`Do[]` の中の「読む → 書く → 読み戻して確かめる」。
+**本物の制御系では確認していません。** 偽の IOC は、caproto が作る、単純な PV です (レコードの機能 (alarm・scan)・`CaMonitor`・大きな配列・接続が切れるときの動作は確認していません)。戻り値の型は、古い SAD のソース (`tfefun2.f`) と `CaSad.n` から読んだもので、現在の SAD のビルドとは照合していません。
+
 ### 6.2 描画の部分だけを、matplotlib で直接書く
 
 **(a) 台本の途中から、matplotlib を直接呼ぶ。** 図は、そのセルの出力に出ます (X サーバは要りません。`Do[]` の繰り返しごとに 1 枚)。
@@ -319,7 +336,7 @@ apply_to_magnet(k1)
 
 - **使った条件**: Windows、Python 3.12.4、IPython 9.19.1、NumPy 2.5.4、matplotlib 3.11.2。ラティスは §3 (FODO リング、3 GeV、周長 105.6 m)。Python 3.9 (サーバと同じ古い版: NumPy 1.20.3・SciPy 1.7.1・Numba 0.54.0・IPython 7.27.0) でも、試験 (`test_python_in_sad.py`) は通りました。この文書の notebook の実行は、3.12 だけです。
 - **任意の Python のコードが動きます** (notebook に自分で書くコードと同じ)。信頼できない台本を、`PythonEval[...]` や、登録した関数を呼ぶ形で、動かさないでください。
-- **本物の EPICS・pyepics では確認していません。** 実例の制御系は、辞書で作った偽のもので、PV の名前も偽です。書き込みを伴う関数の安全は、Python の関数の側に書きます。
+- **本物の EPICS では確認していません。** §6.1 の実例の制御系は辞書で作った偽のもので、PV の名前も偽です。`pysad.epicssad` は、偽の IOC (caproto) に pyepics でつないだ試験だけです。
 - JupyterLab・VS Code の画面での図の表示は未確認です。`Return[]`・`Catch[]`・`Throw[]`・評価されない引数 (`Hold` 系) を渡す形、スレッドからの呼び出しは、確認していません。評価前の式は渡りません (評価した値だけが渡ります)。
 - Python の関数の中から、同じ解釈器に `sad.run(...)` で、台本を流す (入れ子の実行) ことは、確認していません。台本の途中の Python の関数からは、`interp.get`・`interp.assign` で変数を読み書きするだけにしてください。
 - 登録は、プロセスで 1 つの表です。カーネルを再起動すると消えるので、最初のセルの近くに書きます。
@@ -331,6 +348,6 @@ apply_to_magnet(k1)
 
 - [`12_pysad_api.md`](12_pysad_api.md) §11b (`%%sad`・`sad.value`・`sad.set`)・§11e (`sad.register`・`PythonEval`、規則と限界)
 - [`21_graphics.md`](21_graphics.md) (`OpticsPlot`・`DRAW`・`MatplotlibDrawer`)
-- 試験: `pysad/tests/script_tests/test_python_in_sad.py` (22 件。EPICS・matplotlib は偽の関数と Agg)
+- 試験: `pysad/tests/script_tests/test_python_in_sad.py` (22 件。EPICS・matplotlib は偽の関数と Agg)、`test_epics_pyepics.py` (13 件。偽の IOC と pyepics。pyepics・caproto が無ければ skip)
 - 表示まわりの便利機能 (`%%sad -q`・`sad.table`・図の表示・`sad.zoom`・`sad.explore`): [`12_pysad_api.md`](12_pysad_api.md) §11b、例 `example/17_notebook/notebook_convenience.ipynb`
 - 例: [`example/17_notebook/`](../example/17_notebook/README.md)

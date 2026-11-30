@@ -96,7 +96,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <tr>
 <td>EPICS (制御系との接続)</td>
 <td>両</td>
-<td>実装しない (<code>pysad/pkgload.py</code> は GUI・EPICS・Canvas 系の Packages を読まない)。ファイル入出力の失敗時の挙動は gs と未照合 (未確認)。代わりに、台本の <code>CaGet[]</code>・<code>CaPut[]</code> の呼び出しだけを pyepics に置き換える使い方がある (<code>sad.register</code>。<a href="38_sad_and_python.html">38_sad_and_python.md</a>)。<strong>本物の EPICS・pyepics では未確認</strong> (偽の関数での試験だけ)</td>
+<td>実装しない (<code>pysad/pkgload.py</code> は GUI・EPICS・Canvas 系の Packages を読まない)。ファイル入出力の失敗時の挙動は gs と未照合 (未確認)。代わりに、台本の <code>CaGet[]</code>・<code>CaPut[]</code> の呼び出しだけを pyepics に置き換える使い方がある (<code>sad.register</code>。<a href="38_sad_and_python.html">38_sad_and_python.md</a>)。<code>pysad.epicssad</code> が <code>CaGet</code>・<code>CaPut</code> などを pyepics で動かす。<strong>本物の制御系では未確認</strong> (偽の関数と、偽の IOC (caproto) + pyepics での試験だけ)</td>
 <td></td>
 </tr>
 <tr>
@@ -1579,7 +1579,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 </tr>
 <tr>
 <td>本物の EPICS</td>
-<td>未確認。<code>sad.register</code> の例は偽の関数 (<code>DEMO:</code> の名前) だけ</td>
+<td>未確認。<code>sad.register</code> の例は偽の関数 (<code>DEMO:</code> の名前) だけ。<code>pysad.epicssad</code> は偽の IOC (caproto・<code>DEMO:</code> の名前) と pyepics の試験だけ (レコードの機能・<code>CaMonitor</code>・接続が切れるときの動作・現在の SAD のビルドとの戻り値の照合は未確認)</td>
 </tr>
 <tr>
 <td><code>sad.register</code> した関数と <code>Return[]</code>・<code>Catch[]</code>・<code>Throw[]</code>・<code>Hold</code> 系の引数の組み合わせ</td>
