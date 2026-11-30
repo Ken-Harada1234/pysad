@@ -44,6 +44,14 @@ pysad は numba を要るので、通常の `py -3.12` で試験を走らせ、p
 - gs の出力で分かった違い: 存在しない PV では、gs は `CA.Client.Exception` の警告 (タイムアウト 3 回、約 3 秒) と `???CA::open`・`???CA::unconnected`・`???CA::read`・`???General::abort` を出して、その文を中断する (台本は続く)。pysad は `???Python::error ... CA::open` を出して `$Failed` を返し、文を続ける。
 - 低水準の一括読み (`ca.get_with_metadata(wait=False)` と `get_complete_with_metadata`) は、enum で選択肢の番号の文字列 (`'0'`) を返し、`'Off'` にならない (選択肢の文字列を別に引くため)。enum は、一括から外して、1 つずつ読む。この不一致は、一括と 1 つずつの値の比較で見つかった。
 
+## サーバでの 2.7.1 の確認 (2026-11-30、読み取りだけ)
+サーバの `pysad_lib_v005` を 2.7.1 に更新し (退避して作り直す手順)、ノートブックで、`3.9.6 2.7.1` を確認 (ターミナルの `python3` は別の環境で numpy が無い。コマンドラインとノートブックは環境が違う)。読み取り専用版で、実在の PV 5 つ (double のスカラー・double の配列 78 点・float の配列 130 点 (全部 0)・short・文字列) に対して:
+- `CaGet` が `epics.caget` と一致。状態・重大度は 0、時刻は `1164872…` (EPICS の基準時からの秒)。
+- 台本の出力が、前回 gs で動かした台本の出力と同じ形: スカラー `{449.998111,0,0,1164872234.08…}`、配列は `Length[v]=4`・`Length[v[1]]=78`・`v[2]=0`、整数 `{5,0,0,時刻}`、文字列 `{"Output current",0,0,時刻}`。配列の `CaGet[PV][1]` が配列全体 (2.7.0 の誤りは直った)。
+- `CaPut` は `CA::write: 読み取り専用版です` のエラーで、値は変わらない。
+- つまずき: 貼り付け用の文書 (`paste_cells_v004.md`) の説明の文章や、コードを囲む ``` の行まで、コードのセルに貼って、構文エラーになった (貼るのは、囲みの中のコードだけ。アップロードが確実)。
+- まだ: アラームのある PV (実際の制御系で。状態・重大度の順序は偽の IOC で確認済み)、0 でない値の float の配列、char の配列。
+
 ## CA 関連のソースの確認 (2.7.1 の前に、読み残しがないか調べた。2026-11-30)
 読んだもの: `Packages/CaSad.n` (CaOpen・CaRead・CaWrite・CaGet・CaPut)、`CaSad2.n` (CaOpenMonitor)、`CaSad2c.n` (CaMonitor のクラス)、`CursorEntry.n`・`EPICSComponents1.n`・`CaBinaryIndicator.n` (画面の部品)、`CreatePVname.n`、`src/CaSearch_.c` (古い版と K64 版)、`src/CaSearch2.c` (監視の C 層)、`src/tfepicsconstatcb.f` (監視のコールバック)、`src/tfefun2.f` (CaOpen2・CaRead2・CaWrite2)。
 - `CaSearch_.c` の読み出し (`cagetrealfinish_`・`cagetstringfinish_`)・`tfefun2.f` の再試行は、古い版と K64 版で、意味が同じ (K64 は 64 ビット化の書き換え)。戻り値は `{値, 状態, 重大度, 時刻}`。
