@@ -264,7 +264,7 @@ ep.install(write=True, allow=('DEMO:MAG:',))        # 書き込みを許す。al
 - pyepics が無いと、`install()` が分かりやすいエラーを出します (pyepics は必須の依存ではありません)。
 - **読み取り専用版**: 制御系に近い計算機に渡すときは、書き込みの処理そのものを取り除いた版を使います。`py -3.12 tools/build_epicssad_readonly.py 出力.py` で、`epicssad.py` から作ります (出力に `.put(` が残っていないことを、作るたびに確かめます)。この版では、`CaPut`・`CaWrite` は、環境変数・`write=True`・`allow` のどれでも、必ずエラーになります (`install(write=True)` も `ValueError`)。設定の間違いで書き込めることが、構造としてありません。監視 (`CaMonitor`) は、実装していません。
 
-**偽の IOC での確認** (`pysad/tests/script_tests/test_epics_pyepics.py` 24 件。caproto で作った偽の IOC (PV は `DEMO:` の偽の名前だけ) を、手元 `127.0.0.1` の空いているポートで別のプロセスに立て、pyepics が探す相手もそこに閉じます。環境変数 `EPICS_CA_ADDR_LIST=127.0.0.1`・`EPICS_CA_AUTO_ADDR_LIST=NO`。所内ネットにも探索を流しません):
+**偽の IOC での確認** (`pysad/tests/script_tests/test_epics_pyepics.py` 24 件。caproto で作った偽の IOC (PV は `DEMO:` の偽の名前だけ) を、手元 `127.0.0.1` の空いているポートで別のプロセスに立て、pyepics が探す相手もそこに閉じます。環境変数 `EPICS_CA_ADDR_LIST=127.0.0.1`・`EPICS_CA_AUTO_ADDR_LIST=NO`。手元の外へは、探索も流しません):
 - **読み出し**: スカラー・配列・整数・short・float・大きな long・文字列・char・enum。大きな配列 (4000 点 32 kB・20000 点 160 kB。CA の既定の配列の上限 16 kB より大きい) も欠けずに読めます。別の実装 (caproto の純 Python のクライアント) で読んだ値と一致。読むたびに IOC に問い合わせます (監視の値のキャッシュを使いません)。
 - **書き込み**: 既定で実行しない・`allow` の前置き・配列・文字列・enum。**NaN・無限大は拒否します** (電源の設定などに入ると危険なので。配列の中にあっても)。書き込みの完了が `timeout` より遅いと、`CA::write ... 時間切れ` のエラーにします (pyepics は、このとき例外でなく `-1` を返すので、見落とすと成功に見えます。IOC には届いていて、あとで反映される可能性があります)。
 - **失敗**: 書き込み禁止の PV・つながらない PV・読み出しの時間切れ・enum にない文字列・数に直せない文字列・長すぎる文字列は、pyepics の素の例外でなく、SAD 流の `???Python::error: ... CA::read` または `CA::write` と `$Failed` で、台本は続きます。IOC が止まると失敗し、戻ると、つなぎ直さずに読めます。
