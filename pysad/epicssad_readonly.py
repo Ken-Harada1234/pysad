@@ -5,10 +5,10 @@ SAD の EPICS の関数 (CaGet・CaPut・CaRead・CaWrite・CaOpen・CaClose) �
     import pysad.epicssad_readonly as ep           # 読み取り専用版 (書き込みの処理を持たない)
     ep.install()                                   # CaGet は読める。CaPut・CaWrite は、どんな設定でも、必ずエラー
 
-SAD (K64 の `CaSad.n` と Fortran 側の `tfefun2.f`) に合わせた戻り値:
-- `CaGet[PV]` は**リスト**を返す。数値の PV (float・double・short・int・long) は実数のリスト (スカラーは長さ 1。台本の `CaGet[...][1]`)、
-  文字列・char・enum の PV は文字列のリスト (enum は選択肢の文字列)。PV のリストを渡すと、リストのリスト。
-- `CaPut[PV, 値]` は、書いたあとに読み直した値 (`CaGet` と同じ形) を返す。値は、実数・文字列・実数のリスト (配列の PV)。`CaPut[PVのリスト, 値のリスト]` は 1 つずつ。
+SAD の `CaSad.n`・C の `CaSearch_.c` (`cagetrealfinish_`・`cagetstringfinish_`) と、サーバの gs の出力に合わせた戻り値:
+- `CaGet[PV]` は、4 要素のリスト **`{値, 状態, 重大度, 時刻}`** を返す (現在の SAD (gs) の出力と同じ形)。値は、要素数 1 の PV は数値 (文字列・enum は文字列。enum は選択肢の文字列)、
+  2 以上の PV は、そのリスト (配列の PV では `CaGet[PV][1]` が配列全体)。状態・重大度は EPICS のアラームの状態・重大度、時刻は EPICS の基準時 (1990 年) からの秒。PV のリストを渡すと、リストのリスト。
+- `CaPut[PV, 値]` は、書いたあとに読み直した値 (`CaGet` と同じ 4 要素の形) を返す。値は、実数・文字列・実数のリスト (配列の PV)。`CaPut[PVのリスト, 値のリスト]` は 1 つずつ。
 - 失敗 (つながらない・書き込めない・型が合わない) は、例外 → pysad の `???Python::error` と `$Failed`。台本は続く。
 
 安全 (制御系に書き込む前に必ず読むこと):
@@ -106,21 +106,45 @@ def _resolve(ch) -> str:
     raise EpicsSadError('CA::open: PV の名前かハンドルではありません: %r' % (ch,))
 
 
-def _as_list(v, name: str):
+EPICS_EPOCH_OFFSET = 631152000.0            # EPICS の基準時 (1990-01-01) と UNIX の基準時 (1970-01-01) の差 [s]
+
+
+def _scalar_or_list(v, count, text: bool, name: str):
+    """値の形: 要素数 1 の PV は数値 (文字列は str)、2 以上は、そのリスト (gs の CaGet と同じ)"""
     if v is None:
         raise EpicsSadError('CA::read: 読めません: %s' % name)
+    if text:
+        return str(v)
     if hasattr(v, 'tolist'):
         v = v.tolist()
-    return [float(x) for x in v] if isinstance(v, (list, tuple)) else [float(v)]
+    if isinstance(v, (list, tuple)):
+        return float(v[0]) if (count == 1 and len(v) == 1) else [float(x) for x in v]
+    return float(v)
+
+
+def _pack(md, count, text: bool, name: str):
+    """pyepics のメタデータ付きの値 (dict) を、gs の CaGet と同じ `[値, 状態 (alarm status), 重大度 (alarm severity), 時刻 (EPICS の基準時からの秒)]` にする"""
+    if md is None:
+        raise EpicsSadError('CA::read: 読めません: %s' % name)
+    st = float(md.get('status', 0) or 0)
+    sv = float(md.get('severity', 0) or 0)
+    if md.get('posixseconds') is not None:
+        ts = float(md['posixseconds']) - EPICS_EPOCH_OFFSET + float(md.get('nanoseconds', 0) or 0) * 1e-9
+    elif md.get('timestamp') is not None:
+        ts = float(md['timestamp']) - EPICS_EPOCH_OFFSET
+    else:
+        ts = 0.0
+    return [_scalar_or_list(md.get('value'), count, text, name), st, sv, ts]
 
 
 def _read_pv(p, name: str):
-    if _is_text(_base_type(p)):
-        v = p.get(as_string=True, timeout=STATE['timeout'])
-        if v is None:
-            raise EpicsSadError('CA::read: 読めません: %s' % name)
-        return [str(v)]
-    return _as_list(p.get(timeout=STATE['timeout']), name)
+    """1 つの PV を読む: `[値, 状態, 重大度, 時刻]`。値は、要素数 1 なら数値・文字列、2 以上ならリスト (string・char・enum は文字列)"""
+    text = _is_text(_base_type(p))
+    try:
+        md = p.get_with_metadata(as_string=text, use_monitor=False, timeout=STATE['timeout'])
+    except (AttributeError, TypeError):                   # メタデータ付きの読み出しが無い古い pyepics: 値だけ読む (状態・重大度・時刻は 0)
+        md = {'value': p.get(as_string=text, timeout=STATE['timeout'])}
+    return _pack(md, p.count, text, name)
 
 
 def _read_one(name: str):
@@ -128,14 +152,27 @@ def _read_one(name: str):
 
 
 def _read_many(names):
-    """PV のリストを読む。接続は並列、数値の PV は `caget_many` で一括 (SAD の CaOpen2・CaRead2 と同じく 1 往復に近い。300 個で 0.04 秒、1 つずつ読むと 5 秒)。"""
+    """PV のリストを読む。接続は並列、読み出しも、先に全部を送ってから受け取る (SAD の CaOpen2・CaRead2 と同じく 1 往復に近い。300 個で 0.1 秒、1 つずつ読むと 5 秒)。
+    pyepics の低水準の API が使えないときは、1 つずつ読む"""
     pvs = _connect_all(names)
-    out = [None] * len(names)
-    num = [i for i, p in enumerate(pvs) if not _is_text(_base_type(p))]
-    if num:
-        vals = _epics().caget_many([names[i] for i in num], timeout=STATE['timeout'])
-        for i, v in zip(num, vals):
-            out[i] = _as_list(v, names[i])
+    out = [None] * len(pvs)
+    # enum は、選択肢の文字列 (enum_strs) を別に引く必要があるので、一括から外して、1 つずつ読む (低水準の API は、選択肢の番号の文字列 '0' を返す)
+    batch = [i for i, p in enumerate(pvs) if _base_type(p) != 'enum']
+    try:
+        from epics import ca
+        texts = {i: _is_text(_base_type(pvs[i])) for i in batch}
+        ftypes = {i: ca.promote_type(pvs[i].chid, use_time=True) for i in batch}
+        for i in batch:
+            ca.get_with_metadata(pvs[i].chid, ftype=ftypes[i], as_string=texts[i], wait=False)
+        ca.poll()
+        for i in batch:
+            md = ca.get_complete_with_metadata(pvs[i].chid, ftype=ftypes[i], timeout=STATE['timeout'], as_string=texts[i])
+            out[i] = _pack(md, pvs[i].count, texts[i], names[i])
+    except EpicsSadError:
+        raise
+    except Exception:                                      # 低水準の API の違い・失敗: 1 つずつ読み直す (遅いが、確実)
+        for i in batch:
+            out[i] = None
     for i, p in enumerate(pvs):
         if out[i] is None:
             out[i] = _read_pv(p, names[i])

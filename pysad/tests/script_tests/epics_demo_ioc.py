@@ -18,7 +18,7 @@ os.environ['EPICS_CAS_BEACON_ADDR_LIST'] = '127.0.0.1'
 os.environ['EPICS_CAS_SERVER_PORT'] = str(PORT)
 os.environ['EPICS_CA_SERVER_PORT'] = str(PORT)
 
-from caproto import ChannelType                                 # noqa: E402
+from caproto import AlarmSeverity, AlarmStatus, ChannelType   # noqa: E402
 from caproto.server import PVGroup, pvproperty, run             # noqa: E402
 
 
@@ -39,9 +39,14 @@ class DemoIOC(PVGroup):
     wave = pvproperty(name='WAVE', value=[0.001 * i for i in range(4000)], dtype=float, max_length=4000)        # 大きな配列 (32 kB)
     wave2 = pvproperty(name='WAVE2', value=[0.5] * 20000, dtype=float, max_length=20000)                         # さらに大きな配列 (160 kB)
     fwave = pvproperty(name='FWAVE', value=[0.1 * i - 3.0 for i in range(130)], dtype=ChannelType.FLOAT, max_length=130)   # float (32 ビット) の配列。0 でない値 (130 点)
+    alarmed = pvproperty(name='ALARM:X', value=1.5, dtype=float, alarm_group='alarmed')                                  # アラームのある PV (HIHI・MAJOR)。状態と重大度の順序の確認用
     slow_cur = pvproperty(name='SLOW:CUR', value=1.0, dtype=float)                                # 書き込みの応答が遅い PV (1.5 秒)
     slow_rd = pvproperty(name='SLOW:RD', value=2.0, dtype=float, read_only=True)                  # 読み出しの応答が遅い PV (1.5 秒)
     tick = pvproperty(name='TICK', value=0, dtype=int, read_only=True)                            # 読むたびに増える (キャッシュされていないことの確認)
+
+    @alarmed.startup
+    async def alarmed(self, instance, async_lib):
+        await instance.write(1.5, status=AlarmStatus.HIHI, severity=AlarmSeverity.MAJOR_ALARM)
 
     @cur.putter
     async def cur(self, instance, value):

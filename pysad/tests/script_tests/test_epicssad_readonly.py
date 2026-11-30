@@ -153,3 +153,37 @@ def test_install_message_when_pyepics_is_missing_or_broken(monkeypatch):
         with pytest.raises(mod.EpicsSadError, match='読み込めません.*libca が見つかりません'):
             mod.install()
         monkeypatch.setattr(builtins, '__import__', real)
+
+
+def test_monitor_functions_say_they_are_not_implemented():
+    """CaMonitor・CaOpenMonitor (EPICS の監視) は、pysad では未実装: 何も言わずに式が返るのでなく、未実装であることと代わりの方法を表示して $Failed (台本は続く)"""
+    from pysad import pyfunc
+    from pysad.sadscript import Interp
+    saved = dict(pyfunc.REGISTRY)
+    for n in pyfunc.EPICS_UNIMPLEMENTED:
+        pyfunc.REGISTRY.pop(n, None)
+    try:
+        buf = io.StringIO()
+        I = Interp(out=buf)
+        I.run('m = CaMonitor["X:Y", ValueCommand :> Print["changed"]]; n = CaOpenMonitor["X:Y"]; Print["after ", m];', 'script')
+        out = buf.getvalue()
+        assert out.count('???EPICS::notimplemented') == 2 and 'CaGet[PV][1]' in out and 'after $Failed' in out
+    finally:
+        pyfunc.REGISTRY.clear()
+        pyfunc.REGISTRY.update(saved)
+
+
+def test_user_can_register_monitor_names_too():
+    """利用者が `register('CaMonitor', 関数)` と登録すれば、案内でなく、その関数が呼ばれる"""
+    from pysad import pyfunc
+    from pysad.sadscript import Interp
+    saved = dict(pyfunc.REGISTRY)
+    try:
+        pyfunc.register('CaMonitor', lambda pv, *a: 'mon:' + pv)
+        buf = io.StringIO()
+        I = Interp(out=buf)
+        I.run('m = CaMonitor["X:Y"]; Print[m];', 'script')
+        assert 'mon:X:Y' in buf.getvalue() and 'notimplemented' not in buf.getvalue()
+    finally:
+        pyfunc.REGISTRY.clear()
+        pyfunc.REGISTRY.update(saved)

@@ -257,12 +257,12 @@ ep.install()                                         # 読み取りだけ。CaPu
 ep.install(write=True, allow=('DEMO:MAG:',))        # 書き込みを許す。allow は、書いてよい PV の前置き (省くと全部)
 ```
 - 登録する名前: `CaGet`・`CaPut`・`CaRead`・`CaWrite`・`CaOpen`・`CaClose` (`CaGet[PV]` は `CaRead`、`CaPut[PV, 値]` は `CaWrite` と同じ)。台本は、そのままです。
-- **戻り値は SAD と同じ形**: 数値の PV は実数の**リスト** (スカラーも長さ 1。台本の `CaGet[...][1]`)、文字列・char・enum の PV は文字列のリスト (enum は選択肢の文字列)。PV のリストを渡すと、リストのリスト。
+- **戻り値は、サーバの gs の `CaGet` と同じ 4 要素の形 `{値, 状態, 重大度, 時刻}`**: 値は、要素数 1 の PV は数値 (string・char・enum は文字列。enum は選択肢の文字列)、2 以上の PV は、そのリスト。台本の `CaGet[PV][1]` が値で、**配列の PV では、配列全体**です (`Length[CaGet[PV]]` は、配列でも 4)。状態 (alarm status)・重大度 (alarm severity) は、アラームなしで 0、時刻は EPICS の基準時 (1990 年) からの秒です。PV のリストを渡すと、リストのリストです。
   `CaPut[PV, 値]` は、書いたあとに読み直した値 (`CaGet` と同じ形) を返す。値は、実数・文字列 (enum は選択肢の文字列)・実数のリスト (配列の PV)。
 - **書き込みは既定で実行しません。** `[EPICS 書き込みなし] CaPut[PV, 値]` を表示して `epicssad.LOG` に記録し、現在の値を返します。書くには `install(write=True)` か、環境変数 `PYSAD_EPICS_WRITE=1`。
 - 失敗 (つながらない・書き込み禁止・型が合わない) は、`???Python::error` と `$Failed` で、台本は続きます (SAD のエラーと同じ流儀)。
 - pyepics が無いと、`install()` が分かりやすいエラーを出します (pyepics は必須の依存ではありません)。
-- **読み取り専用版 `pysad.epicssad_readonly`** (同梱): 制御系に近い計算機では、書き込みの処理そのものを持たない、こちらを import します: `import pysad.epicssad_readonly as ep`。使い方 (`install()`・`CaGet`・`CaPut`) は `pysad.epicssad` と同じで、import の 1 行で切り替えます。フラグや環境変数ではなく、ファイルが違うので、`CaPut`・`CaWrite` は、環境変数・`write=True`・`allow` のどれでも必ずエラーになります (`install(write=True)` も `ValueError`)。元の `epicssad.py` から `py -3.12 tools/build_epicssad_readonly.py pysad/epicssad_readonly.py` で作り (出力に `.put(` が残っていないことを、作るたびに確かめます)、試験 `test_epicssad_readonly.py` が、元との一致を確かめます。監視 (`CaMonitor`) は、実装していません。
+- **読み取り専用版 `pysad.epicssad_readonly`** (同梱): 制御系に近い計算機では、書き込みの処理そのものを持たない、こちらを import します: `import pysad.epicssad_readonly as ep`。使い方 (`install()`・`CaGet`・`CaPut`) は `pysad.epicssad` と同じで、import の 1 行で切り替えます。フラグや環境変数ではなく、ファイルが違うので、`CaPut`・`CaWrite` は、環境変数・`write=True`・`allow` のどれでも必ずエラーになります (`install(write=True)` も `ValueError`)。元の `epicssad.py` から `py -3.12 tools/build_epicssad_readonly.py pysad/epicssad_readonly.py` で作り (出力に `.put(` が残っていないことを、作るたびに確かめます)、試験 `test_epicssad_readonly.py` が、元との一致を確かめます。監視 (`CaMonitor`・`CaOpenMonitor`) は、実装していません (呼ぶと、`???EPICS::notimplemented` と代わりの方法を出して `$Failed` を返します)。
 - **pyepics が無い・読み込めないとき**: `install()` が、`pyepics が入っていません (pip install pyepics)`、または `pyepics を読み込めません (libca が見つからない…)` の `EpicsSadError` を出します。`install()` を呼ぶ前に、台本で `CaGet`・`CaPut` を使うと、`???EPICS::notinstalled` と使い方を表示して `$Failed` を返します (台本は続きます)。
 
 **偽の IOC での確認** (`pysad/tests/script_tests/test_epics_pyepics.py` 24 件。caproto で作った偽の IOC (PV は `DEMO:` の偽の名前だけ) を、手元 `127.0.0.1` の空いているポートで別のプロセスに立て、pyepics が探す相手もそこに閉じます。環境変数 `EPICS_CA_ADDR_LIST=127.0.0.1`・`EPICS_CA_AUTO_ADDR_LIST=NO`。手元の外へは、探索も流しません):
@@ -273,8 +273,8 @@ ep.install(write=True, allow=('DEMO:MAG:',))        # 書き込みを許す。al
 - Python 3.12 (NumPy 2.5) と、サーバと同じ版の Python 3.9.6 (NumPy 1.20.3。pyepics・caproto は別の環境の 3.12 用の wheel を同じ版のまま使った) で、23 件とも通りました。サーバの pyepics の版は未確認です。
 - 整数の PV に小数を書くと、IOC が切り捨てます (3.7 → 3。pysad は変換しません)。
 - **読み取り専用版**: テキストに `.put(` が無いこと、環境変数・`write=True`・`allow` のどれでも書けないこと、書き込みの関数を直接呼んでもエラーになること、読み出しはできて IOC の値が変わらないことを、試験しています。
-**本物の制御系で、読み取りだけを確認した** (実際の EPICS の制御系に届く Linux の計算機の Jupyter。Python 3.9.6・pysad 2.6.4・pyepics 3.5.0。**読み取り専用版**で、実在の PV (`cainfo` で型を確認): 実数 (double) のスカラー・double の配列 (78 点。値は 0 でない)・float の配列 (260 点・130 点。値はどちらも全部 0)・short・文字列 (DBF_STRING。中身のある `.DESC` と `.RTYP`)・enum (`.SEVR`。`['NO_ALARM']` のように選択肢の文字列のリストで出る))。`CaGet` の値が `epics.caget` と一致 (配列は全点)、`CaGet[...][1]` と `Do[]` の中での読み出し、存在しない PV の `CA::open` のエラー (台本は続く)、`CaPut` の `CA::write` のエラー (値は変わらない) が、手元の偽の IOC と同じ動き。
-未確認 (本物で): **0 でない値の float の配列** (確認した float の配列は、値が全部 0)、char の配列、多数の PV を 1 つのリストで読むときの速さ、レコードの機能 (alarm・scan)・`CaMonitor`・接続が切れるときの動作、現在の SAD (gs) の `CaGet` との戻り値の照合 (戻り値の型は、古い SAD のソース (`tfefun2.f`) と `CaSad.n` から読んだもの)。 偽の IOC は、caproto が作る、単純な PV です。
+**本物の制御系で、読み取りだけを確認した** (実際の EPICS の制御系に届く Linux の計算機の Jupyter。Python 3.9.6・pysad 2.6.4・pyepics 3.5.0。**読み取り専用版**で、実在の PV (`cainfo` で型を確認): 実数 (double) のスカラー・double の配列 (78 点。値は 0 でない)・float の配列 (260 点・130 点。値はどちらも全部 0)・short・文字列 (DBF_STRING。中身のある `.DESC` と `.RTYP`)・enum (`.SEVR`。`['NO_ALARM']` のように選択肢の文字列のリストで出る))。`CaGet` の値が `epics.caget` と一致 (配列は全点。2.7.0 での確認で、このときの戻り値の形は `[値]` だったが、gs の形と違ったので、2.7.1 で `[値, 状態, 重大度, 時刻]` に直した)、`CaGet[...][1]` と `Do[]` の中での読み出し、存在しない PV の `CA::open` のエラー (台本は続く)、`CaPut` の `CA::write` のエラー (値は変わらない) が、手元の偽の IOC と同じ動き。
+未確認 (本物で): **0 でない値の float の配列** (確認した float の配列は、値が全部 0)、char の配列、多数の PV を 1 つのリストで読むときの速さ、レコードの機能 (alarm・scan)・`CaMonitor`・接続が切れるときの動作、alarm の状態・重大度が 0 でない PV。**戻り値の形は、サーバの gs (SAD Ver.1.0.10.5.14a5) の出力と、C のソース (`CaSearch_.c`) で確かめて合わせました** (スカラー・配列 (78 点)・整数・文字列・enum)。違うのは、存在しない PV のときの流れです: gs は、その文を中断 (`General::abort`) し、pysad は `???Python::error` を出して `$Failed` を返し、続けます (メッセージも違います)。偽の IOC は、caproto が作る、単純な PV です。
 
 ### 6.2 描画の部分だけを、matplotlib で直接書く
 

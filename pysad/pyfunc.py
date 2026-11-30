@@ -153,6 +153,18 @@ def _make_python_eval(interp) -> Callable:
 EPICS_NAMES = ('CaGet', 'CaPut', 'CaRead', 'CaWrite', 'CaOpen', 'CaClose')       # SAD の EPICS の関数 (pysad は、登録されるまで、これらを持たない)
 
 
+EPICS_UNIMPLEMENTED = ('CaMonitor', 'CaOpenMonitor')                               # SAD の EPICS の監視 (値が変わると ValueCommand を実行する。pysad では未実装)
+
+
+def _make_epics_unimplemented(interp, name: str) -> Callable:
+    """EPICS の監視の関数が呼ばれたとき、未実装であることと、代わりの方法を表示して `$Failed` を返す (何も言わずに、式がそのまま返るのを防ぐ)"""
+    def call(args):
+        interp.out.write('???EPICS::notimplemented: %s[...]: pysad では、EPICS の監視 (CaMonitor・CaOpenMonitor) は未実装です。'
+                         '値の読み出しは `CaGet[PV][1]` を使えます (pysad.epicssad_readonly。docs/38 §6.1)\n' % name)
+        return _failed()
+    return call
+
+
 def _make_epics_hint(interp, name: str) -> Callable:
     """EPICS の関数を登録する前に呼ばれたとき、使い方を表示して `$Failed` を返す (何も言わずに、式がそのまま返るのを防ぐ)"""
     def call(args):
@@ -170,8 +182,11 @@ def attach(interp) -> None:
     for name in EPICS_NAMES:                                  # EPICS の関数が登録されていないとき: 黙って式が返るのでなく、使い方を案内する
         if name not in REGISTRY:
             interp.builtins[name] = _make_epics_hint(interp, name)
+    for name in EPICS_UNIMPLEMENTED:
+        if name not in REGISTRY:
+            interp.builtins[name] = _make_epics_unimplemented(interp, name)
     interp.builtins['PythonEval'] = _make_python_eval(interp)
-    interp._pyfunc_names = set(REGISTRY) | _RESERVED | set(EPICS_NAMES)
+    interp._pyfunc_names = set(REGISTRY) | _RESERVED | set(EPICS_NAMES) | set(EPICS_UNIMPLEMENTED)
 
 
 def _base_names() -> frozenset:

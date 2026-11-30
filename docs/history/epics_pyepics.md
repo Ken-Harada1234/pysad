@@ -38,5 +38,19 @@ pysad は numba を要るので、通常の `py -3.12` で試験を走らせ、p
 - 最初の確認の弱い点: `.DESC` が空文字、float の配列が全部 0。そこで、別の記録に替えて確かめ直した: `.DESC` は中身のある文字列 (`Output current`)、`.RTYP` は `['ai']`、enum (`.SEVR`) は `['NO_ALARM']` (pyepics の `0` を、選択肢の文字列に直す)、double の配列 (78 点) は、76 点が 0 でない値 (最小 -1.81・最大 2.61) で、pyepics との全点の最大の差が 0 (別のホストの IOC)。float の配列 (260 点・130 点) は、どちらも値が全部 0 で、一致はしたが、値の中身の確認にはならなかった。
 - まだ: 0 でない値の float の配列・char の配列・多数の PV の速さ。
 
+## 戻り値の形の修正 (2.7.1。サーバの gs の出力から)
+サーバの gs (SAD Ver.1.0.10.5.14a5、2017 年のビルド) で、読み取りだけの台本を動かした出力と、C のソース (`CaSearch_.c` の `cagetrealfinish_`・`cagetstringfinish_`) から、`CaGet` の戻り値が **4 要素 `{値, 状態, 重大度, 時刻}`** だと分かった。値は要素数 1 なら数値・文字列、2 以上ならリスト (配列の PV では、`CaGet[PV][1]` が配列全体)。時刻は `secPastEpoch + nsec*1e-9` (EPICS の基準時 (1990 年) からの秒。UNIX 時刻との差 631152000 s)。
+2.7.0 の `[値]` は、古い SAD のソース (`tfefun2.f`) が、`CaGetRealNoWait` で 4 要素のリストを作る (`itaaloc(0,4)`) 部分を、「値のリスト」と読み違えたもの。スカラーの `[1]` は偶然同じ値で、配列の `[1]` が違った。
+- gs の出力で分かった違い: 存在しない PV では、gs は `CA.Client.Exception` の警告 (タイムアウト 3 回、約 3 秒) と `???CA::open`・`???CA::unconnected`・`???CA::read`・`???General::abort` を出して、その文を中断する (台本は続く)。pysad は `???Python::error ... CA::open` を出して `$Failed` を返し、文を続ける。
+- 低水準の一括読み (`ca.get_with_metadata(wait=False)` と `get_complete_with_metadata`) は、enum で選択肢の番号の文字列 (`'0'`) を返し、`'Off'` にならない (選択肢の文字列を別に引くため)。enum は、一括から外して、1 つずつ読む。この不一致は、一括と 1 つずつの値の比較で見つかった。
+
+## CA 関連のソースの確認 (2.7.1 の前に、読み残しがないか調べた。2026-11-30)
+読んだもの: `Packages/CaSad.n` (CaOpen・CaRead・CaWrite・CaGet・CaPut)、`CaSad2.n` (CaOpenMonitor)、`CaSad2c.n` (CaMonitor のクラス)、`CursorEntry.n`・`EPICSComponents1.n`・`CaBinaryIndicator.n` (画面の部品)、`CreatePVname.n`、`src/CaSearch_.c` (古い版と K64 版)、`src/CaSearch2.c` (監視の C 層)、`src/tfepicsconstatcb.f` (監視のコールバック)、`src/tfefun2.f` (CaOpen2・CaRead2・CaWrite2)。
+- `CaSearch_.c` の読み出し (`cagetrealfinish_`・`cagetstringfinish_`)・`tfefun2.f` の再試行は、古い版と K64 版で、意味が同じ (K64 は 64 ビット化の書き換え)。戻り値は `{値, 状態, 重大度, 時刻}`。
+- 監視 (`CaMonitor`): SAD のクラスで、`Value[]`・`Severity[]`・`TimeStamp[]` などのメンバーを、C のコールバック (`cavalue`・`cachange`) が書き換え、`ValueCommand :> …` を、画面のイベントループの中で実行する。値は、要素数 1 ならスカラー、2 以上ならリスト (`CaGet` と違い、4 要素ではない。char は数のリスト)。pysad では未実装 (呼ぶと案内)。GUI の台本では、古い版の 2 ファイルが 13 回使うだけ。
+- 台本が使う CA の関数は、`CaGet`・`CaPut`・`CaMonitor` だけ (`CaOpen`・`CaRead`・`CaWrite`・`CaConStatus` などは使われていない)。
+- 見つけた足りない点 2 つ: 監視の関数が、黙って未定義だった (案内を足した)。状態と重大度の順序を、アラームのある PV で試験していなかった (足した)。
+- K64 の EPICS 部分は、利用者の話では、メモリリークやエラー処理に問題があるとされ、運転に使われていない。WSL の K64 (2026-10-19 のビルド) は EPICS なしで、`libca` へのリンクも、`CaOpen2` も、含まない。EPICS ありでビルドして通るかは未確認。
+
 ## 限界
-本物で未確認: 0 でない値の float の配列・char の配列・多数の PV の速さ・レコードの機能・`CaMonitor`・接続が切れるときの動作・現在の SAD (gs) の `CaGet` との戻り値の照合。
+本物で未確認 (alarm のある PV を含む): 0 でない値の float の配列・char の配列・多数の PV の速さ・レコードの機能・`CaMonitor`・接続が切れるときの動作。

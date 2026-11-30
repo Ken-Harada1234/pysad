@@ -1157,7 +1157,7 @@ score, result <span class="o">=</span> dynamic_aperture(lat<span class="o">.</sp
 </tr>
 <tr>
 <td><code>epicssad.CaGet(pv)</code>・<code>CaRead(pv)</code></td>
-<td>数値の PV は実数のリスト、文字列・char・enum は文字列のリスト。PV のリストは、リストのリスト</td>
+<td>gs と同じ 4 要素のリスト <code>[値, 状態, 重大度, 時刻]</code>。値は、要素数 1 なら数値 (string・char・enum は文字列)、2 以上ならリスト (台本の <code>CaGet[PV][1]</code> は、配列の PV では配列全体)。状態・重大度はアラーム、時刻は EPICS の基準時 (1990 年) からの秒。PV のリストは、リストのリスト</td>
 </tr>
 <tr>
 <td><code>epicssad.CaPut(pv, 値)</code>・<code>CaWrite</code></td>
@@ -1175,7 +1175,7 @@ score, result <span class="o">=</span> dynamic_aperture(lat<span class="o">.</sp
 </table>
 <p><code>CaGet[PVのリスト]</code> は、接続を並列に、数値の PV を一括で読む (300 個で 0.4 秒。1 つずつだと 17 秒)。NaN・無限大の書き込みは拒否。書き込みの時間切れ (pyepics は <code>-1</code> を返す) はエラー。</p>
 <p>確認: 偽の IOC (caproto) と pyepics の試験 24 件 (Python 3.12・3.9.6)。本物の制御系では、読み取り専用版で、実在の PV (double のスカラー・double の配列 (0 でない値)・float の配列 (全部 0)・short・文字列・enum) の読み取りだけ (Python 3.9.6・pyepics 3.5.0)。</p>
-<p>限界: 本物で未確認: 0 でない値の float の配列・char の配列・多数の PV の速さ・書き込み (読み取り専用版は持たない)・現在の SAD (gs) の <code>CaGet</code> との戻り値の照合。<code>CaMonitor</code>・文字列の配列の書き込み・alarm の重大度は未対応。</p>
+<p>限界: 本物で未確認: 0 でない値の float の配列・char の配列・多数の PV の速さ・書き込み (読み取り専用版は持たない)・alarm のある PV。戻り値の形は、サーバの gs の出力に合わせた (存在しない PV のときは、gs は文を中断し、pysad は <code>$Failed</code> を返して続ける)。<code>CaMonitor</code>・文字列の配列の書き込みは未対応。</p>
 <h3 id="161-組み込み関数の登録場所-一覧">16.1 組み込み関数の登録場所 (一覧)</h3>
 <table>
 <thead>
