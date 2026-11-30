@@ -263,8 +263,13 @@ ep.install(write=True, allow=('DEMO:MAG:',))        # 書き込みを許す。al
 - 失敗 (つながらない・書き込み禁止・型が合わない) は、`???Python::error` と `$Failed` で、台本は続きます (SAD のエラーと同じ流儀)。
 - pyepics が無いと、`install()` が分かりやすいエラーを出します (pyepics は必須の依存ではありません)。
 
-**偽の IOC での確認** (`pysad/tests/script_tests/test_epics_pyepics.py` 13 件。caproto で作った偽の IOC (PV は `DEMO:` の偽の名前だけ) を、手元 `127.0.0.1` の空いているポートで別のプロセスに立て、pyepics が探す相手もそこに閉じます。環境変数 `EPICS_CA_ADDR_LIST=127.0.0.1`・`EPICS_CA_AUTO_ADDR_LIST=NO`):
-スカラー・配列・整数・文字列・char・enum の読み出し、別の実装 (caproto の純 Python のクライアント) で読んだ値との一致、書き込みが既定で実行されないこと、`allow` の前置き、配列・文字列・enum の書き込み、書き込み禁止の PV・つながらない PV の失敗 (台本は続く)、`CaOpen` のハンドル、`Do[]` の中の「読む → 書く → 読み戻して確かめる」。
+**偽の IOC での確認** (`pysad/tests/script_tests/test_epics_pyepics.py` 23 件。caproto で作った偽の IOC (PV は `DEMO:` の偽の名前だけ) を、手元 `127.0.0.1` の空いているポートで別のプロセスに立て、pyepics が探す相手もそこに閉じます。環境変数 `EPICS_CA_ADDR_LIST=127.0.0.1`・`EPICS_CA_AUTO_ADDR_LIST=NO`。所内ネットにも探索を流しません):
+- **読み出し**: スカラー・配列・整数・short・float・大きな long・文字列・char・enum。大きな配列 (4000 点 32 kB・20000 点 160 kB。CA の既定の配列の上限 16 kB より大きい) も欠けずに読めます。別の実装 (caproto の純 Python のクライアント) で読んだ値と一致。読むたびに IOC に問い合わせます (監視の値のキャッシュを使いません)。
+- **書き込み**: 既定で実行しない・`allow` の前置き・配列・文字列・enum。**NaN・無限大は拒否します** (電源の設定などに入ると危険なので。配列の中にあっても)。書き込みの完了が `timeout` より遅いと、`CA::write ... 時間切れ` のエラーにします (pyepics は、このとき例外でなく `-1` を返すので、見落とすと成功に見えます。IOC には届いていて、あとで反映される可能性があります)。
+- **失敗**: 書き込み禁止の PV・つながらない PV・読み出しの時間切れ・enum にない文字列・数に直せない文字列・長すぎる文字列は、pyepics の素の例外でなく、SAD 流の `???Python::error: ... CA::read` または `CA::write` と `$Failed` で、台本は続きます。IOC が止まると失敗し、戻ると、つなぎ直さずに読めます。
+- **速度** (手元の Windows、偽の IOC): 300 個の PV を 1 つのリストで読むと、並列に接続し、数値の PV は一括で読んで 0.4 秒程度です。1 つずつ接続して読むと 17 秒かかります (PV のリストを渡す形 `CaGet[{...}]` にすると速い)。1 回ずつの `CaGet` は、約 15 ms かかります (手元の Windows の `libca` の待ち。pyepics の `caget` と同じ)。
+- Python 3.12 (NumPy 2.5) と、サーバと同じ版の Python 3.9.6 (NumPy 1.20.3。pyepics・caproto は別の環境の 3.12 用の wheel を同じ版のまま使った) で、23 件とも通りました。サーバの pyepics の版は未確認です。
+- 整数の PV に小数を書くと、IOC が切り捨てます (3.7 → 3。pysad は変換しません)。
 **本物の制御系では確認していません。** 偽の IOC は、caproto が作る、単純な PV です (レコードの機能 (alarm・scan)・`CaMonitor`・大きな配列・接続が切れるときの動作は確認していません)。戻り値の型は、古い SAD のソース (`tfefun2.f`) と `CaSad.n` から読んだもので、現在の SAD のビルドとは照合していません。
 
 ### 6.2 描画の部分だけを、matplotlib で直接書く
@@ -336,7 +341,7 @@ apply_to_magnet(k1)
 
 - **使った条件**: Windows、Python 3.12.4、IPython 9.19.1、NumPy 2.5.4、matplotlib 3.11.2。ラティスは §3 (FODO リング、3 GeV、周長 105.6 m)。Python 3.9 (サーバと同じ古い版: NumPy 1.20.3・SciPy 1.7.1・Numba 0.54.0・IPython 7.27.0) でも、試験 (`test_python_in_sad.py`) は通りました。この文書の notebook の実行は、3.12 だけです。
 - **任意の Python のコードが動きます** (notebook に自分で書くコードと同じ)。信頼できない台本を、`PythonEval[...]` や、登録した関数を呼ぶ形で、動かさないでください。
-- **本物の EPICS では確認していません。** §6.1 の実例の制御系は辞書で作った偽のもので、PV の名前も偽です。`pysad.epicssad` は、偽の IOC (caproto) に pyepics でつないだ試験だけです。
+- **本物の EPICS では確認していません。** §6.1 の実例の制御系は辞書で作った偽のもので、PV の名前も偽です。`pysad.epicssad` は、偽の IOC (caproto) に pyepics でつないだ試験だけです (§6.1)。
 - JupyterLab・VS Code の画面での図の表示は未確認です。`Return[]`・`Catch[]`・`Throw[]`・評価されない引数 (`Hold` 系) を渡す形、スレッドからの呼び出しは、確認していません。評価前の式は渡りません (評価した値だけが渡ります)。
 - Python の関数の中から、同じ解釈器に `sad.run(...)` で、台本を流す (入れ子の実行) ことは、確認していません。台本の途中の Python の関数からは、`interp.get`・`interp.assign` で変数を読み書きするだけにしてください。
 - 登録は、プロセスで 1 つの表です。カーネルを再起動すると消えるので、最初のセルの近くに書きます。
@@ -348,6 +353,6 @@ apply_to_magnet(k1)
 
 - [`12_pysad_api.md`](12_pysad_api.md) §11b (`%%sad`・`sad.value`・`sad.set`)・§11e (`sad.register`・`PythonEval`、規則と限界)
 - [`21_graphics.md`](21_graphics.md) (`OpticsPlot`・`DRAW`・`MatplotlibDrawer`)
-- 試験: `pysad/tests/script_tests/test_python_in_sad.py` (22 件。EPICS・matplotlib は偽の関数と Agg)、`test_epics_pyepics.py` (13 件。偽の IOC と pyepics。pyepics・caproto が無ければ skip)
+- 試験: `pysad/tests/script_tests/test_python_in_sad.py` (22 件。EPICS・matplotlib は偽の関数と Agg)、`test_epics_pyepics.py` (23 件。偽の IOC と pyepics。pyepics・caproto が無ければ skip)
 - 表示まわりの便利機能 (`%%sad -q`・`sad.table`・図の表示・`sad.zoom`・`sad.explore`): [`12_pysad_api.md`](12_pysad_api.md) §11b、例 `example/17_notebook/notebook_convenience.ipynb`
 - 例: [`example/17_notebook/`](../example/17_notebook/README.md)

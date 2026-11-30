@@ -37,6 +37,36 @@ def _free_port() -> int:
     return port
 
 
+class _Ioc:
+    """偽の IOC のプロセス。止める・起こし直す (接続が切れる・戻る試験用)。`int(ioc)` はポート番号"""
+
+    def __init__(self, port, env, py):
+        self.port, self.env, self.py, self.proc = port, env, py, None
+
+    def __int__(self):
+        return self.port
+
+    def start(self, timeout=20.0):
+        import epics
+        self.proc = subprocess.Popen([self.py, os.path.join(HERE, 'epics_demo_ioc.py'), str(self.port)], env=self.env,
+                                     stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+        t0 = time.time()
+        while time.time() - t0 < timeout:
+            if self.proc.poll() is not None:
+                pytest.skip('偽の IOC が起動しない: %s' % self.proc.stderr.read().decode(errors='replace')[-300:])
+            if epics.caget('DEMO:CNT', timeout=1.0) is not None:
+                return
+        pytest.skip('偽の IOC につながらない')
+
+    def stop(self):
+        if self.proc is not None and self.proc.poll() is None:
+            self.proc.terminate()
+            try:
+                self.proc.wait(timeout=10)
+            except Exception:
+                self.proc.kill()
+
+
 @pytest.fixture(scope='module')
 def ioc():
     """偽の IOC を別のプロセスで起こす。pyepics は、手元の、この IOC だけを探す (職場の本物の制御系と混ざらない)。"""
@@ -46,27 +76,14 @@ def ioc():
                 'EPICS_CA_REPEATER_PORT': str(port + 1), 'PYTHONUNBUFFERED': '1'})
     if _SITE:
         env['PYTHONPATH'] = _SITE + os.pathsep + env.get('PYTHONPATH', '')
-    py = os.environ.get('PYSAD_EPICS_PYTHON') or sys.executable
-    proc = subprocess.Popen([py, os.path.join(HERE, 'epics_demo_ioc.py'), str(port)], env=env, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
     saved = {k: os.environ.get(k) for k in env if k.startswith('EPICS_')}
     os.environ.update({k: v for k, v in env.items() if k.startswith('EPICS_')})
+    handle = _Ioc(port, env, os.environ.get('PYSAD_EPICS_PYTHON') or sys.executable)
     try:
-        import epics
-        t0 = time.time()
-        while time.time() - t0 < 20:
-            if proc.poll() is not None:
-                pytest.skip('偽の IOC が起動しない: %s' % proc.stderr.read().decode(errors='replace')[-300:])
-            if epics.caget('DEMO:CNT', timeout=1.0) is not None:
-                break
-        else:
-            pytest.skip('偽の IOC につながらない')
-        yield port
+        handle.start()
+        yield handle
     finally:
-        proc.terminate()
-        try:
-            proc.wait(timeout=10)
-        except Exception:
-            proc.kill()
+        handle.stop()
         for k, v in saved.items():
             if v is None:
                 os.environ.pop(k, None)
@@ -233,6 +250,116 @@ def test_script_structure_stays_sad(ioc):
     assert _lines(out) == ['i=1 cur=3.5', 'i=2 cur=4.5', 'i=3 cur=5.5', 'i=4 cur=6.5']
     _run('CaPut["DEMO:MAG:CUR", 10.0];')
     assert epics.caget('DEMO:MAG:CUR') == 10.0
+
+
+def test_numeric_types_and_large_values(ioc):
+    """short・float (32 ビット)・long の大きな値も、実数のリストで読める"""
+    from pysad import epicssad
+    epicssad.install()
+    out, I = _run('a = CaGet["DEMO:SHORT"]; b = CaGet["DEMO:FLT"]; c = CaGet["DEMO:BIGINT"];')
+    assert out.strip() == '' and I.get('a') == [5.0] and I.get('b') == [1.5] and I.get('c') == [2000000000.0]
+
+
+@pytest.mark.parametrize('pv,n', [('DEMO:WAVE', 4000), ('DEMO:WAVE2', 20000)])
+def test_large_arrays(ioc, pv, n):
+    """大きな配列 (32 kB・160 kB。CA の既定の配列の上限 16 kB より大きい) も、欠けずに読める"""
+    from pysad import epicssad
+    epicssad.install()
+    out, I = _run('w = CaGet["%s"];' % pv)
+    w = I.get('w')
+    assert out.strip() == '' and len(w) == n
+    if pv == 'DEMO:WAVE':
+        assert w[1234] == pytest.approx(1.234) and w[-1] == pytest.approx(3.999)
+
+
+def test_every_read_is_a_fresh_read(ioc):
+    """読むたびに IOC に問い合わせる (監視の値のキャッシュを使わない): 読むたびに増える PV が、1・2・3 と増える"""
+    from pysad import epicssad
+    epicssad.install()
+    out, I = _run('a = CaGet["DEMO:TICK"][1]; b = CaGet["DEMO:TICK"][1]; c = CaGet["DEMO:TICK"][1];')
+    assert [I.get('a'), I.get('b'), I.get('c')] == [I.get('a'), I.get('a') + 1, I.get('a') + 2]
+
+
+def test_slow_read_times_out_with_sad_style_error(ioc):
+    """読み出しが timeout より遅いと、CA::read のエラー (台本は続く)。timeout が長ければ読める"""
+    from pysad import epicssad
+    epicssad.install(timeout=0.5)
+    with pytest.warns(UserWarning):
+        out, I = _run('r = CaGet["DEMO:SLOW:RD"]; Print["after"];')
+    assert '???Python::error: CaGet' in out and 'CA::read' in out and 'after' in out and str(I.get('r')) == '$Failed'
+    epicssad.install(timeout=4.0)
+    out, I = _run('r = CaGet["DEMO:SLOW:RD"];')
+    assert I.get('r') == [2.0]
+
+
+def test_write_timeout_is_an_error_not_silent(ioc):
+    """書き込みの完了が timeout より遅いとき、pyepics は例外でなく -1 を返す。成功と取り違えず、エラーにする"""
+    from pysad import epicssad
+    epicssad.install(write=True, allow=('DEMO:',), timeout=4.0)
+    _run('r = CaGet["DEMO:SLOW:CUR"];')                       # 先に接続しておく (遅い応答の PV のまま、書き込みの待ちだけを見る)
+    epicssad.STATE['timeout'] = 0.5
+    out, I = _run('r = CaPut["DEMO:SLOW:CUR", 3.0]; Print["after"];')
+    assert '???Python::error: CaPut' in out and 'CA::write' in out and '時間切れ' in out and 'after' in out
+    assert str(I.get('r')) == '$Failed'
+    epicssad.STATE['timeout'] = 4.0
+    out, I = _run('r = CaPut["DEMO:SLOW:CUR", 4.0];')
+    assert I.get('r') == [4.0]
+
+
+def test_nan_and_inf_are_refused_on_write(ioc):
+    """NaN・無限大は、安全のため書かない (電源の設定などに入ると危険)。配列の中にあっても拒否"""
+    import epics
+    from pysad import epicssad
+    epicssad.install(write=True, allow=('DEMO:MAG:',))
+    before = epics.caget('DEMO:MAG:CUR')
+    out, I = _run('a = CaPut["DEMO:MAG:CUR", Infinity]; b = CaPut["DEMO:MAG:VEC", {1, Infinity}]; Print["after"];')
+    assert out.count('???Python::error') == 2 and 'NaN・無限大' in out and 'after' in out
+    assert epics.caget('DEMO:MAG:CUR') == before
+    with pytest.raises(epicssad.EpicsSadError, match='NaN'):
+        epicssad.CaWrite('DEMO:MAG:CUR', float('nan'))
+    assert epics.caget('DEMO:MAG:CUR') == before
+
+
+def test_bad_values_give_sad_style_errors(ioc):
+    """enum にない文字列・数に直せない文字列・長すぎる文字列は、pyepics の素の例外でなく CA::write のエラー"""
+    from pysad import epicssad
+    epicssad.install(write=True, allow=('DEMO:',))
+    out, I = _run('a = CaPut["DEMO:MODE", "Bogus"]; b = CaPut["DEMO:MAG:CUR", "abc"]; c = CaPut["DEMO:NAME", "%s"]; Print["after"];' % ('x' * 60))
+    assert out.count('CA::write') == 3 and 'after' in out
+    assert all(str(I.get(k)) == '$Failed' for k in 'abc')
+
+
+def test_many_pvs_are_read_in_parallel(ioc):
+    """運転用の台本のように数百の PV を 1 つのリストで読んでも、速い (並列の接続 + 一括の読み出し。1 つずつ読むと数十秒)"""
+    from pysad import epicssad
+    epicssad.install(timeout=5.0)
+    names = ['DEMO:MANY:%03d' % i for i in range(300)]
+    pyl = '{' + ', '.join('"%s"' % n for n in names) + '}'
+    t0 = time.time()
+    out, I = _run('v = CaGet[%s];' % pyl)
+    dt = time.time() - t0
+    v = I.get('v')
+    assert out.strip() == '' and len(v) == 300 and [x[0] for x in v] == [float(i) for i in range(300)]
+    assert dt < 8.0, dt                                         # 手元では 0.4 秒 (1 つずつだと 17 秒)
+
+
+def test_reconnects_after_ioc_restart(ioc):
+    """IOC が止まると読み書きは失敗 (台本は続く)。戻ると、つなぎ直さずに、そのまま読める"""
+    from pysad import epicssad
+    epicssad.install(write=True, allow=('DEMO:MAG:',), timeout=1.5)
+    out, I = _run('a = CaGet["DEMO:BPM:X"][1];')
+    assert I.get('a') == 0.25
+    ioc.stop()
+    try:
+        out, I = _run('b = CaGet["DEMO:BPM:X"]; c = CaPut["DEMO:MAG:CUR", 9.0]; Print["after"];')
+        assert out.count('???Python::error') == 2 and 'after' in out
+        assert str(I.get('b')) == '$Failed' and str(I.get('c')) == '$Failed'
+    finally:
+        ioc.start()
+    time.sleep(1.0)
+    epicssad.STATE['timeout'] = 6.0
+    out, I = _run('d = CaGet["DEMO:BPM:X"][1];')
+    assert out.strip() == '' and I.get('d') == 0.25
 
 
 def test_install_without_pyepics_message(monkeypatch):

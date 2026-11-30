@@ -1169,7 +1169,8 @@ score, result <span class="o">=</span> dynamic_aperture(lat<span class="o">.</sp
 </tr>
 </tbody>
 </table>
-<p>限界: 本物の制御系では未確認 (偽の IOC (caproto) と pyepics の試験 13 件だけ)。<code>CaMonitor</code>・文字列の配列の書き込み・alarm の重大度は未対応。</p>
+<p><code>CaGet[PVのリスト]</code> は、接続を並列に、数値の PV を一括で読む (300 個で 0.4 秒。1 つずつだと 17 秒)。NaN・無限大の書き込みは拒否。書き込みの時間切れ (pyepics は <code>-1</code> を返す) はエラー。</p>
+<p>限界: 本物の制御系では未確認 (偽の IOC (caproto) と pyepics の試験 23 件だけ。Python 3.12・3.9.6)。<code>CaMonitor</code>・文字列の配列の書き込み・alarm の重大度は未対応。</p>
 <h3 id="161-組み込み関数の登録場所-一覧">16.1 組み込み関数の登録場所 (一覧)</h3>
 <table>
 <thead>
