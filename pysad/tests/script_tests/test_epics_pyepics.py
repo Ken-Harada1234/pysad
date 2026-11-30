@@ -362,6 +362,45 @@ def test_reconnects_after_ioc_restart(ioc):
     assert out.strip() == '' and I.get('d') == 0.25
 
 
+def test_readonly_build_has_no_write_code_and_cannot_write(ioc, tmp_path, monkeypatch):
+    """制御系に近い計算機に渡す読み取り専用版 (tools/build_epicssad_readonly.py): テキストに書き込み (put) の処理が無く、
+    環境変数・write=True・allow のどれでも書けない (CaPut はエラー、IOC の値は変わらない)。読み出しはできる"""
+    import importlib.util
+    import epics
+    tools = os.path.join(HERE, '..', '..', '..', 'tools', 'build_epicssad_readonly.py')
+    if not os.path.exists(tools):
+        pytest.skip('tools/ が無い (pip のパッケージには入らない)')
+    spec = importlib.util.spec_from_file_location('build_epicssad_readonly', tools)
+    bld = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(bld)
+    out = bld.build(out=str(tmp_path / 'epicssad.py'))
+    text = open(out, encoding='utf-8').read()
+    assert '.put(' not in text and 'caput(' not in text and 'put_complete' not in text      # 書き込みの処理そのものが無い
+    spec = importlib.util.spec_from_file_location('pysad.epicssad_ro', out)
+    ro = importlib.util.module_from_spec(spec)
+    sys.modules['pysad.epicssad_ro'] = ro
+    spec.loader.exec_module(ro)
+    assert ro.READ_ONLY_BUILD is True
+    with pytest.raises(ValueError, match='読み取り専用'):
+        ro.install(write=True)
+    with pytest.raises(ValueError, match='読み取り専用'):
+        ro.install(write=True, allow=('DEMO:',))
+    monkeypatch.setenv('PYSAD_EPICS_WRITE', '1')                 # 環境変数で許しても書けない
+    ro.install()
+    before = epics.caget('DEMO:MAG:CUR')
+    out_, I = _run('a = CaPut["DEMO:MAG:CUR", 99.0]; b = CaWrite["DEMO:MAG:VEC", {1, 2}]; c = CaGet["DEMO:MAG:CUR"]; Print["after"];')
+    assert out_.count('???Python::error') == 2 and out_.count('読み取り専用') == 2 and 'after' in out_
+    assert str(I.get('a')) == '$Failed' and str(I.get('b')) == '$Failed'
+    assert I.get('c') == [before] and epics.caget('DEMO:MAG:CUR') == before        # 読み出しはできて、値は変わらない
+    for call in (lambda: ro.CaWrite('DEMO:MAG:CUR', 1.0), lambda: ro.CaPut('DEMO:MAG:CUR', 1.0), lambda: ro._put(None, 'x', 1.0),
+                 lambda: ro._put_value(None, 'x', 1.0)):
+        with pytest.raises(Exception, match='読み取り専用'):
+            call()
+    assert ro._write_allowed('DEMO:MAG:CUR') is False
+    assert epics.caget('DEMO:MAG:CUR') == before
+    sys.modules.pop('pysad.epicssad_ro', None)
+
+
 def test_install_without_pyepics_message(monkeypatch):
     """pyepics が無いと、install() は分かりやすいエラーを出す"""
     from pysad import epicssad

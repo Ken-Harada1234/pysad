@@ -33,6 +33,7 @@ import re
 import time
 from typing import Any, Dict, Iterable, List, Optional, Sequence
 
+READ_ONLY_BUILD = False                     # True: 読み取り専用版 (tools/build_epicssad_readonly.py が作る。書き込みの処理 (put) を持たない)
 LOG: List[tuple] = []                       # 書き込みなしのときに記録した (PV, 値)、書き込んだときも (PV, 値) を入れる
 STATE: Dict[str, Any] = {'write': None, 'allow': None, 'timeout': 2.0}
 _HANDLES: List[str] = []                    # CaOpen のハンドル (0 始まりの番号 + 1 = SAD のハンドル。PV 名の表)
@@ -209,6 +210,8 @@ def _put_value(p, name: str, val):
 def CaWrite(ch, val=None, interp=None):
     """Write value(s) (only when writing is allowed), then return the value read back. 書いたあと、読み直した値を返す (書き込みを許していなければ、記録だけ)。
     NaN・無限大・時間切れ・型の合わない値は、書かずに (または書けずに) エラー。"""
+    if READ_ONLY_BUILD:
+        raise EpicsSadError('CA::write: 読み取り専用版です (書き込みの処理を持ちません)')
     if isinstance(ch, (list, tuple)):
         if val is None:
             vals = [1.0] * len(ch)                                 # SAD の CaWrite[chs_List] は {1} を書く (CaWrite@@[chs,{1}])
@@ -257,6 +260,8 @@ def install(write: Optional[bool] = None, allow: Optional[Sequence[str]] = None,
     """Register the Ca* functions in pysad (pyepics is imported here).
     Ca* の関数を pysad に登録する (ここで pyepics を import する)。write: 書き込みを許すか (None なら環境変数 PYSAD_EPICS_WRITE)。
     allow: 書いてよい PV の前置きの並び (省くと、write のとき全部)。timeout: 接続・読み書きの待ち時間 [s]。interps: すでにある解釈器。"""
+    if READ_ONLY_BUILD and write:
+        raise ValueError('読み取り専用版では write=True にできません (書き込みの処理を持ちません)')
     _epics()
     from . import pyfunc
     STATE['write'] = write

@@ -581,10 +581,11 @@ SAD の台本の `CaGet[PV]`・`CaPut[PV, 値]`・`CaRead`・`CaWrite`・`CaOpen
 | `epicssad.CaGet(pv)`・`CaRead(pv)` | 数値の PV は実数のリスト、文字列・char・enum は文字列のリスト。PV のリストは、リストのリスト |
 | `epicssad.CaPut(pv, 値)`・`CaWrite` | 書いたあとに読み直した値を返す。書き込みを許していないときは、表示と `epicssad.LOG` への記録だけで、現在の値を返す |
 | `epicssad.LOG` | `(PV, 値, 'written' または 'skipped')` の記録 |
+| `tools/build_epicssad_readonly.py` | 読み取り専用版 (書き込みの処理 `put` をテキストから取り除いたもの) を作る。`CaPut`・`CaWrite` は、どんな設定でもエラー。制御系に近い計算機に渡すのは、この版 |
 
 `CaGet[PVのリスト]` は、接続を並列に、数値の PV を一括で読む (300 個で 0.4 秒。1 つずつだと 17 秒)。NaN・無限大の書き込みは拒否。書き込みの時間切れ (pyepics は `-1` を返す) はエラー。
 
-限界: 本物の制御系では未確認 (偽の IOC (caproto) と pyepics の試験 23 件だけ。Python 3.12・3.9.6)。`CaMonitor`・文字列の配列の書き込み・alarm の重大度は未対応。
+限界: 本物の制御系では未確認 (偽の IOC (caproto) と pyepics の試験 24 件だけ。Python 3.12・3.9.6)。`CaMonitor`・文字列の配列の書き込み・alarm の重大度は未対応。
 
 ### 16.1 組み込み関数の登録場所 (一覧)
 
