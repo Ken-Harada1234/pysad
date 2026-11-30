@@ -781,6 +781,11 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <td>対応済み: 3 つの原因があった。(1) FitFunction が NaN: gs は NaN の行を条件として効かせない (FitFunction を置かないのと反復の履歴まで同じ)。pysad は NaN が残差・微分に入って動かなかった → NaN の値は残差 0・微分 0 の行にする (<code>match6.py</code>)。(2) 台本の <code>FFS["fit MKSFA1 BX 3."]</code> や <code>FIT .. 3.;</code> の末尾の数 <code>3.</code> を、パーサが「演算子 . で終わる行は次の行に続く」と読んで落とし、BX の条件が入らなかった → 末尾の数は演算子でない (<code>sadscript._incomplete</code>)。(3) gs の tfsolv は FitFunction の行 (iqcol &lt; 0) の fit 判定 <code>mfitp(kfitp(iqcol))&gt;0</code> を範囲外の添字で読み、結果は最大フィット (不等式) 型の行と同じ扱い (最初は解から外し、解が悪くするときだけ入れる)。k64 はこの扱い (v2 は等式の条件)。(4) <code>DP = 0</code> のあとの USE: gs は USE のたびに MARK の DP (0 以下なら大域の DP、それも 0 なら 0.01) を DP に戻す (<code>tffsinitparam</code>) が、pysad は戻さず、ChromCor のあとの次のマッチングが違う谷に落ちた → USE のたびに戻す。結果: <code>KEKLS_match_repeat</code> は gs と 7〜8 桁で一致し (A: QFA1H 0.5115137183 / gs 0.5115137397、チューン 48.58012266 / 48.58012266)、3 回とも同じ値。残り: 反復の履歴は gs と 3 桁目から少し違う (FitFunction の片側差分の数値雑音) が同じ谷に収束する。<code>KEKLS_tune_survey_cell</code> (25 点) は、νx = 48.3・48.45 の 10 点で εx が gs と 3e-6 以内・K2 が 5e-5 以内で一致し 、νx ≥ 48.6 の点は εx が 1e-6〜10%・K2 が 1e-5〜5% 違う (6 極の谷が浅く、反復の履歴の数値雑音で別の谷に落ちる。gs の最終残差も収束していない点がある)。<code>KEKLS_scan_target</code> は再計算していない。<code>example/kek_ls/design/*.md</code> の比較の表は更新していない (examples の再生成は未了)。試験 <code>test_v24_A_parser_fit.py</code></td>
 </tr>
 <tr>
+<td>FFS のモードの、文の末尾の余分な <code>,</code> (<code>文;,</code>・<code>文,</code>・<code>文;;</code>)</td>
+<td>両</td>
+<td><strong>意図した差 (pysad が厳密)</strong>。gs は、FFS のモードでは、文と文の間の余分な <code>,</code> を無視して、次の文も実行する (手元の gs で <code>Print["x"];,</code>・<code>Print["x"],</code>・<code>;;</code>・<code>;,,</code> を確認、K64 の gs 10-19 ビルド)。pysad は <code>unexpected token ','</code> の構文エラーで、その次の文も実行されない。<code>Do[文;, {i, 1, n}]</code> や <code>If[c, a,]</code> の引数の <code>,</code> は別で、どちらも読める。実際の台本に、コピーの消し忘れで文末に <code>,</code> が付いたものがあり、gs では動く。台本側の書き間違いとして扱い、pysad は直していない</td>
+</tr>
+<tr>
 <td>DDBA_15 (等時セル + 逆曲げ BEND) の εx</td>
 <td>k64</td>
 <td><strong>対応</strong> (B163): 逆曲げ BEND ではなく、K64 の tcod (6D 閉軌道) が収束せず gs が "closed orbit not found" のまま収束していない軌道で Emittance[] を計算していた。k64 が同じに続行するようにして gs と全桁一致 (εx 9.60063327e-10)。v2 は固定点を解く (設計メモの 9.6310e-10 と合う)。<a href="../example/ddba/README.html"><code>example/ddba/README.md</code></a>、<code>test_k64_tcod_notfound.py</code></td>
