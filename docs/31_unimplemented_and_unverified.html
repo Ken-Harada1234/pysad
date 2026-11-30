@@ -96,7 +96,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <tr>
 <td>EPICS (制御系との接続)</td>
 <td>両</td>
-<td>実装しない (<code>pysad/pkgload.py</code> は GUI・EPICS・Canvas 系の Packages を読まない)。ファイル入出力の失敗時の挙動は gs と未照合 (未確認)。代わりに、台本の <code>CaGet[]</code>・<code>CaPut[]</code> の呼び出しだけを pyepics に置き換える使い方がある (<code>sad.register</code>。<a href="38_sad_and_python.html">38_sad_and_python.md</a>)。<code>pysad.epicssad</code> が <code>CaGet</code>・<code>CaPut</code> などを pyepics で動かす。<strong>本物の制御系では、読み取り専用版で、実在の PV 4 つ (double・float の配列・short・文字列) の読み取りだけを確認</strong> (偽の関数と、偽の IOC (caproto) + pyepics の試験のほか。書き込みは本物では試していない)</td>
+<td>実装しない (<code>pysad/pkgload.py</code> は GUI・EPICS・Canvas 系の Packages を読まない)。ファイル入出力の失敗時の挙動は gs と未照合 (未確認)。代わりに、台本の <code>CaGet[]</code>・<code>CaPut[]</code> の呼び出しだけを pyepics に置き換える使い方がある (<code>sad.register</code>。<a href="38_sad_and_python.html">38_sad_and_python.md</a>)。<code>pysad.epicssad</code> が <code>CaGet</code>・<code>CaPut</code> などを pyepics で動かす。<strong>本物の制御系では、読み取り専用版で、実在の PV (double のスカラー・double の配列・float の配列・short・文字列・enum) の読み取りだけを確認</strong> (偽の関数と、偽の IOC (caproto) + pyepics の試験のほか。書き込みは本物では試していない)</td>
 <td></td>
 </tr>
 <tr>
@@ -1584,7 +1584,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 </tr>
 <tr>
 <td>本物の EPICS</td>
-<td><code>sad.register</code> の例は偽の関数 (<code>DEMO:</code> の名前) だけ。<code>pysad.epicssad</code> は、偽の IOC (caproto) + pyepics の試験と、<strong>本物の制御系での読み取りだけの確認</strong> (読み取り専用版。Python 3.9.6・pyepics 3.5.0。実在の PV 4 つ (double・float の配列 260 点・short・文字列) で、<code>CaGet</code> が <code>epics.caget</code> と一致し、<code>CaPut</code> は必ずエラー)。未確認 (本物で): enum・char の配列・多数の PV の速さ・レコードの機能・<code>CaMonitor</code>・接続が切れるときの動作・<strong>現在の SAD (gs) の <code>CaGet</code> との戻り値の照合</strong> (古い SAD のソースから読んだ形)</td>
+<td><code>sad.register</code> の例は偽の関数 (<code>DEMO:</code> の名前) だけ。<code>pysad.epicssad</code> は、偽の IOC (caproto) + pyepics の試験と、<strong>本物の制御系での読み取りだけの確認</strong> (読み取り専用版。Python 3.9.6・pyepics 3.5.0。実在の PV (double のスカラー・double の配列 78 点 (0 でない値)・float の配列 (全部 0)・short・文字列・enum) で、<code>CaGet</code> が <code>epics.caget</code> と一致し、<code>CaPut</code> は必ずエラー)。未確認 (本物で): 0 でない値の float の配列・char の配列・多数の PV の速さ・レコードの機能・<code>CaMonitor</code>・接続が切れるときの動作・<strong>現在の SAD (gs) の <code>CaGet</code> との戻り値の照合</strong> (古い SAD のソースから読んだ形)</td>
 </tr>
 <tr>
 <td><code>sad.register</code> した関数と <code>Return[]</code>・<code>Catch[]</code>・<code>Throw[]</code>・<code>Hold</code> 系の引数の組み合わせ</td>

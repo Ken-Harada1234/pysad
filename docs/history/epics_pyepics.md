@@ -32,10 +32,11 @@ pysad は numba を要るので、通常の `py -3.12` で試験を走らせ、p
 制御系に近い計算機 (サーバ) に渡すものには、「書き込みは絶対に不可」の要望があった。`write=False` の既定や `allow` は、設定で守るだけで、間違えれば書ける。そこで、`tools/build_epicssad_readonly.py` が、書き込みの処理 (`_finite`・`_put`・`_put_value`) をテキストから取り除き、`CaWrite` を常にエラー、`_write_allowed` を常に False にした版を作る。出力に `.put(` が残っていないことを、作るたびに確かめる。サーバ用のノートブックも、読み込みのセルで、ファイルに `.put(` が無いことを確かめて、あれば止まる。
 
 ## 本物の制御系での確認 (2026-11-30、読み取りだけ)
-読み取り専用版 (`tools/build_epicssad_readonly.py`) を、実際の EPICS の制御系に届く Linux の計算機の Jupyter (Python 3.9.6・pysad 2.6.4・pyepics 3.5.0) で、確認用のノートブック (セルを貼って実行) で試した。実在の PV 4 つ (`cainfo` で型を確かめた: DBF_DOUBLE のスカラー・DBF_FLOAT の配列 260 点・DBF_SHORT・DBF_STRING)。
+読み取り専用版 (`tools/build_epicssad_readonly.py`) を、実際の EPICS の制御系に届く Linux の計算機の Jupyter (Python 3.9.6・pysad 2.6.4・pyepics 3.5.0) で、確認用のノートブック (セルを貼って実行) で試した。実在の PV (`cainfo` で型を確かめた: DBF_DOUBLE のスカラー・DBF_DOUBLE の配列 78 点・DBF_FLOAT の配列 260 点と 130 点・DBF_SHORT・DBF_STRING・DBF_ENUM)。
 - 型を探すとき、`レコード名.フィールド名` (`.PREC`・`.DESC`) が使えた (フィールドも、1 つの PV として読める)。
 - `CaGet` の値が `epics.caget` と一致 (配列は全点)、`CaGet[...][1]`・`Length[]`・`Do[]` の中での読み出し、存在しない PV の `CA::open` のエラーと台本の継続、`CaPut` の `CA::write` のエラーと値の不変、が、手元の偽の IOC と同じ。サーバの pyepics は 3.5.0 (手元の試験は 3.5.10) だが、差は出なかった。
-- 弱い点: 文字列の PV (`.DESC`) の値が空文字だった。配列の先頭が 0.0 だった。enum・char の配列・多数の PV の速さは、まだ。
+- 最初の確認の弱い点: `.DESC` が空文字、float の配列が全部 0。そこで、別の記録に替えて確かめ直した: `.DESC` は中身のある文字列 (`Output current`)、`.RTYP` は `['ai']`、enum (`.SEVR`) は `['NO_ALARM']` (pyepics の `0` を、選択肢の文字列に直す)、double の配列 (78 点) は、76 点が 0 でない値 (最小 -1.81・最大 2.61) で、pyepics との全点の最大の差が 0 (別のホストの IOC)。float の配列 (260 点・130 点) は、どちらも値が全部 0 で、一致はしたが、値の中身の確認にはならなかった。
+- まだ: 0 でない値の float の配列・char の配列・多数の PV の速さ。
 
 ## 限界
-本物で未確認: enum・char の配列・多数の PV の速さ・レコードの機能・`CaMonitor`・接続が切れるときの動作・現在の SAD (gs) の `CaGet` との戻り値の照合。
+本物で未確認: 0 でない値の float の配列・char の配列・多数の PV の速さ・レコードの機能・`CaMonitor`・接続が切れるときの動作・現在の SAD (gs) の `CaGet` との戻り値の照合。

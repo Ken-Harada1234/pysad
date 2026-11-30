@@ -585,9 +585,9 @@ SAD の台本の `CaGet[PV]`・`CaPut[PV, 値]`・`CaRead`・`CaWrite`・`CaOpen
 
 `CaGet[PVのリスト]` は、接続を並列に、数値の PV を一括で読む (300 個で 0.4 秒。1 つずつだと 17 秒)。NaN・無限大の書き込みは拒否。書き込みの時間切れ (pyepics は `-1` を返す) はエラー。
 
-確認: 偽の IOC (caproto) と pyepics の試験 24 件 (Python 3.12・3.9.6)。本物の制御系では、読み取り専用版で、実在の PV 4 つ (double・float の配列・short・文字列) の読み取りだけ (Python 3.9.6・pyepics 3.5.0)。
+確認: 偽の IOC (caproto) と pyepics の試験 24 件 (Python 3.12・3.9.6)。本物の制御系では、読み取り専用版で、実在の PV (double のスカラー・double の配列 (0 でない値)・float の配列 (全部 0)・short・文字列・enum) の読み取りだけ (Python 3.9.6・pyepics 3.5.0)。
 
-限界: 本物で未確認: enum・char の配列・多数の PV の速さ・書き込み (読み取り専用版は持たない)・現在の SAD (gs) の `CaGet` との戻り値の照合。`CaMonitor`・文字列の配列の書き込み・alarm の重大度は未対応。
+限界: 本物で未確認: 0 でない値の float の配列・char の配列・多数の PV の速さ・書き込み (読み取り専用版は持たない)・現在の SAD (gs) の `CaGet` との戻り値の照合。`CaMonitor`・文字列の配列の書き込み・alarm の重大度は未対応。
 
 ### 16.1 組み込み関数の登録場所 (一覧)
 
