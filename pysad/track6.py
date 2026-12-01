@@ -2298,6 +2298,13 @@ def _tmulti_ens(parts, el, krad):
                 cx = (cx + akrm[0]) / (1.0 + c[5])
                 c[1] -= cx.real
                 c[3] += cx.imag
+        elif nmmax == 0:
+            # 薄い (L=0) MULT で K0・SK0 だけ非零 (nmmax=0) の双極キック (K64 の tmulti.f の薄い枝。K64 の修正 T19 を取り込む。CALC は蹴るが、追跡の蹴りが無かった)
+            for p in parts:
+                c = p.c
+                cx = akrm[0] / (1.0 + c[5])
+                c[1] -= cx.real
+                c[3] += cx.imag
     if nz:
         for p in parts:
             _tsolqu(p, al1, ak1, 0.0, ak01.real, ak01.imag, qum=(not krad) and not _compat.v2(), ibsi=2)

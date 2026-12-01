@@ -216,6 +216,12 @@ def k_mult(S, n, al, nmmax, akr, dofr, ndiv0, dx, dy, ct, st, fringe, eps_rad,
         elif nmmax >= 1:
             for i in range(n):
                 mult_kick1(i, S, akrm, nmmax, 1)
+        elif nmmax == 0:
+            # 薄い (L=0) MULT で K0・SK0 だけ非零 (nmmax=0) の双極キック (K64 の tmulti.f の薄い枝。K64 の修正 T19。track6.py の _tmulti_ens と同じ)
+            for i in range(n):
+                cx0 = akrm[0] / (1.0 + S[i, 5])
+                S[i, 1] -= cx0.real
+                S[i, 3] += cx0.imag
     if nz:
         for i in range(n):
             tsolqu_m1(i, S, al1, ak1, 0.0, ak01.real, ak01.imag, (not krad) and not (rs.shape[0] > 1 and rs[1] == 1), _qb.sch_of(rs))

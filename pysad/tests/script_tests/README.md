@@ -1,6 +1,6 @@
 # script_tests/ (スクリプトテスト)
 
-pysad の機能ごとの自動試験 (pytest)。231 本の試験ファイル `test_*.py` (旧式の 3 本と、収集で 0 件になる 4 本を含む)、収集 3028 件 (旧式の 3 本を `--ignore` した `--collect-only` の値。2026-11-30。下の表の件数の合計と同じ)。
+pysad の機能ごとの自動試験 (pytest)。232 本の試験ファイル `test_*.py` (旧式の 3 本と、収集で 0 件になる 4 本を含む)、収集 3030 件 (旧式の 3 本を `--ignore` した `--collect-only` の値。2026-11-30。下の表の件数の合計と同じ)。
 各試験は、小さなラティスや SAD スクリプトを pysad で走らせ、(a) SAD (K64) で取って保存した出力、(b) 試験の中の解析式、(c) SAD・pysad のコードを使わない独立な数値計算 (`_*_indep.py` など) のどれかと比べる。SAD (K64) の実行は要らない。
 
 用語: 「SAD 照合」= 保存した SAD (K64) の出力との比較。「独立」= 独立な数値計算や解析式との比較。試験は `conftest.py` により既定で互換モード k64 (`PYSAD_COMPAT=k64`) で走る。v2 の動作の試験は、試験の中で `v2_mode` フィクスチャか `compat.set_mode('v2')` を明示する。
@@ -84,6 +84,7 @@ py -3.12 -m pytest pysad/tests/script_tests/test_wake.py -q  (1 ファイルだ�
 | [`test_v2_C_und.py`](test_v2_C_und.py) | 9 | UND の磁場 FBX・FBY を解析式 (平面アンジュレータ) と比べる |
 | [`test_tcav.py`](test_tcav.py) | 8 | TCAVI (横偏向空洞) の追跡とエミッタンス (SAD 照合) |
 | [`test_thin_mult_fringe_and_rev_offset.py`](test_thin_mult_fringe_and_rev_offset.py) | 3 | 薄い MULT (FRINGE・K3 以上) の追跡が 0 割りで止まらず gs と一致する。反転配置の OFFSET 付き MARK の s が gs と一致する (周長 3 km 級のリングを gs と比べて見つけた不具合) |
+| [`test_t19_thin_mult_dipole_kick.py`](test_t19_thin_mult_dipole_kick.py) | 2 | 薄い MULT (L なし) で K0・SK0 だけが非零のとき、追跡が双極キックを出す (k64・v2。修正した K64 の gs の出力と一致) |
 | [`test_mult_angle.py`](test_mult_angle.py) | 21 | ANGLE≠0 の MULT の追跡・エミッタンス・CALC (SAD 照合) |
 | [`test_v24_A2_mult_angle_twiss.py`](test_v24_A2_mult_angle_twiss.py) | 1 | ANGLE≠0 の MULT の CALC (Twiss) が 10 桁で一致 |
 | [`test_bendk1_track.py`](test_bendk1_track.py) | 2 | ANGLE=0 で K1≠0 の BEND の追跡と粒子損失 |

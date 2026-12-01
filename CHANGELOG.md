@@ -11,6 +11,7 @@
 ## 未公開 (次の版)
 
 - **周長 3 km 級の 2 つの大きなリングを gs と比べて見つかった 2 件の不具合を直した**: (1) 薄い MULT (L なし) で FRINGE があり K3 以上か SK3 以上が 0 でないと、`TrackParticles` が `ZeroDivisionError` (`General::wrongtype`) で止まっていた (`track6._tmulti_ens`。Fortran は 0 割りで Inf になり (Inf > eps) は真。al = 0 は真として扱う)。(2) 反転配置 (`-MARK`) の OFFSET 付き MARK の s と幾何が、gs と違っていた (`geo.py` の tfgeo が OFFSET を反転していなかった。SADHelp: 「MARK in a line A represents the same location in a line -A」。FFS の表示・fit の位置は反転していた)。試験 `test_thin_mult_fringe_and_rev_offset.py` (3 件。基準は gs の出力。修正前は 3 件とも落ちる)。**未解決** (docs/31): `OFFSET` 付き MARK を `TrackParticles` の開始・終了位置にしたとき、gs は要素の途中から・までを追跡するが pysad は要素全体を追跡する。実際のソレノイド領域の中の MULT は未対応で、そのリングは pysad では計算できない。K0・SK0 を持つ薄い MULT を多数含む版の CALC のチューンが gs と 2e-5〜7e-5 違う (原因は未特定)。
+- **薄い MULT (L なし) で K0・SK0 だけが非零のとき、追跡が双極キックを出す** (k64・v2 の両方。`track6._tmulti_ens` と `track6n_ext.k_mult` の薄い枝。以前は CALC は蹴るが追跡は蹴らなかった)。**k64 モードは、K64 の T19 の修正 (L なしで K0/SK0 のみの MULT が追跡で蹴る) を取り込んだ。** 以後、k64 モードの基準は、T 系の修正を取り込んだ K64 の gs である (受け取った K64 のままの動作とは、この点で違う)。基準は、修正した K64 の gs の出力。試験 `test_t19_thin_mult_dipole_kick.py` (2 件)。
 
 ## v2.7.2 (2026-11-30)
 
