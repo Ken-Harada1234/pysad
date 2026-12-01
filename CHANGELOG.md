@@ -8,6 +8,10 @@
 - **v1 系: ソースに忠実な翻訳。** SAD (K64 版) のソースの動作を、そのまま Python に写すことを目的とします。K64 のバグや癖も、gs の実動作に合わせて再現します (癖は [`docs/11_sad_quirks.md`](docs/11_sad_quirks.md)、K64 側の不具合の記録は [`docs/21_sad_bug_report.md`](docs/21_sad_bug_report.md))。v1.x のマイナー・パッチは、翻訳の漏れの追加と、翻訳の誤りの修正です。
 - **v2 系: ソースのバグの修正と機能の追加。** K64 のバグを直し、ソースにない機能を加えた版です。gs と同じ結果にならない箇所が出てきます。v1 との違いは、リリースごとにここに書きます。
 
+## 未公開 (次の版)
+
+- **周長 3 km 級の 2 つの大きなリングを gs と比べて見つかった 2 件の不具合を直した**: (1) 薄い MULT (L なし) で FRINGE があり K3 以上か SK3 以上が 0 でないと、`TrackParticles` が `ZeroDivisionError` (`General::wrongtype`) で止まっていた (`track6._tmulti_ens`。Fortran は 0 割りで Inf になり (Inf > eps) は真。al = 0 は真として扱う)。(2) 反転配置 (`-MARK`) の OFFSET 付き MARK の s と幾何が、gs と違っていた (`geo.py` の tfgeo が OFFSET を反転していなかった。SADHelp: 「MARK in a line A represents the same location in a line -A」。FFS の表示・fit の位置は反転していた)。試験 `test_thin_mult_fringe_and_rev_offset.py` (3 件。基準は gs の出力。修正前は 3 件とも落ちる)。**未解決** (docs/31): `OFFSET` 付き MARK を `TrackParticles` の開始・終了位置にしたとき、gs は要素の途中から・までを追跡するが pysad は要素全体を追跡する。実際のソレノイド領域の中の MULT は未対応で、そのリングは pysad では計算できない。K0・SK0 を持つ薄い MULT を多数含む版の CALC のチューンが gs と 2e-5〜7e-5 違う (原因は未特定)。
+
 ## v2.7.2 (2026-11-30)
 
 - **EPICS の関数 (`pysad.epicssad`) を、K64 の gs と照合して、違いを直した**: EPICS ありでビルドした K64 の gs と pysad を、同じ偽の IOC (caproto) に、同じ台本で動かして、出力を比べた (読み出し・ハンドル・書き込み・char・失敗の経路・多数の PV)。直した点: (1) 配列の PV は、PV の要素数まで 0 で埋めて返す (gs と同じ。以前は返ってきた分だけ)、(2) char の配列は、1 文字の文字列のリスト (コード 0 は空文字列。以前は 1 つの文字列)、(3) 書き込みの型変換: 実数を整数の PV に 0 の方へ切り捨て・配列の PV に実数 1 つは先頭の 1 要素・文字列の PV に Python の表記・char の PV に数、長い文字列は 39 文字で切る、**型の範囲の外・enum の選択肢の外の書き込みは、書かずにエラー** (以前は、範囲外の整数が黙って丸められた)。gs と違うままにしたもの (存在しない PV で `Do[]` が止まらない・書き込み禁止の PV はエラー・NaN と無限大は拒否・待ち時間・ハンドルの値・`CaMonitor` なし) は、`docs/38` §6.1 に書いた。本物の IOC との照合は、していない。試験 `test_write_conversions_match_gs`・`test_char_array_is_a_list_of_one_character_strings` を足し、読み出しの試験を gs の形に直した。偽の IOC に `DEMO:CHAR1`・`DEMO:CHARARR` を足した。読み取り専用版 `epicssad_readonly.py` も作り直した。

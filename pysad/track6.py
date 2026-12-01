@@ -2197,7 +2197,8 @@ def _tmulti_ens(parts, el, krad):
     akr1 = akr[1].real if nmmax >= 1 else 0.0
     akr0 = akr[0]
     eps = pm['eps']
-    dofr = [akr[n] != 0 and (n <= 2 or abs(akr[n]) / al * 0.05**(n + 1) / (n + 1) > eps)
+    # al = 0 (薄い MULT) のとき、Fortran は 0 割りで Inf になり (Inf > eps) は真。Python は ZeroDivisionError になるので、al = 0 は真として扱う
+    dofr = [akr[n] != 0 and (n <= 2 or al == 0.0 or abs(akr[n]) / al * 0.05**(n + 1) / (n + 1) > eps)
             for n in range(nmmax + 1)]
     fringe = pm['fringe']
     nz = al != 0.0

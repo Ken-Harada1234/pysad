@@ -74,7 +74,7 @@ pre .o { opacity:.8; }
 <li><strong>はじめての方へ</strong>: SAD のラティスとコマンドを Jupyter の notebook にコピペして動かす手順を、画面つきで <a href="GUIDE.html"><code>GUIDE.md</code></a> にまとめました。</li>
 </ul>
 <blockquote>
-<p>このページは要点だけです。<strong>詳しい説明・表・一覧は <a href="README_detail.md"><code>README_detail.md</code></a></strong> (と、各節の末尾のリンク先) にあります。数式・図つきの HTML は <a href="https://ken-harada1234.github.io/pysad/">https://ken-harada1234.github.io/pysad/</a> (全文検索つき) で、ダウンロードなしで読めます。</p>
+<p>このページは要点だけです。<strong>詳しい説明・表・一覧は <a href="README_detail.html"><code>README_detail.md</code></a></strong> (と、各節の末尾のリンク先) にあります。数式・図つきの HTML は <a href="https://ken-harada1234.github.io/pysad/">https://ken-harada1234.github.io/pysad/</a> (全文検索つき) で、ダウンロードなしで読めます。</p>
 </blockquote>
 <h2 id="インストール-pypi">インストール (PyPI)</h2>
 <pre><code>pip install pysad-k64
@@ -84,14 +84,14 @@ pre .o { opacity:.8; }
 <li><strong>初回の待ち時間</strong>: 計算の核は numba で書いてあり、最初の実行のときに機械語へ変換します (CPU を使い、約 1〜1.5 分。2 回目以降は保存した結果を読むだけ)。インストール直後に <code>pysad-warmup</code> を 1 回実行すると、先に済ませられます。</li>
 <li><strong>pip で入るもの</strong>: 本体 <code>pysad/</code> (<code>import pysad</code>)、コマンド (<code>pysad-run</code>・<code>pysad-help</code>・<code>pysad-convert</code>・<code>pysad-warmup</code>・<code>pysad-share</code>)、同梱の SAD のコピー。
   <strong>入らないもの</strong>: 文書 <code>docs/</code>・例 <code>example/</code>・物理ガイド <code>physics_guide/</code>・試験・<code>tools/</code> (大きいので省いています。GitHub <a href="https://github.com/Ken-Harada1234/pysad">https://github.com/Ken-Harada1234/pysad</a> と GitHub Pages で読めます。試験を動かすときは clone してください)。SAD の Fortran のソースと <code>gs</code> も含みません。</li>
-<li>詳しい一覧 (入る・入らないの表、同梱の SAD のコピーの扱い) は <a href="README_detail.md"><code>README_detail.md</code></a> の「pip で入るもの・入らないもの」。</li>
+<li>詳しい一覧 (入る・入らないの表、同梱の SAD のコピーの扱い) は <a href="README_detail.html"><code>README_detail.md</code></a> の「pip で入るもの・入らないもの」。</li>
 </ul>
 <h2 id="動作環境">動作環境</h2>
 <ul>
 <li><strong>Python 3.12</strong> で全試験を実施しています。依存は <code>numpy</code>・<code>scipy</code>・<code>numba</code> (pip が自動で入れます)。<code>matplotlib</code> は任意 (<code>pip install pysad-k64[plot]</code>)。</li>
 <li>Python 3.10 以降が主な対象です。3.9 でも <code>pip install</code> できます (一応の確認で、公式の対応ではありません。古い NumPy・SciPy・Numba で、特殊関数の精度と乱数を使う追跡の最終 seed の一致だけが違いました)。3.10 は全試験が通ることを確認 (2026-11-17)、3.14 は GUI 系と D2 の試験だけ確認、3.13 は未確認。</li>
 <li>確認した OS は Windows が中心です (WSL の gs との比較を含む)。Jupyter は JupyterLab 4 と Notebook 6 で確認し、VS Code・Colab・他の OS は未確認です。</li>
-<li>詳細は <a href="README_detail.md"><code>README_detail.md</code></a> の「必要なもの」。</li>
+<li>詳細は <a href="README_detail.html"><code>README_detail.md</code></a> の「必要なもの」。</li>
 </ul>
 <h2 id="使い方-最小">使い方 (最小)</h2>
 <p>SAD の <code>gs</code> に渡すのと同じ順にファイルを並べて実行します。</p>
@@ -150,7 +150,7 @@ ffs, I <span class="o">=</span> run_sad_string(<span class="b">open</span>(<span
 <tr>
 <td>K64 にない解析機能 (pysad のみ)</td>
 <td>周波数マップ・局所運動量アクセプタンスと Touschek 寿命・共鳴駆動項・ADTS・数値の正規形・DRAW (matplotlib)・DXF 出力など</td>
-<td><a href="docs/24_adts_rdt_primer.html"><code>docs/24_adts_rdt_primer.md</code></a> (入門)・<a href="README_detail.md"><code>README_detail.md</code></a> の表</td>
+<td><a href="docs/24_adts_rdt_primer.html"><code>docs/24_adts_rdt_primer.md</code></a> (入門)・<a href="README_detail.html"><code>README_detail.md</code></a> の表</td>
 </tr>
 <tr>
 <td>v2 での K64 との違い</td>
@@ -171,7 +171,7 @@ ffs, I <span class="o">=</span> run_sad_string(<span class="b">open</span>(<span
 <tbody>
 <tr>
 <td><a href="pysad/"><code>pysad/</code></a></td>
-<td>本体 (約 120 モジュール。一覧は <a href="README_detail.md"><code>README_detail.md</code></a>・<a href="docs/01_overview.html"><code>docs/01_overview.md</code></a>)</td>
+<td>本体 (約 120 モジュール。一覧は <a href="README_detail.html"><code>README_detail.md</code></a>・<a href="docs/01_overview.html"><code>docs/01_overview.md</code></a>)</td>
 </tr>
 <tr>
 <td><a href="docs/"><code>docs/</code></a> (38 本の解説文書)</td>
@@ -208,7 +208,7 @@ ffs, I <span class="o">=</span> run_sad_string(<span class="b">open</span>(<span
 <li><code>PYSAD_COMPAT=k64</code> で、gs と同じ台本の出力が SAD の印字精度 (1e-10〜1e-11) で一致することを基準にしています。回帰ベンチ 50 本 (保存した K64 の出力との照合) は FAIL 0、全試験は約 3000 件 (gs の出力との比較を含む) です。<code>example/</code> の 267 例は、○ 221・△ 45・× 1 (△・× の理由は各例の <code>.md</code>)。</li>
 <li>既定の <code>v2</code> は K64 のバグを直すので、一部の結果が gs と違います。gs が落ちる・誤る箇所、一致しないもの、未対応・未確認は <a href="docs/31_unimplemented_and_unverified.html"><code>docs/31_unimplemented_and_unverified.md</code></a>。</li>
 <li>動作確認は基本的に自分で書いた SAD 台本に対してです。gs は KatsOide/SAD の <code>master</code> (2026-02-18) と同じ内容のソースを WSL でビルドしたものです。</li>
-<li>件数の内訳・試験の動かし方は <a href="README_detail.md"><code>README_detail.md</code></a> の「オリジナルの SAD (gs) との一致度」「検証」と <a href="pysad/tests/README.html"><code>pysad/tests/README.md</code></a>。</li>
+<li>件数の内訳・試験の動かし方は <a href="README_detail.html"><code>README_detail.md</code></a> の「オリジナルの SAD (gs) との一致度」「検証」と <a href="pysad/tests/README.html"><code>pysad/tests/README.md</code></a>。</li>
 </ul>
 <h2 id="ライセンス">ライセンス</h2>
 <p><code>LICENSE</code> は SAD の利用条件 (Copyright (c) 1986-2016, KEK Accelerator Laboratory。https://acc-physics.kek.jp/SAD/how-to-get-sources/licensing/ と K64 版の LICENSE に同じ文面) をそのまま置いたもので、文面は BSD 3 条項ライセンスと同じ。pysad は SAD の派生物として、この著作権表示と条件をそのまま適用する。</p>

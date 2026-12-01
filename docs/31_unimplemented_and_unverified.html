@@ -295,6 +295,12 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <td></td>
 </tr>
 <tr>
+<td><code>OFFSET</code> 付き MARK を <code>TrackParticles</code> の開始・終了の位置にしたとき</td>
+<td>両</td>
+<td>gs は <code>tturn</code> が <code>tffsbound1</code> で、MARK の <code>OFFSET</code> の位置 (要素の途中の分数位置。反転配置では向きも反転) から・までを追跡する (例: 六極 SLYTLE1 の次の <code>-PSLYTLC</code> (OFFSET=1.5) まで追跡すると、六極の中心まで)。pysad は MARK の添字の位置 (その前までの要素全体) で追跡する。<strong>リング 1 周の追跡 (先頭の MARK が OFFSET なし) には影響しない</strong>。FFS の表示・fit・s・幾何の OFFSET は gs と同じ (2.7.2 の次の版で反転配置も直した)</td>
+<td>周長 3 km 級の 2 つのリングの 1 要素ずつの追跡 (OFFSET 付き MARK の周りの 84 要素で差)</td>
+</tr>
+<tr>
 <td>空間電荷 (v2) の追加の未対応範囲</td>
 <td>v2</td>
 <td>QUAD・BEND の中の SPAC、複数バンチ、MAIN の TRACK・DA、スピン追跡との併用は未対応 (旧 16 §9.2 の記述。現状のコードでの再確認は未実施)</td>
@@ -700,6 +706,16 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 </tr>
 </thead>
 <tbody>
+<tr>
+<td>K0・SK0 を持つ薄い MULT を千個単位で含む大きなリングの CALC (周長 3016 m、7 GeV。ソレノイドを長さ 0 のドリフトに置き換えた版)</td>
+<td>k64</td>
+<td>gs とチューンが 2e-5 (水平)・7e-5 (垂直)、閉軌道が最大 4% (垂直) 違う。1 要素ずつの追跡は gs と 1e-12 で一致 (OFFSET 付き MARK の位置指定を除く) し、K1 のみ・高次の多重極なし・フリンジなしの版は 4e-9 で一致するので、K0・SK0 と他の条件の組み合わせで CALC の線形化か閉軌道のどちらかが違う。<strong>原因は未特定</strong> (小さなリングでの K0・SK0 つきの薄い MULT は gs と 1e-12 で一致)</td>
+</tr>
+<tr>
+<td>実際のソレノイド領域 (BOUND≠0 の SOL) の中の MULT (F1・FRINGE・ANGLE)</td>
+<td>k64・v2</td>
+<td>未対応 (<code>NotImplementedError</code>)。k64 は SOL の F1 も未対応。このため、衝突点のソレノイドと補正の MULT (長さ 1 cm の薄いスライス千個) を持つリングは、pysad で CALC・追跡できない (gs は計算できる)</td>
+</tr>
 <tr>
 <td><code>USE</code> する LINE の先頭が MARK でないとき</td>
 <td>両</td>

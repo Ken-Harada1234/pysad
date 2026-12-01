@@ -562,6 +562,8 @@ def compute_geo(elements: Sequence, gx0: float = 0.0, gy0: float = 0.0, gz0: flo
         offset = _val(el, 'OFFSET')
         if offset == 0.0:
             continue
+        if getattr(el, '_rev', False):
+            offset = (offset - 0.5) * -1.0 + 0.5       # tffsmarkoffset: 逆向きの文脈 (-LINE・-MARK) の OFFSET は反転する (SADHelp: MARK in line A は line -A でも同じ位置)
         xp = max(1.0, min(float(nlat), offset + float(i + 1)))
         lxp = int(xp)
         fr = xp - lxp

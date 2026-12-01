@@ -64,6 +64,7 @@ v2 モードの実装は、特記がなければ**gs と比べていない** (gs
 | 機能 | モード | 未対応の部分・使えない範囲 | 例 |
 |---|---|---|---|
 | MULT `ANGLE`≠0 の `TAPER` | 両 | 追跡 (track6n)・Twiss・Emittance[] (`multae`) が NotImplementedError (`pysad/multa.py`・`multae.py`)。K64 側の挙動は未確認 | |
+| `OFFSET` 付き MARK を `TrackParticles` の開始・終了の位置にしたとき | 両 | gs は `tturn` が `tffsbound1` で、MARK の `OFFSET` の位置 (要素の途中の分数位置。反転配置では向きも反転) から・までを追跡する (例: 六極 SLYTLE1 の次の `-PSLYTLC` (OFFSET=1.5) まで追跡すると、六極の中心まで)。pysad は MARK の添字の位置 (その前までの要素全体) で追跡する。**リング 1 周の追跡 (先頭の MARK が OFFSET なし) には影響しない**。FFS の表示・fit・s・幾何の OFFSET は gs と同じ (2.7.2 の次の版で反転配置も直した) | 周長 3 km 級の 2 つのリングの 1 要素ずつの追跡 (OFFSET 付き MARK の周りの 84 要素で差) |
 | 空間電荷 (v2) の追加の未対応範囲 | v2 | QUAD・BEND の中の SPAC、複数バンチ、MAIN の TRACK・DA、スピン追跡との併用は未対応 (旧 16 §9.2 の記述。現状のコードでの再確認は未実施) | |
 | CALC の解析行列と tdgeo の解析微分の範囲 | 両 | MULT・ANGLE=0 BEND・F1 付き BEND・DROTATE≠0 BEND・空洞の CALC の行列は数値微分 (eps=1e-7)。四極・薄い多極・BEND 本体は解析行列。tdgeo は DRIFT の L と BEND の ANGLE・L だけ解析微分で、ほかは中心差分。この範囲が今も正しいかは未確認 (旧 17 §8・旧 19 §9.2 の記述) | |
 | `BIPOL`/`UNIPOL` の効果 | 両 | 効果は FIT の変数の符号の扱い (`ffscmd.py` が `matcher.bipol` に渡す。gs と一致を確認済み)。ほかの効果の有無は確認できない。優先度は低い | |
@@ -139,6 +140,8 @@ v2 モードの実装は、特記がなければ**gs と比べていない** (gs
 
 | 差 | モード | 状況 |
 |---|---|---|
+| K0・SK0 を持つ薄い MULT を千個単位で含む大きなリングの CALC (周長 3016 m、7 GeV。ソレノイドを長さ 0 のドリフトに置き換えた版) | k64 | gs とチューンが 2e-5 (水平)・7e-5 (垂直)、閉軌道が最大 4% (垂直) 違う。1 要素ずつの追跡は gs と 1e-12 で一致 (OFFSET 付き MARK の位置指定を除く) し、K1 のみ・高次の多重極なし・フリンジなしの版は 4e-9 で一致するので、K0・SK0 と他の条件の組み合わせで CALC の線形化か閉軌道のどちらかが違う。**原因は未特定** (小さなリングでの K0・SK0 つきの薄い MULT は gs と 1e-12 で一致) |
+| 実際のソレノイド領域 (BOUND≠0 の SOL) の中の MULT (F1・FRINGE・ANGLE) | k64・v2 | 未対応 (`NotImplementedError`)。k64 は SOL の F1 も未対応。このため、衝突点のソレノイドと補正の MULT (長さ 1 cm の薄いスライス千個) を持つリングは、pysad で CALC・追跡できない (gs は計算できる) |
 | `USE` する LINE の先頭が MARK でないとき | 両 | gs (K64) は `The first element must be a MARK element.` と出して abort する (`tffs.f` の `tffsalloc`。docs/29 C11)。pysad は先頭が MARK でなくても動く (`USE BeamLine[...]` の式の形だけ、K64 と同じ `FFS::firstmark` のエラー)。`CELL`・`CALC`・`EMIT` の結果は周期解で決まるので、MARK の有無で物理は変わらない。先頭の MARK は初期値 (`EMITX`・`DP`・入口の Twiss など) の入れ物なので、MARK が無いとそれらは既定値になる。入口条件が要る `INS`・`MEASURE` では MARK を置く (`MEASURE` は `Missing entrance condition of beam.` と出す)。**意図した緩和** (ユーザーの判断、2026-11-29) |
 | 不安定なラティスの 1e199 級の値・NaN | 両 | K64 の桁あふれの値は再現しない。安定域は gs と一致 (旧 17 §6・旧 19 §11.4) |
 | 旧 API (`ffs.py`・`matching.py`・`tracking.py`・`optics.py`) | 両 | SAD と未照合の独自実装で、非推奨。`tracking.py` の放射係数に疑いがある。`__init__.py` の export は旧 API のまま (DA は `dapert.py` が現行)。現状は未再確認 (旧 19 §9.4) |
