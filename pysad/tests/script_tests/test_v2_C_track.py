@@ -156,7 +156,7 @@ def test_lossmap_rows_match_gs(mode):
 B35 = '''MOMENTUM = 1GEV;
 DRIFT D1 = (L=0.5);
 SOL SB = (BZ=0.5 BOUND=1) SE = (BOUND=1);
-SEXT SX = (L=0.1 K2=1);
+COORD SX = (DX=1e-3);                 ! 領域内に置けない型 (SEXT・OCT は、バグを直した K64 に合わせて置ける)
 MARK ST = ();
 LINE BL = (ST D1 SB D1 SX D1 SE D1);
 FFS;

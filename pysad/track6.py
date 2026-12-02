@@ -2394,7 +2394,32 @@ class SolRegionError(NotImplementedError):
     SOL 領域 (BOUND≠0 の SOL の間) に置けない要素がある (v2: K64 の tsol.f が出すはずの文で止める。K64 は SIGSEGV、docs/30 B35)"""
 
 
-_SOL_OK = ('Drift', 'Bend', 'Quadrupole', 'Solenoid', 'Multipole', 'Cavity', 'Map', 'Marker', 'Monitor')
+_SOL_OK = ('Drift', 'Bend', 'Quadrupole', 'Solenoid', 'Multipole', 'Cavity', 'Map', 'Marker', 'Monitor',
+           'Sextupole', 'Octupole', 'Decapole', 'Dodecapole')
+_THIN_MULT_KORD = {'Sextupole': ('K2', 2), 'Octupole': ('K3', 3), 'Decapole': ('K4', 4), 'Dodecapole': ('K5', 5)}
+
+
+def sol_thin_as_mult(el):
+    """SOL 領域内の SEXT・OCT・DECA・DODECA を、K_n だけを持つ MULT (領域内の MULT と同じ厚い多極の追跡 tmulti) に置き換える。
+    K64 の tsol は領域内の SEXT などを持たず (本来のメッセージを出して止まる。gs は SIGSEGV)、バグを直した K64 (tsol に tmulti の枝を足した) の動作に合わせる。
+    pysad の K は長さあたり (L=0 なら積分値そのもの) なので、MULT の積分強度 K·L にする。それ以外の型はそのまま返す"""
+    tn = type(el).__name__
+    if tn not in _THIN_MULT_KORD:
+        return el
+    import copy
+    from .elements import Multipole
+    kn, kord = _THIN_MULT_KORD[tn]
+    k = float(getattr(el, kn, 0.0) or 0.0)
+    m = copy.copy(el)
+    m.__class__ = Multipole
+    m.KnL = {kord: k * el.L if el.L != 0.0 else k}
+    m.KsL = {}
+    if hasattr(m, kn):
+        try:
+            delattr(m, kn)
+        except AttributeError:
+            pass
+    return m
 
 
 def _sol_check_type(el):
@@ -3275,7 +3300,7 @@ def _tsol_region(parts, elements, i, rad, trf0=0.0, rfsw=False):
         for p in parts:
             _tsfrin(p, bzs)
     for l in range(i + 1, ke + 1):
-        el = elements[l]
+        el = sol_thin_as_mult(elements[l])
         name = type(el).__name__
         _sol_check_type(el)
         if _is_apert(el):

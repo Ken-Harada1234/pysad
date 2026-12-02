@@ -1800,7 +1800,7 @@ def compile_sol_region(prog, elements, i, ph):
     k_, p_ = edge(sb, 1 if v2 else 2, fent, 0.0, bzs)
     prog._add(k_, p_, sb.name, True, SM_START)
     for l in range(i + 1, ke + 1):
-        el = elements[l]
+        el = _t6.sol_thin_as_mult(elements[l])
         name = type(el).__name__
         sm = SM_END if l == ke else SM_IN
         _t6._sol_check_type(el)
