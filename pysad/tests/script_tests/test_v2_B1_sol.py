@@ -174,7 +174,7 @@ def _tbmt(c, s, L, field, p0mc):
 
 _BASE = '''MOMENTUM = %s GEV;
 %s
-SOL SA = (L=0 BZ=%s BOUND=1 GEO=1 DISFRIN=1) SB = (L=0 BZ=0 BOUND=1 DISFRIN=1);
+SOL SA = (L=0 BZ=%s BOUND=1 DISFRIN=1) SB = (L=0 BZ=0 BOUND=1 DISFRIN=1);
 MARK ST = (BX=5 BY=5);
 LINE BL = (ST SA E1 SB);
 FFS;

@@ -448,7 +448,7 @@ def tztafs(zwu, pxt, pyt, zw1, wst, w12t, swss, g1t,
 
 
 @njit(**NJ)
-def tz_step1(i, S, aln0, akk, bz, first, v2f=False):
+def tz_step1(i, S, aln0, akk, bz, first, v2f=False, dx0=0.0, dy0=0.0):
     """One slice of the bz-nonzero branch of `tsolqu` / `tsolqur` (`tzsetparams` plus body); returns bzp for the particle.
     tsolqu/tsolqur の bz≠0 分岐の 1 スライス (tzsetparams + 本体)。戻り: この粒子の bzp"""
     # --- tzsetparams (track6 _TZ.__init__)
@@ -502,7 +502,7 @@ def tz_step1(i, S, aln0, akk, bz, first, v2f=False):
         pxi = a22 * pxi + a24 * S[i, 3]
         pyi = -a24 * pxi + a22 * S[i, 3]          # SAD のまま: 更新後の pxi を使う
     S[i, 4] -= (3.0 + dpz) * ap / 2.0 / (2.0 + dpz) * r
-    xi = S[i, 0]; yi = S[i, 2]
+    xi = S[i, 0] + dx0; yi = S[i, 2] + dy0          # tsolqu.f: xi = x + dx0 (dx0 = ak0x/ak、四極 + 双極 = 中心がずれた四極)。座標そのものはずらさない
     a = (w2 * ws * xi - bzp * pyi) * wss
     bw = (ws * pxi - bzp * w2 * yi) * wss
     cc = (w1 * wd * xi + pyi) * wss
@@ -544,7 +544,7 @@ def tsolqu_bz_final1(i, S, aln0, bzp):
 
 
 @njit(**NJ)
-def tsolqu_bz_all(S, n, al, ak, bz, eps0, krad, fluc, rs, p0, h0, anrad, cuc):
+def tsolqu_bz_all(S, n, al, ak, bz, eps0, krad, fluc, rs, p0, h0, anrad, cuc, ak0x=0.0, ak0y=0.0):
     """bz-nonzero branch of tsolqu.f `tsolqu` / `tsolqur` (ak0x=ak0y=0), slices outside, particles inside, `tradk` after each slice.
     tsolqu.f tsolqu / tsolqur の bz≠0 分岐 (ak0x=ak0y=0)。スライス外側・粒子内側、各スライス後に全粒子 tradk。
     最後の半ステップ: tsolqur (krad) では最後に tzsetparams を呼んだ粒子 (最後のスライスの最後の粒子) の bzp を
@@ -556,6 +556,8 @@ def tsolqu_bz_all(S, n, al, ak, bz, eps0, krad, fluc, rs, p0, h0, anrad, cuc):
         ndiv = min(1000, max(ndiv, ndivrad(0.0, ak, bz, eps0, h0)))
     aln0 = al / ndiv
     akk = ak / al
+    dx0 = ak0x / ak
+    dy0 = ak0y / ak
     for i in range(n):
         bzp = bz / (1.0 + S[i, 5])
         S[i, 1] += bzp * S[i, 2] * 0.5
@@ -563,7 +565,7 @@ def tsolqu_bz_all(S, n, al, ak, bz, eps0, krad, fluc, rs, p0, h0, anrad, cuc):
     bzp_last = 0.0
     for m in range(ndiv):
         for i in range(n):
-            bzp_last = tz_step1(i, S, aln0, akk, bz, m == 0, rs.shape[0] > 1 and rs[1] == 1)
+            bzp_last = tz_step1(i, S, aln0, akk, bz, m == 0, rs.shape[0] > 1 and rs[1] == 1, dx0, dy0)
         if krad:
             tradk_all(S, n, aln0, 0.0, fluc, rs, p0, anrad, cuc)
     if krad and not (rs.shape[0] > 1 and rs[1] == 1):
@@ -626,7 +628,7 @@ K_SOL_EDGE = 17
 
 
 @njit(**NJ)
-def trots1(i, S, r, dx, dy, dz, ent):
+def trots1(i, S, r, dx, dy, dz, ent, dvent=True):
     """Coordinate transform at a SOL edge (tsol.f `trots`): rotation by R, straight flight to the z=0 plane, and the (dx, dy) shift.
     tsol.f trots: SOL の端の座標変換。r (3×3) は tpara の R11..R33 (CHI1..3 から)、dx dy dz は SOL の DX DY DZ。
     入口 (ent): 回して、新しい z=0 の面まで直進し、(dx, dy) を足す。出口: (dx, dy) を引いて回し、直進する。
@@ -656,7 +658,10 @@ def trots1(i, S, r, dx, dy, dz, ent):
     else:
         S[i, 0] = xf - pxf / pzf * zf
         S[i, 2] = yf - pyf / pzf * zf
-    S[i, 4] = S[i, 4] + zf / pzf + dz - S[i, 6] * dz
+    if ent and not dvent:
+        S[i, 4] = S[i, 4] + zf / pzf + dz                         # K64: 入口は dz だけ
+    else:
+        S[i, 4] = S[i, 4] + zf / pzf + dz - S[i, 6] * dz
 
 
 @njit(**NJ)
@@ -667,8 +672,8 @@ def k_sol_edge(S, n, rot, r, dx, dy, dz, dbz, bz0, bz1, f1, krad, fluc, rs, p0, 
     放射 (krad: RAD かつ F1≠0 かつ RAD=0 かつ bz が変わる): 端の前の力学的運動量の向きを基準に、tsfrin の後の向きとの差を
     長さ F1 の間の一様な偏向として tradk に渡す (tradks)"""
     for i in range(n):
-        if rot == 1:
-            trots1(i, S, r, dx, dy, dz, True)
+        if rot == 1 or rot == 2:
+            trots1(i, S, r, dx, dy, dz, True, rot == 1)
         if krad:
             bzp = 0.5 * bz0 / (1.0 + S[i, 5])
             S[i, 7] = S[i, 1] + bzp * S[i, 2]
@@ -693,7 +698,7 @@ K_SOL_BEND, K_SOL_MULT = 15, 16
 
 
 @njit(**NJ)
-def sol_body_all(S, n, al, ak1, bz, ak0x, ak0y, rs):
+def sol_body_all(S, n, al, ak1, bz, ak0x, ak0y, rs, eps0=0.0, qum=False):
     """Body of a MULT inside a solenoid region without radiation: exact `tdrift_bz1` for K1=0, `tsolqu` bz-nonzero branch for K1 nonzero.
     領域内の MULT の本体 (放射なし): K1=0 は一様磁場 (ソレノイド + 双極) の厳密解 tdrift_bz1、
     K1≠0 は ソレノイド + 四極 の厳密解 tsolqu の bz≠0 の枝 (双極は四極の中心のずれとして入れる)"""
@@ -702,26 +707,16 @@ def sol_body_all(S, n, al, ak1, bz, ak0x, ak0y, rs):
     if ak1 == 0.0:
         for i in range(n):
             tdrift_bz1(i, S, al, bz, ak0x, ak0y, False, False, rs, 0.0, 0.0, 0.0)
+    elif bz == 0.0:
+        # bz=0 の領域 (または傾いた座標系で bz が 0): tsolqu の bz=0 の枝 (四極 + 双極。tsolqum が使う tsolqu_m1)
+        sch = _qb.sch_of(rs)
+        for i in range(n):
+            tsolqu_m1(i, S, al, ak1, eps0, ak0x, ak0y, qum, sch)
     else:
-        # 四極 + 双極 = 中心が (-a, -b) にずれた四極: By + i Bx = (K1/L)((x + a) + i (y + b))、a = Re K0/K1、b = Im K0/K1。
-        # 座標をずらすと、一様な bz のベクトルポテンシャルのゲージが変わる分だけ正準運動量もずれる (px - bz b/2、py + bz a/2)
-        a = ak0x / ak1
-        b = ak0y / ak1
-        if a != 0.0 or b != 0.0:
-            for i in range(n):
-                bzp = bz / (1.0 + S[i, 5])
-                S[i, 0] += a
-                S[i, 2] += b
-                S[i, 1] -= bzp * b * 0.5
-                S[i, 3] += bzp * a * 0.5
-        tsolqu_bz_all(S, n, al, ak1, bz, 0.0, False, False, rs, 0.0, 0.0, 0.0, 0.0)
-        if a != 0.0 or b != 0.0:
-            for i in range(n):
-                bzp = bz / (1.0 + S[i, 5])
-                S[i, 0] -= a
-                S[i, 2] -= b
-                S[i, 1] += bzp * b * 0.5
-                S[i, 3] -= bzp * a * 0.5
+        # 四極 + 双極 = 中心が (-a, -b) にずれた四極: By + i Bx = (K1/L)((x + a) + i (y + b))、a = Re K0/K1 = dx0、b = Im K0/K1 = dy0。
+        # K64 の tsolqu は座標をずらさず、力の項だけ xi = x + dx0 とする (K1 が K0 に比べて極端に小さくても桁落ちしない)。
+        # 座標を (a, b) だけずらして厳密に解く方法 (ゲージの補正つき) と、K0=0.02・K1=0.3・L=0.4 m・bz=0.3〜9 1/m で Thomas-BMT の積分との差が同じ (2e-6 以内)
+        tsolqu_bz_all(S, n, al, ak1, bz, eps0, False, False, rs, 0.0, 0.0, 0.0, 0.0, ak0x, ak0y)
 
 
 @njit(**NJ)
@@ -758,7 +753,7 @@ def sol_tradk_all(S, n, al, bz, fluc, rs, p0, anrad, cuc):
         S[i, 3] += bzp * S[i, 0] * 0.5
 
 
-def sol_mult_full(S, n, ph, pr, bz, trf0, trpt, rfsw, rad, fluc, rs, fr_in=True, fr_out=True, hook=None, kick=None, wk=None):
+def sol_mult_full(S, n, ph, pr, bz, trf0, trpt, rfsw, rad, fluc, rs, fr_in=True, fr_out=True, hook=None, kick=None, wk=None, eflav=False):
     """v2: MULT and CAVI inside a solenoid region (bz nonzero), as tsol.f icMULT -> `tmulti1` and icCAVI -> `tmultiacc` with bz.
     v2: ソレノイド領域 (bz≠0) の中の MULT と CAVI (tsol.f の icMULT → tmulti1、icCAVI → tmultiacc を bz つきで)。
     K64 の tmulti の骨組み (半分の本体、[多極の蹴り、RF の蹴り、本体] × ndiv、端のフリンジ) はそのままで、本体を
@@ -768,7 +763,9 @@ def sol_mult_full(S, n, ph, pr, bz, trf0, trpt, rfsw, rad, fluc, rs, fr_in=True,
     新しい ph を返す。bz はこの要素の入口の運動量で規格化した値のまま)、wake (kick・wk: 分割ごとに txwake)、
     AUTOPHI (rf[5]: 位相の基準を設計軌道の到着時刻にする。rf[3] の phic に w·DZ が入っている)。
     戻り値: 加速したときは新しい ph、そうでなければ None"""
-    (al, nmmax, akr, dofr, ndiv0, dx, dy, ct, st, fringe, eps0, radok, rf) = pr
+    (al, nmmax, akr, dofr, ndiv0, dx, dy, ct, st, fringe, eps0, radok, rf) = pr[:13]
+    # fringe extras (tmulti.f mfring, fb1, fb2, f1in, f2in, f1out, f2out) for F1 / F2 / FB1 / FB2 / FRINGE=1,2,3; absent = the old behaviour (mfring=0)
+    mfr, fb1, fb2, f1in, f2in, f1out, f2out = pr[13] if len(pr) > 13 else (0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0)
     p0, h0 = ph.p0, ph.h0
     use_rf = rf is not None and (trpt or rfsw)
     vnominal = 0.0
@@ -779,12 +776,46 @@ def sol_mult_full(S, n, ph, pr, bz, trf0, trpt, rfsw, rad, fluc, rs, fr_in=True,
         vnominal = vnom_tp if trpt else 0.0
     krad = rad and radok
     nz = al != 0.0
-    mult_rot_in(S, n, dx, dy, ct, st)
+    # tmulti.f: tsolrot (入口) = 平行移動 (DX DY)・傾き (CHI1 CHI2 DZ)・THETA2 の回転。傾きがあると、傾いた座標系の磁場 (bxs, bys, bzs) で
+    # 本体・フリンジを計算し、bys·L, bxs·L を K0 に足す
+    rotx = pr[14] if len(pr) > 14 else (0.0, 0.0, 0.0, 0.0)
+    psi1, psi2, bfrm = pr[15] if len(pr) > 15 else (0.0, 0.0, 1.0)  # 端の角 AE1・AE2 (tmulk。E1・E2 は ANGLE=0 なので 0)、K0FR=0 (bfrm)
+    alg_, dz_m, chi1_, chi2_ = rotx
+    bz_in = bz
+    # tmulti.f: nmmax = 0 で入力の K0 が 0 (K1 以上もない) の MULT は、傾きの双極 (bys·L, bxs·L) だけの 1 回の tdrift (分割・フリンジなし)
+    thin_drift = nmmax == 0 and akr[0] == 0.0 and not use_rf and kick is None
+    bxs, bys, bz = tsolrot_bxyz(bz_in, dz_m, chi1_, chi2_, ct, st)
+    v2f = rs.shape[0] > 1 and rs[1] == 1                         # v2 の印 (make_rs)
+    fixb = v2f                                                   # v2: tsolrot の符号の修正 (B337)
+    tsolrot_ent_all(S, n, alg_, bz_in, dx, dy, dz_m, chi1_, chi2_, ct, st, fixb)
+    if bxs != 0.0 or bys != 0.0:
+        akr = akr.copy()
+        akr[0] = akr[0] + complex(bys * al, bxs * al)
+    if thin_drift and nz:
+        if krad:
+            sol_setr0_kin(S, n, bz)
+            if hook is not None:
+                hook.setr0(S, n, bz)
+        if eflav:
+            sol_body_all(S, n, al, 0.0, bz, 0.0, 0.0, rs, eps0, not krad)      # tmulte: 傾きの双極 (bys·L, bxs·L) を入れない (tdrife0)
+        else:
+            sol_body_all(S, n, al, 0.0, bz, akr[0].real, akr[0].imag, rs, eps0, not krad)
+        if krad:
+            if hook is not None:
+                hook.last = True
+                hook.tradk(S, n, al, bz)
+            else:
+                sol_tradk_all(S, n, al, bz, fluc, rs, p0, ph.anrad, ph.cuc)
+        tsolrot_ext_all(S, n, alg_ - al, bz_in, bz, dx, dy, dz_m, chi1_, chi2_, ct, st)
+        return None
     akr1 = akr[1].real if nmmax >= 1 else 0.0
     if akr1 < 0.0:
         raise NotImplementedError('SOL 領域内の MULT: K1 の符号 (theta2 の回転後に負)')
     akr0 = akr[0]
-    ndiv = max(ndiv0, 1 + int(abs(bz * al) / 0.1))
+    if ndiv0 < 0:
+        ndiv = -ndiv0                                  # k64: tmulti の ndiv0 のまま (v2 は bz·L に応じて足す)
+    else:
+        ndiv = max(ndiv0, 1 + int(abs(bz * al) / 0.1))
     if nz and krad:
         sol_setr0_kin(S, n, bz)
         if hook is not None:
@@ -832,7 +863,24 @@ def sol_mult_full(S, n, ph, pr, bz, trf0, trpt, rfsw, rad, fluc, rs, fr_in=True,
     if nz and fringe and fr_in:
         if use_rf:
             _n.cav_frin_all(S, n, al, v, w, dphis, offset, p0, h0, _n._cav_b2())
-        mult_fringe_all(S, n, akr, dofr, nmmax, al, 1.0, False)
+        if mfr != 2:
+            if eflav:
+                if akr1 != 0.0:
+                    mult_qfrie_all(S, n, akr1, al, bz, 1.0)                      # tmulte.f: tqfrie (四極だけ)
+            else:
+                mult_fringe_bz_all(S, n, akr, dofr, nmmax, al, 1.0, False, bz)   # tmulti.f: ttfrins (bz つき。nord=4 だけ bz に依存)
+    if eflav:
+        if nz and fr_in and bfrm != 0.0 and akr0 != 0.0 and mfr != 2:
+            mult_bfrme_all(S, n, akr0.real / al, akr0.imag / al, fb1 if (mfr == 1 or mfr == 3) else 0.0, True)    # tmulte.f: tbfrme
+        if nz and fr_in and (mfr == 1 or mfr == 3) and (f1in != 0.0 or f2in != 0.0):
+            mult_qlfre_all(S, n, f1in, f2in, bz)                                 # tmulte.f: tqlfre (bz つき)
+    elif nz and fr_in and (mfr == 1 or mfr == 3):
+        if fb1 != 0.0 and akr0 != 0.0:
+            mult_blfri_all(S, n, al, akr0.real, akr0.imag, fb1)                  # tmulti.f: tblfri (入口。F1+FB1 ではなく FB1 = pm['fb1'])
+        if f1in != 0.0 or f2in != 0.0:
+            mult_qlfr_all(S, n, f1in, f2in)
+    if nz and psi1 != 0.0:
+        mult_tmulk_all(S, n, al, akr, psi1, nmmax)                                # tmulti.f: tmulk (入口の端の角)
     fw0 = 2.0 * kick.fw if kick is not None else 0.0          # kick_factor は 1/2 込み
     fw_save = kick.fw if kick is not None else 0.0
     sv = 0.0
@@ -844,7 +892,7 @@ def sol_mult_full(S, n, ph, pr, bz, trf0, trpt, rfsw, rad, fluc, rs, fr_in=True,
             kick.apply(S, n, wk[0], wk[1], 0.0, 0.0, m == 1, p0, h0)
         akrm = akr[:nmmax + 1] * wsm
         if nz:
-            sol_body_all(S, n, al1, ak1, bz, ak01.real, ak01.imag, rs)
+            sol_body_all(S, n, al1, ak1, bz, ak01.real, ak01.imag, rs, eps0, not krad)
             if krad:
                 if hook is not None:
                     hook.tradk(S, n, al1, bz)              # track6 の経路 (スピン追跡): 放射とスピンの歳差を Python の tradk で
@@ -876,9 +924,25 @@ def sol_mult_full(S, n, ph, pr, bz, trf0, trpt, rfsw, rad, fluc, rs, fr_in=True,
         kick.apply(S, n, wk[0], wk[1], 0.0, 0.0, False, p0, h0)
         kick.fw = fw_save
     if nz:
-        sol_body_all(S, n, al1, ak1, bz, ak01.real, ak01.imag, rs)
-        if fringe and fr_out:
-            mult_fringe_all(S, n, akr, dofr, nmmax, al, -1.0, True)
+        sol_body_all(S, n, al1, ak1, bz, ak01.real, ak01.imag, rs, eps0, not krad)
+        if psi2 != 0.0:
+            mult_tmulk_all(S, n, al, akr, psi2, nmmax)                            # tmulti.f: tmulk (出口の端の角)
+        if eflav:
+            if fr_out and (mfr == 2 or mfr == 3) and (f1out != 0.0 or f2out != 0.0):
+                mult_qlfre_all(S, n, -f1out, f2out, bz)                          # tmulte.f: tqlfre (出口)
+            if fr_out and bfrm != 0.0 and akr0 != 0.0 and mfr != 1:
+                mult_bfrme_all(S, n, -akr0.real / al, -akr0.imag / al, fb2 if (mfr == 2 or mfr == 3) else 0.0, False)  # tmulte.f: tbfrme (出口)
+            if fringe and fr_out and mfr != 1 and akr1 != 0.0:
+                mult_qfrie_all(S, n, akr1, al, bz, -1.0)                         # tmulte.f: tqfrie (出口)
+        else:
+            if fr_out and (mfr == 2 or mfr == 3):
+                if f1out != 0.0 or f2out != 0.0:
+                    mult_qlfr_all(S, n, -f1out, f2out)
+                if fb2 != 0.0 and akr0 != 0.0:
+                    mult_blfri_all(S, n, al, -akr0.real, -akr0.imag, fb2)       # tmulti.f: tblfri (出口。-ck0, fb2)
+        if fringe and fr_out and not eflav:
+            if mfr != 1:
+                mult_fringe_bz_all(S, n, akr, dofr, nmmax, al, -1.0, True, bz)
             if use_rf:
                 _n.cav_frin_all(S, n, al, -v, w, dphis, offset, p0, h0, _n._cav_b2())
         if krad:
@@ -887,7 +951,7 @@ def sol_mult_full(S, n, ph, pr, bz, trf0, trpt, rfsw, rad, fluc, rs, fr_in=True,
                 hook.tradk(S, n, al1, bz)
             else:
                 sol_tradk_all(S, n, al1, bz, fluc, rs, p0, ph.anrad, ph.cuc)
-    mult_rot_out(S, n, dx, dy, ct, st)
+    tsolrot_ext_all(S, n, alg_ - al, bz_in, bz, dx, dy, dz_m, chi1_, chi2_, ct, st)
     if vnominal != 0.0:
         h2 = h0 + vnominal
         p2 = _n._h2p(h2)
@@ -902,7 +966,7 @@ def sol_mult_full(S, n, ph, pr, bz, trf0, trpt, rfsw, rad, fluc, rs, fr_in=True,
 
 
 # ============================================================================ ラティスの表 (track6n.Prog の拡張)
-def compile_mult(el, ph=None, dz=0.0):
+def compile_mult(el, ph=None, dz=0.0, sol=False):
     """Compile a MULT into (K_MULT, params), or (K_DRIFT, (L,)) if nmmax<0, with the same preprocessing as track6 `_tmulti_ens`.
     MULT → (K_MULT, params) / nmmax<0 → (K_DRIFT, (L,))。track6 _tmulti_ens と同じ前処理 (_lat._mult_params)。
     VOLT+DVOLT≠0 の MULT は ph (基準運動量 ph.omega0、charge、amass) を渡すと RF の引数 rf (tmulti1 → tmultiacc) を付ける。
@@ -913,7 +977,7 @@ def compile_mult(el, ph=None, dz=0.0):
     if g(el, 'ANGLE'):
         from . import multa as _ma
         return _ma.compile_multa(el, ph)
-    if g(el, 'ANGLE') or g(el, 'F1') or g(el, 'FRINGE') or any(g(el, k) for k in ('F2', 'F1K1F', 'F1K1B', 'F2K1F', 'F2K1B', 'FB1', 'FB2', 'AE1', 'AE2')):
+    if not sol and (g(el, 'ANGLE') or g(el, 'F1') or g(el, 'FRINGE') or any(g(el, k) for k in ('F2', 'F1K1F', 'F1K1B', 'F2K1F', 'F2K1B', 'FB1', 'FB2', 'AE1', 'AE2'))):
         # F1・FRINGE・FB1・FB2・AE1・AE2 つきの MULT は track6 (Python の _tmulti_ens) が扱う (呼び出し側が track6 に落とす。v2next P3)
         raise NotImplementedError('track6n_ext: MULT の曲げ・F1・FRINGE・AE は未対応')
     vc = g(el, 'VOLT') + g(el, 'DVOLT')
@@ -933,7 +997,12 @@ def compile_mult(el, ph=None, dz=0.0):
         if aphi:
             # v2 (C2): AUTOPHI (tturn.f: ph = DPHI + DZ·w)
             rf = (rf[0], rf[1], rf[2], rf[3] + dz * w * ph.charge, rf[4], True, dz)
-    if nmmax < 0 and rf is None:
+    rotx = None
+    if sol:
+        # tmulti.f の tsolrot の引数: alg = LGEO (= L/2。tfgeo)、dz = DZ、chi1 = -CHI1、chi2 = -CHI2
+        if g(el, 'DZ') != 0.0 or g(el, 'CHI1') != 0.0 or g(el, 'CHI2') != 0.0:
+            rotx = (0.0, g(el, 'DZ'), -g(el, 'CHI1'), -g(el, 'CHI2'))
+    if nmmax < 0 and rf is None and not (rotx is not None and al != 0.0):
         return K_DRIFT, (al,)
     if nmmax < 0:
         nmmax = 0
@@ -945,9 +1014,18 @@ def compile_mult(el, ph=None, dz=0.0):
     else:
         dofr = [False] * (nmmax + 1)     # al=0 ではフリンジを掛けない (track6 では未使用)
     ct, st = math.cos(pm['theta2']), math.sin(pm['theta2'])
-    return K_MULT, (al, nmmax, np.array(akr, dtype=np.complex128), np.array(dofr, dtype=np.bool_), ndiv,
-                    pm['dx'], pm['dy'], ct, st, pm['fringe'], g(el, 'EPS'),
-                    g(el, 'RAD') == 0.0 and al != 0.0, rf)
+    prm = (al, nmmax, np.array(akr, dtype=np.complex128), np.array(dofr, dtype=np.bool_), ndiv,
+           pm['dx'], pm['dy'], ct, st, pm['fringe'], g(el, 'EPS'),
+           g(el, 'RAD') == 0.0 and al != 0.0, rf)
+    if sol:
+        # SOL 領域内: tmulti の端の処理 (mfring・FB1・FB2・F1/F2 の線形フリンジ) を、track6._tmulti_ens と同じ値で付ける
+        mfr, fb1, fb2, _p1, _p2 = _t6._mult_fb_ae(el, pm)
+        akr1 = (akr[1].real if nmmax >= 1 else 0.0)
+        f1in, f2in, f1out, f2out = _t6._tsetfringep(el, akr1 / al) if al != 0.0 else (0.0, 0.0, 0.0, 0.0)
+        if mfr or fb1 or fb2 or f1in or f2in or f1out or f2out or rotx is not None or _p1 or _p2 or g(el, 'K0FR') != 0.0:
+            prm = prm + ((mfr, fb1, fb2, f1in, f2in, f1out, f2out), rotx if rotx is not None else (0.0, 0.0, 0.0, 0.0),
+                         (_p1, _p2, 1.0 if g(el, 'K0FR') == 0.0 else 0.0))
+    return K_MULT, prm
 
 
 # ============================================================================ MULT の RF (tmulti.f tmultiacc, ANGLE=0)
@@ -964,6 +1042,360 @@ def mult_kick_all(S, n, akrm, nmmax, nmin):
 
 
 @njit(**NJ)
+def tsolrot_bxyz(bz, dz, chi1, chi2, cchi3=1.0, schi3=0.0):
+    """tsol.f `tsolrot` (ent=.true.): the transverse field components (bxs, bys) and the longitudinal one (bzs) seen in the tilted frame.
+    tsol.f tsolrot の入口: 傾いた座標系での磁場 (bxs, bys, bzs)。dz・chi1・chi2 がすべて 0 なら (0, 0, bz)"""
+    if dz != 0.0 or chi1 != 0.0 or chi2 != 0.0:
+        if bz != 0.0:
+            s1, xs, c1, dc1 = xsincos(chi1)
+            s2, xs, c2, dc2 = xsincos(chi2)
+            sg = 1.0 if bz >= 0.0 else -1.0
+            b = abs(bz)
+            bxs = (-s1 * sg) * b
+            bys = (c1 * (-s2) * sg) * b
+            if schi3 != 0.0:                       # chi3 (THETA2) の回転は bxs, bys にも掛かる
+                bxs0 = bxs
+                bxs = cchi3 * bxs0 - schi3 * bys
+                bys = schi3 * bxs0 + cchi3 * bys
+            return bxs, bys, (c1 * c2 * sg) * b
+        return 0.0, 0.0, 0.0
+    return 0.0, 0.0, bz
+
+
+@njit(**NJ)
+def tsolrot_ent1(i, S, alg, bz, dx, dy, dz, chi1, chi2, cchi3, schi3, fixb=False):
+    """tsol.f `tsolrot` (ent=.true.) for one particle: shift (dx, dy), tilt (chi1, chi2; about s = -alg) and the gauge change of the canonical
+    momenta in the solenoid field, then rotate by chi3 (cchi3, schi3 = cos, sin of THETA2). S[:,1], S[:,3] are canonical momenta.
+    tsol.f tsolrot の入口 (1 粒子)。平行移動 (dx, dy)・傾き (chi1, chi2)・ソレノイド磁場のゲージの変更ののち chi3 (= THETA2) の回転。
+    正準運動量 (px, py は p で割った値)"""
+    conv = 3.0e-16
+    if dz != 0.0 or chi1 != 0.0 or chi2 != 0.0:
+        s0s = -alg
+        schi1, xs, cchi1, dcchi1 = xsincos(chi1)
+        schi2, xs, cchi2, dcchi2 = xsincos(chi2)
+        x = S[i, 0]
+        px = S[i, 1]
+        y = S[i, 2]
+        py = S[i, 3]
+        z = S[i, 4]
+        g = S[i, 5]
+        if bz != 0.0:
+            sg = 1.0 if bz >= 0.0 else -1.0
+            b = abs(bz)
+            phix = (-schi1) * sg
+            phiy = cchi1 * (-schi2) * sg
+            phiz = cchi1 * cchi2 * sg
+            dphizsq = phix * phix + phiy * phiy
+            bzs = phiz * b
+            pr = 1.0 + g
+            px = px + bz * y / pr * 0.5
+            py = py - bz * x / pr * 0.5
+            x = x - dx
+            y = y - dy
+            ds1 = schi1 * x + dcchi1 * s0s - cchi1 * dz
+            x = cchi1 * x - schi1 * (s0s - dz)
+            ds2 = -(schi2 * y + cchi2 * ds1 + dcchi2 * s0s)
+            y = cchi2 * y - schi2 * (ds1 + s0s)
+            pz0 = 1.0 + pxy2dpz(px, py)
+            pz1 = schi1 * px + cchi1 * pz0
+            px = cchi1 * px - schi1 * pz0
+            py = cchi2 * py - schi2 * pz1
+            bzp = bzs / pr
+            alb = pr / b
+            s = px * px + py * py
+            dpz0 = sqrt1(-s)
+            pz0 = 1.0 + dpz0
+            dpl = px * phix + py * phiy + dpz0 * phiz
+            pl = phiz + dpl
+            plx = pl * phix
+            ply = pl * phiy
+            plz = pl * phiz
+            ptx = px - plx
+            pty = py - ply
+            ptz = dpz0 - dpl * phiz + dphizsq
+            pbx = pty * phiz - ptz * phiy
+            pby = ptz * phix - ptx * phiz
+            pbz = ptx * phiy - pty * phix
+            if ds2 != 0.0:
+                ps2 = ds2 / alb
+                phi = asinz(ps2 / pz0)
+                sinphi = 0.0
+                xsinphi = 0.0
+                cosphi = 1.0
+                dcosphi = 0.0
+                for j in range(10):
+                    sinphi, xsinphi, cosphi, dcosphi = xsincos(phi)
+                    s = plz * xsinphi + pz0 * sinphi - pbz * dcosphi
+                    dphi = (ps2 - s) / (pz0 + ptz * dcosphi + pbz * sinphi)
+                    phi0 = phi
+                    phi = phi + dphi
+                    if phi0 == phi or abs(dphi / phi) < conv:
+                        break
+            else:
+                phi = 0.0
+                sinphi = 0.0
+                dcosphi = 0.0
+            if fixb:
+                # v2: K64 の tsolrot (傾いた枝) は dcosphi の符号が tdrift の式と逆 (docs/31 B337)。tdrift と同じ符号にすると、
+                # 傾いた MULT の入口 + 出口が L=0 で恒等になる
+                x = x + (plx * phi + ptx * sinphi - pbx * dcosphi) * alb
+                y = y + (ply * phi + pty * sinphi - pby * dcosphi) * alb
+                z = z - phi * alb
+                px = px + ptx * dcosphi + pbx * sinphi - bzp * y * 0.5
+                py = py + pty * dcosphi + pby * sinphi + bzp * x * 0.5
+            else:
+                x = x + (plx * phi + ptx * sinphi + pbx * dcosphi) * alb
+                y = y + (ply * phi + pty * sinphi + pby * dcosphi) * alb
+                z = z - phi * alb
+                px = px - ptx * dcosphi + pbx * sinphi - bzp * y * 0.5
+                py = py - pty * dcosphi + pby * sinphi + bzp * x * 0.5
+        else:
+            x = x - dx
+            y = y - dy
+            pz0 = 1.0 + sqrt1(-px * px - py * py)
+            pz1 = schi1 * px + cchi1 * pz0
+            px = cchi1 * px - schi1 * pz0
+            py = cchi2 * py - schi2 * pz1
+            ds1 = schi1 * x + dcchi1 * s0s - cchi1 * dz
+            x = cchi1 * x - schi1 * (s0s - dz)
+            ds2 = schi2 * y + cchi2 * ds1 + dcchi2 * s0s
+            y = cchi2 * y - schi2 * (ds1 + s0s)
+            pz2 = 1.0 + sqrt1(-px * px - py * py)
+            a = ds2 / pz2
+            x = x - a * px
+            y = y - a * py
+            z = z + a
+        S[i, 0] = x
+        S[i, 1] = px
+        S[i, 2] = y
+        S[i, 3] = py
+        S[i, 4] = z
+    else:
+        if dx != 0.0 or dy != 0.0:
+            pr = 1.0 + S[i, 5]
+            S[i, 1] += bz * dy * 0.5 / pr
+            S[i, 3] += -bz * dx * 0.5 / pr
+            S[i, 0] -= dx
+            S[i, 2] -= dy
+    if schi3 != 0.0:
+        x0 = S[i, 0]
+        S[i, 0] = cchi3 * x0 - schi3 * S[i, 2]
+        S[i, 2] = schi3 * x0 + cchi3 * S[i, 2]
+        px0 = S[i, 1]
+        S[i, 1] = cchi3 * px0 - schi3 * S[i, 3]
+        S[i, 3] = schi3 * px0 + cchi3 * S[i, 3]
+
+
+@njit(**NJ)
+def tsolrot_ext1(i, S, alg, bz, bzs, dx, dy, dz, chi1, chi2, cchi3, schi3):
+    """tsol.f `tsolrot` (ent=.false.) for one particle: undo the chi3 rotation, then the tilt and shift (alg = LGEO - L at the exit).
+    tsol.f tsolrot の出口 (1 粒子)。alg は呼び出し側が (LGEO − L) を渡す。bzs は入口が返した値"""
+    if schi3 != 0.0:
+        x0 = S[i, 0]
+        S[i, 0] = cchi3 * x0 + schi3 * S[i, 2]
+        S[i, 2] = -schi3 * x0 + cchi3 * S[i, 2]
+        px0 = S[i, 1]
+        S[i, 1] = cchi3 * px0 + schi3 * S[i, 3]
+        S[i, 3] = -schi3 * px0 + cchi3 * S[i, 3]
+    if dz != 0.0 or chi1 != 0.0 or chi2 != 0.0:
+        schi1, xs, cchi1, dcchi1 = xsincos(chi1)
+        schi2, xs, cchi2, dcchi2 = xsincos(chi2)
+        s0s = alg
+        x = S[i, 0]
+        px = S[i, 1]
+        y = S[i, 2]
+        py = S[i, 3]
+        pr = 1.0 + S[i, 5]
+        if bz != 0.0:
+            px = px + bzs / pr * y * 0.5
+            py = py - bzs / pr * x * 0.5
+            pz0 = 1.0 + sqrt1(-px * px - py * py)
+            pz1 = -schi2 * py + cchi2 * pz0
+            pyi = cchi2 * py + schi2 * pz0
+            pz2 = -schi1 * px + cchi1 * pz1
+            pxi = cchi1 * px + schi1 * pz1
+            y1 = cchi2 * y - schi2 * s0s
+            ds1 = -schi2 * y - dcchi2 * s0s
+            ds2 = -schi1 * x + cchi1 * ds1 - dcchi1 * s0s + dz
+            x1 = cchi1 * x + schi1 * (ds1 - s0s)
+            bzp = bz / pr
+            phi = -bzp * ds2 / pz2
+            a24, a12, a22, a14 = xsincos(phi)
+            x = x1 + (a24 * pxi - a14 * pyi) / bzp + dx
+            y = y1 + (a14 * pxi + a24 * pyi) / bzp + dy
+            S[i, 0] = x
+            S[i, 2] = y
+            S[i, 1] = a22 * pxi + a24 * pyi - bzp * y * 0.5
+            S[i, 3] = -a24 * pxi + a22 * pyi + bzp * x * 0.5
+            S[i, 4] += ds2 / pz2
+        else:
+            pz0 = 1.0 + sqrt1(-px * px - py * py)
+            pz1 = -schi2 * py + cchi2 * pz0
+            pyi = cchi2 * py + schi2 * pz0
+            pz2 = -schi1 * px + cchi1 * pz1
+            pxi = cchi1 * px + schi1 * pz1
+            y1 = cchi2 * y - schi2 * s0s
+            ds1 = -schi2 * y - dcchi2 * s0s
+            ds2 = -schi1 * x + cchi1 * ds1 - dcchi1 * s0s + dz
+            x1 = cchi1 * x + schi1 * (ds1 - s0s)
+            a = ds2 / pz2
+            S[i, 1] = pxi
+            S[i, 3] = pyi
+            S[i, 0] = x1 - a * pxi + dx
+            S[i, 2] = y1 - a * pyi + dy
+            S[i, 4] += a
+    elif dx != 0.0 or dy != 0.0:
+        pr = 1.0 + S[i, 5]
+        S[i, 1] -= bz * dy * 0.5 / pr
+        S[i, 3] -= -bz * dx * 0.5 / pr
+        S[i, 0] += dx
+        S[i, 2] += dy
+
+
+@njit(**NJ)
+def tsolrot_ent_all(S, n, alg, bz, dx, dy, dz, chi1, chi2, cchi3, schi3, fixb=False):
+    for i in range(n):
+        tsolrot_ent1(i, S, alg, bz, dx, dy, dz, chi1, chi2, cchi3, schi3, fixb)
+
+
+@njit(**NJ)
+def tsolrot_ext_all(S, n, alg, bz, bzs, dx, dy, dz, chi1, chi2, cchi3, schi3):
+    for i in range(n):
+        tsolrot_ext1(i, S, alg, bz, bzs, dx, dy, dz, chi1, chi2, cchi3, schi3)
+
+
+@njit(**NJ)
+def tqlfre1(i, S, af1, af2, bz):
+    """tqlfre.f `tqlfre` (cod only): the linear fringe of the quadrupole as used by tmulte (CALC, tsgeo), with the solenoid field bz.
+    tqlfre.f tqlfre (cod のみ)。tmulte (CALC・tsgeo) の四極の線形フリンジ。tracking の tqlfr (bz なし、b = f2/p) と違い、bz があると
+    正準運動量のゲージ (px + bz y/2) をまたいで作用し、bz = 0 でも b を p で 2 回割る (bp = b/p)。af1 = -ak/al f1 |f1|/24、af2 = ak/al f2"""
+    p = 1.0 + S[i, 5]
+    a = af1 / p
+    b = af2 / p
+    ea = math.exp(a)
+    x = S[i, 0]
+    px = S[i, 1]
+    y = S[i, 2]
+    py = S[i, 3]
+    bp = b / p
+    if bz == 0.0:
+        bzph = 0.0
+        xf = ea * x + bp * px
+        yf = y / ea - bp * py
+        pxf = px / ea
+        pyf = py * ea
+    else:
+        bzph = 0.5 * bz
+        bb = bp * bzph
+        f = 1.0 / ((1.0 - bb) * (1.0 + bb))
+        xf = (ea * x + bp * (px + bzph * y / ea - bb * py)) * f
+        yf = (y / ea - bp * (py - bzph * x * ea - bb * px)) * f
+        pxf = (px + bzph * yf) / ea
+        pyf = (py - bzph * xf) * ea
+    S[i, 4] = S[i, 4] - ((a * ea * x + bp * ea * (1.0 + 0.5 * a) * pxf) * pxf
+                         - (a * y / ea + bp / ea * (1.0 - 0.5 * a) * pyf) * pyf) / p
+    S[i, 1] = pxf - bzph * y
+    S[i, 3] = pyf + bzph * x
+    S[i, 0] = xf
+    S[i, 2] = yf
+
+
+@njit(**NJ)
+def mult_qlfre_all(S, n, af1, af2, bz):
+    for i in range(n):
+        tqlfre1(i, S, af1, af2, bz)
+
+
+@njit(**NJ)
+def tbfrmle1(i, S, dxfrx, dyfrx, dyfrax, dxfry, dyfry, dxfray):
+    """tbfrie.f `tbfrmle` (cod only): the fringe of the bend field of a K0 with the length FB1 / FB2 (tmulte). tmulte の FB1・FB2 のフリンジ"""
+    pr = 1.0 + S[i, 5]
+    xi = S[i, 0] + dxfrx * S[i, 5] / pr
+    yi = S[i, 2] - dyfry * S[i, 5] / pr
+    S[i, 1] += (dxfry - dxfray * xi * xi) / pr * xi
+    S[i, 3] += (dyfrx - dyfrax * yi * yi) / pr * yi
+    dz = (dxfrx * S[i, 1] - dyfry * S[i, 3] + (0.5 * dyfrx - 0.25 * dyfrax * yi * yi) * yi * yi
+          + (0.5 * dxfry - 0.25 * dxfray * xi * xi) * xi * xi) / (pr * pr)
+    S[i, 0] = xi
+    S[i, 2] = yi
+    S[i, 4] += dz
+
+
+@njit(**NJ)
+def tbfrme1(i, S, akx, aky_in, fb1, ent):
+    """tbfrie.f `tbfrme` (cod only): the edge of the K0 bend field: akx = Re(K0/L), aky = -Im(K0/L); with FB1 (fb1 /= 0) also tbfrmle.
+    tbfrie.f tbfrme (cod のみ)。K0 の端 (2 次の幾何学的な縁の効果)。tmulte は K0≠0 なら FB1 がなくても呼ぶ (tmulti の tblfri は FB1≠0 のときだけ)"""
+    aky = -aky_in
+    dxfrx = 0.0
+    dyfrx = 0.0
+    dyfrax = 0.0
+    dxfry = 0.0
+    dyfry = 0.0
+    dxfray = 0.0
+    if akx != 0.0 and fb1 != 0.0:
+        rhob = 1.0 / akx
+        dxfrx = fb1 * fb1 / rhob / 24.0
+        dyfrx = fb1 / (rhob * rhob) / 6.0
+        dyfrax = 4.0 * dyfrx / (fb1 * fb1)
+    if aky != 0.0 and fb1 != 0.0:
+        rhob = -1.0 / aky
+        dyfry = fb1 * fb1 / rhob / 24.0
+        dxfry = fb1 / (rhob * rhob) / 6.0
+        dxfray = 4.0 * dxfry / (fb1 * fb1)
+    if (dxfrx != 0.0 or dyfry != 0.0) and ent:
+        tbfrmle1(i, S, dxfrx, dyfrx, dyfrax, dxfry, dyfry, dxfray)
+    pr = 1.0 + S[i, 5]
+    xi = S[i, 0]
+    yi = S[i, 2]
+    pxi = min(pr, max(-pr, S[i, 1]))
+    pyi = min(pr, max(-pr, S[i, 3]))
+    y1 = -aky * xi + akx * yi
+    px1 = akx * pxi + aky * pyi
+    a = 1.0 / (akx * akx + aky * aky) / pr
+    dx = 0.5 * a * akx * y1 * y1
+    dpx = a * aky * px1 * y1
+    dy = 0.5 * a * aky * y1 * y1
+    dpy = -a * akx * px1 * y1
+    dz = -0.5 * a * px1 * y1 * y1 / pr
+    S[i, 0] = xi + dx
+    S[i, 1] = pxi + dpx
+    S[i, 2] = yi + dy
+    S[i, 3] = pyi + dpy
+    S[i, 4] += dz
+    if (dxfrx != 0.0 or dyfry != 0.0) and not ent:
+        tbfrmle1(i, S, dxfrx, dyfrx, dyfrax, dxfry, dyfry, dxfray)
+
+
+@njit(**NJ)
+def mult_bfrme_all(S, n, akx, aky, fb1, ent):
+    for i in range(n):
+        tbfrme1(i, S, akx, aky, fb1, ent)
+
+
+@njit(**NJ)
+def mult_qfrie_all(S, n, ak1, al, bz, sgn):
+    """tqfrie.f `tqfrie` (cod only, quadrupole only, with bz) = tquad.f ttfrin nord = 4. tmulte が使う四極の非線形フリンジ (他の次数はなし)"""
+    for i in range(n):
+        ttfrins1_bz(i, S, 4, sgn * ak1, 0.0, al, bz)
+
+
+@njit(**NJ)
+def mult_tmulk_all(S, n, al, akr, apsi, nmmax):
+    """tmulti.f `tmulk`: the edge kick of the multipole field for an edge angle apsi (AE1, AE2); fe = -tan(apsi)/al.
+    tmulti.f tmulk: 端の角 apsi による多極場の端の蹴り (fe = -tan(apsi)/al)"""
+    fe = -math.tan(apsi) / al
+    for i in range(n):
+        cx0 = complex(S[i, 0], S[i, 2])
+        cx = 0j
+        for kord in range(nmmax, 0, -1):
+            cx = (cx + akr[kord]) * cx0 / kord
+        cx = fe * (cx + akr[0]) * cx0
+        pr = 1.0 + S[i, 5]
+        S[i, 1] -= cx.real / pr
+        S[i, 3] += cx.imag / pr
+
+
+@njit(**NJ)
 def mult_rot_in(S, n, dx, dy, ct, st):
     for i in range(n):
         S[i, 0] -= dx
@@ -977,6 +1409,88 @@ def mult_rot_out(S, n, dx, dy, ct, st):
         rot1(i, S, ct, -st)
         S[i, 0] += dx
         S[i, 2] += dy
+
+
+@njit(**NJ)
+def ttfrins1_bz(i, S, nord, akre, akim, al, bz):
+    """tquad.f `ttfrins` with a longitudinal field bz (the SOL region): only nord=4 (the quadrupole) depends on bz (tquad.f `ttfrin`).
+    tquad.f ttfrins (bz つき。SOL 領域内の MULT): bz に依存するのは nord=4 (四極) だけ"""
+    if (akre == 0.0 and akim == 0.0) or al == 0.0:
+        return
+    if akre == 0.0:
+        theta = math.pi / nord
+        aka = akim
+    elif akim == 0.0:
+        theta = 0.0
+        aka = akre
+    else:
+        theta = math.atan2(akim, akre) * 2.0 / nord
+        aka = math.hypot(akre, akim)
+    if theta != 0.0:
+        ct = math.cos(theta)
+        st = math.sin(theta)
+        rot1(i, S, ct, st)
+        if nord == 4 and bz != 0.0:
+            ttfrin4_bz1(i, S, aka, al, bz)
+        else:
+            ttfrin_n_1(i, S, nord, aka, al)
+        rot1(i, S, ct, -st)
+    else:
+        if nord == 4 and bz != 0.0:
+            ttfrin4_bz1(i, S, aka, al, bz)
+        else:
+            ttfrin_n_1(i, S, nord, aka, al)
+
+
+@njit(**NJ)
+def mult_fringe_bz_all(S, n, akr, dofr, nmmax, al, sgn, rev, bz):
+    """`mult_fringe_all` with bz (SOL region). `mult_fringe_all` の bz つき"""
+    for i in range(n):
+        if rev:
+            for m in range(nmmax, -1, -1):
+                if dofr[m]:
+                    ttfrins1_bz(i, S, m * 2 + 2, sgn * akr[m].real, sgn * akr[m].imag, al, bz)
+        else:
+            for m in range(nmmax + 1):
+                if dofr[m]:
+                    ttfrins1_bz(i, S, m * 2 + 2, sgn * akr[m].real, sgn * akr[m].imag, al, bz)
+
+
+@njit(**NJ)
+def mult_blfri_all(S, n, al, ckre, ckim, fb):
+    """tmulti.f `tblfri`: the nonlinear fringe of K0 (ck0 = ckre + i ckim, length fb = FB1 / FB2); entrance (+ck0, fb1), exit (-ck0, fb2).
+    tmulti.f tblfri: K0 の端の非線形フリンジ (track6._tblfri と同じ)"""
+    dxfrx = 0.0
+    dyfrx = 0.0
+    dyfrax = 0.0
+    dxfry = 0.0
+    dyfry = 0.0
+    dxfray = 0.0
+    if ckre != 0.0:
+        rhob = al / ckre
+        dxfrx = fb * fb / rhob / 24.0
+        dyfrx = fb / (rhob * rhob) / 6.0
+        dyfrax = 4.0 * dyfrx / (fb * fb)
+    if ckim != 0.0:
+        rhob = al / ckim
+        dyfry = fb * fb / rhob / 24.0
+        dxfry = fb / (rhob * rhob) / 6.0
+        dxfray = 4.0 * dxfry / (fb * fb)
+    for i in range(n):
+        pr = 1.0 + S[i, 5]
+        S[i, 0] += dxfrx * S[i, 5] / pr
+        S[i, 2] -= dyfry * S[i, 5] / pr
+        S[i, 1] += (dxfry - dxfray * S[i, 0] ** 2) / pr ** 2 * S[i, 0]
+        S[i, 3] += (dyfrx - dyfrax * S[i, 2] ** 2) / pr ** 2 * S[i, 2]
+        S[i, 4] += (dxfrx * S[i, 1] - dyfry * S[i, 3] + ((0.5 * dyfrx - 0.25 * dyfrax * S[i, 2] ** 2) * S[i, 2] ** 2
+                                                         + (0.5 * dxfry - 0.25 * dxfray * S[i, 0] ** 2) * S[i, 0] ** 2) / pr) / pr
+
+
+@njit(**NJ)
+def mult_qlfr_all(S, n, a1, b1):
+    """The linear (quadrupole) fringe of tmulti.f (f1, f2): entrance (f1in, f2in), exit (-f1out, f2out). tmulti.f の四極の線形フリンジ"""
+    for i in range(n):
+        _n.tqlfr1(i, S, a1, b1)
 
 
 @njit(**NJ)
@@ -1175,11 +1689,6 @@ def compile_sol_region(prog, elements, i, ph):
     g = _t6._g
     sb = elements[i]
     v2 = _compat.v2()
-    if not v2:
-        if any(g(sb, k) for k in ('DX', 'DY', 'DZ', 'CHI1', 'CHI2', 'CHI3')):
-            raise NotImplementedError('track6n_ext: SOL のずれ・回転 (trots)')
-        if g(sb, 'F1') != 0.0:
-            raise NotImplementedError('track6n_ext: SOL の F1 (tradks)')
     ke = None
     for j in range(i + 1, len(elements)):
         e = elements[j]
@@ -1193,22 +1702,20 @@ def compile_sol_region(prog, elements, i, ph):
         ph.p0_ref = ph.p0                    # この表の bz を規格化した基準運動量 (step_kind が加速の後に p0_ref/p0 を掛ける)
     except AttributeError:
         pass
-    fent = fext = None
-    if v2:
-        # C2: SOL のずれ・回転 (tsgeo が決める DX DY DZ CHI1..3) と F1 の放射
-        from . import sgeo as _sg
-        fent, fext = _sg.region_frames(elements, i, ph)
+    # SOL のずれ・回転 (tsgeo が決める DX DY DZ CHI1..3) と F1 の放射。k64 でも同じ (入口の trots の z だけ K64 のまま: rot = 2)
+    from . import sgeo as _sg
+    fent, fext = _sg.region_frames(elements, i, ph)
 
     def edge(el, rot, frame, bz0, bz1):
         dbz = (bz1 - bz0) if g(el, 'DISFRIN') == 0.0 else 0.0
-        f1 = g(el, 'F1') if v2 else 0.0
+        f1 = g(el, 'F1')
         if frame is None and f1 == 0.0:
             return K_SOL_FRIN, (dbz,)
         r, dx, dy, dz = frame if frame is not None else (np.eye(3), 0.0, 0.0, 0.0)
         return K_SOL_EDGE, (rot if frame is not None else 0, r, dx, dy, dz, dbz, bz0, bz1, f1,
                             g(el, 'RAD') == 0.0 and f1 != 0.0 and bz0 != bz1)
 
-    k_, p_ = edge(sb, 1, fent, 0.0, bzs)
+    k_, p_ = edge(sb, 1 if v2 else 2, fent, 0.0, bzs)
     prog._add(k_, p_, sb.name, True, SM_START)
     for l in range(i + 1, ke + 1):
         el = elements[l]
@@ -1230,12 +1737,10 @@ def compile_sol_region(prog, elements, i, ph):
                 prog._add(k, p, el.name, True, sm)
         elif name == 'Solenoid':
             bz1 = 0.0 if l == ke else _t6._tfbzs(el, ph)
-            if not v2 and (any(g(el, k) for k in ('DX', 'DY', 'DZ', 'CHI1', 'CHI2', 'CHI3')) or g(el, 'F1') != 0.0):
-                raise NotImplementedError('track6n_ext: SOL のずれ・回転・F1')
             k_, p_ = edge(el, -1, fext if l == ke else None, bzs, bz1)
             prog._add(k_, p_, el.name, True, sm)
             bzs = bz1
-        elif name in ('Bend', 'Multipole', 'Cavity') and _compat.v2():
+        elif name == 'Multipole' or (name in ('Bend', 'Cavity') and _compat.v2()):
             _compile_sol_v2(prog, el, name, bzs, ph, sm, l)
         elif name == 'BeamBeam':
             raise NotImplementedError('track6n_ext: ソレノイド領域内の BEAMBEAM (K64 の tsol が SIGSEGV で落ちるので比較できない)')
@@ -1267,12 +1772,14 @@ def _compile_sol_v2(prog, el, name, bzs, ph, sm, idx=None):
     if name == 'Multipole':
         if g(el, 'ANGLE') != 0.0:
             raise NotImplementedError(f'SOL 領域内の MULT {el.name}: ANGLE≠0 は未対応')
-        k, p = compile_mult(el, ph, dz=(_n.autophi_dz(getattr(prog, 'l0', 0) + idx) if idx is not None else 0.0))
+        k, p = compile_mult(el, ph, dz=(_n.autophi_dz(getattr(prog, 'l0', 0) + idx) if idx is not None else 0.0), sol=True)
         if k == K_DRIFT:
             prog._add(K_SOL_DRIFT, (p[0], bzs, g(el, 'RAD') == 0.0), el.name, True, sm)
-        elif bzs == 0.0:
-            prog._add(k, p, el.name, True, sm)               # bz=0 の領域内は普通の MULT
+        elif bzs == 0.0 and len(p) == 13:
+            prog._add(k, p, el.name, True, sm)               # bz=0 の領域内は普通の MULT (端の処理 (mfring 等) がないとき)
         else:
+            if not _compat.v2():
+                p = p[:4] + (-int(p[4]),) + p[5:]            # ndiv0 < 0 = K64 の tmulti のまま (sol_mult_full)
             prog._add(K_SOL_MULT, (p, bzs), el.name, True, sm)
         return
     # Cavity
@@ -1340,7 +1847,7 @@ def step_kind(kind, pr, S, n, ph, trf0, rfsw, rad, fluc, rs, tm=1.0, kick=None, 
         (al, bz, ak0x, ak0y, radok) = pr
         k_sol_bend(S, n, al, bz, ak0x, ak0y, rad and radok, fluc, rs, p0, anrad, cuc)
     elif kind == K_SOL_MULT:
-        return sol_mult_full(S, n, ph, pr[0], pr[1], trf0, tm != 1.0, rfsw, rad, fluc, rs, kick=kick, wk=wk)
+        return sol_mult_full(S, n, ph, pr[0], pr[1], trf0, tm != 1.0, rfsw, rad, fluc, rs, kick=kick, wk=wk, eflav=bool(getattr(ph, 'eflav', False)))
     elif kind == _n.K_APERT:
         pass                                  # 行列・COD の写像 (solmap) では絞りは恒等。追跡は track6n.turn が扱う
     elif kind == K_SOL_QUAD:

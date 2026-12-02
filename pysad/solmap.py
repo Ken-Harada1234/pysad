@@ -14,6 +14,7 @@ from __future__ import annotations
 import numpy as np
 
 from . import track6n as _n
+from . import compat as _compat
 from . import track6n_ext as _x
 from . import emit6d as _e
 
@@ -81,6 +82,7 @@ def cod_map(kind, pr, momentum_eV=None, p0=None, trpt=False):
     規格化し直す。trpt が真なら RF を入れ (領域内の CAVI・RF つき MULT の加速)、出口の座標は空洞の後の基準運動量で規格化"""
     ph = _e._Phys(momentum_eV or 1.0e9, 1.0)
     ph.p0_ref = ph.p0
+    ph.eflav = not _compat.v2()        # k64: CALC は tmulte (tracking の tmulti と少し違う)。v2 は同じカーネルで揃える
     if p0 is not None and p0 != ph.p0:
         ph.set_pgev(p0 * ph.amass)
     rs = _n.make_rs(1)                 # [seed, v2 の印] (カーネルが rs[1] を読む)

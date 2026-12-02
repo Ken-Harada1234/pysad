@@ -604,15 +604,33 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 </tr>
 <tr>
 <td>SOL の trots の z の DZ</td>
-<td>入口・出口とも (1 − dv) (k64 は SOL のずれ・回転が未対応)</td>
-<td>入口は DZ、出口は DZ·(1 − dv)</td>
+<td>入口・出口とも (1 − dv)</td>
+<td>入口は DZ、出口は DZ·(1 − dv) (k64 も同じ)</td>
 <td>B86</td>
 </tr>
 <tr>
-<td>SOL 領域内の BEND・MULT・CAVI・APERT</td>
-<td>BEND = 直線の座標のままの一様な双極磁場、MULT = tmulti1、CAVI = tmultiacc を bz つきで。領域内の BEND・MULT は bz·L/ndiv ≤ 0.02 に刻む。APERT で落ちる</td>
+<td>SOL 領域内の BEND・CAVI・APERT</td>
+<td>BEND = 直線の座標のままの一様な双極磁場、CAVI = tmultiacc を bz つきで。領域内の BEND は bz·L/ndiv ≤ 0.02 に刻む。APERT で落ちる</td>
 <td>gs が領域内の BEND の偏向をほぼ無視。k64 は NotImplementedError。放射 (tdrift) は 1 刻みの弦から損失を出し小さく出る</td>
 <td>B69・B80</td>
+</tr>
+<tr>
+<td>SOL 領域内の MULT (ANGLE=0) の追跡</td>
+<td>tmulti1 を bz つきで。bz·L に応じて刻みを足す (bz·L/ndiv ≤ 0.1。RAD は 0.02)</td>
+<td>tmulti の刻み (ndiv0) のまま。<strong>gs と 1e-9 以内</strong> (K0..K21・F1・FB・FRINGE・AE・DX DY DZ CHI)</td>
+<td>docs/17 §5.4</td>
+</tr>
+<tr>
+<td>SOL 領域内の MULT の CALC・設計軌道 (tsgeo)</td>
+<td>追跡と同じカーネル</td>
+<td>K64 の tmulte の式 (傾き CHI のある MULT の出口の線形フリンジ tqlfre は bz をまたぎ b を p で 2 回割る、K0 も K1 もない L≠0 の MULT は傾きの双極なし、K0≠0 は FB1 なしでも K0 の端 tbfrme、端のフリンジは四極だけ)。gs の出口の座標変換と全桁</td>
+<td>docs/17 §5.4</td>
+</tr>
+<tr>
+<td>SOL 領域内の傾いた MULT (CHI1・CHI2・DZ、Bz≠0) の入口の符号</td>
+<td>入口の更新の dcosphi の符号を <code>tdrift</code> と同じにする (入口 + 出口が L=0 で恒等 1e-17)</td>
+<td>K64 のまま (dcosphi の符号が逆。bz = 0.3 1/m・CHI = 0.05 で入口 + 出口が恒等にならず 1.8e-8)</td>
+<td>B337</td>
 </tr>
 <tr>
 <td>SOL 領域内の想定外の要素</td>

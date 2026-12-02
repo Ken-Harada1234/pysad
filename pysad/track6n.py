@@ -35,7 +35,7 @@ TT_GAMMA = 9.43738783765593145e-4
 TT_ALPHA1 = 0.5 - TT_ALPHA
 RBH = 0.5 + 1.0 / math.sqrt(12.0)
 RBL = 1.0 / 6.0 / RBH
-FACT = np.array([1.0, 1.0, 2.0, 6.0, 24.0, 120.0, 720.0, 5040.0, 40320.0, 362880.0, 3628800.0])
+FACT = np.array([float(math.factorial(k)) for k in range(0, 26)])     # multa の fact (0..nmult+2)。以前は 0..10 までで、K10 以上の MULT の端のフリンジが範囲外を読んでいた
 
 NJ = dict(cache=True, error_model='numpy', nogil=True)
 

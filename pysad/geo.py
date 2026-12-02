@@ -540,6 +540,8 @@ def compute_geo(elements: Sequence, gx0: float = 0.0, gy0: float = 0.0, gz0: flo
                     ke = next((j for j in range(i + 1, n) if _sad_type(elements[j]) == 'SOL' and _val(elements[j], 'BOUND') != 0.0), None)
                     ends = [el] + ([elements[ke]] if ke is not None else [])
                     off_axis = any(_val(e, k) != 0.0 for e in ends if _val(e, 'GEO') != 0.0 for k in ('DX', 'DY', 'DPX', 'DPY'))
+                    if not off_axis and ke is not None and _sg.region_bends_orbit(elements, i, ke):
+                        off_axis = any(_val(e, 'GEO') != 0.0 for e in ends)     # 中に軌道を曲げる要素 (K0 のある MULT など) がある
                     if off_axis:
                         res = _sg.tsgeo(elements, i + 1, geo, pos, _Phys(momentum_eV, 1.0), warnings.append)
                         if res is not None:

@@ -71,6 +71,7 @@ class _Collect:
 def _kernel_step(kind, pr, xi, pxi, yi, pyi, dir_, f, ph):
     """tsgeo1 の要素: (xi, 力学的運動量 pxi pyi) → 追跡のカーネル (正準運動量、後ろ向きは運動量の符号を変える) → (xf, pxf, yf, pyf, dl)"""
     S = _n.make_state(np.array([[xi, (pxi - f * yi) * dir_, yi, (pyi + f * xi) * dir_, 0.0, 0.0]]), ph)
+    ph.eflav = not _compat.v2()                      # k64: tsgeo は tmulte (CALC と同じ。tracking の tmulti と少し違う)
     _x.step_kind(kind, pr, S, 1, ph, 0.0, False, False, False, _n.make_rs(1))
     xf, pxf, yf, pyf, zf = (float(S[0, 0]), float(S[0, 1]), float(S[0, 2]), float(S[0, 3]), float(S[0, 4]))
     return xf, pxf * dir_ + f * yf, yf, pyf * dir_ - f * xf, -zf
@@ -84,6 +85,24 @@ def rot33(chi1, chi2, chi3):
     return np.array([[c1 * c3 + s1 * s2 * s3, -c2 * s3, s1 * c3 - c1 * s2 * s3],
                      [-s1 * s2 * c3 + c1 * s3, c2 * c3, c1 * s2 * c3 + s1 * s3],
                      [-s1 * c2, -s2, c1 * c2]])
+
+
+_ORBIT_KEYS = ('K0', 'SK0', 'DX', 'DY', 'DZ', 'CHI1', 'CHI2', 'ROT', 'DROT', 'ANGL', 'AE1', 'AE2')
+
+
+def region_bends_orbit(elements, i, ke):
+    """True if an element strictly inside the region (elements[i] .. elements[ke]) can bend the design orbit even when the SOLs have no offset.
+    領域 (elements[i] が始端、elements[ke] が終端の SOL) の中に、SOL にずれが無くても設計軌道を曲げる要素があるか。
+    K0・SK0・ずれ・回転・ANGL のある MULT (BEND は v2 の従来どおり直線の座標のままで、ここには入れない)。K64 の tsgeo は、その軌道の出口を出口 SOL の DX DY DZ CHI に書き込むので、
+    軸上と見なして直進で済ませると、gs と結果が合わない"""
+    for e in elements[i + 1:ke]:
+        tn = type(e).__name__
+        if tn == 'Multipole':
+            ks = getattr(e, 'KsL', None) or {}
+            kn = getattr(e, 'KnL', None) or {}
+            if any(_val(e, k) != 0.0 for k in _ORBIT_KEYS) or ks.get(0) or kn.get(0):
+                return True
+    return False
 
 
 def region_frames(elements, i, ph):
@@ -110,8 +129,8 @@ def region_frames(elements, i, ph):
         raw = lambda e: pack(rot33(_val(e, 'CHI1'), _val(e, 'CHI2'), _val(e, 'CHI3')), _val(e, 'DX'), _val(e, 'DY'), _val(e, 'DZ'))
         return raw(sb), raw(se)
     gs = sb if _val(sb, 'GEO') != 0.0 else se
-    if not any(_val(gs, k) != 0.0 for k in ('DX', 'DY', 'DPX', 'DPY')):
-        return None, None                       # 軌道が軸上: 直進と同じ
+    if not any(_val(gs, k) != 0.0 for k in ('DX', 'DY', 'DPX', 'DPY')) and not region_bends_orbit(elements, i, ke):
+        return None, None                       # 軌道が軸上で、中に軌道を曲げる要素もない: 直進と同じ
     res = _g.compute_geo(elements, warn=lambda s: None, momentum_eV=ph.pgev)
     reg = (res.regions or {}).get(i + 1)
     if reg is None:
@@ -298,7 +317,7 @@ def _tsgeo1(elements, i, state, geo, pos, idir, dir_, bza, ph):
             state[:] = [xi, pxi, yi, pyi, ds, bzs]
             return
         al = 0.0
-    elif tn in ('Bend', 'Multipole', 'Cavity') and _compat.v2():
+    elif tn == 'Multipole' or (tn in ('Bend', 'Cavity') and _compat.v2()):
         # C2 (v2): 領域内の BEND・MULT・CAVI (tsgeo1 の icBEND → tdrift、icMULT → tmulte1、icCAVI → tmulte)。追跡と同じカーネルを
         # 1 粒子に使う (後ろ向きは運動量と bz の符号を変える)。CAVI の RF は入れない (設計軌道は RF によらないとする。K64 は VOLT·dir を渡す)
         col = _Collect()

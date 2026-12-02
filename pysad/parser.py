@@ -406,6 +406,23 @@ class SADEnvironment:
             v = params.get(k)
             if self._numv(v):
                 setattr(el, k, float(v))
+        if getattr(el, '_rev', False) and tn in ('Bend', 'Multipole'):
+            # 逆向き通過 (-BEND・-MULT): K64 の tpara は、入口の FB1 と出口の FB2 を入れ替える (cmp%ori = .false.)。FFS の LINE["FB1"] は定義の側を返す
+            # (ffscmd.get_value・set_value が戻す)。以前は入れ替えず、K0≠0 で FB1≠FB2 の逆向きの BEND (ウィグラーなど) が gs と 1e-8 ずれた
+            fb1, fb2 = getattr(el, 'FB1', None), getattr(el, 'FB2', None)
+            if fb1 is not None or fb2 is not None:
+                el.FB1, el.FB2 = (fb2 if fb2 is not None else 0.0), (fb1 if fb1 is not None else 0.0)
+        if getattr(el, '_rev', False) and tn in ('Multipole', 'Quadrupole'):
+            # MULT・QUAD の逆向き通過: tpara は FRMD (FRINGE) を 1↔2 に入れ替え (3 と 0 はそのまま)、tsetfringep(ori) は入口と出口の F1・F2 の表を入れ替える
+            # (F1K1F↔F1K1B、F2K1F↔F2K1B)。FFS の LINE["FRINGE"] などは定義の側を返す (ffscmd.get_value・set_value)
+            fr = getattr(el, 'FRINGE', None)
+            if fr is not None:
+                el.FRINGE = {1.0: 2.0, 2.0: 1.0}.get(float(fr), float(fr))
+            for ka, kb in (('F1K1F', 'F1K1B'), ('F2K1F', 'F2K1B')):
+                va, vb = getattr(el, ka, None), getattr(el, kb, None)
+                if va is not None or vb is not None:
+                    setattr(el, ka, vb if vb is not None else 0.0)
+                    setattr(el, kb, va if va is not None else 0.0)
         if tn == 'Bend' and self._numv(params.get('CHI2')):
             el.CHI2 = float(params['CHI2'])      # BEND の CHI2 (tchge の tbrote の dchi2。ANGLE≠0 だけ使う。K64 の tbende.f)
         rot = params.get('ROTATE')
@@ -432,7 +449,7 @@ class SADEnvironment:
                 el.KnL = knl
             if ksl:
                 el.KsL = ksl
-            for k in ('ANGLE', 'E1', 'E2', 'VOLT', 'FREQ', 'PHI', 'HARM', 'BZ', 'DVOLT', 'DPHI', 'AUTOPHI', 'CHI2', 'TAPER', 'RADIUS'):
+            for k in ('ANGLE', 'E1', 'E2', 'VOLT', 'FREQ', 'PHI', 'HARM', 'BZ', 'DVOLT', 'DPHI', 'AUTOPHI', 'CHI1', 'CHI2', 'TAPER', 'RADIUS'):
                 v = params.get(k)
                 if self._numv(v):
                     setattr(el, k, float(v))

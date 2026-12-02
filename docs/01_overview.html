@@ -296,7 +296,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 </table>
 <p>フラグ (RAD, RFSW, FLUC/DAMPONLY, CELL/INS, RADCOD, INTRES…) は tffs.f の <code>type flagset</code> と tflag.f。初期値は initb1.f の defflg と track.f のコピー。</p>
 <h2 id="5-pysad-のモジュール地図">5. pysad のモジュール地図</h2>
-<p>pysad は <code>pysad/</code> の 119 本の Python ファイル (計 85645 行。2026-12-01 に実測) でできている。次の表は、SAD の機能ごとにどのモジュールが受け持つか (内容)、行数、翻訳元の SAD のファイル (直訳元) を並べたものである。表は上から、MAIN 部・光学・エミッタンス・マッチング・追跡・機能別・台本・FFS の順に近い。</p>
+<p>pysad は <code>pysad/</code> の 119 本の Python ファイル (計 86206 行。2026-12-02 に実測) でできている。次の表は、SAD の機能ごとにどのモジュールが受け持つか (内容)、行数、翻訳元の SAD のファイル (直訳元) を並べたものである。表は上から、MAIN 部・光学・エミッタンス・マッチング・追跡・機能別・台本・FFS の順に近い。</p>
 <table>
 <thead>
 <tr>
@@ -309,7 +309,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <tbody>
 <tr>
 <td>parser.py / sadkw.py / sadelem.py</td>
-<td style="text-align: right;">2330 / 34 / 441</td>
+<td style="text-align: right;">2347 / 34 / 441</td>
 <td>MAIN 部 (要素定義、LINE、<code>-LINE</code>, <code>N*</code>, 再定義、LINE 名は書かれたとおり) の読み込み → <code>Lattice</code>。K1/K2/K3 は per-length に変換 (元の値は <code>_raw</code>)。Element/SetElement/BeamLine/WriteBeamLine</td>
 <td>toplvl/doelem/doline/expln、tfelement</td>
 </tr>
@@ -333,7 +333,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 </tr>
 <tr>
 <td>geo.py</td>
-<td style="text-align: right;">601</td>
+<td style="text-align: right;">603</td>
 <td>幾何 (GX/GY/GZ/CHI、GEO、ORG、DISP G/OG、fit の GX..)</td>
 <td>tfgeo.f, geolib</td>
 </tr>
@@ -363,7 +363,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 </tr>
 <tr>
 <td>solmap.py</td>
-<td style="text-align: right;">121</td>
+<td style="text-align: right;">123</td>
 <td>SOL 領域の COD 写像と行列 (CALC/INS の Twiss。追跡のカーネルを数値微分。docs/17)</td>
 <td>tsole.f tsole1</td>
 </tr>
@@ -393,7 +393,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 </tr>
 <tr>
 <td>track6.py / track6n.py / track6n_ext.py</td>
-<td style="text-align: right;">3566 / 2890 / 1425</td>
+<td style="text-align: right;">3566 / 2890 / 1932</td>
 <td>TrackParticles: 純 Python 版 (要素外側・粒子内側、tdrift/tquad/tthin/tbend/tbendi/tsteer/tcav/tmulti/tsol、tradk/tradkfn) と numba 版 (粒子配列 S(n,10)、同じ演算順序、乱数も int64)。粒子損失 (tapert、alive フラグ)、MULT/SOL 領域のカーネル。POL かつ RAD ON のときのスピン追跡 (<code>sprot</code>・<code>bsi</code>。純 Python 版のみで損失の処理なし、docs/16)</td>
 <td>tftrack.f, tturn.f, tquad.f, tsolqu.f, tbend.f, tcav.f, tmulti.f, photons.f</td>
 </tr>
@@ -417,8 +417,8 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 </tr>
 <tr>
 <td>sgeo.py</td>
-<td style="text-align: right;">319</td>
-<td>SOL 領域の幾何 (tsgeo。k64 モードは領域内の BEND・MULT・CAVI と tdgeo の領域幾何が未対応。v2 モードは対応。docs/17)</td>
+<td style="text-align: right;">338</td>
+<td>SOL 領域の幾何 (tsgeo。領域内の MULT は両モード対応。k64 モードは領域内の BEND・CAVI と tdgeo の領域幾何が未対応、v2 モードは対応。docs/17)</td>
 <td>tsgeo.f</td>
 </tr>
 <tr>
@@ -705,7 +705,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 </tr>
 <tr>
 <td>ffscmd.py</td>
-<td style="text-align: right;">5921</td>
+<td style="text-align: right;">5935</td>
 <td>FFS コマンド層 (tffsa の解釈順)、USE/CELL/INS/CALC/CALC6D/GO/EMIT/TYPE/DISP/SAVE/RESET/RADINT/CHROMATICITY/誤差コマンド (DELX…)、Twiss[]/LINE[]/FFS[]/Element[]/Emittance[]/TrackParticles[]/CalculateOptics/SeedRandom[]、EMIT の結果変数、<code>FFS$SHOW</code></td>
 <td>tffsa.f, tftwiss.f, tflag.f, terror.f, tftype.f, tfdisp.f</td>
 </tr>

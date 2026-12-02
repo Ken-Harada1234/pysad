@@ -819,6 +819,13 @@ class FFS:
         要素 el の属性 key (K1・ANGLE・L・VOLT など) の数値を返す。"""
         key = key.upper()
         tn = type(el).__name__
+        if key in ('FB1', 'FB2') and tn in ('Bend', 'Multipole') and getattr(el, '_rev', False):
+            key = 'FB2' if key == 'FB1' else 'FB1'          # 逆向き通過: parser が入れ替えてある (定義の側の値を返す)
+        if tn in ('Multipole', 'Quadrupole') and getattr(el, '_rev', False):
+            if key in ('F1K1F', 'F1K1B', 'F2K1F', 'F2K1B'):
+                key = key[:-1] + ('B' if key[-1] == 'F' else 'F')
+            elif key == 'FRINGE' and hasattr(el, 'FRINGE'):
+                return {1.0: 2.0, 2.0: 1.0}.get(float(el.FRINGE), float(el.FRINGE))      # 逆向き通過: 1↔2 を戻す
         if getattr(el, '_sad_type', None) and not hasattr(el, _amap(el).get(key, key)):
             return float(self.env._elements.get(el.name, {}).get(key, 0.0) or 0.0)
         if tn == 'Marker':
@@ -871,6 +878,13 @@ class FFS:
         要素 el の属性 key を v にする (ANGLE を変えても E1/E2 の比を保つ。Marker の値は要素定義へ)。"""
         key = key.upper()
         tn = type(el).__name__
+        if key in ('FB1', 'FB2') and tn in ('Bend', 'Multipole') and getattr(el, '_rev', False):
+            key = 'FB2' if key == 'FB1' else 'FB1'          # 逆向き通過: parser が入れ替えてある
+        if tn in ('Multipole', 'Quadrupole') and getattr(el, '_rev', False):
+            if key in ('F1K1F', 'F1K1B', 'F2K1F', 'F2K1B'):
+                key = key[:-1] + ('B' if key[-1] == 'F' else 'F')
+            elif key == 'FRINGE':
+                v = {1.0: 2.0, 2.0: 1.0}.get(float(v), float(v))
         if tn == 'Marker':
             raw = self.env._elements.setdefault(el.name, {'TYPE': 'MARK'})
             raw[key] = v

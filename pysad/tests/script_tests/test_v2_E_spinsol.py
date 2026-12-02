@@ -223,7 +223,7 @@ def test_ring_with_tilted_solenoid_k64_formula_is_off_in_spin_tune_and_n0(v2_mod
 # ---------------------------------------------------------------- (3) 要素ごとのスピン軌道結合 D: Thomas-BMT の積分との比較
 _BASE = '''MOMENTUM = %g GEV;
 %s
-SOL SA = (L=0 BZ=%s BOUND=1 GEO=1 DISFRIN=1) SB = (L=0 BZ=0 BOUND=1 DISFRIN=1);
+SOL SA = (L=0 BZ=%s BOUND=1 DISFRIN=1) SB = (L=0 BZ=0 BOUND=1 DISFRIN=1);
 MARK ST = (BX=5 BY=5);
 LINE BL = (ST SA E1 SB);
 FFS;
