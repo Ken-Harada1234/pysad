@@ -88,9 +88,9 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <td></td>
 </tr>
 <tr>
-<td>FFS のコマンド <code>PUSHSEED</code>・<code>POPSEED</code>・<code>EXCGSEED</code>・<code>PKSEED</code> (<code>PEEKSEED</code>)・<code>DELWAVE</code>・<code>LTRACK</code></td>
+<td>FFS のコマンド <code>DELWAVE</code>・<code>LTRACK</code></td>
 <td>両</td>
-<td>未翻訳。K64 では <code>tffsa.f</code> にある: 乱数の種の積み下ろし (<code>NISTACK$OBJ@Push[]</code>・<code>Pop[]</code>・<code>Exchange[]</code>・<code>Peek[n]</code> を呼ぶ)、波状のずれを入れる <code>DELWAVE</code>、<code>LTRACK</code> (<code>tfltra</code>)。<strong>pysad はこれらを FFS のコマンドとして受けず、式として評価して何もしない。警告も出ない</strong> (台本に書いても乱数の種は動かず、ずれも入らない。2026-12-03 に両モードで走らせて確かめた)。K64 の処理の中身 (<code>tfltra</code>・<code>DELWAVE</code> の式) は読んでいない</td>
+<td>未翻訳。K64 では <code>tffsa.f</code> にある (波状のずれを入れる <code>DELWAVE</code>、<code>LTRACK</code> (<code>tfltra</code>))。pysad は <code>[pysad] FFS command DELWAVE は未対応 (無視)</code> の警告を出して無視する (2026-12-03 に走らせて確かめた)。K64 の処理の中身は読んでいない。同じ場所にある乱数の種の積み下ろし <code>PUSHSEED</code>・<code>POPSEED</code>・<code>EXCGSEED</code>・<code>PEEKSEED</code> (<code>PKSEED</code>) は実装済み (SAD の <code>Packages/NISTACK.n</code> の <code>NISTACK$OBJ@Push[]</code>・<code>Pop[]</code>・<code>Exchange[]</code>・<code>Peek[n]</code> を呼ぶ。積んだ数の表示と、<code>?No data in Nistack</code>・<code>?Invalid argument for Nistack</code> の表示が gs と同じ。試験 <code>test_ffs_seed_stack.py</code>)。<strong>注意 (K64 と同じ)</strong>: <code>POPSEED</code> のあとも <code>SeedRandom[]</code> の乱数の状態は元に戻らない (<code>NISTACK.n</code> の <code>SetSeed</code> が状態を戻さない)</td>
 <td></td>
 </tr>
 <tr>

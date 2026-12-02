@@ -124,7 +124,7 @@ MAIN 層 (toplvl.f)   要素定義 / LINE / 数値代入 / FFS, TRACK, EMIT の�
 
 ## 5. pysad のモジュール地図
 
-pysad は `pysad/` の 120 本の Python ファイル (計 87125 行。2026-12-03 に実測) でできている。次の表は、SAD の機能ごとにどのモジュールが受け持つか (内容)、行数、翻訳元の SAD のファイル (直訳元) を並べたものである。表は上から、MAIN 部・光学・エミッタンス・マッチング・追跡・機能別・台本・FFS の順に近い。
+pysad は `pysad/` の 120 本の Python ファイル (計 87149 行。2026-12-03 に実測) でできている。次の表は、SAD の機能ごとにどのモジュールが受け持つか (内容)、行数、翻訳元の SAD のファイル (直訳元) を並べたものである。表は上から、MAIN 部・光学・エミッタンス・マッチング・追跡・機能別・台本・FFS の順に近い。
 
 | モジュール | 行数 | 内容 | 直訳元 |
 |---|---:|---|---|
@@ -194,7 +194,7 @@ pysad は `pysad/` の 120 本の Python ファイル (計 87125 行。2026-12-0
 | sadrandom.py | 213 | SAD の乱数 (LCG、Box–Muller、drndsr/tdusrn、ParabolaRandom) | random_plugin_sad.c, tfRandom_.c, drndsr.f |
 | sadscript.py / sadlist.py | 5712 / 1469 | SADScript インタプリタ (字句・Pratt 構文・評価、Module/Do/Table/純関数/パターン/REPEAT/UNTIL/IF、単位付き数値、`?FLAG`、fmt_real=autofg) とリスト・文字列関数 | tfetok.f, tfeval.f, tfstk.f iprior, autofg.f, functions.n, Misc.n |
 | tclbridge.py / sadclass.py | 396 / 459 | Tcl/Tk の接点 (tkinter) と SAD の Class。SAD 自身の Tkinter.n / KBFrame.n を SADScript として解釈して GUI を動かす ([20_tcltk_gui.md](20_tcltk_gui.md)) | tfTkInter_.c, tfTclArg.f, tfXlib_.c, Tkinter.n, KBFrame.n, KBMainFrame.n, TabFrame.n, SADHelp の Class |
-| ffscmd.py | 6115 | FFS コマンド層 (tffsa の解釈順)、USE/CELL/INS/CALC/CALC6D/GO/EMIT/TYPE/DISP/SAVE/RESET/RADINT/CHROMATICITY/誤差コマンド (DELX…)、Twiss[]/LINE[]/FFS[]/Element[]/Emittance[]/TrackParticles[]/CalculateOptics/SeedRandom[]、EMIT の結果変数、`FFS$SHOW` | tffsa.f, tftwiss.f, tflag.f, terror.f, tftype.f, tfdisp.f |
+| ffscmd.py | 6139 | FFS コマンド層 (tffsa の解釈順)、USE/CELL/INS/CALC/CALC6D/GO/EMIT/TYPE/DISP/SAVE/RESET/RADINT/CHROMATICITY/誤差コマンド (DELX…)、Twiss[]/LINE[]/FFS[]/Element[]/Emittance[]/TrackParticles[]/CalculateOptics/SeedRandom[]、EMIT の結果変数、`FFS$SHOW` | tffsa.f, tftwiss.f, tflag.f, terror.f, tftype.f, tfdisp.f |
 | diag_fit.py / diag_trace.py | 254 / 276 | 旧い照合用の診断 (fit の反復表、追跡の途中値)。`py -3.12 -m pysad.diag_trace` で走る (import だけでは何も出さない)。`diag_fit` は `scipy` の `fsolve` の呼び出しで途中でエラー終了する | — |
 | ampnf.py・ampnf_coupled.py・ampnf_ext.py・ampnf_k0.py | 1268 / 594 / 317 / 892 | 1 周の写像のべき級数 (TPSA) の Birkhoff 正規形で、振幅・δ に依るチューン (ADTS の J¹・J² の項、クロマティシティの全次数、振幅と δ の交差項) を求める (`ampnf`)。結合した光学 (ROTATE した磁石)・DX/DY/DZ/DROTATE の誤差・4 次の共鳴駆動項 (`ampnf_coupled`)、5・6 次の共鳴の駆動項の表と 1 本の共鳴の島の幅 (`ampnf_ext`)、K0≠0 の偏向磁石 (挿入光源・逆曲げ・MPW) の取り込み (`ampnf_k0`)。docs/25 | K64 にない追加 |
 | fourier_fit.py | 327 | MAIN の TRACK の FOURIER 解析 (作用変数の多項式 + 共鳴項の最小二乗フィット。FFS からは呼べない。docs/31) | wjfit.f, wfres.f, wfbin.f, wiord.f |

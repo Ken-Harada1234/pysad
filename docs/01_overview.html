@@ -296,7 +296,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 </table>
 <p>フラグ (RAD, RFSW, FLUC/DAMPONLY, CELL/INS, RADCOD, INTRES…) は tffs.f の <code>type flagset</code> と tflag.f。初期値は initb1.f の defflg と track.f のコピー。</p>
 <h2 id="5-pysad-のモジュール地図">5. pysad のモジュール地図</h2>
-<p>pysad は <code>pysad/</code> の 120 本の Python ファイル (計 87125 行。2026-12-03 に実測) でできている。次の表は、SAD の機能ごとにどのモジュールが受け持つか (内容)、行数、翻訳元の SAD のファイル (直訳元) を並べたものである。表は上から、MAIN 部・光学・エミッタンス・マッチング・追跡・機能別・台本・FFS の順に近い。</p>
+<p>pysad は <code>pysad/</code> の 120 本の Python ファイル (計 87149 行。2026-12-03 に実測) でできている。次の表は、SAD の機能ごとにどのモジュールが受け持つか (内容)、行数、翻訳元の SAD のファイル (直訳元) を並べたものである。表は上から、MAIN 部・光学・エミッタンス・マッチング・追跡・機能別・台本・FFS の順に近い。</p>
 <table>
 <thead>
 <tr>
@@ -705,7 +705,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 </tr>
 <tr>
 <td>ffscmd.py</td>
-<td style="text-align: right;">6115</td>
+<td style="text-align: right;">6139</td>
 <td>FFS コマンド層 (tffsa の解釈順)、USE/CELL/INS/CALC/CALC6D/GO/EMIT/TYPE/DISP/SAVE/RESET/RADINT/CHROMATICITY/誤差コマンド (DELX…)、Twiss[]/LINE[]/FFS[]/Element[]/Emittance[]/TrackParticles[]/CalculateOptics/SeedRandom[]、EMIT の結果変数、<code>FFS$SHOW</code></td>
 <td>tffsa.f, tftwiss.f, tflag.f, terror.f, tftype.f, tfdisp.f</td>
 </tr>

@@ -22,7 +22,7 @@
 | 項目 | モード | 理由・状況 | 例 |
 |---|---|---|---|
 | `tspac.f` の `tspac` | 両 | K64 のどこからも呼ばれない死んだコードなので実装しない (追跡の空間電荷は v2 の `spch.py`、k64 は §1a の空間電荷の行のとおり)。`tdrwdt.f` と同じ種類 | |
-| FFS のコマンド `PUSHSEED`・`POPSEED`・`EXCGSEED`・`PKSEED` (`PEEKSEED`)・`DELWAVE`・`LTRACK` | 両 | 未翻訳。K64 では `tffsa.f` にある: 乱数の種の積み下ろし (`NISTACK$OBJ@Push[]`・`Pop[]`・`Exchange[]`・`Peek[n]` を呼ぶ)、波状のずれを入れる `DELWAVE`、`LTRACK` (`tfltra`)。**pysad はこれらを FFS のコマンドとして受けず、式として評価して何もしない。警告も出ない** (台本に書いても乱数の種は動かず、ずれも入らない。2026-12-03 に両モードで走らせて確かめた)。K64 の処理の中身 (`tfltra`・`DELWAVE` の式) は読んでいない | |
+| FFS のコマンド `DELWAVE`・`LTRACK` | 両 | 未翻訳。K64 では `tffsa.f` にある (波状のずれを入れる `DELWAVE`、`LTRACK` (`tfltra`))。pysad は `[pysad] FFS command DELWAVE は未対応 (無視)` の警告を出して無視する (2026-12-03 に走らせて確かめた)。K64 の処理の中身は読んでいない。同じ場所にある乱数の種の積み下ろし `PUSHSEED`・`POPSEED`・`EXCGSEED`・`PEEKSEED` (`PKSEED`) は実装済み (SAD の `Packages/NISTACK.n` の `NISTACK$OBJ@Push[]`・`Pop[]`・`Exchange[]`・`Peek[n]` を呼ぶ。積んだ数の表示と、`?No data in Nistack`・`?Invalid argument for Nistack` の表示が gs と同じ。試験 `test_ffs_seed_stack.py`)。**注意 (K64 と同じ)**: `POPSEED` のあとも `SeedRandom[]` の乱数の状態は元に戻らない (`NISTACK.n` の `SetSeed` が状態を戻さない) | |
 | `FFSFlags[]` | 両 | 未対応。登録はあるが `Null` を返すだけで内容を返さない (`pysad/sadscript.py`) | |
 | EPICS (制御系との接続) | 両 | K64 の EPICS の C・Fortran の接点 (`CaSearch_.c` など) は翻訳しない。ファイル入出力の失敗時の挙動は gs と未照合 (未確認)。代わりに、台本の `CaGet[]`・`CaPut[]` の呼び出しだけを pyepics に置き換える使い方がある (`sad.register`。[38_sad_and_python.md](38_sad_and_python.md))。`pysad.epicssad` が `CaGet`・`CaPut` などを pyepics で動かす。**本物の制御系では、読み取り専用版で、実在の PV (double のスカラー・double の配列・float の配列・short・文字列・enum) の読み取りだけを確認** (偽の関数と、偽の IOC (caproto) + pyepics の試験のほか。書き込みは本物では試していない) | |
 | 死んだコード全般 (旧 19 §8 の 10 件) | 両 | 翻訳しない。件数と一覧は docs/32 | |

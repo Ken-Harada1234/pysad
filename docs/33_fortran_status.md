@@ -289,7 +289,8 @@ MAIN 部とジオメトリは翻訳済みで、PHSROT だけモードで状態�
 | DELCOR | `tcorr.f`、`tvcorr.f`、`tffsa.f:982` | 済み (k64 モードは gs と一致: CAVI は HARM・PHI に書く K64 のとおり、OCT も gs と一致。v2 モードは MARK・CAVI も DX・DY に書き、corlength≠0 の規格化は正しい式。docs/04) |
 | MON / MCOD / TCOD | | 受理のみ (K64 ビルドでは SAD も何もしない) |
 | MEASURE / PUTMEASURE / GETMEASURE / LOGMEASURE / ORBITJITTER / TRCOD (FIXCOD / MVCOD / STNCOD / ALIGN) | `tffsa.f:639-985`、`trcoda.f`、`trackb.f`、`tracke.f`、`ttinit.f`、`ttstat.f` | **v2 モードで実装** (K64 のソースの読み。gs は MEASURE が無出力・TRCOD が SIGSEGV (B42) なので、v2 の追跡を通した値は gs と比べられない)。k64 モードは、先頭の MARK の位置の MEASURE・TRCOD・LOGMEASURE だけ実装 (gs と統計が 4 桁一致。docs/31 §1a)。docs/03 |
-| LTRACK / PKSEED / PUSHSEED / POPSEED / EXCGSEED / DELWAVE | `tffsa.f:696-716`・`:985` | 未翻訳。pysad は式として評価して何もしない (警告なし)。docs/31 §1 |
+| PUSHSEED / POPSEED / EXCGSEED / PEEKSEED (PKSEED) | `tffsa.f:696-711`、`Packages/NISTACK.n` | 済み (`NISTACK.n` を pysad のインタプリタで動かす。表示が gs と一致。`POPSEED` のあとも乱数の状態が戻らないのは K64 と同じ) |
+| LTRACK / DELWAVE | `tffsa.f:712-716`・`:985` | 未翻訳 (警告を出して無視)。docs/31 §1 |
 
 ### 9.2 ON/OFF のフラグ
 

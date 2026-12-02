@@ -1307,9 +1307,14 @@ calc6d / match6d / touschek / geo / track6n_ext / emit_extra はいずれも <co
 <td><strong>v2 モードで実装</strong> (K64 のソースの読み。gs は MEASURE が無出力・TRCOD が SIGSEGV (B42) なので、v2 の追跡を通した値は gs と比べられない)。k64 モードは、先頭の MARK の位置の MEASURE・TRCOD・LOGMEASURE だけ実装 (gs と統計が 4 桁一致。docs/31 §1a)。docs/03</td>
 </tr>
 <tr>
-<td>LTRACK / PKSEED / PUSHSEED / POPSEED / EXCGSEED / DELWAVE</td>
-<td><code>tffsa.f:696-716</code>・<code>:985</code></td>
-<td>未翻訳。pysad は式として評価して何もしない (警告なし)。docs/31 §1</td>
+<td>PUSHSEED / POPSEED / EXCGSEED / PEEKSEED (PKSEED)</td>
+<td><code>tffsa.f:696-711</code>、<code>Packages/NISTACK.n</code></td>
+<td>済み (<code>NISTACK.n</code> を pysad のインタプリタで動かす。表示が gs と一致。<code>POPSEED</code> のあとも乱数の状態が戻らないのは K64 と同じ)</td>
+</tr>
+<tr>
+<td>LTRACK / DELWAVE</td>
+<td><code>tffsa.f:712-716</code>・<code>:985</code></td>
+<td>未翻訳 (警告を出して無視)。docs/31 §1</td>
 </tr>
 </tbody>
 </table>
