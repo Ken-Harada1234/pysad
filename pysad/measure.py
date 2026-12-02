@@ -410,7 +410,11 @@ def mark_values(ffs, main=False):
         mk['EMITX'], mk['EMITY'], mk['SIGZ'], mk['DP'] = rawnum('EMITX'), rawnum('EMITY'), rawnum('SIGMAZ', 'SIGZ'), rawnum('DP')
         return mk
     mk['EMITX'], mk['EMITY'], mk['SIGZ'] = num('EMITX'), num('EMITY'), num('SIGZ')
-    mk['DP'] = ffs.dp()
+    try:
+        # 先頭 MARK の定義の DP (K64 の gs で確認: MARK に DP=0 と書くと、MEASURE の粒子の運動量の広がりは 0 で、分散が出ない)。無ければ大域変数 DP
+        mk['DP'] = float(raw['DP']) if raw.get('DP', None) is not None else ffs.dp()
+    except (TypeError, ValueError):
+        mk['DP'] = ffs.dp()
     return mk
 
 
