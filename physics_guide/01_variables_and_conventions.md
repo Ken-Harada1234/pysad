@@ -51,6 +51,12 @@ H = -\left(\sqrt{p^2 - (p_x - a_x)^2 - (p_y - a_y)^2} + a_s\right)\left(1 + \fra
 $$
 
   ここで $a_x, a_y, a_s$ は規格化したベクトルポテンシャル $e\vec{A}/P_0$、$E$ は粒子のエネルギー、$v_0$ は設計速度。最後の項 $E/(P_0 v_0)$ が、$z$ の運動 (経路の遅れ) を作る。
+  - **式 (1.1) の読み方** (因子ごとの意味):
+    - 根号 $\sqrt{p^2 - (p_x - a_x)^2 - (p_y - a_y)^2}$: 全運動量 $p$ の 2 乗から、横方向の運動量 (正準運動量からベクトルポテンシャルを引いた、力学的な運動量 $p_x - a_x$、$p_y - a_y$) の 2 乗を引いて平方根を取ったもの。三平方の定理で、**進行方向 ($s$ 方向) の運動量** $p_s$ になる。
+    - $(1 + x/\rho)$: 曲がった基準線の外側 ($x > 0$) を通る粒子は、基準線が $ds$ 進む間に $(1 + x/\rho)\,ds$ だけ進む (半径 $\rho + x$ の円弧は、半径 $\rho$ の円弧の $(\rho + x)/\rho$ 倍の長さ)。直線部 ($\rho = \infty$) では 1。
+    - 全体の負号: $s$ を「時間」の役にすると、ハミルトニアンの役をするのは「$-$($s$ に共役な運動量)」になる ([01a_hamiltonian_derivation.md](01a_hamiltonian_derivation.md) §8.3 の式 (1a.51))。このため $H$ は「$-$(進行方向の運動量)$\times(1 + x/\rho)$」の形をしている。
+    - $a_s$: 進行方向のベクトルポテンシャル。偏向磁石・四極・多極の磁場は、すべてこの項に入る (ソレノイドは $a_x$、$a_y$)。
+  - **$H$ から運動を出す規則** (正準方程式。導出は [01a_hamiltonian_derivation.md](01a_hamiltonian_derivation.md) §5.2 の (1a.30f) と §8.3 の (1a.51a)): 座標 $q$ と、それに共役な運動量 $p_q$ の組ごとに、$q' = \partial H/\partial p_q$、$p_q' = -\partial H/\partial q$ ($' = d/ds$)。組は $(x, p_x)$、$(y, p_y)$、$(z, p)$ の 3 つ。$\delta = p - 1$ は $p$ から定数 1 を引いただけなので、$\partial/\partial\delta = \partial/\partial p$ で、$(z, \delta)$ も共役な組として使える。
 - **追跡の内部変数は正準運動量そのものではない**: 追跡 (`tquad` など) は、座標の入口で $q_x = p_x/(1+\delta)$、$q_y = p_y/(1+\delta)$ に取り替えて計算し、出口で戻す (`tconvm`)。$q$ は粒子の進行方向と $s$ 軸のなす角に近い量 (傾き $x' = q_x/\sqrt{1 - q_x^2 - q_y^2}$)。転送行列 (CALC・Emittance[]) は、正準運動量のまま作る。
 - 速度の差 $dv = 1 - v/v_0$ は、$\delta$ の関数として閉じた式 (式 (1.9)) で決まり、$z$ の自由な更新は $z' = -dv$。電子 3 GeV ($\gamma_0 \approx 5871$) なら $dv \approx -\delta/\gamma_0^2 \approx -2.9 \times 10^{-8}\,\delta$ で、$\delta = 10^{-3}$ のとき 1 m 進んで $z$ が $2.9 \times 10^{-11}$ m ずれる。
 - K1 は**積分強度** ($K1 = B'L/B\rho$、単位 1/m)。K1 > 0 は水平収束 (§6)。
@@ -98,7 +104,7 @@ L_t = -\frac{mc}{P_0}\sqrt{1 - \dot x^2 - \dot y^2 - \left(1 + \frac{x}{\rho}\ri
 \tag{1.2}
 $$
 
-($\dot{\ } = d/d(ct)$)。**$s$ を独立変数に取り替える**には $L = L_t\, d(ct)/ds$ とする ($ct' \equiv d(ct)/ds$)。途中の計算は次のとおり。
+($\dot{\ } = d/d(ct)$)。**$s$ を独立変数に取り替える**には $L = L_t\, d(ct)/ds$ とする ($ct' \equiv d(ct)/ds$)。理由: 作用の積分変数を $ct$ から $s$ に換えると $S = \int L_t\,d(ct) = \int L_t\,\dfrac{d(ct)}{ds}\,ds$ (置換積分)。$s$ についての積分の中身 $L_t\,d(ct)/ds$ が、$s$ を「時間」の役にしたときのラグランジアンである。このとき時刻 $t$ は、$x$、$y$ と並ぶ**座標の 1 つ** ($s$ の関数 $t(s)$) になり、$t' = dt/ds$ がその「速度」、$p_t = \partial L/\partial t'$ がそれに共役な運動量になる (詳しくは [01a_hamiltonian_derivation.md](01a_hamiltonian_derivation.md) §8.2)。途中の計算は次のとおり。
 
 - 時間微分から $s$ 微分への書き換え: $\dot x = dx/d(ct) = x'/(ct')$、$\dot y = y'/(ct')$、$\dot s = ds/d(ct) = 1/(ct')$ (連鎖律 $d/d(ct) = (ds/d(ct))\,d/ds$)。
 - 根号: $\sqrt{1 - \dot x^2 - \dot y^2 - (1 + x/\rho)^2\dot s^2} = \dfrac{1}{ct'}\sqrt{(ct')^2 - x'^2 - y'^2 - (1 + x/\rho)^2}$ ($ct' > 0$ なので $ct'$ を根号の外に出せる)。これに $d(ct)/ds = ct'$ をかけると $ct'$ が相殺する。
@@ -181,7 +187,7 @@ $$
 
 ## 4. $z$ の運動と $dv$
 
-(1.1) から、$z$ の運動方程式 ($z$ と $p$ は正準共役) は
+正準方程式 (§1 の「$H$ から運動を出す規則」) を、組 $(z, p)$ に使う。座標 $z$ の $s$ 微分は、$H$ を共役な運動量 $p$ で偏微分したもの ($x$、$p_x$、$y$、$p_y$、$z$ は止めて、$p$ だけを動かす)。(1.1) から、$z$ の運動方程式 ($z$ と $p$ は正準共役) は
 
 $$
 z' = \frac{\partial H}{\partial p} = -\frac{p}{\sqrt{p^2 - (p_x - a_x)^2 - (p_y - a_y)^2}}\left(1 + \frac{x}{\rho}\right) + \frac{v}{v_0}

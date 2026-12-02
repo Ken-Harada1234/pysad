@@ -159,7 +159,16 @@ $$
 
 ### 4.1 水平と垂直
 
-(5.5) の水平は、平衡点 $x_e$ のまわりの調和振動:
+**(5.5) の解き方** (1 段ずつ)。
+
+1. (5.4) の $x' = p_x/p = q_x$ をもう 1 回微分して、(5.5) の $q_x'$ を入れる: $x'' = q_x' = \texttt{drhop} + \texttt{akxsq}\,x$。$\omega_x^2 \equiv -\texttt{akxsq}$ ($= (hh_b + K)/p$。K1 = 0 でも $hh_b/p > 0$) と書くと $x'' = \texttt{drhop} - \omega_x^2x$。四極の $x'' = -w^2x$ (04 章の (4.8)) に、定数の力 $\texttt{drhop}$ が加わった形である。
+2. 右辺が 0 になる位置 (力がつり合う位置) を $x_e$ とする: $\texttt{drhop} - \omega_x^2x_e = 0$ から $x_e = \texttt{drhop}/\omega_x^2$。
+3. $x_e$ からのずれ $u \equiv x - x_e$ を新しい変数にする。$x_e$ は定数なので $u' = x' = q_x$、$u'' = x''$。右辺は $\texttt{drhop} - \omega_x^2x = \omega_x^2x_e - \omega_x^2x = -\omega_x^2u$。つまり $u'' = -\omega_x^2u$ で、定数の力が消えて四極と同じ方程式になる。
+4. 解は 04 章 §4.1 の解き方と同じで、$u(\ell) = u_0\cos\omega_x\ell + (q_0/\omega_x)\sin\omega_x\ell$、$q(\ell) = u'(\ell) = -\omega_xu_0\sin\omega_x\ell + q_0\cos\omega_x\ell$ ($u_0 = x_0 - x_e$、$q_0$ は入口の値)。$u$ を $x - x_e$ に戻したものが下の (5.7)。
+
+**意味**: $x_e$ は、運動量が $p$ の粒子が偏向磁石の中で円を描くときの、基準軌道からのずれ (K1 = 0 なら $\rho_e - \rho_0$。運動量の大きい粒子は大きい円を回る)。粒子はこの $x_e$ を中心に振動する。分散 (運動量による軌道のずれ) は、この $x_e$ から出る (下の (5.9))。
+
+まとめると、(5.5) の水平は、平衡点 $x_e$ のまわりの調和振動:
 
 $$
 x_e = \frac{\texttt{drhop}}{-\texttt{akxsq}} = \frac{hp - h_b}{K + hh_b}\ \ (K = 0 \text{ で } \rho_e - \rho_0),\qquad

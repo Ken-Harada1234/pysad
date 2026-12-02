@@ -26,9 +26,9 @@ SAD は、固定形式 Fortran (module / select case などの F90 構文を多�
 | `src/inc/` | 35 エントリ (.inc 33 + changelog + k64.readme)。大半は全行コメントアウト |
 | `Packages/` | 82 エントリ (.n 73、.py 6 ほか) |
 | `mk/` | .mk 19 本 + Makefile 2 本 |
-| pysad (現行系統) | `pysad/*.py` 71 本、計 57,124 行 (2026-11-17 に数えた。非推奨の旧 API ffs/matching/tracking/optics の 3,911 行を含む)。試験の件数は docs/27 §5.1 の最新の通し (GUI 系は `PYSAD_SAD_PACKAGES` が無いと skip) |
+| pysad (現行系統) | `pysad/*.py` の本数・行数は docs/01 のモジュールの表 (2026-12-02 の実測で約 120 本・約 8.7 万行。非推奨の旧 API ffs/matching/tracking/optics を含む)。試験の件数は docs/27 §5.1 (GUI 系は画面が無いときだけ skip) |
 
-ファイルの分類 (この記号は docs/33 の表でも使う): 🔴A 物理コア / 🟡B 数学 / 🔵C インタープリタ / 🟢D グラフィックス / ⚫E ビルド / 🟣F SADScript パッケージ / 🟤G 外部ライブラリ。pysad の翻訳の対象は A と B。C は `sadscript.py` + `ffscmd.py` で最小限を自前実装し、D・E・G は不要としている。
+ファイルの分類 (この記号は docs/33 の表でも使う): 🔴A 物理コア / 🟡B 数学 / 🔵C インタープリタ / 🟢D グラフィックス / ⚫E ビルド / 🟣F SADScript パッケージ / 🟤G 外部ライブラリ。pysad の翻訳の対象は A と B。C は `sadscript.py` + `ffscmd.py` で自前実装。D (描画・GUI) と F (パッケージ) は、SAD の `.n` を書き直さずに pysad のインタプリタで解釈し、Tk との接点だけを Python で作る (docs/20・21・06)。E・G は不要としている。
 
 ## 2. フォルダツリー (実在するもののみ)
 
@@ -100,15 +100,15 @@ tfeval (tfetok でトークン化 → tfestk で式木) → tfeevalref (tfeeval)
 | FFS CHRO / 色収差 | tffsa:609 → tfchro.f | `CHROMATICITY` コマンドに対応 (docs/33 §9)。色収差の値はチューンの DP0 スキャン + `PolynomialFit` (Fit.n) でも求める | |
 | FFS GO (FIT) | tffsa:1207 → tffsmatch:15 (tfsolv, tgrad, fmincube) | `match6.Matcher.go` (数値微分)、`match6d.AnalyticMatcher` (tffsqu/qdcell 解析微分) | 反復数・残差・K1 は SAD と一致。解析版は SAD の反復列と K1 を再現 |
 | `CalculateOptics[]` | tfoptics.f (qcell1 の薄いラッパー) | `ffscmd.fn_calculate_optics` (4 次元の cell/INS・区間・結合・分散、idim=3 は全周) | |
-| `DynamicApertureSurvey` | dapert.n → tfdapert:1 → trackd:37 → tturn、損失は tapert | `dapert.dynamic_aperture` (trackd/tapert の独自実装)、追跡は track6n | NORAD は地図・Score が完全一致。RAD+FLUC は損失周の乱数が未一致 |
+| `DynamicApertureSurvey` | dapert.n → tfdapert:1 → trackd:37 → tturn、損失は tapert | `dapert.dynamic_aperture` (trackd のスロット管理・DAPWIDTH の窓の直訳)、追跡は track6n | NORAD は地図・Score が完全一致。RAD+FLUC は損失周の乱数が未一致 |
 | `TouschekLifetime` | emit.n → temit (INTRA ON: tintrb) の TouschekTable | `touschek.touschek_table` / `touschek_lifetime` | RADCOD ON は照合の桁が下がる |
 | ジオメトリ (GX/GY/GZ/CHI) | tfgeo:1 (tfgeo/tfgeo1) / tgrot.f (geolib) | `geo.compute_geo` | |
 | `SynchroBetaEmittance` | emit.n → tfemits / temits.f | `synchrobeta.py` | |
 | `RadiationField` / `RadiationSpectrum` | tlinit.f の tlcalc ほか (RADLIGHT の軌道が入力) | `radfield.py` | RadiationField は gs が SIGSEGV (docs/30 B49) なので、等速運動の場との比較のみ。軌道は gs と一致 |
-| CSR 系 (`CSRTrack` `CSRHaissin` `CSRSetupOY` `CSRMatrix` `CSRInit` `CSRConvert`) | csrtrack.f、csroy.f、csrtest.f (csrhelmat) | `csr.py` | CSROYMatrix は gs が wrongtype (B60) で未照合 |
+| CSR 系 (`CSRTrack` `CSRHaissin` `CSRSetupOY` `CSRMatrix` `CSRInit` `CSRConvert`) | csrtrack.f、csroy.f、csrtest.f (csrhelmat) | `csr.py` | CSROYMatrix は、`CSRSetupOY` の出力を渡すと gs が wrongtype (B60)。手で作った入力の行列は gs と一致 (docs/31 §3) |
 | `GaussianCoulomb(Fitted)` / BBBrem | tspac.f (bbkick1)、tintrb.f (twspu)、tbbbrem.f | `gausscoul.py`、`bbbrem.py` | docs/06・14 |
 | DELCOR | tcorr.f、tvcorr.f | `ffscmd._delcor` | docs/04 |
-| MAIN TRACK | ActTra:257 → track.f:1 | `maintrack.py` (TRACK コマンドの手順を再現。PHSPLOTS の描画は無視、FOURIE ON は未対応) | SAD K64 の MAIN TRACK 自体は tinip で SIGSEGV のため、SADScript で同じ手順を書いた版 (bench_level27a/b) と照合 |
+| MAIN TRACK | ActTra:257 → track.f:1 | `maintrack.py` (TRACK コマンドの手順を再現。PHSPLOTS の描画は無視。FOURIER の解析は `fourier_fit.py`: docs/31 §1) | SAD K64 の MAIN TRACK 自体は tinip で SIGSEGV のため、SADScript で同じ手順を書いた版 (bench_level27a/b) と照合 |
 
 ---
 
@@ -132,7 +132,7 @@ tfeval (tfetok でトークン化 → tfestk で式木) → tfeevalref (tfeeval)
 | SAD | pysad |
 |---|---|
 | `Emittance[]` (emit.n) → temitf → temit:78 | `emit_extra.emittance_rules` → `emit6d.emittance6d` |
-| tcod:31 (tturne の Newton 閉軌道) | `emittance6d` 内 (割線法/6D Newton)、`calc6d._closed_orbit` |
+| tcod:31 (tturne の Newton 閉軌道) | `emit6d.closed_orbit6d` (RF のあるリングは tcod の直訳 `_tcod_radcod`。空洞のないリング・RFSW OFF は z が閉じる δ を割線法で探す: docs/29 A12)、`calc6d._closed_orbit` |
 | tturne:1 / tturne1:334 | `emit6d.tturne` (`_tdrife0`, `_tquade`, `_tbende`, `_tcave`, `_tmulte`、tthine は lattice の関数) |
 | tradke | 各 `_t***e` の krad 引数 |
 | tecalc:235 → teigenc / tsolva | `emit6d.tecalc` / `_tsolva` / `_normal_form` |
@@ -145,8 +145,8 @@ tfeval (tfetok でトークン化 → tfestk で式木) → tfeevalref (tfeeval)
 | tffsa:544 → tffscalc:12 | `ffscmd` の CALC → `match6.Matcher._tffscalc` (残差) / `Lattice.twiss` |
 | qcell1:27 | `Lattice.twiss`, `twiss_table` |
 | qcod:810 | `lattice._qcod_periodic`, `_one_turn_cod_matrix` |
-| qtwiss1:14 → qquad / qbend / qthin | 要素ごとの COD 写像 (`_tquade_cod`, `_bend_cod_update`, `_tthine_cod`) の数値微分ヤコビアン (`_num_jacobian`、eps=1e-7) |
-| qmdiag | `Lattice.twiss` 内 (numpy 固有値分解) |
+| qtwiss1:14 → qquad / qbend / qthin | 要素ごとの COD 写像 (`_tquade_cod`, `_bend_cod_update`, `_tthine_cod`)。行列は、四極・薄い多極・BEND の本体が解析行列、MULT・ANGLE=0 の BEND・F1 つきの BEND・空洞などが数値微分 (`_num_jacobian`、eps=1e-7。docs/31 §2) |
+| qmdiag | `lattice._qmdiag` (直訳)、周期解は `_qcell_periodic_sad` |
 | qcell6d:404 (CALC6D) | `calc6d.calc6d` |
 
 ### 5.4 GO (FIT)
@@ -162,7 +162,7 @@ tfeval (tfetok でトークン化 → tfestk で式木) → tfeevalref (tfeeval)
 | SAD | pysad |
 |---|---|
 | dapert.n → tfdapert:1 | `ffscmd.FFS.fn_dasurvey` → `dapert.dynamic_aperture` |
-| trackd:37 (走査・境界探索・Score) | `dapert.dynamic_aperture` (独自実装。スロット順・DAPWIDTH 窓・62 進地図 `rad62`) |
+| trackd:37 (走査・境界探索・Score) | `dapert.dynamic_aperture` (trackd の直訳。スロット順・DAPWIDTH 窓・62 進地図 `rad62`) |
 | tturn (1 周) | `track6n.turn` |
 | tapert:1 (損失) | `track6n.k_apert_gen`・`k_apert_el` |
 

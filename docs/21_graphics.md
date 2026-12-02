@@ -5,7 +5,7 @@
 読む順: 1 (何ができるか) → 2 (仕組み) → 3 (動く例) → 4 (オプション)。保存・図の出力は 5 (DRAW) と 6 (matplotlib)。実装を触る人は 10。
 用語: **Graphics[…]** は SAD の描画の式 (線・文字・箱の並び)。**`$DisplayFunction`** はその式を実際に描く関数 (`CanvasDrawer` = Tk のキャンバス、`Identity` = 描かず式を返す、`MatplotlibDrawer` = matplotlib)。**gs** は K64 (SAD のソース) から作った SAD の実行体。
 
-最終更新: 2026-11-22
+最終更新: 2026-12-02
 
 ## 1. 何ができるか
 
@@ -153,6 +153,8 @@ fig = draw_mpl.draw(ffs, "BX BY & EX LAT", region=(1, 40), save="optics.png")   
 
 **gs との照合** (gs は画像を出せないので、描く前のデータを比べた): pysad が matplotlib に渡す点列・箱・名前は、`OpticsPlot[…, DisplayFunction->Identity]` が返す Graphics と全点一致 (1e-12 以内)、gs (WSL) の Graphics とも FODO と ASTRID2 全周で 1.7e-13 以内で一致した。試験 `test_v25_draw_mpl.py`。詳細は [history/21_graphics_validation.md](history/21_graphics_validation.md)。例: [`example/11_graphics/fn_DRAW.md`](../example/11_graphics/fn_DRAW.md)。
 
+**notebook**: `%load_ext pysad.notebook` のあとは、窓を開かず、図を PNG にしてセルの下に出す (`draw_mpl.display_png`。backend が Agg でも、`%matplotlib inline` を実行していなくても出る。[12_pysad_api.md](12_pysad_api.md) §11b)。
+
 **未確認・限界**: 色・線の太さ・文字の大きさの見た目は Tk の窓と比べていない (比べたのはデータ)。文字の重なり消し (`RemoveOverlap`) は Tk のフォントの代わりに s 軸上の間隔で決めるので、gs の窓で残る名前とは違う。`PEX` などは pysad の `Twiss["PEX"]` (現状は EX と同じ値) をそのまま描く。SIG・SIZE の関数は EMIT 後の値。SADScript の `OpticsPlot[…]` の Graphics 自体を matplotlib に流すのは §6 の `MatplotlibDrawer` (DRAW は `draw_mpl` が自前でデータを組む)。対話表示の窓・クリックの InfoLabel は Agg では動かせず、手では確認していない (イベント処理の関数 `element_info` の文字だけ試験)。ラティス図の Element$Height は K64 の型の番号に従い、SOL (20) は 0.08 の細い箱になる。
 
 ## 6. MatplotlibDrawer: Graphics を matplotlib に描く `$DisplayFunction`
@@ -207,7 +209,7 @@ fig = draw_mpl.draw(ffs, "BX BY & EX LAT", region=(1, 40), save="optics.png")   
 - `ListPlot`・`Plot`・`ListDensityPlot`・`HistoPlot`・`FitPlot` (当てはめ値は相対 1e-8)・`FitGaussian`・`GeometryPlot` は、キャンバスの項目が gs と一致 (`ListPlot[{1,4,9,16}, PlotJoined->True]` は 43 項目)。`ListContourPlot` は種類と数が一致し、等高線の始点・向きだけ違う (§8)。
 - `OpticsPlot` は枠・矩形・線が一致し、text 項目は pysad が 5〜14 個多い (文字の大きさによる名前の間引きの違い。§9)。
 - オプション付きの戻りの Graphics 式は gs と文字列として一致 (§4 の表)。
-- 試験: [`pysad/tests/script_tests/test_plot.py`](../pysad/tests/script_tests/test_plot.py) (8 本)、[`test_evalfixes.py`](../pysad/tests/script_tests/test_evalfixes.py)、[`test_v25_draw_mpl.py`](../pysad/tests/script_tests/test_v25_draw_mpl.py)、[`test_v241_mpl_display.py`](../pysad/tests/script_tests/test_v241_mpl_display.py)。Tk を使う試験は `PYSAD_SAD_PACKAGES` と tkinter が要る (なければ skip)。全試験を回すと数回に 1 回、単独では通るのに落ちることがある (Tk の窓の更新の待ち)。落ちたら `py -3.12 -m pytest pysad/tests/script_tests/test_plot.py -q` で単独に回して確かめる。
+- 試験: [`pysad/tests/script_tests/test_plot.py`](../pysad/tests/script_tests/test_plot.py) (8 本)、[`test_evalfixes.py`](../pysad/tests/script_tests/test_evalfixes.py)、[`test_v25_draw_mpl.py`](../pysad/tests/script_tests/test_v25_draw_mpl.py)、[`test_v241_mpl_display.py`](../pysad/tests/script_tests/test_v241_mpl_display.py)。Tk を使う試験は tkinter (画面) が要る (`tkinter.Tk()` が作れなければ skip。`Packages` は、環境変数が無ければ試験の `conftest.py` が同梱のコピーを指す)。全試験を回すと数回に 1 回、単独では通るのに落ちることがある (Tk の窓の更新の待ち)。落ちたら `py -3.12 -m pytest pysad/tests/script_tests/test_plot.py -q` で単独に回して確かめる。
 - 回帰 (`pysad/tests/regression_tests/run_regression.py`) は描画を含まない (描画は pytest だけ)。
 - 比べていないもの: 色・フォント・大きさ・見た目、クリック・拡大などの操作、実画面のスクリーンショットの比較。値の一致は「キャンバスの項目の座標とタグ」まで。
 - 項目ごとの比較表は [history/21_graphics_validation.md](history/21_graphics_validation.md)。
@@ -244,7 +246,7 @@ fig = draw_mpl.draw(ffs, "BX BY & EX LAT", region=(1, 40), save="optics.png")   
 - `OpticsPlot` の text 項目の数の差 (FODO 24 セルの例で gs 69、pysad 74) は、文字の大きさ (Tk のフォントの違い) による `RemoveOverlap` の結果。直せないので未対応として残す。
 - `Options[g]` の差: gs は Graphics の全オプションを返し、pysad は `{}` を返す (差が残る)。
 - 文字の数と外接矩形は Tk のフォントで決まるので、`OpticsPlot` の text 項目の数は gs と一致しない (pysad は +5〜14)。枠・矩形・線は一致する。
-- 比較したのは 3 GeV の 12 セルの小さなリング (E1=E2=θ/2 の BEND を持つ FODO) と、数値の列だけ。実ラティスの `OpticsPlot` は比べていない。
+- 比較したのは 3 GeV の 12 セルの小さなリング (§3 の例の FODO。BEND は E1 = E2 = 0.1309。E1・E2 は ANGLE との比なので、端の角度は 0.1309 × 0.2618 = 0.0343 rad。12 セルの偏向角の和は π で、幾何としては半周) と、数値の列だけ。実ラティスの `OpticsPlot` は比べていない。
 - 描画の窓は tkinter。Windows のほかは試していない (gs の比較は WSLg の X11)。
 - GUI の試験は全体実行で不安定なことがある (§7)。評価器を変えたら GUI 系の試験も回すこと (環境変数なしでも、同梱のコピーで走る)。
 
@@ -282,7 +284,7 @@ K64 は C (`tfTkInter_.c`) と Fortran (`tfcanvasclip.f`) で Tk の内部を直
   `CanvasWidget[Create$Line] = …` と同じ。クラスの中の `Class@メンバー` で改名後の名前も引ける。
 - リテラルだけの選択肢 (`""|" "`) を引数にもつ定義は、一般の定義より先に試す。
 - 定義の本体へ引数の値を埋め込むとき、定義自身のパターン変数 (`f[x_] := …` の x) は外側の同名の値に置き換えない。別の関数の呼び出しの引数は見ない。
-- 評価が `FromDate[]`・`MapAt[f, a->b, {2}]` に対応 (GUI の試験は環境変数がないと skip になるので、壊れても気づきにくい)。
+- 評価が `FromDate[]`・`MapAt[f, a->b, {2}]` に対応 (GUI の試験は画面が無いと skip になるので、画面のない環境では壊れても気づきにくい)。
 - OpticsPlot.n を動かすための対応 (どれも gs と比べた。試験は [`test_evalfixes.py`](../pysad/tests/script_tests/test_evalfixes.py)):
   - `` `X``・`` System`X``・`` Global`X`` は、`Begin[…]` で文脈を作らない限り大域の `X` (OpticsPlot.n は `` `OpticsPlot=System`OpticsPlot=OPlot$@OpticsPlot``)。
   - Module の局所変数への `h := Sqrt[Abs[#]]&` と `h[4]` (遅延した純関数の適用)、大域の `fun := …&` の `fun[4]`。

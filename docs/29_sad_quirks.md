@@ -1,9 +1,9 @@
 # 29. SAD の癖・仕様・ビルド依存の挙動 (pysad での扱い)
 
-最終更新: 2026-11-18
+最終更新: 2026-12-02
 
 > 対象: K64 版 SAD (github KatsOide/SAD、WSL Ubuntu で `bin/gs` 実行)。ソースは `<SAD>\src` と `Packages/`。
-> 行番号は 2026-10〜11 の照合時点。K64 自体の誤り (バグ) は `30_sad_bug_report.md` (B01〜B162) に集約し、ここは「結果の値に効く仕様・癖」を番号 (A/B/C/D) で並べる。対応する B 番号は各行の根拠欄に付ける。「ベンチ」は `<repo>\bench_level*.sad/.result` と `*_pysad.py/.result`。
+> 行番号は 2026-10〜11 の照合時点。K64 自体の誤り (バグ) は `30_sad_bug_report.md` (B01〜B162 と、それ以降の番号) に集約し、ここは「結果の値に効く仕様・癖」を番号 (A/B/C/D) で並べる。対応する B 番号は各行の根拠欄に付ける。「ベンチ」は `pysad/tests/regression_tests/bench/` の `bench_level*.sad/.result` と `*_pysad.py/.result` (docs/27)。
 > pysad は「再導出せず直訳」が方針なので、下記の癖は (バグに見えるものも) そのまま再現している (**k64 モード**。既定の v2 モードは、K64 のバグと分かったものの一部を修正している。修正したものには各行に「**v2 で修正**」と B 番号を付けた。一覧は docs/28)。
 
 ## A. 数値計算の癖 (結果の値に効くもの)
@@ -36,13 +36,13 @@
 | A24 | **DISP は反転配置 (`-`) の要素名に `-` を付ける** (名前欄は `' -'//name`、`max(10,lname+2)` 桁)。`LINE["NAME"]`・`Twiss` の返値には付かない | tfdisp.f:438-448 | `ffscmd.disp_cmd` |
 | A25 | **tchge の入口で th≠0 かつ回した座標系のずれ≠0 (または dz, dtheta≠0) のとき、tbrote/tbgrote/tdrife1 が回転行列 `trans1` を「上書き」する**: COD は回るが一周行列に回転が入らない。出口は tmultr5 で掛けるので回転が入る → 一周行列が R^T·M になり、結合 (R1..R4)・チューンが物理とずれる。適用先: BEND (ROTATE と DX/DY/DROTATE)、薄い多極 (SEXT/OCT/DECA と L=0 の四極)。phig≠0 では tdrife1 (BEND 中点のドリフト) が行列に入る。四極・MULT の tsolrote にはない | tchge.f (tchge の `transa=>trans1` → tbrote、tbgrote の trans 代入)、bench_level25f / 25g | `lattice._tchge_jac` (入口の癖)、`_thin_cod_matrix`、emit6d `_tbende`/`_tthine_gen`。この癖のある要素を含むリングの Emittance[] (δ, チューン) は SAD の tcod の収束で決まるため pysad と一致しない。**v2 で修正** (B09): 入口の回転を行列に掛ける (CALC のチューンが追跡の一周写像と一致。k64 モードは上のとおり再現)。同じ tbrote の srot の更新 (B56) も v2 は (I+rr)·srot の行列積 |
 | A26 | **BEND の theta の渡し方は経路ごとに違う**: CALC/emit の tsteee・tquade は theta だけ (DROTATE は渡らない)、追跡の tsteer・tquad は theta+dtheta、tmulte/tmulti は theta+dtheta (+akang)、ANGLE≠0 は theta (DROTATE は tbrote で BEND 中点まわり)。tsteee/tthine は K0=0 (ak=0) だと tchge を呼ばない (ずれ・回転とも無効) | tbende.f、tbend.f:565-、tsteee.f、tthine.f | `lattice._bend_chg_args` |
-| A27 | **ANGLE=0 かつ K1≠0 かつ K0≠0 の BEND を定義すると SAD K64 (WSL) は FFS 初期化で SIGSEGV (exit 139)** (ROTATE の有無・L に依らない。K1 のみ、K0 のみは動く)。参照値が取れない | bench 25e の初版で確認 | 照合不可。CALC/emit は tmulte (`_bend_as_mult`)、追跡は NotImplementedError |
+| A27 | **ANGLE=0 かつ K1≠0 かつ K0≠0 の BEND を定義すると SAD K64 (WSL) は FFS 初期化で SIGSEGV (exit 139)** (ROTATE の有無・L に依らない。K1 のみ、K0 のみは動く)。参照値が取れない | bench 25e の初版で確認 | 照合不可。pysad は両モードで、追跡・CALC・Emittance[] とも同じ K0・K1・L の MULT として扱う (`lattice._bend_as_mult`。B290・B02、docs/28 §1) |
 | A28 | **QUAD の L=0 は tthine(nord=4, ak=K1 の積分値, dx, dy, theta)**: K1<0 の −90° 回転 (akang) は入らず、フリンジなし、放射なし。例: SQ (`L=0 K1 ROTATE=45 deg`) | tquade.f:25-29、tquad.f:25-30、bench 25h | CALC/emit/追跡とも実装 |
 | A29 | **DTHETA は DROT のある型 (BEND, MULT) では DROT、なければ ROT に入る** (設計値 + 誤差)。LINE["ROTATE",BEND] は ROT (設計ロール) で DROT とは別 | terror.f:268-285 | `ffscmd._apply_error`, `_AttrMap` |
 | A30 | **EMIT 報告 (temitprint) の Extended Twiss は EPX の欄に EY の値を出す** (format 9001 への引数の並びの誤り: `vout9(mfitey)` が 2 回)。`ZX/ZPX/ZY/ZPY/AZ/BZ/PSIZ` はそのまま。`Emittance[]` の ExtendedTwissParameters は正しい (EPX は EPX) | temit.f:1015-1017 (引数), 1021 (format), bench_level26a | `ffscmd._print_emit_exttwiss` が同じ誤りを再現 (報告の行を SAD と一致させるため) |
 | A31 | **RFSW OFF の報告でも RF の量 (Vc, h, fs, バケット高さ) は 0 にならない** (空洞の積算量から作る)。`Imag.tune` は log\|λ\|/2π (0 同然の雑音で `-0.0000000` と `0.0000000` が混じる)。z 方向 (RFSW OFF の Jordan ブロック) の `Real tune` の 0 の符号 (`-0.0000000`) は teigenc の丸めで決まり、pysad は再現できない (値は 0) | bench_level26a | 差は符号だけ |
 | A32 | **RFSW OFF でも RADCOD ON なら tcod の rfsw=.false. の枝 (im=5) が放射込みの閉軌道を求める**: x,px,y,py を閉じ、z のずれは trf0 (Equilibrium dz) に移る。出口の δ は −U0/P0 (RF がないので閉じない)。U0 (実ラティスで 2.96054e5 vs 2.96075e5 eV)、α_c、チューンが RADCOD OFF と 1e-5 違う | tcod.f, bench_level26a R3 | `emit6d.closed_orbit6d` の新しい枝 (`_tcod_radcod(rfsw=False)`)、`emittance6d` の最後の一周も radcod=True。空洞があって RFSW OFF のとき、pysad は z の戻りを δ で閉じない (K64 の tcod は x・px・y・py だけを閉じ、δ も z も動かさない。z は trf0 に移る。両モード)。空洞のないリングは δ で閉じる (回帰 3c・3d・26b)。tradke と tradkn の反作用の角度の符号が逆なのは K64 の誤り (B111) |
-| A33 | **FSHIFT (Orbit dilation)**: RFSW ON のとき `dvfs=FSHIFT` が全要素の `dv` に足される (tsetdvfs)。報告の `Orbit dilation dl = -dleng·1e3 mm`、`dleng = FSHIFT·周長` (tfgeo.f:134)。FSHIFT=1e-6 (周長 603.12 m で dl=−0.60312 mm) で閉軌道の δ が −4.3e-3、U0 が 0.2943 MV に変わる | bench_level26c | `_Phys.dvfs` (emittance6d/emit_extra/calc6d の `fshift=`)。追跡 (track6/track6n) は未対応 |
+| A33 | **FSHIFT (Orbit dilation)**: RFSW ON のとき `dvfs=FSHIFT` が全要素の `dv` に足される (tsetdvfs)。報告の `Orbit dilation dl = -dleng·1e3 mm`、`dleng = FSHIFT·周長` (tfgeo.f:134)。FSHIFT=1e-6 (周長 603.12 m で dl=−0.60312 mm) で閉軌道の δ が −4.3e-3、U0 が 0.2943 MV に変わる | bench_level26c | `_Phys.dvfs` (emittance6d/emit_extra/calc6d の `fshift=`)。追跡 (track6/track6n) も `dvfs` を持つ (回帰 29E で gs と 1.9e-11。docs/10 §2.1) |
 | A34 | **RADINT (INTGRL.f) の癖**: ①tbendebody の bendib の rhob/rho0 を INTGRL は設定しないので、直前に tbend 系が設定した値 = **最後に処理した曲がりのある BEND の L/ANGLE が全 BEND に使われる** (ある実ラティスでは 20.757 m の BEND。ほかの値だと I9 が 1e-3 ずれるので一致で裏づけ)。②6 極のブロックは DL を設定せず直前の BEND/QUAD の最後のスライス長を使う (I9, I10=γ·DL が6 極でも足される)。DKL2 は代入されず6 極の CKL0X/CKL1X は 0。L=0 の6 極は TCAL の後で DL=0.2 (単精度)。③`1e27`、`1.E-6`、`0.2`、`2.3026` は単精度 (ELOSS が相対 1.15e-8 小さい)。④CAVI は VOLT/HARM/FREQ を最後のもので上書き。⑤CKL1X=DKL1·DX/DR は軌道の向きだけ。⑥MASS の既定は elmass=0.51099895e6 (0.51099906e6 ではない) | bench_level29a, 29a2 | [`pysad/radint.py`](../pysad/radint.py) (stale_rho は最後の BEND の L/ANGLE)。history/work_small_items.md A。**v2 で修正** (B06・B07・B12・B13・B72〜B74): その BEND 自身の L/ANGLE、6 極は自分の L と K2 (L=0 は寄与なし)、倍精度、CAVI の VOLT は総和、量子寿命は τ/3600、LINEAR CHROMATICITY は dν/dδ、MULT・SOL が入らないときは表示。k64 モードは上の ①〜⑥ のとおり再現 (docs/09) |
 | A35 | **FFS 内の `ON`/`OFF` の語は無効**: `Out[1]:= USE` を出すだけで、後ろの語は普通に次の文として読まれる。`ON INTRA;` ≡ `INTRA;` (立てる)、`OFF INTRA;` も INTRA を**立てる**、`ON NORAD NOFLUC;` は RAD, FLUC を切る (`ON;` も `Out[1]:= USE`)。MAIN 部の ON/OFF は有効 | bench_level29d | `ffscmd._exec_word`。history/work_small_items.md D |
 | A36 | **`CALC6D;` / `CALC4D;` は単にフラグを変えるだけで再計算しない** (Twiss[] は直前の CALC のまま)。**4D の CALC は縦方向の列 (AZ BZ NZ ZX ZPX ZY ZPY) を作り直さず**、直前の 6D の CALC の**先頭行**の値を全行に残す (tffscalc.f:87-90 は 4D では 15 列だけ入れ直し、qtwiss1 が縦の列を直前の行から写す) | bench_level29c | `FFS._z_stale`。history/work_small_items.md C。**v2 で修正** (B11): 4D の CALC は縦方向の列を既定値 (AZ=0、BZ=1、他 0) に戻す (k64 モードは上のとおり) |
@@ -108,7 +108,7 @@
 | C19 | **DUMP は 5 桁しか出ない** → 10 桁は `LINE["DX","QD.1"]` で取る | Level 7 | — |
 | C20 | **色収差は CHRO / RADINT の値を使わない** (BEND 成分なし)。DP0 スキャン + 多項式当てはめで求める。RADINT と Emittance[] は手法が違い値も違う (L2: 529 nm vs 460 nm) | INTGRL.f、temit.f。Level 2/3A | emit6d は Emittance[]、`radiation_integrals` は RADINT。**v2 モード**の RADINT の LINEAR CHROMATICITY は運動量をずらした光学のチューンの差分 dν/dδ (B73) で、Emittance[] の Jx の誤り (B75) と MomentumCompaction の誤り (B77) も v2 で直した (docs/09) |
 | C21 | **COD フラグはエミッタンス計算時のフラグ** (temit の calcod)、CALC の閉軌道には関係しない。RADCOD は追跡では taper 条件にしか現れず、emit/COD 経路で放射損失を閉軌道に反映する | tturn.f:317-321、photons.f:1420-1430 | emit6d の radcod 分岐 |
-| C22 | **QUAD 定義に RAD=1 を書くと COD・エミッタンスが 0 になる** (原因不明) → 切り分けには DampingRate を使う | Level 3C (Level 3C) | — |
+| C22 | **QUAD 定義に RAD=1 を書くと COD・エミッタンスが 0 になる** (K64 の仕様: 要素の `RAD=1` はその要素の放射を止める。`krad = (RAD_QUAD == 0) .and. al /= 0`。docs/30 B29) → 切り分けには DampingRate を使う | Level 3C、tturn.f:360 | 仕様どおり |
 | C23 | **ExpandElementValues->True (既定)** で Emittance[]/DynamicApertureSurvey は Element["EXPAND"] を呼ぶ | emit.n:25,34、dapert.n:17,29-30 | ffscmd 内で同様 |
 | C24 | **SADScript の `1GEV` は `1*GEV`** (数値の直後の英字は掛け算のシンボル)。GEV/MM/DEG は未定義なので `MOMENTUM = 1GEV` は MOMENTUM=1 になる (ラティス定義の `L=3MM` や FFS コマンド行は単位として読む)。MAIN/FFS の SADScript では `1E9` と書く | SAD 実行で確認 | pysad は字句解析で単位を掛けて 1e9 にする (意図的な拡張)。SAD 互換の結果が要るなら `1E9` |
 | C25 | **FFS["…"] の中のコマンドがエラー (`?No variable.` 等) を出すと `???FFS::error:  Error in FFS command n in FFS["…"]` を出して、それを含む最上位の文 (Do など) を打ち切り、次の文へ進む**。エラー行は出力ユニット 0 (表示なし) でも表示される。`LINE[key,"NAME"]=v` で要素が無いときも `???General::invset:  Invalid set to LINE in LINE[…]` で同様に打ち切る | SAD 実行で確認 | `ffscmd.fn_ffs` (`_RecOut` でエラー行を検出して SADError)、`set_line`、`sadscript.run` が `... in 文` を出す |
@@ -129,11 +129,11 @@
 
 - B6: 損失周の乱数消費は論理が再同期テストで一致するが、最終 seed はカオスで一致しない (history/work_loss_rng2.md)。
 - C3: ドリフトなしで続く要素の連動 (未実装、ベンチ側で回避)。
-- D1: FITP>1 の照合 (SAD 側が落ちるため別ビルドか別環境が必要)。
+- D1: FITP>1 の照合 (2026-10 のビルドの gs は再起動した。今の gs は完走するが最小値の手前で止まるので、反復の列の照合はできていない。pysad の最終解は独立な最小化と 5e-8 で一致: docs/03 §9)。
 - 2026-11-16 時点で見つけた pysad と gs の差 (いずれも `history/work_unimpl.md`。癖か pysad の不備か未判定):
-  1. SOL (BZ≠0) 内の四極 + RAD の追跡で、現在の gs (2026-10-19 ビルド) が保存済みの参照 (bench_level9、10-14 の gs の出力) と別の値を返す (x が -0.0027867898 から -0.0014539780)。pysad は保存済みの参照 (と tsolqur の癖 A1) に合わせている。2026-11-16 の単一粒子 1 周追跡 (BZ を 0→0.01 T) で、領域内がドリフトだけなら gs=pysad、`SB D1 QD SE` の gs は `SB D1 SE` (四極なし) と 8 桁一致するので、**現在の gs が RAD ON・BZ≠0 の領域内の四極の力を入れていない疑いが強い** (B68。10-19 と 11-14 -O0 の 2 ビルドは同値で最適化の差ではない。ソースの箇所は未特定。NORAD は両方で一致)。
-  2. SOL 領域内の BEND・MULT・CAVI は k64 モードでは未対応 (v2 モードは実装している: docs/17)。K64 の tsol.f どおりの BEND (`tdrift(al,bzs,phiy,phix,…)`) は gs が偏向をほぼ無視して (ANGLE=0.1 でも 1e-5) 合わないため、k64 モードには入れていない。原因は未確認。
-  3. K3 が強くずれの大きい MULT リング (K3=300、ずれ 1e-4) で pysad の CALC (qcod) の閉軌道が gs と違う解 (y=-0.033) になり Emittance が NaN。gs は小さい軌道で通る。
+  1. (解決。K64 の癖) SOL (BZ≠0) 内の四極 + RAD の追跡で、現在の gs (2026-10-19 以降のビルド) は四極の本体が恒等になる (K1 によらない。`tsolqur` の最初の (正準 → 力学) は粒子ごとの bzp、最後の (力学 → 正準) は最後の粒子の bzp で、その差だけ運動量が残る: A1。理由は未特定)。2026-10-12 のビルドの gs は四極が効く動作だった。k64 モードは現在の gs に合わせてあり、v2 は四極が効く (docs/17 §5.4・7 の 1)。NORAD は、どのビルドでも一致する。
+  2. (解決) SOL 領域内の BEND・MULT (ANGLE=0)・CAVI は両モードで対応 (docs/17 §5.4)。領域内の BEND・K0 つきの MULT・ずれた四極の曲がりは設計軌道に入り、出口の SOL の座標変換 (K64 の `tsgeo` が出口の SOL の DX DY DZ CHI1..3 に書く) が吸収するので、gs の出口では偏向がほとんど見えない (ANGLE=0.1 でも 1e-5)。K64 の誤りではない。領域内の CAVI は、K64 では Emittance[]・CALC が電圧のないドリフト、追跡が vc=0 の `tmultiacc` (電圧が効かず、出口で基準運動量が質量 1 個ぶん上がる)。
+  3. (解決) K3 が強くずれの大きい MULT リング (K3=300、ずれ 1e-4) で pysad の CALC (qcod) の閉軌道が gs と違う解 (y=-0.033) になり Emittance が NaN だった。原因は `Emittance[]` の tcod の初期値で、対応済み (docs/31 §4 の `pm1.sad` の行)。
   4. (解決しなかった・再現しない: `emit6d._tquade` の解析ヤコビアンの δ の微分の欠落は再現せず、Python 版・numba 版・数値微分が 1e-12 で一致した)
   5. `Check[Return[1],2]`・`Thread[a==b]` (a が値、b が未定義)・`Out[n]` の繰り返し表示など SADScript の細部 (docs/05 §6)。
 - 未翻訳のまま (理由つき): MAIN の TRACK の Fourier 解析 (wjfit・wfres・wfbin・wiord・wjdraw)、(光学・Emittance への空間電荷 (WSPAC) は実装している。追跡の WSPAC のビーム行列は空間電荷なしの平衡値が既定)。MEASURE/TRCOD (gs が動かない: B42)・`tspac.f` の追跡側 (空間電荷)・PHSROT (K64 で動作しない: B38) は v2 モードで実装している (k64 モードは未対応)。一覧は `31_unimplemented_and_unverified.md` と `33_fortran_status.md` 末尾。

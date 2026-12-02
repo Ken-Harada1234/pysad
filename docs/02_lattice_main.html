@@ -204,12 +204,12 @@ pysad は <code>parser.parse_main_commands</code> (ON/OFF, EMIT, <code>NAME=値<
 <tr>
 <td>MULT (1110-)</td>
 <td>L, DX, DY, DZ, CHI1, CHI2, CHI3=ROTATE, EPS, DISRAD, DISFRIN, F1, F2, FRINGE, VOLT, DVOLT, HARM, PHI, FREQ, COUPLE, ANGLE(23), K0..K21 (30,32,…), SK0..SK21 (31,33,…)</td>
-<td>K_n の単位は未検証 (解釈: 積分値。tffs.f:1440 の分割数推定は K/al を使う)。ANGLE≠0 (曲げつき多極) の追跡・Twiss・Emittance[] は docs/19 のとおり gs と一致 (BZ・RF・F1・SK0・FB1/FB2 を伴う Twiss は未対応)。回転キーワードは <code>ROTATE</code> (<code>ROTATION</code> は gs で Undefined keyword)、<code>CHI2</code>・<code>TAPER</code> も読む。</td>
+<td>K_n の単位は未検証 (解釈: 積分値。tffs.f:1440 の分割数推定は K/al を使う)。ANGLE≠0 (曲げつき多極) の追跡・Twiss・Emittance[] は docs/19 のとおり gs と一致 (BZ・RF・F1・SK0・FB1/FB2 を伴う Twiss は未対応)。回転キーワードは <code>ROTATE</code> (<code>ROTATION</code> は gs で Undefined keyword)、<code>CHI1</code>・<code>CHI2</code>・<code>DZ</code> (傾き。追跡・CALC・Emittance[] に入る: docs/17 §5.4)・<code>TAPER</code> も読む。</td>
 </tr>
 <tr>
 <td>SOL (1239-1258)</td>
 <td>L, BZ, DX, DY, DZ, DPX, DPY, BOUND, CHI1-3, GEO, F1, DBZ, COUPLE, DISFRIN, DISRAD, FLAT</td>
-<td>BZ [T]。BOUND≠0 から次の BOUND≠0 までが領域で、領域内は tsole1 の写像 (docs/17)。K64 は BOUND≠0 の SOL の長さを周長に入れない (pysad の <code>emit6d._emit_circ</code>、追跡の circ も同じ)。領域内の BEND・MULT・CAVI は未対応。</td>
+<td>BZ [T]。BOUND≠0 から次の BOUND≠0 までが領域で、領域内は tsole1 の写像 (docs/17)。K64 は BOUND≠0 の SOL の長さを周長に入れない (pysad の <code>emit6d._emit_circ</code>、追跡の circ も同じ)。領域内の BEND・MULT (ANGLE=0)・CAVI・APERT も両モードで対応 (docs/17)。</td>
 </tr>
 <tr>
 <td>CAVI (1268-1295)</td>
@@ -254,7 +254,7 @@ pysad は <code>parser.parse_main_commands</code> (ON/OFF, EMIT, <code>NAME=値<
 <tr>
 <td>PHSROT</td>
 <td>(K64 で動作しない: B38)</td>
-<td>行列が全部 0、PX PY PZ が指定できない。pysad は読むが追跡は NotImplementedError。</td>
+<td>行列が全部 0、PX PY PZ が指定できない。pysad は読む。k64 モードの追跡は NotImplementedError、v2 モードは意図された写像を実装した (<a href="10_tracking.html">10_tracking.md</a> §9.7)。</td>
 </tr>
 <tr>
 <td>INS</td>
@@ -386,7 +386,7 @@ pysad は <code>parser.parse_main_commands</code> (ON/OFF, EMIT, <code>NAME=値<
 <h3 id="33-既知の制限sad-との差-2026-11-16-に確認">3.3 既知の制限・SAD との差 (2026-11-16 に確認)</h3>
 <ol>
 <li><strong>型が違う再定義</strong>: SAD は "already used as …" エラー (§1.4)、pysad は黙って型を変える (<code>DRIFT D1=…; QUAD D1=…;</code> で D1 が QUAD になることを確認)。</li>
-<li>MAIN 式の関数 (<code>SIN( )</code>, <code>SQRT( )</code>, <code>ATAN2( )</code> …) は未対応 (四則と <code>^</code> のみ。<code>A=SIN(0.5)+…</code> が警告になることを <code>load_sad_string</code> で確認)。未定義の要素名は SAD が警告するのに対し pysad は黙って飛ばす。</li>
+<li>MAIN の式の関数 (<code>SIN( )</code>・<code>SQRT( )</code>・<code>ATAN2( )</code>・<code>PI</code> など) は、台本として走らせる経路 (<code>run_sad.py</code>・<code>run_sad_string</code>) と、要素定義の式 (<code>L=SQRT(4)</code>、<code>ANGLE=PI/8</code>) では、gs と同じ文法で評価する (<a href="03_ffs_commands.html">03_ffs_commands.md</a> §8 の表。<code>A=SIN(0.5)+1;</code> のあと FFS で <code>A</code> = 1.4794…。両モード)。<strong>残る穴</strong>: Python から <code>load_sad_string</code>・<code>load_sad_file</code> で読んだだけのとき、一般の代入 <code>A=SIN(0.5)+1;</code> は <code>sc.env._vars['A']</code> に関数名の文字列 <code>'SIN'</code> が入り、警告もエラーも出ない (<code>SQRT</code>・<code>ATAN2</code> も同じ。<code>A=2^3;</code> は 8。要素定義の式はこの経路でも評価される。2026-12-02 に確認)。未定義の要素名は SAD が警告するのに対し pysad は黙って飛ばす。</li>
 <li><code>FFS;</code> 以降を同じファイルに含めても <code>USE RING; CELL; CALC;</code> などは読み飛ばされるが、<code>Print[…]</code>, <code>LINE["…"]</code>, <code>FFS["…"]</code> はその場で評価される。FFS 部は <code>run_sad.py</code> / <code>sadscript.py</code> + <code>ffscmd.py</code> で扱う (docs/history/00_RESUME.md Level 14)。</li>
 </ol>
 <hr />

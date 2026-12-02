@@ -56,7 +56,7 @@
 | 刻み | `EPS` | `eps0`、`ndiv0` (`cmp%ivalue(1,p_NM_MULT)`) | `pm['ndiv']`、`pm['eps']` |
 | 最高次 | (K・SK で 0 でない最大の $n$) | `nmmax` (`cmp%ivalue(2,p_NM_MULT)`) | `pm['nmmax']` |
 | フリンジ | `FRINGE`・`DISFRIN`・`F1`・`F2`・`FB1`・`FB2` | `mfring`、`fringe` (= DISFRIN が 0)、`f1in`・`f2in`・`f1out`・`f2out`、`fb1`・`fb2`、`dofr(0:nmult)` | `pm['mfring']` ほか |
-| 数 | (運動量 $p = 1 + \delta$) | `g(i)` ($= \delta$) | `c[5]` |
+| 運動量偏差 $\delta$ | (運動量 $p = 1 + \delta$) | `g(i)` ($= \delta$) | `c[5]` |
 
 SAD の座標は $(x, p_x, y, p_y, z, \delta)$、$p_x, p_y$ は $p_0$ で規格化した正準運動量 ([01 章](01_variables_and_conventions.md))。追跡の内部では、キックを $1/(1+\delta)$ で割って $q = p/(1+\delta)$ の単位にする ([07 章](07_thin_multipole.md) の注意と同じ)。
 
@@ -305,11 +305,11 @@ $$
 
 この 3 行を書き下した写像は、K64 の `tsolrot` の出口の枝を書き写したものと、ランダムな DX・DY・DZ・CHI1・CHI2 の 6 組で $1.8\times10^{-17}$ 以内で一致する ([mult_06_gaps.out.txt](outputs/mult_06_gaps.out.txt) (d))。**入口と出口が正確に逆変換であること**を、空の要素 (中は長さ $L$ の直進だけ) で調べた: 入口 → 要素内の直進 $L$ → 出口が、実験室での長さ $L$ の直進に $10^{-17}$ 以下で一致する ((DX, DY, DZ, CHI1, CHI2) = (0, 0, 0, 0.01, 0.02)、(1 mm, 2 mm, 3 mm, 0.01, 0.02)、(1 mm, 2 mm, 3 mm, −0.03, 0.05) など 5 組、同 (d))。これで、**回転の支点は要素の中心 ($\mathtt{alg} = L/2$) で、DZ の符号は ($v_0$ の第 3 成分の) 要素の中心を下流へずらす向き**、と確定した。
 
-**CHI1・CHI2 の向き**。ヘルプの (8.10) の $R$ を、座標の変換 (実験室 → 要素) と文字どおりに読むと、$R_1^{T}$ の第 3 列 ($R_1$ の第 3 行) から、要素の進行方向の単位ベクトルは実験室で $(\sin\mathrm{CHI}1,\ 0,\ \cos\mathrm{CHI}1)$ (CHI1 > 0 は要素の軸が $+x$ 側へ向く)。さらに $R_2$ を合わせると $R_1^TR_2^T(0, 0, 1)^T = (s_1c_2,\ s_2,\ c_1c_2)$ (CHI2 > 0 は $+y$ 側)。MULT は `tsolrot` に $-\mathrm{CHI}1$、$-\mathrm{CHI}2$ を渡す (`tmulti.f:93, 305, 379, 661`) ので、**MULT の実際の向きは、この文字どおりの読みの逆** ($(-s_1c_2,\ -s_2,\ c_1c_2)$。$R$ の第 3 列、すなわち $R$ を要素の向きを与える行列 (要素 → 実験室) と読んだ向き)。この向きは **gs の追跡で確認した** (下の「gs で確認した CHI1・CHI2 の符号」)。ヘルプの記述の読み方 (受動/能動) の違いで、K64 の誤りではない。この符号 ($\mathrm{tsolrot}$ への $-\mathrm{CHI}$) の理由を、コードから次のように決めた ([mult_06_gaps.out.txt](outputs/mult_06_gaps.out.txt) (e))。ANGLE $\neq 0$ の MULT は `tmulta` で、CHI2 を `tbrot` (BEND 系の回転。`dchi2 = chi2`、符号反転なし) に渡す。$\phi_g = 0$、$\Delta\theta = 0$ の入口で `tbrot` を書き下すと $p_y' = c_2p_y + s_2p_z$、$y' = c_2y - s_2\,\mathtt{alg}$ で、これは `tsolrot` に $-\mathrm{CHI}2$ を渡したときの式 ($p_y' = c_2p_y - s_2^{(ts)}p_{z1}$、$s_2^{(ts)} = \sin(-\mathrm{CHI}2)$) と $5\times10^{-20}$ で一致する (+CHI2 を渡すと $0.11$ 違う)。つまり **$-\mathrm{CHI}$ は、同じ MULT の ANGLE = 0 の経路 (`tsolrot`) と ANGLE $\neq 0$ の経路 (`tbrot`) で CHI2 の向きを同じにするため** (BEND 系にそろえるため。SOL は `tsolrot` に $+$CHI を渡すので、MULT と SOL は逆向き)。CHI1 は `tmulta` が使わない (§6.4) ので、独立な対応物が無く、$-\mathrm{CHI}1$ も CHI2 と同じ呼び出しで同時に反転されていることしか確認できない。**未確認**: DZ・ROTATE (CHI3) の符号の gs での確認。pysad の追跡は CHI1・CHI2・DZ を実装していないので、pysad では確かめられない。
+**CHI1・CHI2 の向き**。ヘルプの (8.10) の $R$ を、座標の変換 (実験室 → 要素) と文字どおりに読むと、$R_1^{T}$ の第 3 列 ($R_1$ の第 3 行) から、要素の進行方向の単位ベクトルは実験室で $(\sin\mathrm{CHI}1,\ 0,\ \cos\mathrm{CHI}1)$ (CHI1 > 0 は要素の軸が $+x$ 側へ向く)。さらに $R_2$ を合わせると $R_1^TR_2^T(0, 0, 1)^T = (s_1c_2,\ s_2,\ c_1c_2)$ (CHI2 > 0 は $+y$ 側)。MULT は `tsolrot` に $-\mathrm{CHI}1$、$-\mathrm{CHI}2$ を渡す (`tmulti.f:93, 305, 379, 661`) ので、**MULT の実際の向きは、この文字どおりの読みの逆** ($(-s_1c_2,\ -s_2,\ c_1c_2)$。$R$ の第 3 列、すなわち $R$ を要素の向きを与える行列 (要素 → 実験室) と読んだ向き)。この向きは **gs の追跡で確認した** (下の「gs で確認した CHI1・CHI2 の符号」)。ヘルプの記述の読み方 (受動/能動) の違いで、K64 の誤りではない。この符号 ($\mathrm{tsolrot}$ への $-\mathrm{CHI}$) の理由を、コードから次のように決めた ([mult_06_gaps.out.txt](outputs/mult_06_gaps.out.txt) (e))。ANGLE $\neq 0$ の MULT は `tmulta` で、CHI2 を `tbrot` (BEND 系の回転。`dchi2 = chi2`、符号反転なし) に渡す。$\phi_g = 0$、$\Delta\theta = 0$ の入口で `tbrot` を書き下すと $p_y' = c_2p_y + s_2p_z$、$y' = c_2y - s_2\,\mathtt{alg}$ で、これは `tsolrot` に $-\mathrm{CHI}2$ を渡したときの式 ($p_y' = c_2p_y - s_2^{(ts)}p_{z1}$、$s_2^{(ts)} = \sin(-\mathrm{CHI}2)$) と $5\times10^{-20}$ で一致する (+CHI2 を渡すと $0.11$ 違う)。つまり **$-\mathrm{CHI}$ は、同じ MULT の ANGLE = 0 の経路 (`tsolrot`) と ANGLE $\neq 0$ の経路 (`tbrot`) で CHI2 の向きを同じにするため** (BEND 系にそろえるため。SOL は `tsolrot` に $+$CHI を渡すので、MULT と SOL は逆向き)。CHI1 は `tmulta` が使わない (§6.4) ので、独立な対応物が無く、$-\mathrm{CHI}1$ も CHI2 と同じ呼び出しで同時に反転されていることしか確認できない。**未確認**: DZ・ROTATE (CHI3) の符号を、独立な ODE で確かめること (pysad の追跡が `tsolrot` の書き写しの合成に一致すること、gs と一致することは、下の「gs で確認した CHI1・CHI2 の符号」の段の後半にある。これらは翻訳が K64 と同じという確認)。
 
 **確認したこと** (追跡): DX・DY は、$(x - \mathrm{DX}, y - \mathrm{DY})$ で通して $\mathrm{DX}$、$\mathrm{DY}$ を足すのと同じ (差 0)。ROTATE は、入口で座標を $+\theta$ 回し出口で戻すのと同じ (差 0、逆向きは $6 \times 10^{-4}$)。
 
-**gs で確認した CHI1・CHI2 の符号** (docs/30 の B337 (F)。試験 `test_v250_tsolrot_tilt.py`): gs の MULT ($L$ = 1 m、K1 = 0.3、3 GeV/c) の軸上の粒子の出口は、CHI1 = +0.05 で $x = +1.1939\times10^{-3}$・$p_x = -1.8396\times10^{-4}$、CHI2 = +0.05 で $y = -1.3064\times10^{-3}$・$p_y = -1.9141\times10^{-4}$ (CHI の符号を変えると符号が反転)。要素の軸を $(-\sin\chi_1,\ 0,\ \cos\chi_1)$ (CHI1)、$(0,\ -\sin\chi_2,\ \cos\chi_2)$ (CHI2) (上の $R$ の第 3 列) とし、その軸のまわりの厚い四極 (水平収束・垂直発散) を ODE で解いた値 $+1.1954\times10^{-3}$・$-1.8393\times10^{-4}$・$-1.3080\times10^{-3}$・$-1.9144\times10^{-4}$ と 0.13% 以内で一致する (符号まで。残りは傾いた入口・出口の面の幾何の違い)。つまり MULT の CHI1・CHI2 の符号は、(8.10) の $R_1$・$R_2$ を要素の向きとして読んだものと同じで、誤りではない (取り下げ)。`tmulti` が $-\mathrm{chi}$ を `tsolrot` に渡すのは内部の規約。限界: $L$ = 1 m の四極 1 つ・CHI = ±0.05。DZ・CHI3 の符号、傾いた領域の中の MULT (SOL 領域内) の本体は見ていない。SOL 領域内の傾いた枝の更新の符号には K64 の誤りがある ([09 章](09_solenoid.md) §8.3、B337。MULT の CHI の符号の問題とは別)。
+**gs で確認した CHI1・CHI2 の符号** (docs/30 の B337 (F)。試験 `test_v250_tsolrot_tilt.py`): gs の MULT ($L$ = 1 m、K1 = 0.3、3 GeV/c) の軸上の粒子の出口は、CHI1 = +0.05 で $x = +1.1939\times10^{-3}$・$p_x = -1.8396\times10^{-4}$、CHI2 = +0.05 で $y = -1.3064\times10^{-3}$・$p_y = -1.9141\times10^{-4}$ (CHI の符号を変えると符号が反転)。要素の軸を $(-\sin\chi_1,\ 0,\ \cos\chi_1)$ (CHI1)、$(0,\ -\sin\chi_2,\ \cos\chi_2)$ (CHI2) (上の $R$ の第 3 列) とし、その軸のまわりの厚い四極 (水平収束・垂直発散) を ODE で解いた値 $+1.1954\times10^{-3}$・$-1.8393\times10^{-4}$・$-1.3080\times10^{-3}$・$-1.9144\times10^{-4}$ と 0.13% 以内で一致する (符号まで。残りは傾いた入口・出口の面の幾何の違い)。つまり MULT の CHI1・CHI2 の符号は、(8.10) の $R_1$・$R_2$ を要素の向きとして読んだものと同じで、誤りではない (取り下げ)。`tmulti` が $-\mathrm{chi}$ を `tsolrot` に渡すのは内部の規約。限界: $L$ = 1 m の四極 1 つ・CHI = ±0.05。DZ・CHI3 の符号は、独立な ODE では見ていない。pysad は、直線の MULT の CHI1・CHI2・DZ を、領域の外 ($B_z = 0$ の枝) も SOL 領域の中も実装している (`track6n_ext.py` の `sol_mult_full`。追跡・CALC・Emittance[])。領域の外の傾いた MULT の追跡は、「`tsolrot` の入口 ($-\mathrm{CHI}1$、$-\mathrm{CHI}2$、$+\mathrm{DZ}$、支点 $L/2$) → 傾きなしの MULT → `tsolrot` の出口」の合成と $4\times10^{-18}$ で一致する ([mis_02_element_misalign.out.txt](outputs/mis_02_element_misalign.out.txt) (d)。CHI や DZ の符号を逆にすると $10^{-5}$〜$10^{-3}$ ずれる)。gs との比較は、領域の外で追跡 $10^{-11}$、SOL 領域内の傾いた MULT で $10^{-9}$ (k64。`docs/17_sol.md` §5.4)。SOL 領域内の傾いた枝の更新の符号には K64 の誤りがある ([09 章](09_solenoid.md) §8.3、B337。MULT の CHI の符号の問題とは別)。
 
 ## 6. ANGLE ≠ 0 の $A_s$
 
@@ -447,6 +447,17 @@ CALC (`tmultae`) は `tmulta` と同じ分割で行列を作る (`multae.py`)。
 
 `tmulte` (ANGLE = 0) は、追跡と同じ刻み数の式 (8.8) (`ampmax`・`eps00m`) と対称な分割 (8.7) を、COD のまわりで微分して行列にする (`tmulte.f:131-145`)。`tmulte` は、ずれ・回転に `tsolrote`、K0・K1 に `tsolque` を使う ([04 章](04_quad.md) §8、[09 章](09_solenoid.md))。この章では、CALC の MULT の行列と追跡の写像の比較はしていない。
 
+**`tmulte` (CALC・Emittance[]・SOL 領域の設計軌道) と `tmulti` (追跡) の違い** (K64 のソースの読みと、gs の出口の座標との一致で確かめたもの。`docs/17_sol.md` §5.4)。同じ MULT でも、2 つのルーチンは端とずれの扱いが 4 点で違う:
+
+| 項目 | 追跡 `tmulti` | CALC `tmulte` |
+|---|---|---|
+| 非線形フリンジ (§4.4) | $n$ ごとに `ttfrins` (`dofr(n)` が真の成分すべて) | 四極 (K1) の `tqfrie` だけ。高次の多極の端は入らない |
+| K0 の端 | FB1・FB2 があるときの `tblfri` | K0 ≠ 0 なら、FB1 が無くても `tbfrme` を入れる |
+| 傾き (CHI1・CHI2・DZ) だけがあり、K0 も K1 も無い $L \ne 0$ の MULT | 傾いた座標系の横磁場 (`bys`$\cdot L$、`bxs`$\cdot L$) の双極を入れた 1 回の `tdrift` | 空の MULT の `tdrife0` で、傾きの双極は入らない |
+| 傾きのある MULT の出口の線形フリンジ | 追跡の線形フリンジ (§4.4) | `tqlfre` が $B_z$ をまたいで正準運動量に作用し、$b$ を $p$ で 2 回割る ($B_z = 0$ でも) |
+
+pysad の k64 モードは、CALC と SOL 領域の設計軌道に `tmulte` の式を使う (gs の CALC・出口の SOL の座標変換と全桁)。v2 モードは追跡と同じカーネルで CALC・設計軌道を作る (傾きのある MULT で、k64 と $10^{-10}$〜$10^{-5}$ 違う)。この 4 点の差が物理的にどちらを正しいとすべきかは、この章では決めていない。
+
 ## 8. 確認
 
 | スクリプト | 確認すること | 出力 |
@@ -471,7 +482,7 @@ CALC (`tmultae`) は `tmulta` と同じ分割で行列を作る (`multae.py`)。
 **この章の範囲外**: ソレノイド中の MULT (`bzs ≠ 0`)、RF つきの MULT (`tmultiacc`。10 章)、放射 (`tradk`、`ndivrad`)、空間電荷 (`spkick`)、MULT の `tmulte` の行列と追跡の比較 (§7)。
 
 **未確認・限界**:
-- **CHI1・CHI2・DZ** (§5.1): `tsolrot` の式が (8.10) の $R_2R_1$ と一致すること、支点が要素の中心 ($L/2$)、入口と出口が (8.10) の逆変換であること (出口の 3 行)、MULT が $-\mathrm{CHI}$ を渡す理由 (ANGLE = 0 の `tsolrot` と ANGLE $\neq 0$ の `tbrot` の向きをそろえる。CHI2 で数値確認) は確認した。**CHI1・CHI2 の符号は gs で確認した** (§5。軸は $R$ の第 3 列の向き。K64 の誤りではない)。**未確認**は、DZ・ROTATE の符号と傾いた領域の中の MULT の gs での確認。pysad の追跡は CHI1・CHI2・DZ を実装していないので pysad の数値の確認ができない。
+- **CHI1・CHI2・DZ** (§5.1): `tsolrot` の式が (8.10) の $R_2R_1$ と一致すること、支点が要素の中心 ($L/2$)、入口と出口が (8.10) の逆変換であること (出口の 3 行)、MULT が $-\mathrm{CHI}$ を渡す理由 (ANGLE = 0 の `tsolrot` と ANGLE $\neq 0$ の `tbrot` の向きをそろえる。CHI2 で数値確認) は確認した。**CHI1・CHI2 の符号は gs で確認した** (§5。軸は $R$ の第 3 列の向き。K64 の誤りではない)。**未確認**は、DZ・ROTATE の符号を独立な ODE で確かめること。pysad は、直線の MULT の CHI1・CHI2・DZ を、領域の外 ($B_z = 0$ の枝) も SOL 領域の中も実装している (`track6n_ext.py` の `sol_mult_full`。追跡・CALC・Emittance[])ので、pysad の追跡と `tsolrot` の書き写しの合成が一致すること (§5、$4\times10^{-18}$) と、gs との一致 (領域の外で $10^{-11}$、SOL 領域内で $10^{-9}$。`docs/17_sol.md` §5.4) は確かめてある。これは翻訳が K64 と同じという確認で、DZ の符号の物理的な向きの確認ではない。
 - **端面の角の式 (8.9)**: 中央面の値と調和性から導出した (§4.4。1 次・硬い端の仮定)。K0 の極限は標準の端面収束と一致。pysad v2 の式は K1 で $p_x$ の $y^2$ 項が違い、どちらが厳密かは確定できない。
 - **刻み数の式 (8.8)**: $\varepsilon$ を「$a_{\max}$ での $n$ 極の運動量の跳びの相対誤差の上限」と読むと、係数 6、$Q^1$、$(n-1)!$ がすべて導出でき、実測 (位相誤差だけの見積りの約 1.5 倍) も位相の $1/24$ だけを数えた見積りの不足で説明できる (§4.3)。ただし $\varepsilon$ の読みは推定で、K64 の著者の定義は未確認。$\omega L \ll 1$ の近似なので、$a_{\max}$ ($\omega L = 1.4$) では目安。`dofr(n)` の判定量に $n!$ が無い理由も未確認 (閾値の読みは §4.4)。
 - **ANGLE ≠ 0**: (8.15) は Maxwell 方程式の厳密な解 ($k$ について無限級数) の $n + k \le 21$ での打ち切り。K0・K1 の ($k \ge 1$ の) 項は入れず、本体 (BEND の円弧) で扱う。追跡との比較 (§8) は、Maxwell フリンジに起因する $\sim 2 \times 10^{-7}$ の残りまでで、これ以上は分離していない。複数の多極 ($n \ge 3$) や、スキュー (SK$n$)・K1 ≠ 0 の ANGLE ≠ 0 は、ODE との比較をしていない。
@@ -488,7 +499,7 @@ CALC (`tmultae`) は `tmulta` と同じ分割で行列を作る (`multae.py`)。
 |---|---|
 | MULT の説明 (reference plane) | **原文で確認**: 「the reference plane is defined so that the skew quadrupole component becomes zero」。§3.3 のとおり ($\theta_1$)。 |
 | SK$n$ の説明 (「ROTATE = $90/(n+1)$ DEG」) | **原文で確認**、数値で一致 (§3.2)。ROTATE の値は $90/(n+1)$ 度 (K1 なら 45、K2 なら 30、…。K6 では 12.857…) と書かれている。「rotated around z-axis by $-90/(n+1)$ degree」は、座標を $+\theta$ 回すことに当たる。 |
-| `misalignments` | **原文で確認**: (8.10) の 3×3 の式 (TeX 版・平文版とも)。「The inverse is applied at the exit」「the geometry of the design orbit is determined by the saved values of CHI1, CHI2, and DZ」。`tsolrot` の式が (8.10) の $R_2R_1$ と一致し、入口・出口が逆変換であることは確認した (§5.1)。MULT が $-\mathrm{CHI}1$、$-\mathrm{CHI}2$ を渡す理由は、ANGLE = 0 と ANGLE $\neq 0$ (`tbrot`) の向きをそろえるためと確認 (§5.1)。ヘルプの向きとの対応 (MULT の実際の向きは (8.10) の文字どおりの読みの逆) は未確認。 |
+| `misalignments` | **原文で確認**: (8.10) の 3×3 の式 (TeX 版・平文版とも)。「The inverse is applied at the exit」「the geometry of the design orbit is determined by the saved values of CHI1, CHI2, and DZ」。`tsolrot` の式が (8.10) の $R_2R_1$ と一致し、入口・出口が逆変換であることは確認した (§5.1)。MULT が $-\mathrm{CHI}1$、$-\mathrm{CHI}2$ を渡す理由は、ANGLE = 0 と ANGLE $\neq 0$ (`tbrot`) の向きをそろえるためと確認 (§5.1)。ヘルプの向きとの対応は gs で確認した: MULT の実際の向きは、(8.10) の $R$ を要素の向きを与える行列 (要素 → 実験室) と読んだもので、座標の変換 (実験室 → 要素) と文字どおりに読んだ向きの逆 (§5 の「gs で確認した CHI1・CHI2 の符号」)。 |
 | `multipole_with_nonzero_ANGLE` の $g_{kn}$ | **原文で確認、確定した食い違い**: $(2k-1)!!$ は $(2k+1)!!$ の誤り (§6.3)。 |
 | 同じ節の $(x + iy)^{n+k}$ | **原文で確認、確定した食い違い**: $z$ の冪は $n + k + 1$。 |
 | 同じ節の「$n + k \le 21$」 | 原文で確認 (HTML では不等号が欠けて見える)。K64 の `nmult` = 21 と整合。 |
@@ -522,7 +533,7 @@ SAD の変数名の注釈の規約は [01_variables_and_conventions.md](01_varia
 | `phib`・`phin`・`aln`・`als` | $\phi_b = \mathrm{ANGLE} + \mathrm{Re}\,\mathrm{K0}$、$\phi/\mathrm{ndiv}$、スライスの円弧長 (補正後。$L'/\mathrm{ndiv}$ からさらに $c_2/\mathrm{ndiv}$ を引く、§6.4)、最初の半スライス | `tmulta.f:74-101` | `multa.k_multa` |
 | `tmulk` | 端面の角 (AE1・AE2) の薄いキック (8.9)。`fe` $= -\tan\psi/L$、`cx` の Horner 形 | `tmulti.f:4-31` | `track6._tmulk` |
 | `alg`・`phig` | 設計軌道に沿った長さの半分 ($L/2$)、曲げ角の半分 ($\phi/2$)。回転の支点 (要素の中心) までの距離 (§5.1)。出口では `alg-al` が渡る | `tfgeo.f:212-216`、`tmulti.f:93, 305` | `pm` の内部 |
-| `s0s`・`cchi1`・`schi1`・`dcchi1` | $-\mathtt{alg}$ (入口) / $\mathtt{alg}$ (出口、引数 `alg-al` の符号反転を含む)、$\cos\mathrm{CHI}1$、$\sin\mathrm{CHI}1$、$\cos\mathrm{CHI}1 - 1$。`dcchi2`・`cchi2`・`schi2` も同様 | `tsol.f:30-165` (`tsolrot`)、`xsincos` (`tfloor.f:260`) | — (pysad の追跡は CHI1・CHI2・DZ 未実装) |
+| `s0s`・`cchi1`・`schi1`・`dcchi1` | $-\mathtt{alg}$ (入口) / $\mathtt{alg}$ (出口、引数 `alg-al` の符号反転を含む)、$\cos\mathrm{CHI}1$、$\sin\mathrm{CHI}1$、$\cos\mathrm{CHI}1 - 1$。`dcchi2`・`cchi2`・`schi2` も同様 | `tsol.f:30-165` (`tsolrot`)、`xsincos` (`tfloor.f:260`) | `track6n_ext.py` の `sol_mult_full` (入口・出口の `tsolrot`。領域の外は $B_z = 0$、$\mathtt{alg} = L/2$) |
 | `ds1`・`ds2` | 回転後の第 3 成分の面からの変位 (§5.1)。`a = ds2/pz2` が面まで戻す経路長 | `tsol.f` | — |
 | `tsolrot`・`tsolqu`・`tdrift` | ずれ・回転 (入口 `ent = .true.`、出口 `.false.`)、四極 + 双極の厳密な本体、K1 = 0 のときのドリフト (K0・SK0 のキック付き) | `tsol.f`、`tsolqu.f`、`tmulti.f:93, 305` | (内部)。入口の回転・ずらしは `lattice._mult_rot_in` ほか |
 | `ampmax`・`eps00`・`ndivmax` (`tmulta`) | (8.8) の $a_{\max} = 0.05$ m、$\varepsilon_{00} = 0.005$、上限 2000 (`parameter` 文で `tmulta` の中に定数として持つ。ANGLE = 0 は `tffs.f` の `ampmaxm`・`eps00m`・`ndivmaxm` (上限 1000))。$\varepsilon = \varepsilon_{00}\cdot\mathrm{EPS}$ (EPS = 0 は 1)。$\varepsilon$ の意味は §4.3 | `tmulta.f:15-16, 260` | `multa.AMPMAX`・`EPS00` |
@@ -534,5 +545,5 @@ SAD の変数名の注釈の規約は [01_variables_and_conventions.md](01_varia
 | `fb1`・`fb2` | K0 の端 (FB1・FB2) の幅 (偏向磁石の F1 に当たる)。`tblfri` と $L'$ の補正に使う | `tffs.f:1344-1367` | `pm['fb1']` ほか |
 | `mfring` | FRINGE の値 (1 入口、2 出口、3 両方 の判定に使う。§4.4) | `tmulti.f:126, 135, 253, 274` | `mfring` |
 | `trans` | CALC の `tmulte`・`tmultae` の引数の転送行列 (6×12。§7)。数学の標準記号ではなく、Fortran の配列名 | `tmulte.f:66, 92` | `lattice` の行列 |
-| `tmultr5` | K64 のソース (`tmulti.f`・`tmulte.f`・`tmulta.f`) に見つからず、この章では使わない (名前だけの指摘は未確認) | — | — |
-| `fact(k)`・`aninv(k)` | $k!$、$1/k$ (`aninv(0)=aninv(1)=1`)。(8.8)・Horner 形で使う | `tffs.f:1155-1186` | `_FACT` |
+| `tmultr5(trans, trans1, n)` | 行列の更新 $T \leftarrow M_kT$ (`trans` の先頭 $n$ 列に `trans1` を左から掛ける。式と $z$ の行の扱いは [04_quad.md](04_quad.md) §16 の表)。`tmultae` が各段で呼ぶ | `tmultr.f:11`、呼び出しは `tmulta.f:413` | (内部) |
+| `fact(k)`・`aninv(k)` | $k!$、$1/k$ (`aninv(0)=aninv(1)=1`)。(8.8)・Horner 形で使う (上の表の同じ行と同じもの) | `tffs.f:1155-1186` | `_FACT` |

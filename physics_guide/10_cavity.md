@@ -224,7 +224,7 @@ $$
 D_{xt} = -(s - 1)\,K_{xt},\qquad D_{tx} = +(s - 1)\,K_{xt}
 $$
 
-$s = +1$ なら $D = 0$ (勾配キックは正準)。$s = -1$ だと $D_{xt} = 2K_{xt} = -2\,\partial_xV\,\sin(\omega t - \mathtt{dphis})$ ($K_{xt} = \partial_x[\partial_tK] = -\partial_xV\sin(\ldots)$)。つまり**符号を逆にした欠陥は $2\,\partial_xV\sin(\omega t - \mathtt{dphis})$、$\partial_xV \sim V_1$ の大きさ**で。正しい符号 ($s = +1$) では、$J$ の $(p_x, t)$ 成分 $-K_{xt}$ と $(P, x)$ 成分 $-K_{xt}$ が、偏微分の順序の交換 $\partial_x\partial_t = \partial_t\partial_x$ で同じ値になり、$D_{xt}$ で打ち消し合う ($K_{xx}$・$K_{tt}$ は $D$ に入らない)。$(z, \delta)$、$p_x/p_0$ で測った値は、$D_{\rm SAD} = (1/p_0)\,A^{-\top}DA^{-1}$ ($A = \partial(x, p_x/p_0, z, \delta)/\partial(x, p_x, t, P)$。(10.4b) の $M$ を使う。$A^\top S_{\rm SAD}A = \Omega/p_0$ からの帰結) となる。
+$s = +1$ なら $D = 0$ (勾配キックは正準)。$s = -1$ だと $D_{xt} = 2K_{xt} = -2\,\partial_xV\,\sin(\omega t - \mathtt{dphis})$ ($K_{xt} = \partial_x[\partial_tK] = -\partial_xV\sin(\ldots)$)。つまり**符号を逆にした欠陥は $2\,\partial_xV\sin(\omega t - \mathtt{dphis})$、$\partial_xV \sim V_1$ の大きさ**である。正しい符号 ($s = +1$) では、$J$ の $(p_x, t)$ 成分 $-K_{xt}$ と $(P, x)$ 成分 $-K_{xt}$ が、偏微分の順序の交換 $\partial_x\partial_t = \partial_t\partial_x$ で同じ値になり、$D_{xt}$ で打ち消し合う ($K_{xx}$・$K_{tt}$ は $D$ に入らない)。$(z, \delta)$、$p_x/p_0$ で測った値は、$D_{\rm SAD} = (1/p_0)\,A^{-\top}DA^{-1}$ ($A = \partial(x, p_x/p_0, z, \delta)/\partial(x, p_x, t, P)$。(10.4b) の $M$ を使う。$A^\top S_{\rm SAD}A = \Omega/p_0$ からの帰結) となる。
 
 **数値** ([cav_03_symplectic_proofs.out.txt](outputs/cav_03_symplectic_proofs.out.txt) (b)(c)): 薄い空洞の写像 (10.1)(10.2)(10.5)(10.6)(10.8) を numpy で組み (オフセットなし。V1・V20・V02・V11 あり。$x = 2$ mm、$y = 1$ mm、$z = 0.05$ m)、中心差分のヤコビアンの $|J^\top SJ - S|$ は
 
@@ -457,7 +457,9 @@ $$
 
 **K64 の誤り (確定。v2 は修正)**:
 1. 端の収束・エネルギー変化に $1/\beta$ が無い (§7.1。ローレンツ力の数値積分と gs で確認。B330)。低エネルギーの空洞では、ヘルプの「lowest order」の範囲を超える。
-2. **`tcavfrin` が $q$ を再スケールしない (gs のヤコビアンで確認。B332)**: 端のエネルギー変化で $p$ が変わるのに、本体 `tcav` の `px=(px*p1r+dpx)/p2r` に相当する操作が無く、端つきの空洞が非シンプレクティックになる (§7.2。ソースの読み + gs と pysad のヤコビアンの数値。入口の端だけの写像で、欠陥は $|\mathtt{dpr}| \simeq (h/p^2)\,|\Delta h|$、$p_x$ によらず $x^2$ に比例: $x = 1$ mm で 3 GeV/$c$ は $8 \times 10^{-10}$、2 MeV/$c$ は $1.3 \times 10^{-6}$、0.6 MeV/$c$ は $5.6 \times 10^{-6}$)。入口の端だけの写像で、欠陥は $|\mathtt{dpr}| \simeq (h/p^2)\,|\Delta h|$、$p_x$ によらず $x^2$ に比例: $x = 1$ mm で 3 GeV/$c$ は $8 \times 10^{-10}$、2 MeV/$c$ は $1.3 \times 10^{-6}$、0.6 MeV/$c$ は $5.6 \times 10^{-6}$)。疑い・取り下げは無い。
+2. **`tcavfrin` が $q$ を再スケールしない (gs のヤコビアンで確認。B332)**: 端のエネルギー変化で $p$ が変わるのに、本体 `tcav` の `px=(px*p1r+dpx)/p2r` に相当する操作が無く、端つきの空洞が非シンプレクティックになる (§7.2。ソースの読み + gs と pysad のヤコビアンの数値。入口の端だけの写像で、欠陥は $|\mathtt{dpr}| \simeq (h/p^2)\,|\Delta h|$、$p_x$ によらず $x^2$ に比例: $x = 1$ mm で 3 GeV/$c$ は $8 \times 10^{-10}$、2 MeV/$c$ は $1.3 \times 10^{-6}$、0.6 MeV/$c$ は $5.6 \times 10^{-6}$)。
+
+疑い・取り下げは無い。
 
 ## 付録 B. この章で使う Fortran の変数名
 

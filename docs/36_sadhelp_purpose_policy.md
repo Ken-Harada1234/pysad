@@ -4,7 +4,7 @@
 **前提**: 項目の一覧は docs/34_sad_help_index.md、実装状況は docs/35_pysad_vs_sadhelp.md。
 **読む順**: 先頭の方針の一覧 → 自分の関心のある分類の表 → 末尾の補足。
 
-最終更新: 2026-11-29 (`DRAW` の行だけ直した。ほかの pysad の列は 2026-11-16 の照合のまま。現状のスナップショット。pysad の列は docs/35_pysad_vs_sadhelp.md の 2026-11-16 の照合による。RENUMBER・ElementValues の 2 行は手で直してある。MEASURE・Fork・OpenShared・Shared・SharedSize・System の行と「現状の補足」は v2 の実装に合わせている)
+最終更新: 2026-12-03 (pysad の列の旧い注記を docs/35 と同じに直した。ほかの pysad の列は 2026-11-16 の照合のまま。現状のスナップショット。pysad の列は docs/35_pysad_vs_sadhelp.md の 2026-11-16 の照合による。RENUMBER・ElementValues の 2 行は手で直してある。MEASURE・Fork・OpenShared・Shared・SharedSize・System の行と「現状の補足」は v2 の実装に合わせている)
 
 ユーザー方針 (2026-11-06): **直接翻訳するのは、ソースが Fortran/C で内容が物理計算のもの**。**ソースが .n のものは Python で書き直す** (直訳ではない)。**ファイル操作・リスト操作・GUI・描画は Python のライブラリ (open, list/numpy, matplotlib 等) に置き換える**ので翻訳対象外 (必要なら Python で書き直す)。
 
@@ -51,7 +51,7 @@
 | コマンド | `CALCULATE(CAL)` | Fortran tffsa.f | 実装 | 直接翻訳 |
 | コマンド | `CHROMATICITY(CHRO)` | Fortran tffsa.f | 実装 | 直接翻訳 |
 | コマンド | `EMITTANCE(EMIT)` | Fortran tffsa.f | 実装 | 直接翻訳 |
-| コマンド | `MEASURE(MEA)` | Fortran tffsa.f | v2 モードで実装 ([`pysad/measure.py`](../pysad/measure.py)。K64 のソースの読み。gs は無出力なので gs との比較は無い: B42。docs/03)。k64 モードは無視 (読み飛ばし、[pysad] FFS command … は未対応 と表示) | 直接翻訳 |
+| コマンド | `MEASURE(MEA)` | Fortran tffsa.f | v2 モードで実装 ([`pysad/measure.py`](../pysad/measure.py)。K64 のソースの読み。gs は無出力なので gs との比較は無い: B42。docs/03)。k64 モードは、先頭の MARK の位置の MEASURE だけ実装 (gs と統計が 4 桁一致。それ以外の位置は警告して無視。docs/31 §1a) | 直接翻訳 |
 | コマンド | `ORG` | Fortran tffsa.f | 実装 | 直接翻訳 |
 | コマンド | `RADINT` | Fortran tffsa.f | 実装 | 直接翻訳 |
 | 関数 | `AccelerateParticles` | .n dapert.n | 実装 | Python で書き直し (.n) |
@@ -63,11 +63,11 @@
 | 関数 | `GeoBase` | .n Optics.n | 実装 | Python で書き直し (.n) |
 | 関数 | `LINE` | Fortran tfinitn.f; .n OpticsPlot.n,OpticsPlot_230724a.n,correction.n,… | 実装 | 直接翻訳 |
 | 関数 | `OrbitGeo` | .n Optics.n | 実装 | Python で書き直し (.n) |
-| 関数 | `RadiationField` | Fortran tfinitn.f | 実装 (pysad/radfield.py。BEND の中を記録しない K64 の仕様のまま。gs の RadiationField は SIGSEGV (docs/30 B49) なので値の照合は等速運動の場との比較だけ。docs/16) | 直接翻訳 |
-| 関数 | `RadiationSpectrum` | Fortran tfinitn.f | 実装 (pysad/radfield.py。docs/16) | 直接翻訳 |
+| 関数 | `RadiationField` | Fortran tfinitn.f | 実装 (pysad/radfield.py。k64 は BEND の中を記録しない K64 の仕様のまま、v2 は BEND の中も記録する (B65)。gs の RadiationField は SIGSEGV (docs/30 B49) なので、値の照合は等速運動の場・Liénard-Wiechert の数値との比較と、`tlcalc` の 1 行を直した gs との 1 例 (1e-6)。docs/18) | 直接翻訳 |
+| 関数 | `RadiationSpectrum` | Fortran tfinitn.f | 実装 (pysad/radfield.py。docs/18) | 直接翻訳 |
 | 関数 | `SurvivedParticles` | Fortran tfinitn.f | 実装 | 直接翻訳 |
 | 関数 | `SymplecticJ` | .n emit.n | 実装 | Python で書き直し (.n) |
-| 関数 | `SynchroBetaEmittance` | .n emit.n | 実装 (pysad/synchrobeta.py。gs と相対 1e-5、24 セルの平面リング + CAVI で emitx が 1.4e-7〜1.4e-6。24 セル FODO + skew 四極の結合のあるリングは gs と 7 桁一致。大きなリング A では使えない (B128)。組み込みの登録ではなく emit.n の呼び出しを置き換える) | Python で書き直し (.n) |
+| 関数 | `SynchroBetaEmittance` | .n emit.n | 実装 (pysad/synchrobeta.py。gs と相対 1e-5、24 セルの平面リング + CAVI で emitx が 1.4e-7〜1.4e-6。24 セル FODO + skew 四極の結合のあるリングは gs と 7 桁一致。大きなリング A で Emittance[] と 40 倍違うのは K64 の式の誤り (B128)。v2 は直してあり、k64 は K64 のまま。組み込みの登録ではなく emit.n の呼び出しを置き換える) | Python で書き直し (.n) |
 | 関数 | `TouschekLifetime` | .n emit.n | 実装 | Python で書き直し (.n) |
 | 関数 | `TrackParticles` | Fortran tfinitn.f | 実装 (POL かつ RAD ON でスピン追跡、RADLIGHT で `{結果, 軌道{t,x,y,z}}` を返す。docs/16) | 直接翻訳 |
 | 関数 | `TransferMatrix` | .n Optics.n | 実装 (Optics.n の TransferMatrix・BeamMatrix・NormalCoordinates・OrbitGeo が gs と表示桁で一致。gs は 1e-16 の雑音の要素を出し pysad は 0。11-16) | Python で書き直し (.n) |
@@ -342,7 +342,7 @@
 | 変数 | `$Line` | Fortran tfinitn.f; .n SADTerminal.n,init.n | 参照あり (sadscript.py) | Python で書き直し |
 | 変数 | `CASE` | Fortran tffsa.f | 未対応 (参照なし) | Python で書き直し |
 | 変数 | `DAPWIDTH` | Fortran initb1.f,tfdapert.f,trackd.f | 参照あり (ffscmd.py) | Python で書き直し |
-| 変数 | `TITLE` | Fortran tffsa.f,twsdrw.f | 未対応 (参照なし) | Python で書き直し |
+| 変数 | `TITLE` | Fortran tffsa.f,twsdrw.f | 参照あり (draw_mpl.py。`DRAW` の図の題に使う。docs/21 §5) | Python で書き直し |
 
 ## フック・特殊 (変数) (6) — 方針: 直接翻訳
 

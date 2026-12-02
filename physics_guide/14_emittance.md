@@ -261,6 +261,20 @@ $$
 \langle|\zeta_k|^2\rangle = e^{-2a_k}\langle|\zeta_k|^2\rangle + \ell_k\Delta\ell_k^\dagger
 $$
 
+**この式の作り方。** $\zeta_k' = \lambda_k\zeta_k + \ell_k\xi$ の絶対値の 2 乗 (複素数 $w$ の $|w|^2 = w\,w^*$) を展開すると、3 つの項になる:
+
+$$
+|\zeta_k'|^2 = |\lambda_k|^2\,|\zeta_k|^2 + 2\,\mathrm{Re}\!\left[\lambda_k\zeta_k\,(\ell_k\xi)^*\right] + |\ell_k\xi|^2
+$$
+
+各項の期待値を順に見る。
+
+- 第 1 項: $|\lambda_k|^2 = e^{-2a_k}$ ($\lambda_k = e^{-a_k}e^{\pm i\mu_k}$ (§3.1) で、位相 $e^{\pm i\mu_k}$ の絶対値は 1)。振幅が 1 周で $e^{-a_k}$ 倍、その 2 乗が $e^{-2a_k}$ 倍になる、という意味。
+- 第 2 項: この周に入る擾乱 $\xi$ は、それまでの座標 $\zeta_k$ と無関係で平均が 0 ((14.1) の $\langle\xi_nX_n^\top\rangle = 0$) なので、期待値は 0。
+- 第 3 項: $\ell_k\xi$ は数 (行ベクトル × 列ベクトル) なので $|\ell_k\xi|^2 = (\ell_k\xi)(\ell_k\xi)^* = \ell_k\,\xi\xi^\top\ell_k^\dagger$ ($\xi$ は実数のベクトルで、$(\ell_k\xi)^* = \xi^\top\ell_k^\dagger$)。期待値は $\ell_k\langle\xi\xi^\top\rangle\ell_k^\dagger = \ell_k\Delta\ell_k^\dagger$ ((14.1) の $\Delta$ の定義)。
+
+平衡では 1 周の前後で分布が変わらないので $\langle|\zeta_k'|^2\rangle = \langle|\zeta_k|^2\rangle$ とおくと、上の式になる。これを $\langle|\zeta_k|^2\rangle$ について解く: $e^{-2a_k}$ の項を左辺に移して $(1 - e^{-2a_k})\langle|\zeta_k|^2\rangle = \ell_k\Delta\ell_k^\dagger$、両辺を $1 - e^{-2a_k}$ で割る。$a_k\ll1$ なら $e^{-2a_k} = 1 - 2a_k + 2a_k^2 - \cdots$ なので $1 - e^{-2a_k}\simeq2a_k$ (捨てた項は相対で $a_k$ のオーダー)。「1 周で入る励起 $\bar\Delta_k$ を、1 周で減る割合 $2a_k$ で割ったものが平衡の大きさ」という意味である。
+
 $|\zeta_k|^2 = X_k^2 + P_k^2$、$\varepsilon_k = \langle|\zeta_k|^2\rangle/2$ (円なら $X_k^2 = P_k^2 = \varepsilon_k$)、$\bar\Delta_k = \ell_k\Delta\ell_k^\dagger/2 = (\Delta_{n,XX} + \Delta_{n,PP})/2$ なので
 
 $$
@@ -442,7 +456,18 @@ $$
 \tag{14.11}
 $$
 
-($\ell_0r_1 = 0$ と選ぶ。$T_0 - \lambda_0$ は特異だが、右辺は $\ell_0$ と直交するので解がある。) 左固有ベクトル $\ell_1$ も同様。
+**(14.11) の作り方** (§4.2 の (14.5) と同じ手順)。左辺と右辺を展開して $\kappa$ の次数ごとに並べる:
+
+$$
+\begin{aligned}
+\text{左辺} &= T_0r_0 + \kappa\,(T_0r_1 + V_1r_0) + \kappa^2\,V_1r_1,\\
+\text{右辺} &= \lambda_0r_0 + \kappa\,(\lambda_0r_1 + \lambda_1r_0) + \kappa^2\,\lambda_1r_1
+\end{aligned}
+$$
+
+$\kappa^0$ の項は $T_0r_0 = \lambda_0r_0$ (もとの固有値の式) で、すでに成り立っている。$\kappa^1$ の項を等しいとおくと $T_0r_1 + V_1r_0 = \lambda_0r_1 + \lambda_1r_0$。$r_1$ の項を左辺、$r_0$ の項を右辺に集めると、(14.11) の 2 つ目の式 $(T_0 - \lambda_0)r_1 = (\lambda_1 - V_1)r_0$。この式に左から $\ell_0$ を掛けると、左辺は $\ell_0(T_0 - \lambda_0)r_1 = (\lambda_0 - \lambda_0)\ell_0r_1 = 0$ ($\ell_0T_0 = \lambda_0\ell_0$)、右辺は $\lambda_1\ell_0r_0 - \ell_0V_1r_0 = \lambda_1 - \ell_0V_1r_0$ ($\ell_0r_0 = 1$)。したがって $\lambda_1 = \ell_0V_1r_0$ (1 つ目の式)。$\kappa^2$ の項は捨てる。
+
+($r_1$ には $r_0$ の定数倍を足す自由度が残るので、$\ell_0r_1 = 0$ と選ぶ。$T_0 - \lambda_0$ は特異 (逆行列がない) だが、右辺に左から $\ell_0$ を掛けると上のとおり 0 になるので、解がある。) 左固有ベクトル $\ell_1$ も、$(\ell_0 + \kappa\ell_1)(T_0 + \kappa V_1) = (\lambda_0 + \kappa\lambda_1)(\ell_0 + \kappa\ell_1)$ の 1 次の項 $\ell_1(T_0 - \lambda_0) = \ell_0(\lambda_1 - V_1)$ から同様に決まる。
 
 **構造**: $V_1r_0 = A\,e_\delta\,r_{0,z}$ ($r_{0,z}$ は $r_0$ の $z$ 成分)。つまり RF が水平モードの $z$ 成分を $\delta$ の kick に変え、それが分散 ($A$ の $\delta$ の列 $(\eta, R_{56}, 1)$) を通して $x$、$p_x$、$z$ に入る。
 
@@ -496,7 +521,23 @@ $$
 \tag{14.13}
 $$
 
-($m$ は $x$、$z$、$y$ の各モードとその共役の 5 本。) $\bar\Delta_y = \tfrac12\sum_{m,m'}c_mc_{m'}^*\,\ell_mB\ell_{m'}^\dagger$ (対角の項 $|c_m|^2\bar\Delta_m$ と、同じモードとその共役の間などの交差項) で、$c_m\propto k_s$ ($V_c\propto k_s$) なので、すべての項が $k_s^2$ に比例し、$\varepsilon_y\propto k_s^2$。
+($m$ は $x$、$z$、$y$ の各モードとその共役の 5 本。)
+
+**(14.13) の作り方。** 結合のないリングの左固有ベクトル $\ell_m$ と右固有ベクトル $r_m$ は、$\ell_mr_{m'} = \delta_{mm'}$ ($m = m'$ なら 1、違えば 0) と規格化できる (§4.1)。補正を $\ell_m$ の和で $\ell_y' = \ell_y + \sum_{m\ne y}c_m\ell_m$ ($c_m$ は $V_c$ の 1 次の小さい数)、固有値を $\lambda_y + \lambda_1$ とおいて、左固有ベクトルの式 $\ell_y'(T_{\rm base} + V_c) = (\lambda_y + \lambda_1)\ell_y'$ に入れる。$\ell_mT_{\rm base} = \lambda_m\ell_m$ を使って 1 次の項だけを残すと
+
+$$
+\ell_yV_c + \sum_{m\ne y}c_m\lambda_m\ell_m = \lambda_y\sum_{m\ne y}c_m\ell_m + \lambda_1\ell_y
+$$
+
+(0 次の項 $\ell_yT_{\rm base} = \lambda_y\ell_y$ は両辺で消え、$c_m\ell_mV_c$ と $\lambda_1c_m\ell_m$ は 2 次なので捨てた。) 右から、ある 1 つの $r_m$ ($m\ne y$) を掛ける。$\ell_{m'}r_m = \delta_{m'm}$ なので、和のうち $m' = m$ の項だけが残り、$\ell_yr_m = 0$ で最後の項は消える:
+
+$$
+\ell_yV_cr_m + c_m\lambda_m = \lambda_yc_m\quad\Longrightarrow\quad c_m = \frac{\ell_yV_cr_m}{\lambda_y - \lambda_m}
+$$
+
+これが (14.13) の係数である。分母 $\lambda_y - \lambda_m$ が小さい (2 つのモードのチューンが近い) と、混合が大きくなる。
+
+$\bar\Delta_y = \tfrac12\sum_{m,m'}c_mc_{m'}^*\,\ell_mB\ell_{m'}^\dagger$ (対角の項 $|c_m|^2\bar\Delta_m$ と、同じモードとその共役の間などの交差項) で、$c_m\propto k_s$ ($V_c\propto k_s$) なので、すべての項が $k_s^2$ に比例し、$\varepsilon_y\propto k_s^2$。
 
 **数値** ([emit_02_syncbeta.out.txt](outputs/emit_02_syncbeta.out.txt) (F)): 基準のリングの 1 台目の位置に、スキュー四極 (長さ 0.1 m、$K_1 = k_s$、$\pi/4$ の回転) を置く (基準は $k_s = 0$ の同じリング。0.1 m のドリフトが入る)。
 

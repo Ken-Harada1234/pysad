@@ -1,6 +1,6 @@
 # 13. 放射: kinematical method
 
-**この章で分かること**: SAD の放射 (追跡の `tradk`、CALC の `tradke`) が、要素の種類に依らず、粒子の向きの変化から曲率半径を決めて古典の放射の式を使う「kinematical method」であること。(1) 曲げ角 $\phi$ と曲率半径 $\rho_r$ の定義 (ヘルプ)、(2) 光子数 $N_\gamma$・臨界エネルギー $u_c$・平均損失・分散の古典の式と、K64 の定数 `anrad`・`cuc`・`cave`・`cuu` の対応、(3) 1 要素の分割 ($N_\gamma \lesssim 1$)、(4) 放射による運動量の縮み、横運動量・位置・$z$・$dv$ の更新、(5) FLUC のポアソン過程と乱数 `drndsr`、(6) CALC の励起 (`tradke` の $D$)、RADCOD、(7) 放射積分。平衡エミッタンスは [14_emittance.md](14_emittance.md)。
+**この章で分かること**: SAD の放射 (追跡の `tradk`、CALC の `tradke`) が、要素の種類に依らず、粒子の向きの変化から曲率半径を決めて古典の放射の式を使う「kinematical method」であること。(1) 曲げ角 $\phi$ と曲率半径 $\rho_r$ の定義 (ヘルプ)、(2) 光子数 $N_\gamma$・臨界エネルギー $u_c$・平均損失・分散の古典の式と、K64 の定数 `anrad`・`cuc`・`cave`・`cuu` の対応、(3) 1 要素の分割 ($N_\gamma \lesssim 1$)、(4) 放射による運動量の縮み、横運動量・位置・$z$・$dv$ の更新、(5) FLUC のポアソン過程と乱数 `drndsr`、(6) CALC の減衰 $D$ と励起 $B$ (`tradke`)、RADCOD、(7) 放射積分。平衡エミッタンスは [14_emittance.md](14_emittance.md)。
 
 **前提**: [01_variables_and_conventions.md](01_variables_and_conventions.md) ($p$、$\delta$、$dv$)、[10_cavity.md](10_cavity.md) ($z$ の更新で時間を保つ)。
 
@@ -12,7 +12,7 @@
 
 - 何を導くか: SAD の放射 (追跡の `tradk`、CALC の `tradke`) が、要素の種類によらず、粒子の向きの変化から曲げ角 $\phi$ と曲率半径 $\rho_r$ を決めて古典の放射の式を使う kinematical method であること。光子数・臨界エネルギー・平均損失・分散、1 スライスの更新、CALC の励起と減衰。
 - 主な結果: スペクトルの積分 (13.1) と、光子 1 個の平均・2 次モーメント $8/(15\sqrt3)$・$11/27$ (13.2)。光子の発生率 $N_\gamma = \tfrac{5}{2\sqrt3}\alpha\gamma\phi$ (13.3)。平均と分散 $N_\gamma\langle u\rangle$・$N_\gamma\langle u^2\rangle$ (13.4)。横運動量・位置の補正 (13.5)・(13.6)。励起の 2 次モーメント (13.7)。リングの $U_0$ (13.8)。
-- 対応するコード: Fortran は `tradk1`・`tradkf1`・`drndsr` (追跡)、`tradke` (CALC の励起 $D$・減衰 $B$)、`tfsetparam.f` の定数 (`anrad`・`cuc`)、`photons.f` の `cave`・`cuu`。pysad は `track6._tradk1`・`_tradkf1`・`emit6d`・`radint.compute` ([§8](#8-fortran-の対応))。
+- 対応するコード: Fortran は `tradk1`・`tradkf1`・`drndsr` (追跡)、`tradke` (CALC の減衰 $D$・励起 $B$。記号は 14 章と同じ)、`tfsetparam.f` の定数 (`anrad`・`cuc`)、`photons.f` の `cave`・`cuu`。pysad は `track6._tradk1`・`_tradkf1`・`emit6d`・`radint.compute` ([§8](#8-fortran-の対応))。
 - 確かめ方: sympy・mpmath (メリン変換、連鎖律)、数値積分・ODE、追跡の統計 (FLUC ON の分散、薄い偏向磁石の共分散)、ソースの読み。gs との比較は本文に無い。
 - K64 の誤り・疑い: `tradke` の `ddpx` の符号が追跡と逆 (B111、v2 は修正)。`tradke` の微分の 4 点 (B138) と SOL 内の `dbeam(8)` の添字 (B39) は誤りとして記載されている (B138 は (2)(4) だけを連鎖律で確認し、(1)(3) は docs/30 の記述による)。`tradk1` の $dv$ の分母が 01 章 (1.9) と違うこと (疑い。B 番号なし、gs 未確認)。付録の表と同じ ([付録 B](#付録-b-k64-の実装の癖疑い-別枠)、[付録 A](#付録-a-ヘルプの記述k64-との違い) はヘルプとの照合)。
 
@@ -33,7 +33,7 @@
 5. [§6 CALC の励起 (`tradke`)](#6-calc-の励起-tradke-d-と-b):
    - [§6.1 平均損失](#61-平均損失): 追跡との違い。
    - [§6.2 励起](#62-励起-deedbeam): 独立性の仮定から (13.7) を導き、`dbeam` と対応させる。
-   - [§6.3 減衰: 連鎖律](#63-減衰-b-連鎖律): $d(dg)$ を連鎖律で作り、B138 の 4 点を示す。
+   - [§6.3 減衰: 連鎖律](#63-減衰-d-連鎖律): $d(dg)$ を連鎖律で作り、B138 の 4 点を示す。
 6. [§7 放射積分](#7-放射積分-radint): (13.8)。
 7. [§8 Fortran の対応](#8-fortran-の対応)、[§9 確認スクリプト](#9-確認スクリプト)、[§10 未確認・限界・使った条件](#10-未確認限界使った条件)。
 
@@ -263,7 +263,7 @@ $$
 
 ### 6.1 平均損失
 
-CALC (`tradke`) は、追跡 (`tradk1`) と同じ幾何で、$\theta$、$\rho_r$ ($al_1$)、$h_1$、$N_\gamma = \mathtt{anrad}\,h_1\theta$、$u_c = \mathtt{cuc}\,h_1^3\theta/(p_0\,al_1)$ を作り、平均損失 $dg = -\mathtt{cave}\cdot N_\gamma\cdot u_c$ (`dg = -cave*anp*uc`)、その位相空間の微分 (減衰の行列 $B$: `tr1`)、励起の行列 $D$ (`dee`、`dbeam`) を作る。
+CALC (`tradke`) は、追跡 (`tradk1`) と同じ幾何で、$\theta$、$\rho_r$ ($al_1$)、$h_1$、$N_\gamma = \mathtt{anrad}\,h_1\theta$、$u_c = \mathtt{cuc}\,h_1^3\theta/(p_0\,al_1)$ を作り、平均損失 $dg = -\mathtt{cave}\cdot N_\gamma\cdot u_c$ (`dg = -cave*anp*uc`)、その位相空間の微分 (減衰の行列 $D$ の 1 要素ぶん: `tr1`。1 周で積んだものが `trans(:,7:12)`)、励起の行列 (`dee`、`dbeam`。1 周で積んだものが `beam` で、14 章の $B$・$\Delta$) を作る。**記号**: $D$ (減衰 = 放射による微分)、$B$ (励起の和) は 14 章・pysad (`st.D`、`st.B`) と同じ向きに使う。
 
 ### 6.2 励起 (`dee`、`dbeam`)
 
@@ -322,7 +322,7 @@ $$
 
 **確認**: (13.7) の $\langle\Delta\delta^2\rangle$ の部分 (`dee`) は (d)(h) の標準偏差・分散で確認した。$\langle\Delta p_x\Delta\delta\rangle$、$\langle\Delta p_x^2\rangle$ の係数は、厚い要素ではその後の輸送で位相空間の相関が混ざる (偏向磁石内の $R_{26}$ による $\delta$ と $p_x$ の相関: 初期 $p_x$ ゼロでも出る) ので、追跡の統計から直接は読めない。そこで**薄い偏向磁石** ($\theta = 10^{-3}$、$L = 6\times10^{-4}$ m、$N_\gamma = 0.0618$、粒子 $4\times10^5$ 個。入口の $p_x$ は出口までにほぼ変わらない) の FLUC ON の追跡で、出口の分散・共分散を $\mathrm{Var}(\delta)$ で割った値を調べた ([rad_03_gaps.out.txt](outputs/rad_03_gaps.out.txt) (h)): $(p_{x0}, p_{y0}) = (0.20, 0.10)$ で $\langle\Delta p_x\Delta\delta\rangle/\mathrm{Var} = 0.2005$ ($p_{x0} = 0.20$)、$\langle\Delta p_x^2\rangle/\mathrm{Var} = 0.0402$ ($p_{x0}^2 = 0.0400$)、$\langle\Delta p_x\Delta p_y\rangle/\mathrm{Var} = 0.02005$ ($p_{x0}p_{y0} = 0.0200$)。$(-0.15, 0.20)$ では $-0.1495$ ($-0.15$)、$0.0224$ ($0.0225$)、$-0.0299$ ($-0.0300$)。(13.7) の係数が 1% 程度で確認できた (標本誤差 2〜3%)。**確認の範囲**: 偏向磁石 1 台で、集団の広がり $\langle\delta p_x^2\rangle$ の項 (`beam(3)` など) とソレノイドの項は確認していない (**未確認**)。(13.7) は $\Delta p_x = p_x\Delta\delta$ と軌道・集団の平均の導出と、Fortran の式の項ごとの読みである。
 
-### 6.3 減衰 ($B$): 連鎖律
+### 6.3 減衰 ($D$): 連鎖律
 
 減衰の行列は、平均損失 $dg = -\mathtt{cave}\,N_\gamma\,u_c$ の位相空間の微分。$N_\gamma = \mathtt{anrad}\,h_1\theta$、$u_c = \mathtt{cuc}\,h_1^3\theta/(p_0\,al_1)$ なので $dg = -\mathtt{cave}\,\mathtt{anrad}\,\mathtt{cuc}\,h_1^4\theta^2/(p_0\,al_1)$ で、$\theta$ ($d\theta$ = `dtheta`)、$h_1$ ($p_r$ 経由。$h_1 = \sqrt{1 + p_0^2p_r^2}$ から $d\ln h_1/dp_r = p_0^2p_r/h_1^2 = $ `dh1r`)、$al_1$ ($d\,al_1$ = `dal`) に依存する。連鎖律で
 

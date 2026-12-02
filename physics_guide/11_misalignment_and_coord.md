@@ -51,7 +51,7 @@
 - COORD の DIR = 0 は、ヘルプの行列 $R_3R_2R_1$ と一致する。**DIR ≠ 0 の K64 の行列は $R_1R_2^{(-)}R_3$ ($R_2^{(-)}$ は $R_2$ の $s_2$ の符号を逆にしたもの) で、ヘルプの式 $R_3R_2^{(-)}R_1$ とは積の順序が逆**。K64 の行列は、DIR = 0 の真の逆 $(R_3R_2R_1)^\top$ の $\chi_1$・$\chi_3$ の符号を反転したもの ($y$ と $z$ を反転した座標で書いた逆変換) で、gs で、DIR = 0 の COORD の次に符号を反転したパラメータの DIR ≠ 0 の COORD を置くと入力に戻る (差 $7\times10^{-18}$) ことを確認した (§4.1、付録 B)。**K64 の誤りではなく、ヘルプの積の順序の誤記の可能性が高い** (取り下げ。コードは変えない)。DIR ≠ 0 は DIR = 0 の逆変換でもない (ヘルプが "NOT the inverse" と書く通り)。真の逆は $R^\top$ と平行移動の戻し。
 - **ROTATE**: 入口で $(x, y) \to R(+\theta)(x - \mathrm{DX},\, y - \mathrm{DY})$ ($p_x, p_y$ も同じ $R(\theta)$ で回す)、出口で逆。DX・DY は回転の前に引く (QUAD で差 $10^{-19}$)。
 - **MARK・APERT・MAP は座標を変える力学ではない**: MARK は恒等写像 (座標は変わらない)、APERT は通る粒子の座標を変えず、失う粒子の記録だけを作る (追跡のみ)、MAP はユーザー定義の写像 `ExternalMap` を呼ぶだけ (§8)。
-- pysad の追跡は、直線の MULT の CHI1・CHI2・DZ を使わない (指定しても結果が変わらない。確認した)。K64 の `tsolrot` にはある (09 章 §8.2 で、$B_z = 0$ の枝が剛体運動 + 面への戻しと $10^{-17}$ で一致することを確認した。MULT の CHI1・CHI2 の符号は gs で確認した: COORD の DIR = 0 と同じ回転で、K64 の誤りではない。[08 章](08_mult.md) §5、§7。SOL 領域内の傾いた枝 ($B_z \ne 0$) には、更新の `dcosphi` の符号の K64 の誤りがある: B337、09 章 §8.3)。BEND の CHI2・DROTATE (`tbrot`) は実装されていて、本章の構成と $10^{-17}$ で一致し、その回転行列は軸のまわりの回転の積として代数的に導ける (§6)。
+- pysad は、直線の MULT の CHI1・CHI2・DZ を、領域の外 ($B_z = 0$ の枝) も SOL 領域の中も実装している (`track6n_ext.py` の `sol_mult_full`。追跡・CALC・Emittance[])。傾いた MULT の追跡は、K64 の `tsolrot` ($B_z = 0$ の枝) の入口・出口の書き写しと傾きなしの MULT の合成に $4\times10^{-18}$ で一致する (§7)。`tsolrot` については、09 章 §8.2 で、$B_z = 0$ の枝が剛体運動 + 面への戻しと $10^{-17}$ で一致することを確認した。MULT の CHI1・CHI2 の符号は gs で確認した: COORD の DIR = 0 と同じ回転で、K64 の誤りではない。[08 章](08_mult.md) §5、§7。SOL 領域内の傾いた枝 ($B_z \ne 0$) には、更新の `dcosphi` の符号の K64 の誤りがある (B337、09 章 §8.3)。BEND の CHI2・DROTATE (`tbrot`) は実装されていて、本章の構成と $10^{-17}$ で一致し、その回転行列は軸のまわりの回転の積として代数的に導ける (§6)。
 
 ## 2. 記号と単位
 
@@ -488,7 +488,13 @@ K64 の `tsolrot` (入口) は、09 章 §8.2 で導いたとおり、$R_2'R_1'$
 
 **COORD と MULT の CHI1・CHI2・DZ の対応** は、DIR = 0 の COORD $= R_3R_2R_1(x - \mathrm{DX}, y - \mathrm{DY}, z)$ と MULT $= R_3R_2R_1(x - \mathrm{DX}, y - \mathrm{DY}, -\mathrm{DZ})$ で、行列は同じ (COORD は $z$ に DZ を引かないが、K64 は `zi = pzi*z - dz0` で DZ を引く。§4.1)。MULT は要素の中央を支点にするので、COORD より支点の分の平行移動が加わる (09 章 §8.2 の $\mathrm{ds1}$、$\mathrm{ds2}$ の $s_{0s}$ の項)。
 
-pysad の追跡は直線の MULT の CHI1・CHI2・DZ を使わない ((d): 差 0.0)。したがって、これらの量の数値確認は、K64 の Fortran を numpy に写して剛体運動と比べたもの (09 章 §8.2) まで。
+**pysad の追跡での確認** ([mis_02_element_misalign.out.txt](outputs/mis_02_element_misalign.out.txt) (d))。pysad は、直線の MULT の CHI1・CHI2・DZ を、領域の外 ($B_z = 0$ の枝) も SOL 領域の中も実装している (`track6n_ext.py` の `sol_mult_full`。追跡・CALC・Emittance[])。MULT ($L$ = 1 m、K1 = 0.3、3 GeV/c、$\delta = 0$) に CHI1 = 0.01、CHI2 = 0.02、DZ = 0.02 m、DX = 1 mm、DY = −0.5 mm を与えた追跡を、次の合成と比べた:
+
+1. 入口: K64 の `tsolrot` の $B_z = 0$ の枝を numpy に書き写したもの (支点 $\mathtt{alg} = L/2$。09 章 §8.2 で剛体運動 + 面への戻しと一致することを確かめた式)。
+2. 傾きなしの同じ MULT の追跡。
+3. 出口: `tsolrot` の出口の書き写し (08 章 §5 で、(8.10) の逆変換の 3 行と一致することを確かめた式)。
+
+`tsolrot` に渡す角とずれを $(-\mathrm{CHI}1, -\mathrm{CHI}2, +\mathrm{DZ})$ としたとき、差は $x, p_x, y, p_y, z$ とも $4\times10^{-18}$ 以下 (傾きの効果そのものは $4\times10^{-4}$)。CHI の符号を逆にすると $10^{-3}$、DZ の符号を逆にすると $10^{-5}$ ずれる。つまり pysad の追跡は、上で読んだ K64 の規約 (`tmulti` が $-\mathrm{chi}$ を渡す) どおりである。これは翻訳が K64 の式と同じという確認で、DZ の物理的な向きを独立な ODE で確かめたものではない (CHI1・CHI2 の向きは gs と ODE で確認済み。上)。gs との比較は、領域の外の傾いた MULT の追跡で $10^{-11}$ (`docs/17_sol.md` §5.4)。
 
 ## 8. MARK・APERT・MAP
 
@@ -503,7 +509,7 @@ pysad の追跡は直線の MULT の CHI1・CHI2・DZ を使わない ((d): 差 
 | `mis_01_coord_geometry.py` | (a) ヘルプの行列と `tcoord.f` の $r_{ij}$ (DIR = 0 は一致、DIR ≠ 0 は不一致、`D Mᵀ D` との関係、sympy)、(b) 独立な 3 次元の写像と追跡・CALC の写像の比較、(b2) DIR ≠ 0 のヘルプの式、(c) 6×6 の解析式と数値微分・シンプレクティック性、(d) 小さな角度の 1 次、(e) 逆変換でないこと | [mis_01_coord_geometry.out.txt](outputs/mis_01_coord_geometry.out.txt) |
 | `mis_03_derivations.py` | (a) DIR ≠ 0 の K64 の行列 = $R_1R_2^{(-)}R_3$ (sympy)、(b) `tbrot` の `rr` = $R_{\vec t}(\Theta)R_{\vec n}(-\chi_2)$ (ロドリゲスの式) と支点まわりの位置の式、(c) `tbgrote` の 6×6 行列と数値微分 ((5,6) 成分は K64 の式が合わない: B109)、(d) (11.3)(11.4) の 1 次の係数 | [mis_03_derivations.out.txt](outputs/mis_03_derivations.out.txt) |
 | `mis_04_gaps.py` | (A) $R_3R_2R_1$・$R_1R_2^{(-)}R_3$・$R_3R_2^{(-)}R_1^{(-)}$ の積の中間式、(B) $D$ による共役、(C) ロドリゲスの積の 9 成分と Fortran の `rr` の差、(D) `tbgrote` の 6×6 を記号のまま微分してコードの式と比較 ((5,6) の導出)、(E) (11.3) のシンプレクティック形式の pullback、(F) `dx1`・`dz1` | [mis_04_gaps.out.txt](outputs/mis_04_gaps.out.txt) |
-| `mis_02_element_misalign.py` | (a) QUAD の DX・DY・ROTATE の順序と符号、(b) $\mathrm{diag}(R, R)$、(c) BEND の `tbrot` (DROTATE・CHI2) と剛体回転の比較、(d) 直線の MULT の CHI1・CHI2・DZ が追跡で無視されること、(e) MARK・APERT | [mis_02_element_misalign.out.txt](outputs/mis_02_element_misalign.out.txt) |
+| `mis_02_element_misalign.py` | (a) QUAD の DX・DY・ROTATE の順序と符号、(b) $\mathrm{diag}(R, R)$、(c) BEND の `tbrot` (DROTATE・CHI2) と剛体回転の比較、(d) 直線の MULT の CHI1・CHI2・DZ の追跡が `tsolrot` の入口・出口の書き写しと傾きなしの MULT の合成に一致すること、(e) MARK・APERT | [mis_02_element_misalign.out.txt](outputs/mis_02_element_misalign.out.txt) |
 
 実行: リポジトリのルートから `py -3.12 physics_guide/scripts/mis_01_coord_geometry.py` (数秒)。
 
@@ -512,7 +518,7 @@ pysad の追跡は直線の MULT の CHI1・CHI2・DZ を使わない ((d): 差 
 **使った条件**: 電子 3 GeV ($p_0$ = 3 GeV/$c$)、$\delta = O(10^{-3})$、$z = O(10^{-2})$ m、$x, y = O(10^{-3})$ m、$p_x, p_y = O(10^{-4})$。回転角は $\le 0.5$ rad (COORD)、0.1 rad (ROTATE)、0.02 rad (DROTATE・CHI2)。放射・スピン・ソレノイド磁場・RF は含まない。
 
 **未確認**:
-- `tsolrot` (CHI1・CHI2・DZ) は、pysad に実装がなく、K64 も動かしていない。K64 の式を numpy に写した範囲で、剛体運動 + 面への戻しと一致することは確認した (09 章 §8.2)。MULT の CHI1・CHI2 の符号は gs で確認した (COORD の DIR = 0 と同じ回転。§7)。DZ・CHI3 の符号と傾いた領域の中の MULT は未確認。
+- `tsolrot` (CHI1・CHI2・DZ): K64 の式を numpy に写した範囲で、剛体運動 + 面への戻しと一致することを確認した (09 章 §8.2)。pysad の傾いた MULT の追跡は、その書き写しと傾きなしの MULT の合成に $4\times10^{-18}$ で一致する (§7)。MULT の CHI1・CHI2 の符号は gs で確認した (COORD の DIR = 0 と同じ回転。§7)。DZ・CHI3 の符号を独立な ODE で確かめること、傾いた領域 ($B_z \ne 0$) の中の MULT の本体の式の導出は、していない (翻訳は gs の追跡と k64 で $10^{-9}$)。
 - 偏向磁石の (11.9) は、Fortran の行列から代数的に確かめた (§6)。CALC の `tbgrote` の 6×6 行列は、36 成分を連鎖律から導いて (§6)、35 成分がコードの式と記号のまま一致し数値微分とも一致すること、$(5, 6)$ 成分は K64 の誤り (B109) であることを確認した。`tchge` の `trans1`・`trans2` (4×4 の回転の部分) は §5.3 で書いたが、全成分の導出はしていない。
 - DIR ≠ 0 の COORD: K64 の行列がヘルプの式と積の順序が逆であること (確定)。K64 の形が真の逆変換を符号の反転で表せることは gs で確認済みで、ヘルプの積の順序の誤記の可能性が高い。設計者への確認は未 (付録 B)。
 - ソレノイド中の変位による $p_x$ のゲージのずれ ($f_x$) の数値確認。

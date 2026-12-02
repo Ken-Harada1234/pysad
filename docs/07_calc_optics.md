@@ -108,13 +108,13 @@ pysad: `FFSState._twmov_to_mark(rows)` が CELL CALC (4D/CALC6D) の後に MARK 
 | 要素 | SAD の経路 | 内容 | pysad |
 |---|---|---|---|
 | DRIFT | インライン | `pzi = (1+δ)+dpz`, `a12 = L/pzi + px²·L/pzi³` など正準運動量での厳密ドリフト。`cod(5) += dpz·ale − dvemit·L` | `_drift_matrix_at_cod` + 同式で cod 更新 |
-| QUAD | `qquad` → `tquade` | `L=0` なら tthine(nord=4, ak=K1 の積分値、K1<0 の −90° 回転なし。`L=0 K1 ROTATE=45 deg` の SQ が該当)、`K1=0` なら tdrife0。`K1·L<0` は θ−π/2 回転して `−K1`。`tsolrote(…,.true.)` で DX/DY/ROT の座標へ入り、`tqfrie` (ハードエッジのフリンジ、`DISFRIN=0` のとき)、`tqlfre` (線形フリンジ、`FRINGE=1,3` で入口、`2,3` で出口。係数は `tsetfringepe`: f1in = F1+F1K1F 等、`K1≠0, L≠0` のときだけ)、`tsolque` 本体 (`ndiv = 1+int(\|L·K1\|/0.1)`)、出口で逆順に戻す。z 写像は `xs = x − sin x` | `_quad_offset_map` → `_tquade_cod` (`_tqfrie_cod`, `_tqlfre_cod`, `_tsolque_cod`)。F1/F2/FRINGE/DISFRIN を `_quad_fringe_params` で読む。逆向き要素の mfr 変換は未対応 |
+| QUAD | `qquad` → `tquade` | `L=0` なら tthine(nord=4, ak=K1 の積分値、K1<0 の −90° 回転なし。`L=0 K1 ROTATE=45 deg` の SQ が該当)、`K1=0` なら tdrife0。`K1·L<0` は θ−π/2 回転して `−K1`。`tsolrote(…,.true.)` で DX/DY/ROT の座標へ入り、`tqfrie` (ハードエッジのフリンジ、`DISFRIN=0` のとき)、`tqlfre` (線形フリンジ、`FRINGE=1,3` で入口、`2,3` で出口。係数は `tsetfringepe`: f1in = F1+F1K1F 等、`K1≠0, L≠0` のときだけ)、`tsolque` 本体 (`ndiv = 1+int(\|L·K1\|/0.1)`)、出口で逆順に戻す。z 写像は `xs = x − sin x` | `_quad_offset_map` → `_tquade_cod` (`_tqfrie_cod`, `_tqlfre_cod`, `_tsolque_cod`)。F1/F2/FRINGE/DISFRIN を `_quad_fringe_params` で読む。逆向きに置いた要素の FRINGE の 1↔2 と入口・出口の F1・F2 の入れ替えは parser が行う (§6 の末尾) |
 | BEND | `qbend` → `tbende` | 入口角 `pe1 = E1·ANGLE + AE1` (E1 は ANGLE 比)。`fb1 = F1+FB1`, `fb2 = F1+FB2`。`phib = ANGLE+K0`。`tchge` (DX/DY/DZ/ROT/DROTATE/CHI2) → `tblfre` (F1) → `tbedge` → 本体 → `tbedge` → 逆変換。`K1=0`: `tbendebody0` (F1≠0 なら `tbendef1` の 2 区間)。`K1≠0`: `tbendiinit` + `[tbendecorr + tbendebody]×ndiv` | `_bend_cod_update` (`_tbedge_cod`, `_tbendebody0_cod`, `_tblfre_cod`)、K1≠0 は `emit6d._tbende` を流用した `_bend_k1_cod_matrix` (入口・出口エッジは解析行列に差し替え)。**K1=0 でずれ・F1 のないものと K1≠0 でずれのないものは、行列を SAD の解析式 (`_tbedge*_mat`, `_tbendebody0_mat`) で作る**。ロール誤差は `_tbrote_cod` (`tchge`→`tbrote`、LGEO=L/2, ANGLGEO=ANGLE/2 まわり) |
 | SEXT/OCT/DECA/DODECA | `qthin` → `tthine` | `ak=K` (積分値), `kord = nord/2−1`, `aki = ak/kord!`。L≠0 なら `L/6` ドリフト → キック (aki/2) → `2L/3` ドリフト → キック → `L/6` ドリフト。キック: `px −= aki·Re((x−iy)^kord)`, `py −= aki·Im((x−iy)^kord)`。DX/DY/ROT は `tchge` (alg=phig=0) | `_tthine_cod`, `_thin_offset_map`。pysad の K は長さあたりなので `K·L` を渡す (L=0 なら K そのまま) |
 | MULT | `qmult1` → `tmulte` (seg なら `qmultseg`) | ANGLE=0, BZ=0 の多極写像 (分割数は tpara の式) | `_mult_cod_map` (`_mult_sequence`) |
 | MULT (ANGLE≠0) | `tmultae` | 曲げつき多極。ndiv 個のスライスで [半曲げ → キック → 全曲げ → … → 半曲げ]。COD 写像は解析、行列は各段の解析行列の積 | `multae.lattice_step` (`lattice._el_cod_step`)。詳細・限界は docs/19_other_elements.md |
 | COORD | `qcoord` → `tcoorde` | 座標変換 (DX DY DZ のずらしと CHI1-3 の回転、DIR≠0 は逆変換)。COD が設計軌道上でなくても動く | `lattice._el_cod_step` の Coord。詳細は docs/19_other_elements.md |
-| TCAVI | `ttcave` | RFSW OFF (CALC の既定) は長さ L のドリフト。**RFSW ON の CALC は未対応** (NotImplementedError) | docs/19_other_elements.md |
+| TCAVI | `ttcave` | RFSW OFF (CALC の既定) は長さ L のドリフト。**RFSW ON の CALC (4 次元) は K0 のキックが効く** (閉軌道・分散。CAVI は 4 次元の CALC ではドリフトのまま)。COD の写像は 6 次元の写像、行列は z の行と列・δ の行を落とす (z・δ は媒介変数)。gs と照合: COD 6e-8、チューン 4e-8 (ずれなし)〜6e-7 (DX DY ROTATE つき)。`lattice._tcavi_cod_step`、試験 `test_tcav_calc.py` | docs/19_other_elements.md |
 | UND | `case default` | 恒等 (長さは幾何にだけ入る)。K64 の UND は磁場を設定できない。**v2 モードは磁場なしでも長さ L のドリフトとして光学に入り、`FBX`・`FBY` の磁場つきの UND は追跡の写像の数値微分が入る** (docs/19_other_elements.md) | k64: 恒等。v2: 追跡のカーネルの数値微分 |
 | MAP | `qemap` | `ExternalMap["OPTICS", l, cod]` が `{cod1, trans}` を返す。定義がなければ恒等で長さ 0 | `lattice._map_step` (docs/19_other_elements.md) |
 | CAVI | `qcav` → `tcave` | `qcav` は `rfsw = rfsw .and. trpt` にして呼ぶので、**リングの 4 次元 CALC では RFSW に依らずドリフト** (bench_level14a_dbg で確認) | `lattice.RFSW=False` で `_drift_matrix_at_cod(L)` |
@@ -197,8 +197,8 @@ pysad `ffscmd.row_frac`: `L·fr`, `ANGLE·fr`, `E1` はそのまま, `E2=0` の�
 
 - **CALC6D** (`qcell6d`、列 22–28): `calc6d.py`。`CELL`/`INS` に関わらず `qcell6d` に入る (1 節)。SOL を含む CALC6D と、RADCOD つきの SOL の CALC は対応している (両モード。k64 は gs と 1e-9、docs/17)。CELL の CALC6D のあと `DP0` は先頭の `DDP` (閉軌道の δ) の別名になり、RADCOD の CALC6D のあとの 4D の CALC はそのエネルギーで光学を計算する (SOL なしの RING でも この RING でも: チューン 2.70642542976106、DP0 なしの値は 2.70675785)。
 - **SOL の CALC**: 領域内の Twiss の座標は領域内の正準運動量での値 (`tsole1` と同じ)。K64 は SOL (BOUND≠0) の長さを周長 (omega0・MomentumCompaction など) に入れない。SOL には GEO=1 が要り、ないと K64 は S 座標が途切れて周長が狂う
-  (pysad は GEO の有無で値を変えず、`Missing GEO of Solenoid` の警告を出して直進扱い)。ずれ・傾きのある SOL の Twiss は k64 モードでは未対応 (幾何 `sgeo.py` だけ gs と一致)、v2 モードでは対応 (docs/17)。
-- **COORD・MULT (ANGLE≠0)**: 上の表のとおり CALC の COD 写像と行列を持つ。MULT (ANGLE≠0) で Twiss・Emittance[] が未対応なのは FB1/FB2 (tblfre) と CHI2、BZ≠0、VOLT、F1、TAPER、SK0、L=0 (docs/19)。
+  (pysad は GEO の有無で値を変えず、`Missing GEO of Solenoid` の警告を出して直進扱い)。ずれ・傾きのある SOL の Twiss は両モードで対応 (docs/17)。
+- **COORD・MULT (ANGLE≠0)**: 上の表のとおり CALC の COD 写像と行列を持つ。MULT (ANGLE≠0) で Twiss・Emittance[] が未対応なのは BZ≠0 (K64 も abort)、TAPER (要素のキーワード)、SK0、L=0。FB1/FB2 は対応 (試験 `test_mult_angle_fb.py`)。F1・VOLT は、K64 が受け取らないので pysad も無視する (CHI2 は対応。docs/19 §4)。
   K0 + DX DY + ROTATE を同時に与えた MULT のリングは gs と閉軌道が一致しない (docs/19)。
 - **閉軌道の既知の差**: K3 が強く (K3=300、ずれ 1e-4 など) ずれの大きい MULT リングでは、pysad の CALC (qcod) の閉軌道が gs と別の解 (y=−0.033) に落ち、Emittance[] が NaN になる (docs/history/work_unimpl.md)。gs は小さい軌道で通る。qcod の初期値・後退の違いの可能性で、未解決。
 
@@ -218,7 +218,7 @@ pysad `ffscmd.row_frac`: `L·fr`, `ANGLE·fr`, `E1` はそのまま, `E2=0` の�
 
 **ソレノイド領域の CALC** (docs/17): v2 モードは領域内の BEND・MULT・CAVI・K1=0 の四極、ずれて傾いたソレノイド (`DX DY DZ CHI1..3`・`F1`) を Twiss と閉軌道に入れる (solmap)。領域内の CAVI・RF つき MULT の TRPT の加速は CALC に入る (追跡と 2e-9)。**CALC6D・RADCOD つきの CALC は SOL 領域があっても走る** (両モード。領域の写像は `solmap`・`solemit`。SOL 領域のあるリング、3 GeV、BZ = 2 T、回転四極、QFE の DX・DY: CALC 4D 2.73475252978800・1.87531224259842、CALC6D 2.73495437251036・1.87554377922481・NZ −.01173531080122、RADCOD つき CALC6D 2.73497629185364)。**RADTAPER つきの CALC6D** は両モードで入る (Emittance[] と同じ閉軌道・係数。k64 も入れる: gs の CALC6D + RADTAPER はテーパーを入れ、チューンが Emittance[] の値と同じ。**4 次元の CALC は K64 と同じくテーパーなし**: gs で RFSW・RAD・RADCOD・RADTAPER ON の CELL CALC (4D) が RADTAPER なしの CALC と全桁同じ。実装しない)。`test_radtaper_in_calc6d`・`test_v2_B1_optics.py::test_calc6d_radtaper_matches_gs_k64`。
 - **`Twiss["DETR"]`** (両モード): INS の CALC の後も、`Twiss["DETR", i]` と `Twiss["R1", i]` などに値が入る (`ffscmd._rows_from_tws` が `detr` を渡す)。小さな結合リング (四極 1 台を 45 度回した 4 要素の周期セル、INS → CALC) で pysad を実行して確認した: 入口の位置 1 は R1〜R4 がすべて 0 で DETR = 0、位置 2 以降は DETR = R1R4 − R2R3 (例: 位置 2〜4 で 0.0021332033)、v2・k64 とも同じ。CELL の CALC の後の `Twiss["DETR", 1]` は周期解の値 (この例で 0.1428212)。`MEASURE` の初期分布が読むのは先頭 MARK の生の値 (CELL CALC が書く) で、正しい。**DETR ≥ 1 (モードが入れ替わる) の INS と MEASURE は未確認** (DETR < 1 のリングは R1 = 0.3 まで入れ替わらなかった。入口を DETR > 1 の生の値で与える輸送路は、入口の規格化が K64 と pysad で違い比較できなかった)。
-- **ずれた BEND の CALC (B114)・K1≠0 の BEND の端 (B117)**: v2 は追跡と整合させている (下の「v2 モードで変わった CALC」の表)。k64 は K64 のまま。K1≠0 の BEND の CALC の解析行列は y ≠ 0 の軌道で自身の写像の数値微分と y = 2 mm で 1.5e-6 違う (tbfrie の解析行列の近似)。CALC の解析行列と `tbende` は DISFRIN=1 でも Maxwell のフリンジを入れる (追跡の `tbendi` は DISFRIN に従う。B134)。
+- **ずれた BEND の CALC (B114)・K1≠0 の BEND の端 (B117)**: v2 は追跡と整合させている (上の「v2 モードで変わった CALC・光学の動作」の表)。k64 は K64 のまま。K1≠0 の BEND の CALC の解析行列は y ≠ 0 の軌道で自身の写像の数値微分と y = 2 mm で 1.5e-6 違う (tbfrie の解析行列の近似)。CALC の解析行列と `tbende` は DISFRIN=1 でも Maxwell のフリンジを入れる (追跡の `tbendi` は DISFRIN に従う。B134)。
 **WSPAC (空間電荷) つきの CALC・CALC6D** (**v2 だけ**。K64 は入口以外の Twiss が NaN になる: B133): `WSPAC` ON で CELL の CALC6D と、RFSW ON の 4D の CALC (6D の経路 `calc6d(sc=…)` で、反復の最終パスの T_{1→l} と正規形から Twiss) に空間電荷のチューンシフトが出る。0.2 GeV の 12 セル FODO で、一次のラスレットの積分と 0.15%、Emittance[] のチューンと 2e-6、BX($$$) = BX(1) (周期的)。使えない・未確認: RF なしの CALC (σz が決まらない)、強い空間電荷 (0.2 GeV で PBUNCH ≳ 1e9 は不安定)、K64 の `qwspac` (中点間のレンズ) の直訳ではない (gs が NaN なので検証できない)。k64 モードは空間電荷を入れない。詳細は docs/09。
 
 ## 5. 検証
@@ -238,11 +238,11 @@ pysad `ffscmd.row_frac`: `L·fr`, `ANGLE·fr`, `E1` はそのまま, `E2=0` の�
 
 未対応:
 - **GEO 系の端数位置** (`qtwissfracgeo`): 確認した範囲: 平面の 12 セルのリングで、端数位置 3.5・4.25・4.5 (BEND の内側)・リスト指定の `Twiss["BX","AX","NX","EX"]` と `LINE["GX","GY","GZ","GCHI3","S"]` が gs と 1e-14 で一致。結合のあるリング・SOL・COORD を含むリングの端数位置の幾何は未確認。
-- **Optics.n の関数** (確認済み): `TransferMatrix`・`BeamMatrix`・`NormalCoordinates`・`OrbitGeo` は gs と表示桁で一致 (gs は 1e-16 の雑音の要素を出し、pysad は 0)。`LDSolve` は gs と一致 (docs/05)。`PeriodicR` は呼び出し方が不明で比較できなかった。
-- **SOL の CALC の残り**: k64 モードでは領域内の BEND・MULT・CAVI (NotImplementedError → 警告して直進扱い)、領域内の L=0/K1=0 の四極、ずれ・傾きのある SOL が未対応 (v2 モードは対応。上の「v2 モードで変わった CALC」)。両モード共通で未対応: BOUND=0 で BZ≠0 の SOL (NotImplementedError)。(CALC6D・RADCOD つきの CALC は対応: 4b 節)。RADTAPER + SOL は未確認。v2 の領域内の TRPT 加速では、`V1 V20 V11 V02`、ANGLE≠0 の MULT が使えない (docs/17)。
-- **TCAVI の RFSW ON の CALC** (NotImplementedError)。
+- **Optics.n の関数** (確認済み): `TransferMatrix`・`BeamMatrix`・`NormalCoordinates`・`OrbitGeo` は gs と表示桁で一致 (gs は 1e-16 の雑音の要素を出し、pysad は 0)。`LDSolve` は gs と一致 (docs/05)。`PeriodicR` は `PeriodicOptics` を先に呼べば動き、K64 と 3e-16 以内 ([06_sadscript_library.md](06_sadscript_library.md) §5・§5.4)。
+- **SOL の CALC の残り**: 領域内の BEND・MULT (ANGLE=0)・CAVI、領域内の L=0/K1=0 の四極、ずれ・傾きのある SOL は両モードで対応 (k64 は K64 の式で gs と合う。v2 は追跡と同じカーネル。docs/17 §5.4)。両モード共通で未対応: BOUND=0 で BZ≠0 の SOL (NotImplementedError)、領域内 (bz≠0) の ANGLE≠0 の MULT、領域内の BEND の K1・DX・DY、領域内の QUAD の CHI1・CHI2 (書いても変わらない)。(CALC6D・RADCOD つきの CALC は対応: 4b 節)。RADTAPER + SOL は未確認。v2 の領域内の TRPT 加速では、`V1 V20 V11 V02`、ANGLE≠0 の MULT が使えない (docs/17)。
+- TCAVI の RFSW ON の CALC (4 次元) は対応した (上の表)。TCAVI を含む CALC の放射つき (RAD) と、チューンの差 4e-8〜6e-7 の原因は未確認。
 - **モード入れ替え**: 一周の位相の小数部は `periodic_optics` のモード (qcell と同じ) だが、`periodic_optics` はモード入れ替え (`normal=.false.`) を扱わない。
 - **端数位置** `row_frac`: 線形行列の近似 (qfraccomp の K1·r、フリンジ切り替え未対応)。
 - **INS の fit の一部**: `FIT @ (MARK value)` 構文、逆向き要素の mfr 変換、`BXI` 以外の初期値コマンドの一部。
 - **解析行列がない要素** (数値微分): ずれ・ロール付き BEND (DROTATE≠0)、MULT、F1 付き BEND、ANGLE=0 の BEND (四極と薄肉多極は解析行列。2 節)。F1 付き BEND は CALC に入る (gs と 1e-9)。ANGLE=0 の BEND (ステアリング)・MULT の F1 は CALC・Emittance[] に入る (docs/09)。
-- 四極の逆向き (`dir<0`) での `mfr` 変換 (SOL 領域内の四極も同様)、ドリフトなしで続く要素が一緒に動く仕様。MULT の ANGLE≠0 の未対応の範囲は 4b 節。
+- ドリフトなしで続く要素が一緒に動く仕様。(逆向きに置いた QUAD・MULT の FRINGE の 1↔2、BEND・MULT の FB1↔FB2 は parser が入れ替える: docs/31。)MULT の ANGLE≠0 の未対応の範囲は 4b 節。

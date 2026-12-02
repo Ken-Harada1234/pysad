@@ -63,7 +63,7 @@ qf.K1, qf._raw                          # 長さあたりの K1、{'L': .125, 'K
 | `Sextupole` / `Octupole` / `Decapole` | `K2` / `K3` / `K4` (長さあたり) | `DX, DY, ROTATION, K0` |
 | `Cavity` | `VOLT` [eV], `FREQ` [Hz], `PHI` [rad] | `L` (≠0 も可), `_harm` |
 | `Multipole` | `KnL` 辞書 | `K0, K1, K2, K3, DX, DY, ROTATION` (ANGLE=0 のみ) |
-| `Solenoid` | `BZ` [T] | 追跡のみ |
+| `Solenoid` | `BZ` [T] | 追跡・CALC・Emittance[]・幾何 (BOUND≠0 の領域。[17_sol.md](17_sol.md)) |
 | `Marker` | — | 先頭 MARK の `AX, BX, …, EMITX, EMITY, DP, SIGZ, SIGE` は `env._elements` から読む (INS の入口 Twiss、`Matcher` の既定) |
 
 ## 3. lattice.py — CALC (閉軌道 + Twiss)
@@ -170,7 +170,7 @@ lat.twiss_table()[-1].mux / 2 / math.pi      # 2.18000000
 対応: `tftrack.f`, `tturn.f`, `tquad.f`/`tsolqu.f`, `tthin`, `tbend.f`/`tbendi.f`, `tcav.f`, `tmulti.f`, `tsol`, `photons.f` (tradk / tradkfn)。要素外側・粒子内側のループ、FLUC の乱数を引く順序も SAD と同じ。
 
 `track_particles(elements, coords, nturn, momentum_eV, trf0=0.0, rfsw=True, rad=False, fluc=False, seed=None, charge=1.0, amass=None, progress=0) -> ndarray(np, 6)` (track6: 純 Python)
-`track_particles_fast(...)` (track6n: numba、同じ引数・戻り。MULT/SOL を含むと track6 へフォールバック)
+`track_particles_fast(...)` (track6n: numba、同じ引数・戻り。MULT・SOL 領域・COORD・TCAVI・UND・MAP も numba のカーネルを持つ。`Prog` が作れない要素があるときだけ track6 へフォールバックする: [10_tracking.md](10_tracking.md) §6.2)
 
 | 引数 | 意味 |
 |---|---|
@@ -208,7 +208,7 @@ x = track_particles_fast(lat.elements, x0, 10, 3.0e9, trf0=em['trf0'], rad=True,
 | `alost`, `zlost` | `LOSSAMPL`, `LOSSDZ` |
 | `out` | 地図の出力先 (`sys.stdout.write` など)。None で表示しない |
 
-戻り: `score` (= `Σ nsc`) と `result = [[[a2min,a2max],[a3min,a3max],[a1min,a1max]], [[a1, nsc, [ntloss×51]], ...]]` (SAD の `ResultOfDAPERT`)。`ntloss` は損失までの完了周数 (生存は nturn)。未対応: `Damping->True`、`DAPWIDTH` の窓。
+戻り: `score` (= `Σ nsc`) と `result = [[[a2min,a2max],[a3min,a3max],[a1min,a1max]], [[a1, nsc, [ntloss×51]], ...]]` (SAD の `ResultOfDAPERT`)。`ntloss` は損失までの完了周数 (生存は nturn)。`Damping`・`DampEnough`・`DAPWIDTH` の窓の扱いは [11_dynamic_aperture.md](11_dynamic_aperture.md) §5。
 
 ```python
 from pysad.dapert import dynamic_aperture
@@ -216,7 +216,7 @@ emx = math.sqrt(abs(em['emittance_x']) + abs(em['emittance_y'])); emz = math.sqr
 score, result = dynamic_aperture(lat.elements, [[0, 40], [0, 20]], [-0.02, 0.0, 0.02], 50,
                                  [0.0, 0.0, -math.pi/2], 3, 1, 2.5e9, em, emx, emz, em['trf0'],
                                  rfsw=True, rad=False, out=sys.stdout.write)
-#  Range    Xmin:   0.000 Xmax:  40.000 ... / -0.02 48 UUUU...  /    Score:   144
+#  Range    Xmin:   0.000 Xmax:  40.000 ... / (行ごとの地図) /    Score: (§14 のリングで v2 115、k64 147)
 ```
 
 ### 8b. maintrack.py — MAIN の TRACK コマンド (ActTra/track/tracka)
@@ -285,7 +285,7 @@ fmt_real(1.2345678901234e-3, '15.10')   # '    .0012345679'
 | `FFS.set_family(fam, key, v)`, `FFS.set_value(el, key, v)` | `QF K1 v` (SAD 単位) / 1 台だけ |
 | `FFS.flags` (dict), `FFS.lat`, `FFS.els`, `FFS.nlat`, `FFS.emit`, `FFS.trf0`, `FFS.matcher`, `FFS.rng` | 状態 (SAD のフラグ・ラティス・Emittance 結果・乱数) |
 
-FFS 層に接続済みの機能: `CalculateOptics`、`CALC6D` フラグ (CELL のみ)、`INTRA` + `emit` + `TouschekLifetime[]`、`LINE["GX"..]`/`ORG`、`Emittance[OneTurnInformation/Orbit/Matrix->True]` と `LINE["SIG..",l]`、解析微分 (既定)。詳細は docs/history/work_integration.md。
+FFS 層に接続済みの機能: `CalculateOptics`、`CALC6D` フラグ (CELL と INS。INS は `calc6d.calc6d_ins`: docs/07 §1)、`INTRA` + `emit` + `TouschekLifetime[]`、`LINE["GX"..]`/`ORG`、`Emittance[OneTurnInformation/Orbit/Matrix->True]` と `LINE["SIG..",l]`、解析微分 (既定)。詳細は docs/history/work_integration.md。
 
 ```python
 import io
@@ -469,7 +469,7 @@ Do[ v = CaGet["DEMO:BPM:X"][1];
 - **名前**: 英字か `$` で始まる英数字と `$` だけ (`_` は SAD ではパターンの記号なので使えない)。SAD がすでに持つ名前 (`Print`・`Twiss` など) は、`override=True` でない限り拒否 (`ValueError`)。SAD のパッケージが自動で読み込む名前 (`CaGet` など) は登録できる (登録が優先)。`PythonEval` は予約。
 - Python の `print` は標準出力に出る (SAD の出力の流れとは別)。
 
-**図を notebook に残す**: Python の関数の中で matplotlib を呼べば、図はそのセルの出力に出る (X サーバは要らない)。SAD の描画関数 `OpticsPlot` は、`g = OpticsPlot[..., DisplayFunction->Identity];` で `g` に入れ、Python のセルで `from pysad import mpl_display; mpl_display.render(sad.interp, sad.interp.get('g'))` (セルの最後の式にすると図が出る)。`DRAW` は、`%%sad` のセルでは notebook に図を出さない (ファイル保存か、対話の画面だけ。`docs/21` §5・§6)。
+**図を notebook に残す**: Python の関数の中で matplotlib を呼べば、図はそのセルの出力に出る (X サーバは要らない)。SAD の描画関数 `OpticsPlot` は、`g = OpticsPlot[..., DisplayFunction->Identity];` で `g` に入れ、Python のセルで `from pysad import mpl_display; mpl_display.render(sad.interp, sad.interp.get('g'))` (セルの最後の式にすると図が出る)。`DRAW`・`OpticsPlot` を `%%sad` のセルに直接書いたときは、図がセルの下にそのまま出る (§11b の表の「図の表示」)。
 
 **確認したこと**: 偽の関数で、値の変換、`Do[]` の中での呼び出しと `Break[]`、例外、引数の数の違い、キーワード引数、`interp` の受け渡し、`--continue` と最初からの実行の両方での呼び出し、登録の取り消し、`PythonEval["式"]` (IPython の名前空間を含む)、名前の拒否、matplotlib (Agg) の図を台本の `Do[]` の中から作ること。Python 3.12 と 3.9 (NumPy 1.20.3・SciPy 1.7.1・Numba 0.54.0・IPython 7.27.0) で、`test_python_in_sad.py` (22 件。IPython・matplotlib が無い環境では 2 件が skip)。例: [`example/17_notebook/`](../example/17_notebook/README.md) の `python_in_sad.ipynb`。
 
@@ -546,7 +546,7 @@ lat = load_sad_string(SRC).build_lattice('RING')          # 1. ラティスを�
 tab = lat.twiss_table()                                    # 2. CELL; CALC → Twiss 表
 print(tab[-1].mux / 2 / math.pi, tab[-1].muy / 2 / math.pi)   # 2.0779, 2.2566
 em = emittance6d(lat, 2.5e9, rfsw=True)                    # 3. RFSW; emit
-print(em['emittance_x'], em['momentum_spread'], em['trf0'])   # 1.770e-6, 9.93e-4, 0.0823
+print(em['emittance_x'], em['momentum_spread'], em['trf0'])   # v2 (既定): 2.814e-6, 8.34e-4, 0.0823。k64: 1.770e-6, 9.93e-4, 0.0823
 m = Matcher(lat, out=print)                                # 4. FREE QF QD; FIT NX 2.18 NY 1.84; GO
 m.free('QF,QD'); m.fit('NX', 2.18); m.fit('NY', 1.84)
 res = m.go(); print(res.r, m.values())                     # 2.5e-16, {'QF K1': 0.25215, 'QD K1': -0.20305}
@@ -556,8 +556,10 @@ emx = math.sqrt(abs(em['emittance_x']) + abs(em['emittance_y'])); emz = math.sqr
 score, result = dynamic_aperture(lat.elements, [[0, 40], [0, 20]], [-0.02, 0.0, 0.02], 50,   # 6. DA
                                  [0.0, 0.0, -math.pi / 2], 3, 1, 2.5e9, em, emx, emz, em['trf0'],
                                  rfsw=True, rad=False, out=sys.stdout.write)
-print(score)                                               # 144
+print(score)                                               # v2 (既定): 115。k64: 147
 ```
+
+(コメントの値は 2026-12-02 に両モードで実行したもの。エミッタンスと Score が互換モードで違うのは、このリングの偏向磁石が端の角を持ち (`E1=E2=0.5`)、K64 の Emittance[] が端の角の項を 2 倍に数える (B75。docs/09 の「v2 モードで変わった放射・エミッタンス」(b)) ためで、DA の振幅の単位 (σ) もその分だけ変わる。チューンとマッチングの結果は両モードで同じ。)
 
 同じことを SAD スクリプトとして `run_sad_string` / `run_sad.py` に渡す場合は §11 の形 (`FFS;` 以降に `USE RING; CELL; CALC; FIT ...; FREE ...; GO; RFSW; emit; DynamicApertureSurvey[{{-.02,0,.02},{0,40},{0,20}}, 50, Output->6];`) で書く。
 
@@ -587,7 +589,7 @@ SAD の台本の `CaGet[PV]`・`CaPut[PV, 値]`・`CaRead`・`CaWrite`・`CaOpen
 
 確認: 偽の IOC (caproto) と pyepics の試験 24 件 (Python 3.12・3.9.6)。本物の制御系では、読み取り専用版で、実在の PV (double のスカラー・double の配列 (0 でない値)・float の配列 (全部 0)・short・文字列・enum) の読み取りだけ (Python 3.9.6・pyepics 3.5.0)。
 
-限界: 本物で未確認: 0 でない値の float の配列・char の配列・多数の PV の速さ・書き込み (読み取り専用版は持たない)・alarm のある PV。戻り値の形は、サーバの gs の出力に合わせた (存在しない PV のときは、gs は文を中断し、pysad は `$Failed` を返して続ける)。`CaMonitor`・文字列の配列の書き込みは未対応。
+限界: 本物で未確認: 0 でない値の float の配列・char の配列・多数の PV の速さ・書き込み (読み取り専用版は持たない)・alarm のある PV。戻り値の形は、サーバの gs の出力に合わせた (存在しない PV のときは、gs は文を中断し、pysad は `$Failed` を返して続ける)。`CaMonitor` は `epicsmon.py` で対応 (画面の接点 `PYSAD_GUI=1` が要る。書き込み `Put` は対応しない。docs/38 §6.1)。文字列の配列の書き込みは未対応。
 
 ### 16.1 組み込み関数の登録場所 (一覧)
 
@@ -651,7 +653,7 @@ SAD の台本の `CaGet[PV]`・`CaPut[PV, 値]`・`CaRead`・`CaWrite`・`CaOpen
 
 - 引数の検査 (引数の数・型のエラー文) は関数ごとに違うので、細部は各モジュールのソースを見ること。実行例は作っていない。
 - `B['名前']` の数え上げは全数ではない (§16.1 の注)。
-- 未翻訳: `wjfit/wfres/wfbin/wiord/wjdraw` (MAIN の TRACK の Fourier 解析。gs も SIGSEGV で参照が無い。チューンの抽出は `pysad.naff`: §16.7)。k64 モードでは MEASURE/TRCOD、SOL 領域内の MULT・BEND・CAVI、PHSROT、空間電荷、`Polarization` の有限値は動かない (v2 モードで実装。§16.6)。`measure.py` の `tlum/tluma`・MEASURE 系は gs と数値比較ができない (gs で MEASURE が動かない)。
+- MAIN の TRACK の Fourier 解析: `wjfit/wfres/wfbin/wiord` は `fourier_fit.py` に翻訳してある (FFS からは呼べない。gs が SIGSEGV で参照が無い。docs/01 §5・docs/31)。`wjdraw` (描画) は未翻訳。チューンの抽出は `pysad.naff` (§16.7)。k64 モードでは MEASURE/TRCOD、PHSROT、空間電荷、`Polarization` の有限値は動かない (v2 モードで実装。§16.6)。`measure.py` の `tlum/tluma`・MEASURE 系は gs と数値比較ができない (gs で MEASURE が動かない)。
 
 ### 16.6 互換モード `pysad.compat` と v2 のモジュール・API
 
@@ -703,7 +705,7 @@ SAD の台本の `CaGet[PV]`・`CaPut[PV, 値]`・`CaRead`・`CaWrite`・`CaOpen
 | `sadhelp.py` | pysad ヘルプ (`pysad.sad_help`・`%sad_help`・`pysad-help`)。SAD の関数・コマンドの説明の最初の行と pysad の状態を `helpdata/sadhelp_index.json` から引き、全文は同梱の `Packages/HelpMessages.n` (構文だけ解析) か手元の SADHelp.html から出す。§11c | 互換モードによらない |
 | `pyfunc.py` | SAD の台本から Python の関数を呼ぶ (`sad.register`・`pysad.register_function`・`PythonEval["式"]`)。登録の表・値の変換・例外の扱い (§11e) |
 | `notebook.py` | Jupyter の notebook のセルに貼った SAD のラティスとコマンドの実行 (`%%sad`・`pysad.run`・`sad.value`・`sad.help`)、`%sad_help`、SAD の名前のタブ補完。§11b | 互換モードによらない |
-| `specfn_cx.py` | 複素の特殊関数 (mpmath が無いので自前)。`zeta_c(s)`・`hurwitz_c(s, a)` (Euler–Maclaurin)、`polylog_c(s, z)` (冪級数・μ = ln z の展開・倍角の公式の再帰)、`hyperu_c(a, b, z)` (積分表示・多項式・漸化式と Kummer の変換)。SADScript の `Zeta`・`HurwitzZeta`・`PolyLog`・`HypergeometricU` が複素の引数のときに呼ぶ。範囲は docs/06 | docs/06 |
+| `specfn_cx.py` | 複素の特殊関数 (mpmath に頼らず自前)。`zeta_c(s)`・`hurwitz_c(s, a)` (Euler–Maclaurin)、`polylog_c(s, z)` (冪級数・μ = ln z の展開・倍角の公式の再帰)、`hyperu_c(a, b, z)` (積分表示・多項式・漸化式と Kummer の変換)。SADScript の `Zeta`・`HurwitzZeta`・`PolyLog`・`HypergeometricU` が複素の引数のときに呼ぶ。範囲は docs/06 | docs/06 |
 | `specfn_cx2.py` | 複素の特殊関数の追加。scipy の複素対応 (`exp1`・`expi`・`digamma`・`sici`・`fresnel`・`lambertw`・`hyp1f1`・`hyp2f1`)、整数次の ExpIntegralE の漸化式・級数、`polygamma` (Hurwitz ゼータ経由)、複素の次数の BesselJ の級数 (\|x\| ≤ 25)、Whittaker W (`specfn_cx.hyperu_c`)。`specfn.install` が複素の引数で切り替える (実数の引数では切り替えない)。両モード |
 | `spch_k64.py` | `K64Pspac` (k64 モードの PSPAC。`SpaceCharge._kick2d` から呼ぶ)。K64 の形状関数: 横は CIC、縦は「ほぼ最近接」、電位は 5 点差分 (境界 φ = 0) の厳密解と双 3 次補間、線密度は 3 次スプライン。`PSPACNZ < 3` はエラー |
 | `nbcache.py` | numba のキャッシュの無効化。`py -3.12 -m pysad.nbcache [--force]` (`purge(dry_run=False, force=False)`、`stale_modules()`、`cached_modules()`)。numba の `cache=True` の索引 (`.nbi`) は関数を定義したファイル 1 つの内容のハッシュでしか無効にならないので、呼ばれる側 (別のファイルの njit 関数や、`emit6d.ELMASS` などの大域の定数) を編集しても呼ぶ側のキャッシュが古いまま残る。`__pycache__/nbdeps.json` にモジュールごとの依存先の内容のハッシュ (改行の違いは無視) を覚え、変わっていたら呼ぶ側の `.nbi`・`.nbc` を捨てる。最初の 1 回は記録だけ (最初から古いものがあるかもしれないときは `--force`)。**kernel (`elkern.py`・`perfkern*.py`・`turnkern.py`・`track6n*.py` など) を編集したら、試験の前に 1 回走らせる** (自動では呼ばない) | docs/28、`test_nbcache_purges_caller_when_callee_file_changes` |
@@ -744,4 +746,4 @@ K64 にない追加。互換モードによらず同じ関数 (docs/28)。解説
 | `resdrive.py` | `resonance_terms(lat, terms=, method='analytic', nslice=8, delta=0, ref=None, rows=None, bend_cubic=True, bend_nslice=16, momentum_eV=3e9, order2=None, rdt4_options=None)` (引数の `None` は既定の動作。h_jklm、要素ごとの寄与。`bend_cubic=True` が既定で偏向磁石の 3 次の項の分 `.total_bend` を足す、`.total_sext` は 6 極のみ。δ≠0 では入れない)、`adts(lat, method=, include_octupole=True, delta=0, fourth=None, optics=None)` (6 極 2 次 + 8 極 1 次、`by_harmonic`・`per_element`。既定は物理的な項だけ = `fourth='r3'`・`optics='calc'`。`fourth='r6'` は四極の積分器の台形則と偏向磁石の 4 次の項 (`.bend4`) を足す精密版、`optics='tracked'` は δ≠0 の光学を追跡の閉軌道から作る。docs/25 §11)、`chromaticity_numeric(lat, order=3, dmax=2e-3)`・`chromaticity_sextupole(lat)`・`chromaticity_natural(lat)` (自然クロマティシティの式 −(1/4π)∮(K1+h²)β + 端)・`chromaticity_bend(lat)` (偏向磁石の 3 次の項の分散による分)、`slice_thin`・`adts_tracking` (検証用)、`kinematic_adts`・`quad_fringe_adts` (`adts().kin`・`.fringe`・`.total`)。`adts(lat, bend_cubic=True, bend_nslice=16)` (偏向磁石の 3 次の項: `.bend`・`.cross`・`.total`、`bend_cubic=False` で偏向磁石の 3 次の項を入れない値)、`bend_cubic_adts`。`bendnl.py`: `bend_decomposition(el, nslice)`・`bend_atoms`・`extract_map`・`Taylor2` (追跡の写像から偏向磁石の 3 次のリー生成関数を取り出す)。`rdttrack.py` (追跡から RDT を取り出す): `ring_map(elements, momentum, row0, amp=1e-5)`・`rdt_from_map(rm)` (1 周の写像の 2 次のテイラー展開から p=0 の h_jklm)・`delta_quadratic_total`・`delta2_orbit_h10002` (δ の項)・`tracked_rdt_table`・`periodic_points`・`predict_periodic_J` (3νx 共鳴線の近くの周期点)。`bendnl.py`: `harmonic_amplitudes_shift`・`bend_atoms_rdt` (h への偏向磁石の寄与、δ の項は分散による軌道のずれの展開)。`adtsdirect.py`: `direct_adts(lat, momentum_eV, jmax, delta=0, order=2, nturn=1024)` (追跡 + NAFF + 多項式フィットの ADTS)・`tune_vs_delta`・`fit_tune_surface`・`fit_delta_curve`・`paraxial_tracker`。台本 `ResonanceDrivingTerms[]` (入力 `BendCubic->`・`BendSlices->`)・`AmplitudeTuneShift[]` (`Kinematic->`・`QuadFringe->`・`Total->`。入力 `BendCubic->`・`BendSlices->`、出力 `BendCubic->`・`SextBendCross->`)・`ChromaticityTerms[]` (出力 `NaturalPart->`・`BendPart->`) | docs/25 |
 | `sxtopt.py` | [試作] 6 極ファミリーの K2L の多項式モデル (`SxtModel`: RDT・ADTS の解析式を k の線形・二次形式で厳密に組み、`check(k)` で解析式の直接の値と比べる) と SLSQP の最適化。台本の関数なし。検証用で、LMA の予測には使えない ([`example/ddba/v07_14/sextupole/`](../example/ddba/v07_14/sextupole/)) | [`example/ddba/v07_14/sextupole/README.md`](../example/ddba/v07_14/sextupole/README.md) |
 
-限界・未確認 (詳細は docs/26 §7・docs/25 §5・§11.8・docs/31): 周波数マップ・LMA の誤差つき・結合・FLUC は調べた条件だけ (docs/31)。k64 モードの LMA、PF リング、SP8 (大きなリング B) は未確認。共鳴駆動項・ADTS は結合・垂直分散・端部・運動学的な項・6 極×8 極・10 極以上を入れない。
+限界・未確認 (詳細は docs/26 §7・docs/25 §5・§11.8・docs/31): 周波数マップ・LMA の誤差つき・結合・FLUC は調べた条件だけ (docs/31)。k64 モードの LMA、PF リング、SP8 (大きなリング B) は未確認。共鳴駆動項・ADTS の解析式に入れていない項 (6 極 × 8 極・8 極の 2 次・10 極以上・端の 4 次の項など) は docs/25 §11 と docs/31 (運動学的な項と四極の端部のフリンジは `adts().total` に入っている。結合した光学は `ampnf_coupled`)。

@@ -74,7 +74,7 @@ pre .o { opacity:.8; }
 <main>
 <div class="meta">元: 18_radlight.md <span class="nav-links">| <a href="../search.html">検索</a> | <a href="../index.html">入口</a></span></div>
 <h1 id="18-radlight-と放射場-radiationfieldradiationspectrum">18. RADLIGHT と放射場 (RadiationField・RadiationSpectrum)</h1>
-<p>最終更新: 2026-11-23</p>
+<p>最終更新: 2026-12-03</p>
 <p><strong>この文書で分かること</strong>: 粒子の軌道を記録して、観測点での放射場とスペクトルを計算する一連の機能 (<code>RADLIGHT</code>、<code>RadiationField</code>、<code>RadiationSpectrum</code>) と、関連する <code>PHOTONS</code> (光子のリスト) の使い方、式、K64 との違い、限界。
 <strong>前提</strong>: <code>TrackParticles</code> の基本 (<a href="10_tracking.html"><code>docs/10_tracking.md</code></a>)、シンクロトロン放射の基礎 (Liénard-Wiechert の場)。
 <strong>読む順</strong>: 1 (流れ) → 2 (動く台本) → 3 (式) → 5 (k64 は偏向磁石の中を記録しないので、v2 でないと意味のある場にならない) → 7 (限界)。実装の詳細は 8 (開発者向け)。</p>
@@ -102,7 +102,7 @@ pre .o { opacity:.8; }
 </tr>
 <tr>
 <td><code>RadiationField</code></td>
-<td>対応 (gs がこのビルドで落ちるので gs 照合なし)</td>
+<td>対応 (受け取ったままの K64 の gs は落ちる。<code>tlcalc</code> の 1 行を直した gs とは 1 例で 1e-6: 5.1 の 6)</td>
 <td><code>radfield.radiation_field</code></td>
 </tr>
 <tr>
@@ -117,7 +117,7 @@ pre .o { opacity:.8; }
 </tr>
 <tr>
 <td>SOL 領域内の要素・COORD・TCAVI・MAP のあるラティスの光子</td>
-<td>未対応 (SOL 領域内は、v2 が DRIFT・QUAD・MULT だけ記録する。BEND・SEXT・OCT と k64 は記録せず乱数だけ引く)</td>
+<td>未対応 (SOL 領域内は、v2 が DRIFT・QUAD・MULT だけ要素の位置に記録する。k64 は K64 のまま領域の始点の位置。領域内の BEND は記録しない)</td>
 <td></td>
 </tr>
 </tbody>
@@ -196,7 +196,7 @@ s<span class="o">=</span>RadiationSpectrum[{f[<span class="m">1</span>],f[<span 
 <li><strong>対応する要素 (両モード)</strong>: BEND (K1=0: <code>tbend</code> の刻みごと、K1≠0: <code>tbendi</code> の刻みごと + 最後。ROTATE・DX・DY・DROTATE)、QUAD (<code>tquad</code>、<code>tsolqur</code> の刻み)、MULT (K0・K1・K2・DX・DY・ROTATE)、SEXT・OCT (DX・ROTATE)、磁場つきドリフト、BEAMBEAM (ビームストラールング)、BEAMBEAM + BEND (TRPT つきでも)。<code>tdusrnpl</code> (<code>tdusrn</code> と同じ乱数の引き方で光子ごとのエネルギーと位置も返す)・<code>radangle1</code> (放射角と偏光。<code>tgauss</code> を 2 回)・<code>tphrec</code> (放射点 xr = x − r(px − dpx r/2)al、<code>tphchge</code>・<code>tforbitgeo</code>・<code>tfgeofrac</code>) の直訳で、K64 と同じ乱数の順序・<code>pcvt%fr0</code> の進め方 (tbend.f:367、tbendi.f:141,178、tquad.f:71,108、tsolqu.f:453)。PhotonList の行 = [E (eV)、gx gy gz、ux uy uz、xi1 xi2 xi3、粒子番号、要素番号]。BEND・QUAD・MULT・SEXT・OCT があるラティスは Python の追跡 (<code>track6</code>) になり遅い (24 セルで 1 粒子 1 周 1 ms 程度)。</li>
 <li><strong>gs との照合 (k64 モード)</strong>: 3 GeV、2 セル (K1=−0.05 の BEND に DX=1 mm・DY=−0.5 mm・DROTATE=2 mrad、ROTATE=15 度・DX・DY・DROTATE の BEND、普通の BEND、四極)、4 粒子、<code>SeedRandom[7]</code> で光子 358 個 (BEND 6 個で 62・57・67・61・40・70 と QUAD で 1) が、光子数・位置 (GX GY GZ 全桁)・方向余弦 (10 桁)・偏光 (10 桁)・粒子番号・要素番号まで一致 (<a href="../example/07_spin_solenoid_special/flag_PHOTONS_bend.sad"><code>example/07_spin_solenoid_special/flag_PHOTONS_bend.sad</code></a>)。MULT・QUAD・BEND の 325 個 (K0・K1・K2・DX・DY・ROTATE つきの MULT、DX・ROTATE つきの SEXT・OCT。<code>flag_PHOTONS_mult.sad</code>) が全列一致 (E の最大 2.7e-14)。1.7 GeV・TRPT の BEAMBEAM + BEND + QUAD の 71 個 (BEAMBEAM 7、BEND 64) と追跡後の乱数の状態・座標の和まで一致 (BEAMBEAM の行の E は 2e-9。<code>flag_PHOTONS_beambeam_bend.sad</code>)。<strong>E 列は K64 が γ でなく gammab = p/(mc) = βγ を掛ける</strong> (相対 1/(2γ²)、3 GeV で 1.45e-8。B132) ので、k64 は p0、v2 は γ (h0) を掛ける。</li>
 <li><strong>偏光の xi1 (K64 の誤り。B123)</strong>: <code>tphrec</code> の <code>c1 = (cost·ppx1 + sint·ppy1)/pp</code> は、すでに規格化した <code>ppx1 = ppx/pp</code>・<code>ppy1 = ppy/pp</code> をさらに pp (≈ 曲げ角、数 mrad) で割るので、K64 の xi1 は ±1 を超え 1e3〜1e6 (gs の PhotonList の 8 列目が −3735.37、−1.0015e6 など)。k64 は gs と同じ (全列一致)、<strong>v2 は pp で割らない</strong> (|xi1|、|xi3| ≤ 1、xi1² + xi2² + xi3² ≈ 1)。</li>
-<li><strong>解析式との照合 (v2)</strong>: 24 セル FODO (3 GeV、ρ = 4.58 m、100 粒子 1 回通過、光子 58 221 個): 光子数 (5/(2√3)) α γ θ × 24 磁石 × 100 粒子 = 58 280 に対し −0.10% (Poisson の 1σ = 0.41%)、⟨u⟩/u_c = 8/(15√3) = 0.3079 に対し 0.3059 ± 0.0023 (u_c = (3/2) ħcγ³/ρ = 13 067 eV)、⟨u²⟩/u_c² = 11/27 = 0.4074 に対し 0.3986、スペクトル (3/(5π)) ∫<em>y^∞ K</em>{5/3} の KS 検定 (1% 点 1.63/√N) を通る、位置は円弧からの距離 2 mm 未満、方向は接線から rms 0.3〜3 /γ (u &gt; 0.5 u_c)。SEXT (K2 = 40、DX = 1 cm: θ = ½K2 DX² = 2e-3)・OCT (K3 = 1.2e4: θ = K3 DX³/6)・MULT (K0 = 0.02) の光子数が 4σ 以内、⟨u⟩ が統計の範囲 (6000 粒子)。</li>
+<li><strong>解析式との照合 (v2)</strong>: 24 セル FODO (3 GeV、ρ = 4.58 m、偏向角 θ = 0.2618 rad × 24 磁石、100 粒子 1 回通過、<code>SeedRandom[11]</code>、光子 38 707 個。2026-12-02 に試験と同じ条件で数えた): 光子数 (5/(2√3)) α γ θ × 24 磁石 × 100 粒子 = 38 853 (1 磁石 1 粒子あたり 16.19 個) に対し −0.38% (Poisson の 1σ = 0.51%)、⟨u⟩/u_c = 8/(15√3) = 0.3079 に対し 0.3046 ± 0.0028 (u_c = (3/2) ħcγ³/ρ = 13 067 eV)、⟨u²⟩/u_c² = 11/27 = 0.4074 に対し 0.3973、スペクトル (3/(5π)) ∫<em>y^∞ K</em>{5/3} の KS 検定 (1% 点 1.63/√N) を通る、位置は円弧からの距離 2 mm 未満、方向は接線から rms 0.3〜3 /γ (u &gt; 0.5 u_c)。SEXT (K2 = 40、DX = 1 cm: θ = ½K2 DX² = 2e-3)・OCT (K3 = 1.2e4: θ = K3 DX³/6)・MULT (K0 = 0.02) の光子数が 4σ 以内、⟨u⟩ が統計の範囲 (6000 粒子)。</li>
 <li><strong>使えない・未確認</strong>: SOL 領域内の要素・磁場なしのドリフトの光子は記録しない (乱数だけ K64 と同じに引く。位置の情報 <code>tsetpcvt</code> を領域内の要素に足し、領域の座標系の <code>geo_frac</code> の使い方を確かめる必要)。COORD・TCAVI・MAP のあるラティスは高速追跡で、BEND があっても光子を記録しない。POL の追跡との併用は未確認。QUAD の光子の位置は gs と未照合 (BEND は全桁)。強い6 極・8 極で不安定になる条件。track6 の <code>_ndivrad</code> が TRPT の 10 倍を見る (POL・RADPOL・光子の追跡の TRPT の結果が gs に近い)。</li>
 <li>RADLIGHT の軌道と PhotonList は独立の機能で、RADLIGHT の軌道は光子の位置とは無関係 (放射場 <code>RadiationField</code> は軌道そのものから場を作る)。</li>
 </ul>
@@ -210,7 +210,10 @@ s<span class="o">=</span>RadiationSpectrum[{f[<span class="m">1</span>],f[<span 
 <li>位置は straight (<code>dphi=0</code>) の積み上げで、BEND で向きが変わらない。</li>
 <li>時刻は <code>t = gt − z/(v0·(1−dv+dvfs))</code>。点は粒子ごとに保持され、損失した粒子の扱いは未確認 (損失のない試験だけ)。</li>
 <li>同じ位置の点が 2 つ並ぶことがある (区間の始めの点と、直前の要素の後の点。試験の S2 で 7.8 が 2 回出る)。<strong>複数区間 (複数周) の軌道では区間の始めの点が重なり (t が同じ点が 2 つ)、そのままでは <code>RadiationField</code> が <code>x must be strictly increasing sequence</code> で失敗する</strong> (両モード: 完全に同じ点を除く。時刻が戻る・同じ時刻で位置が違う点は SADError)。gs は <code>RadiationField</code> が SIGSEGV するので比較できない。</li>
-<li><code>RadiationField</code> は <strong>gs (この K64 ビルド) で SIGSEGV する</strong> (どの引数でも。<code>tlcalc</code> の <code>loc_sad(ktfaddr(ka)-3,dl)</code> が不正な番地を指すとみられる。B49)。そのため <code>RadiationField</code> の gs 参照は取れていない。</li>
+<li><code>RadiationField</code> は <strong>gs (この K64 ビルド) で SIGSEGV する</strong> (どの引数でも。<code>tlcalc</code> の <code>loc_sad(ktfaddr(ka)-3,dl)</code> が不正な番地を指すとみられる。B49)。そのため、受け取ったままの K64 の gs では <code>RadiationField</code> の参照は取れない。
+   <code>tlcalc</code> のこの 1 行の <code>-3</code> を除いてビルドし直した gs (pysad の外の別の作業) の出力とは、1 例で比べた (2026-12-03。保存された gs の出力と <code>radfield.radiation_field</code> を同じ軌道で比べた): 1 GeV の電子、ドリフトだけの軌道 1059 点 (中央の 1000 点は 1e-5 m 刻み)、観測点は軌道から 0.1 m。観測時刻 τ は全点で一致し、Ey の差の最大は、内部の 1000 点の Ey の最大値の 9.8e-7 倍。
+   未確認: BEND を含む軌道・v2 の 3 次元の軌道での gs との比較、<code>RadiationSpectrum</code> まで通した比較。この条件では、場の中心部は打ち消し合う項の桁落ちで 1e-13 V/m 程度の雑音になり (gs も pysad も同じ。K64 の計算法の限界)、点列の両端の数点はスプラインの端の効果で大きくなる。
+   <strong>符号の注意</strong>: FFS の <code>CHARGE</code> の既定は +1 で、台本の <code>RadiationField</code> は gs も pysad もこれを使う。Python から直接呼ぶ <code>radfield.radiation_field</code> の既定は <code>charge=-1.0</code> なので、gs の値と比べるときは <code>charge=1.0</code> を渡す。</li>
 </ol>
 <h3 id="52-v2-モードの軌道-b65">5.2 v2 モードの軌道 (B65)</h3>
 <p>K64 の 5.1 の癖 1〜3 (BEND の中を記録しない、横方向の座標が入らない、BEND で向きが変わらない) は、v2 モードでは起きない。試験 <a href="../pysad/tests/script_tests/test_v2_C_radlight.py"><code>test_v2_C_radlight.py</code></a> (3 件)、例 <a href="../example/07_spin_solenoid_special/flag_RADLIGHT_orbit_field.sad"><code>example/07_spin_solenoid_special/flag_RADLIGHT_orbit_field.sad</code></a>。</p>
@@ -223,11 +226,11 @@ s<span class="o">=</span>RadiationSpectrum[{f[<span class="m">1</span>],f[<span 
 </ul>
 <h2 id="6-検証">6. 検証</h2>
 <ul>
-<li>軌道の記録 (k64 モード) は K64 (gs) と差 0 (1 GeV、BEND を含む 3 セル、2 粒子、複数周)。<code>RadiationSpectrum</code> は gs と全桁一致。<strong><code>RadiationField</code> は gs が SIGSEGV で落ちる (B49) ので gs との比較は無い。</strong></li>
+<li>軌道の記録 (k64 モード) は K64 (gs) と差 0 (1 GeV、BEND を含む 3 セル、2 粒子、複数周)。<code>RadiationSpectrum</code> は gs と全桁一致。<strong><code>RadiationField</code> は、受け取ったままの gs が SIGSEGV で落ちる (B49)。<code>tlcalc</code> の 1 行を直した gs とは、ドリフトだけの軌道の 1 例で 1e-6 (5.1 の 6)。</strong></li>
 <li>そこで <code>RadiationField</code> は独立な物理の計算と比べた (6.1)。gs の表は <a href="history/18_radlight_validation.md"><code>docs/history/18_radlight_validation.md</code></a>。</li>
 </ul>
 <h3 id="61-物理の検証-独立な計算との比較">6.1 物理の検証 (独立な計算との比較)</h3>
-<p>注意: <code>RadiationField</code> は <strong>gs と比べていない</strong> (gs は SIGSEGV)。上の 6e-3 は物理の解析解との比較。<strong>Liénard-Wiechert の厳密な数値計算と比べた</strong> (独立な計算 <a href="../pysad/tests/script_tests/_c3_indep.py"><code>pysad/tests/script_tests/_c3_indep.py</code></a>: 円弧・直線の軌道 (解析的な位置・速度・加速度) で、観測時刻 τ ごとに遅延時間 t' を <code>brentq</code> で解き、E = q/(4πε0)[(n−β)/(γ²(1−n·β)³R²) + n×((n−β)×β̇)/(c(1−n·β)³R)] を評価)。pysad の <code>RadiationField</code> は K64 の Feynman-Heaviside の式 (軌道の点列と自然スプラインの微分)。試験 <a href="../pysad/tests/script_tests/test_v2_C3_radfield.py"><code>test_v2_C3_radfield.py</code></a> (8 件)、例 <a href="../example/07_spin_solenoid_special/fn_RadiationField_bend.sad"><code>example/07_spin_solenoid_special/fn_RadiationField_bend.sad</code></a>:</p>
+<p>注意: <code>RadiationField</code> は <strong>gs と比べていない</strong> (gs は SIGSEGV)。<strong>Liénard-Wiechert の厳密な数値計算と比べた</strong> (独立な計算 <a href="../pysad/tests/script_tests/_c3_indep.py"><code>pysad/tests/script_tests/_c3_indep.py</code></a>: 円弧・直線の軌道 (解析的な位置・速度・加速度) で、観測時刻 τ ごとに遅延時間 t' を <code>brentq</code> で解き、E = q/(4πε0)[(n−β)/(γ²(1−n·β)³R²) + n×((n−β)×β̇)/(c(1−n·β)³R)] を評価)。pysad の <code>RadiationField</code> は K64 の Feynman-Heaviside の式 (軌道の点列と自然スプラインの微分)。試験 <a href="../pysad/tests/script_tests/test_v2_C3_radfield.py"><code>test_v2_C3_radfield.py</code></a> (8 件)、例 <a href="../example/07_spin_solenoid_special/fn_RadiationField_bend.sad"><code>example/07_spin_solenoid_special/fn_RadiationField_bend.sad</code></a>:</p>
 <table>
 <thead>
 <tr>
@@ -274,14 +277,14 @@ s<span class="o">=</span>RadiationSpectrum[{f[<span class="m">1</span>],f[<span 
 <p>図の読み方: §6.1 の 1 GeV の BEND (L = 1.2 m、ANGLE = 0.2618、曲率半径 ρ = 4.58 m) を v2 の RADLIGHT で追跡した軌道 8200 点から、観測点 5 km (軸上) の場を <code>RadiationField</code>、スペクトルを <code>RadiationSpectrum</code> で求め、軸上の d²I/dωdΩ [J·s/sr] (縦軸、対数) を橙の点で描いた。横軸は ω/ωc (ωc = 3γ³c/2ρ、λc = 2.56 nm)。青の実線は Jackson の式 (K₂/₃ を使う)。ω = 0.2〜5 ωc で点と線の相対差は 5e-4 以内で、ピークは ω ≈ 0.8 ωc 付近にある。</p>
 <h2 id="7-限界未確認">7. 限界・未確認</h2>
 <ul>
-<li><strong>RadiationField の gs 参照がない</strong> (gs は SIGSEGV で落ちる。B49。引数を変えても再確認できず)。等速運動の解析解と、Liénard-Wiechert の厳密な数値 (6) との比較。K64 の式との照合は読みによる。</li>
+<li><strong>RadiationField の gs との比較は 1 例だけ</strong> (受け取ったままの gs は SIGSEGV で落ちる: B49。<code>tlcalc</code> の 1 行を直した gs と、ドリフトだけの軌道で 1e-6: 5.1 の 6。BEND を含む軌道では未確認)。等速運動の解析解と、Liénard-Wiechert の厳密な数値 (6) との比較。K64 の式との照合は読みによる。</li>
 <li><strong>k64 モードでは BEND の中を記録しない</strong>ので、そのままの BEND では放射場の主要な部分 (偏向の円弧) が入らない (K64 の仕様どおり。v2 モードは 5.2)。Oide の例の流れ (B を ANGLE=0、K0=0.1) は 1 周の軌道なら pysad で通る (2)。複数区間・複数周の軌道の <code>RadiationField</code> は動く (5.1 の 5)。gs は <code>RadiationField</code> で落ちるため通しの照合は無い。</li>
 <li>k64 モードでは横方向の座標が軌道に入らない (K64 の癖)。粒子の横位置のずれ (x、y) は軌道の x・y に反映されない (v2 モードは 5.2)。</li>
 <li>損失した粒子の記録、ずれのある要素、RF 加速 (TRPT) 中の軌道の記録は未確認。試験は損失なしの条件だけ。</li>
 <li><code>RadiationSpectrum</code> の NPARA の fork 並列は未実装 (逐次)。</li>
 <li>試験の条件はエネルギー 1 GeV (RADLIGHT)、観測点は 1 点のみ。他のエネルギー、近接場・遠方場の使い分けは未確認。</li>
 <li>**SOL 領域内の光子 **: v2 は領域内の DRIFT・QUAD・MULT (ANGLE=0) の光子を軌道上の位置に記録する (docs/17 の「領域内の QUAD・MULT のスピンと光子」。3 GeV、bz = 0.1 1/m、傾き・ずれのない領域で確認)。領域内の BEND・SEXT・OCT・傾いた領域は記録しない。k64 は K64 のまま (領域内の QUAD は記録しない: B150)。</li>
-<li>PHOTONS の記録しない範囲は 4。<code>RadiationField</code> は Liénard-Wiechert の厳密な数値と合う (6)。gs の <code>RadiationField</code> は SIGSEGV で、ほかの引数の渡し方でも落ちる (B49。<code>fn_RadiationField_bend.gs.txt</code>)。</li>
+<li>PHOTONS の記録しない範囲は 4。<code>RadiationField</code> は Liénard-Wiechert の厳密な数値と合う (6)。受け取ったままの gs の <code>RadiationField</code> は SIGSEGV で、ほかの引数の渡し方でも落ちる (B49。<code>fn_RadiationField_bend.gs.txt</code>)。</li>
 </ul>
 <h2 id="8-開発者向け-実装の構成">8. 開発者向け: 実装の構成</h2>
 <ul>

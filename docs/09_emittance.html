@@ -365,7 +365,7 @@ pysad <code>FFS.print_emit</code> はこの全行を同じ書式で出す (docs/
 <tr>
 <td><code>_jac_drift/_jac_thin/_jac_tqente/_jac_tqfrie/_jac_tsolque_body/_jac_quad_full/_jac_tqlfre</code>, <code>_dvz</code></td>
 <td>tdrife0, tthine, tqente, tqfrie, tsolque, tsolrote, tqlfre, <code>h0/h1emit**3</code></td>
-<td>解析ヤコビアン。<code>z −= dv(δ)L</code> の δ 微分は <code>+h0/h1³·L</code> (<code>-dv'</code> と代数的に一致)。<code>_USE_ANALYTIC_JAC=False</code> で数値微分に戻る。ユニットテスト <code>tests/test_emit_jac.py</code></td>
+<td>解析ヤコビアン。<code>z −= dv(δ)L</code> の δ 微分は <code>+h0/h1³·L</code> (<code>-dv'</code> と代数的に一致)。<code>_USE_ANALYTIC_JAC=False</code> で数値微分に戻る。ユニットテスト <a href="../pysad/tests/script_tests/test_emit_jac.py"><code>test_emit_jac.py</code></a></td>
 </tr>
 <tr>
 <td><code>_State.tradke</code></td>
@@ -427,7 +427,7 @@ pysad <code>FFS.print_emit</code> はこの全行を同じ書式で出す (docs/
 <li>平面リング・縦ずれ・傾き・6 極つきのリングで、偏極時間・スピンチューン・偏極ベクトルを K64 と 10〜13 桁で確認した (エネルギー 3.0〜3.08 GeV、aγ=6.8〜6.99 の格子の範囲。§6)。</li>
 <li><strong>MULT</strong>: K1・K2・K3 とずれのある MULT のリングが gs と 1e-11 (<code>test_mult_ring_matches_gs</code>、L=0 の薄い MULT は <code>test_thin_mult_ring_spin_tune_matches_gs</code>)。<code>tmulke</code> の bsir0 の更新も入れた (この例では効かない)。
   K3 が強くずれの大きい MULT リング (K3=300、ずれ 1e-4) は pysad の CALC (qcod) の閉軌道が gs と別の解になり Emittance が NaN (未解決、docs/07 4b)。</li>
-<li><strong>SOL</strong> (BOUND≠0 の領域): <code>emit_extra._tturne1</code> が SOL 領域 (<code>_solmap</code>) を通し、偏極時間・スピンチューン・偏極ベクトルが gs と一致 (<code>test_solenoid_ring_matches_gs</code>)。領域内の MULT・BEND・CAVI のスピンは未確認 (領域内の要素そのものが未対応)。</li>
+<li><strong>SOL</strong> (BOUND≠0 の領域): <code>emit_extra._tturne1</code> が SOL 領域 (<code>_solmap</code>) を通し、偏極時間・スピンチューン・偏極ベクトルが gs と一致 (<code>test_solenoid_ring_matches_gs</code>)。領域内の MULT・BEND・CAVI・QUAD のスピン (スピンチューン・偏極時間) も、k64 で gs と合う (スピンチューン 1e-7。docs/17 §5.4)。</li>
 <li><strong>空洞</strong>: ROTATE+DX+DY 付きの空洞を含む結合リングのスピンは、2026-11-16 に gs と比べて確認済み (偏極時間 13 桁、スピンチューン 1e-14、偏極ベクトル 1e-13)。ただし専用の pytest はまだ無い (gs の出力との手動比較)。</li>
 <li><strong>MULT ANGLE≠0 (<code>tmultae</code>)</strong> の POL スピン: 2026-11-16 に確認済み (偏極時間 14 桁、スピンチューン 1e-14。偏極ベクトルは平面リングなので 0,1,0 で、傾きのあるリングでの偏極ベクトルは見ていない)。<strong><code>tbrote</code></strong> (BEND の DROTATE+DX): 確認済み (偏極時間 14 桁、スピンチューン 1e-14、偏極ベクトル 1e-14)。</li>
 <li><strong>Polarization2</strong>: gs の <code>Emittance[]</code> は Polarization2 の値を返さず (<code>Polarization2/.em</code> が未評価のまま)、pysad も同じ (2026-11-16 確認)。</li>
@@ -492,10 +492,10 @@ pysad <code>FFS.print_emit</code> はこの全行を同じ書式で出す (docs/
 <li><strong>SOL の長さを周長に入れない</strong>: K64 は SOL (BOUND≠0) の長さを周長 (omega0・MomentumCompaction・偏極時間・空洞の位相) に入れない。<code>emit6d._emit_circ</code> が同じにしている (PLANAR + SOL で周長 45.6 のときと偏極時間が 15 桁一致)。
   追跡の <code>circ</code> も同じ。GEO のない SOL では K64 の S 座標が途切れて周長がさらに狂う (偏極時間が約半分) が、pysad は再現しない (GEO=1 の参照だけ照合)。</li>
 <li>SOL を含む Emittance[] は <code>emit_extra.emittance_rules</code> (Orbit/Matrix の規則、BeamMatrices) を使わず <code>run_emit</code> に落ちる。EMT・TUN・ALP・COD は合うが、<strong>Stable は 0、HarmonicNumber は NaN、OneTurnTransferMatrix などの規則は出ない</strong> (docs/17)。</li>
-<li>SOL の限界: CALC6D・RADCOD つきの CALC・Touschek (INTRA) との組み合わせは未対応、RADCOD の閉軌道探索中に K64 が内部分割の間で固定するパラメータを pysad は毎スライスの δ で計算し直す (影響は 2 次とみているが未確認)、
-  領域内の MULT・BEND・CAVI は k64 モードでは未対応 (v2 モードでは solemit が扱う。docs/17)、行列は数値微分なので解析行列の gs と 1e-10 程度の差。</li>
+<li>SOL の限界: CALC6D・RADCOD つきの CALC・Touschek (INTRA) との組み合わせは両モードで走る (<a href="17_sol.html">17_sol.md</a> §1・§4.4。TouschekLifetime の値は gs も pysad も NaN で未確認)。RADCOD の閉軌道探索中に K64 が内部分割の間で固定するパラメータを pysad は毎スライスの δ で計算し直す (影響は 2 次とみているが未確認)、
+  領域内の MULT (ANGLE=0)・BEND・CAVI も両モードで solemit が扱う (k64 は gs と EMITX・EMITY・SIGE・SIGZ が 1e-5 以内。docs/17 §5.4)、行列は数値微分なので解析行列の gs と 1e-10 程度の差。</li>
 <li>v2 モードの SOL 領域: 領域内の BEND・MULT・CAVI (RF つき MULT を含む)・F1 つきの端の放射・ずれて傾いたソレノイド・TRPT の加速・AUTOPHI が Emittance[]・EMIT に入る (docs/17)。<strong>POL の量 (SpinTune・Polarization など)</strong>: k64 は領域の中が K64 の式 (縦磁場を z 軸の向きに足す: B130) のままで、ずれて傾いたソレノイドではスピンチューンが追跡と 1.5e-4〜1.1e-3、n0 の向きが 2.5e-3〜1.5e-2 rad 違う。<strong>v2 は修正してある</strong> (B⊥ と B∥ を運動量の向きに分けて足す。<code>spin.tradke_spin</code>・<code>solemit._trk</code>): 追跡との差は SpinTune で 1e-13〜5e-7、n0 で 0〜1e-5 rad (小さな FODO・大きなリング A・PF・ASTRID2・MPW 入りで確認)。回転した縦磁場の歳差の閉じた式とも 5e-7。条件 1〜3 T・0.3〜3 GeV。bz ≥ 3 1/m の QUAD・MULT の D は 1e-4 台 (docs/17)。</li>
-<li>MULT (ANGLE≠0) の限界: FB1/FB2 は Twiss・Emittance[] で未対応 (CHI2 は対応。gs と Emittance[] 5e-13・ν 6e-14。スピンは MULT (ANGLE≠0) に未対応)、DROTATE≠0 は ε で 5e-6 ずれる、K0 + DX DY + ROTATE の同時指定は gs と閉軌道が一致しない (docs/19)。</li>
+<li>MULT (ANGLE≠0) の限界: FB1/FB2 は Twiss・Emittance[] で未対応 (CHI2 は対応。gs と Emittance[] 5e-13・ν 6e-14。MULT (ANGLE≠0) のスピンは、Emittance[] の POL の量は上の POL の節のとおり gs と一致し、スピン追跡 (POL + RAD の TrackParticles) だけが未対応: docs/16 §7)、DROTATE≠0 は ε で 5e-6 ずれる、K0 + DX DY + ROTATE の同時指定は gs と閉軌道が一致しない (docs/19)。</li>
 </ul>
 <h3 id="v2-モードで変わった放射エミッタンス-radintjxmomentumcompactionemitdiv-ほか">v2 モードで変わった放射・エミッタンス (RADINT・Jx・MomentumCompaction・EMITDIV ほか)</h3>
 <p>k64 モードは K64 (gs) と同じ。v2 モード (既定) は下の表の「v2」の動作。試験 <a href="../pysad/tests/script_tests/test_v2_A_radint.py"><code>test_v2_A_radint.py</code></a>・<a href="../pysad/tests/script_tests/test_v2_A_damping.py"><code>test_v2_A_damping.py</code></a>・<a href="../pysad/tests/script_tests/test_v2_A_spin.py"><code>test_v2_A_spin.py</code></a>・<a href="../pysad/tests/script_tests/test_v2_A_tchge.py"><code>test_v2_A_tchge.py</code></a>・<a href="../pysad/tests/script_tests/test_v2_A_track.py"><code>test_v2_A_track.py</code></a>・<a href="../pysad/tests/script_tests/test_v2_A_ffs.py"><code>test_v2_A_ffs.py</code></a> (計 67 件。詳細は <a href="history/v2_changes_A.md"><code>docs/history/v2_changes_A.md</code></a>)。根拠は解析式・独立な数値計算・保存則で、gs は根拠にしていない。条件は 3 GeV の FODO リング (24 セル 105.6 m / 91.2 m、12 セル 45.6 m / 62.4 m)、偏向磁石 L=1.2 m・15 度 (ρ=4.58 m)、RF 500 MHz。<strong>大きなリング・挿入光源・強い結合では確かめていない。</strong></p>
@@ -621,7 +621,7 @@ pysad <code>FFS.print_emit</code> はこの全行を同じ書式で出す (docs/
 <tr>
 <td>B111</td>
 <td>tradke (Emittance[]・閉軌道) の放射の反作用の角度の項の符号が tradkn (追跡) と逆。RADCOD の閉軌道が追跡で閉じない (小リングで x 4e-7 m)</td>
-<td>符号を反転 (<code>ddpx</code>・<code>ddpy</code> と行列 D・B の微分)。RADTAPER の追跡の BEND の重みも tturne と同じ (3δ_l + δ_l+1)/4</td>
+<td>符号を反転 (<code>ddpx</code>・<code>ddpy</code> と行列 D・B の微分)。RADTAPER の BEND の重みは、Emittance[]・EMIT・追跡とも (δ_l + δ_l+1)/2 にそろえる (K64 は Emittance[] が (3δ_l + δ_l+1)/4、追跡が (δ_l + δ_l+1)/2 で食い違う。<code>radtaper.factors</code>)</td>
 <td>閉軌道の 1 周の追跡の動きが 4e-7 → 1e-9 m (小リング)、大きなリング A −2.0e-8 → −4.5e-11 m。<strong>v2 の Emittance[] (RADCOD) は gs と 1e-4〜1e-3 ずれる</strong> (ε_x +1.9e-4、U0 +1e-7。大きなリング A)。符号は導出と閉軌道の閉じ方による (K64 の作者の意図の裏づけは無い)</td>
 </tr>
 <tr>
@@ -733,7 +733,7 @@ pysad <code>FFS.print_emit</code> はこの全行を同じ書式で出す (docs/
 </tr>
 </tbody>
 </table>
-<p><strong>要判断・直していない</strong>: K1=0 の BEND の追跡のスピン (tbend + tradk) が Emittance[]・tbendi (v2) と 2.2e-5 rad 違う (放射の分割が粗く、スライスの前のエネルギーで歳差を計算する。K64 の精度の範囲)、tthine (長さのある6 極など) の bsir0 (B110。次元が合わない式だが放射なしで呼ばれ入口と出口で打ち消すので影響なし)、RADCOD の 1 周の解析 T と写像の数値微分の 2e-3 の差 (K64 の tradke の微分が近似)、RADINT の SEXT・BEND のずれ、tradke の符号 (B111) と RADTAPER の重みの選択 (「閉じる」を根拠にした判断で、gs の Emittance[] (RADCOD) と 1e-4〜1e-3 違う)。詳細は docs/28 と docs/31。</p>
+<p><strong>要判断・直していない</strong>: K1=0 の BEND の追跡のスピン (tbend + tradk) が Emittance[]・tbendi (v2) と 2.2e-5 rad 違う (放射の分割が粗く、スライスの前のエネルギーで歳差を計算する。K64 の精度の範囲)、tthine (長さのある6 極など) の bsir0 (B110。次元が合わない式だが放射なしで呼ばれ入口と出口で打ち消すので影響なし)、RADCOD の 1 周の解析 T と写像の数値微分の 2e-3 の差 (K64 の tradke の微分が近似)、RADINT の SEXT・BEND のずれ。詳細は docs/28 と docs/31。(tradke の符号 (B111) は、放射反作用つきのローレンツ力の数値積分で確かめて決まった。RADTAPER の BEND の重みは (δ_l + δ_l+1)/2 に決めた。どちらも docs/30 の B111。v2 の Emittance[] (RADCOD) が gs と 1e-4〜1e-3 違うのは、この修正による。)</p>
 <h3 id="f1fringek0-の極wspacsynchrobeta-の警告">F1・FRINGE・K0 の極・WSPAC・SynchroBeta の警告</h3>
 <p>試験 <a href="../pysad/tests/script_tests/test_v2_B1_optics.py"><code>test_v2_B1_optics.py</code></a>・<a href="../pysad/tests/script_tests/test_v2_E_steer.py"><code>test_v2_E_steer.py</code></a>・<a href="../pysad/tests/script_tests/test_v2_D1_emit.py"><code>test_v2_D1_emit.py</code></a>・<a href="../pysad/tests/script_tests/test_v2_A2_radint.py"><code>test_v2_A2_radint.py</code></a>・<a href="../pysad/tests/script_tests/test_v2_C3_radint.py"><code>test_v2_C3_radint.py</code></a> ほか。記録 <code>history/v2next_{A1,A2,B1,C,D1,E}.md</code>。</p>
 <table>
@@ -750,13 +750,13 @@ pysad <code>FFS.print_emit</code> はこの全行を同じ書式で出す (docs/
 <td><strong>BEND の F1・FRINGE・FB1・FB2</strong> の Emittance[]・EMIT・CALC6D</td>
 <td>両 (K64 の動作の追加)</td>
 <td><code>F1=0.1 FRINGE=3</code> など (FRINGE = 1・2・3・−1 (入口側だけ)・−2 (出口側だけ)、F1 + FB1 + FB2、K1≠0 (tbendebody の分割)、K0、RADCOD、DX・DY・ROTATE・DROTATE、POL ON の減衰率)。K64 の <code>tbende</code> の長さ補正 <code>alcorr</code>・入口の <code>tblfre</code>・断片 (K1=0 は n = 0 と ndiv+1 に <code>tbendef1</code>、K1≠0 は n = −1, 0 と ndiv+1, ndiv+2 の <code>tbendal</code>) の直訳。<strong>周長に F1 の長さ補正が入る</strong> (ω0・運動量圧縮・周回周波数)。12 セル FODO (3 GeV、F1 = 0.1 FRINGE = 3) で U0 は 739673.742271 eV (F1 なし 781633 eV)、大きなリング A (全 BEND に <code>F1=0.03 FRINGE=3</code>) で U0 は 285476.566791 eV (F1 なし 296074.86 eV)。k64 は K64 と一致 (§6)。放射・RF なしの Emittance[] のチューン = CALC のチューン (1e-9)。</td>
-<td>CALC の解析行列と <code>tbende</code> は DISFRIN=1 でも Maxwell のフリンジを入れる (追跡の tbendi は DISFRIN に従う。B134)。逆向きの要素 (<code>direlc&lt;0</code>) の F1 の入れ替えは未対応。隣り合う BEND の <code>bradprev</code> は tbende では使われない。<strong>TrackParticles の F1 は ANGLE=0 の BEND・MULT で未対応</strong></td>
+<td>CALC の解析行列と <code>tbende</code> は DISFRIN=1 でも Maxwell のフリンジを入れる (追跡の tbendi は DISFRIN に従う。B134)。逆向きの要素 (<code>direlc&lt;0</code>) は、parser が FB1↔FB2・FRINGE の 1↔2 を入れ替える (docs/31 §4 の「逆向きに置いた要素」の行)。F1 つきの逆向きの BEND を gs と比べてはいない。隣り合う BEND の <code>bradprev</code> は tbende では使われない。<strong>TrackParticles の F1 は ANGLE=0 の BEND・MULT で未対応</strong></td>
 </tr>
 <tr>
 <td><strong>ANGLE=0 の BEND (補正磁石・挿入光源の極) と MULT の F1</strong> の Emittance[]・EMIT・CALC</td>
 <td>両</td>
 <td>ステアリング (<code>tsteee</code>: fb1 = F1 + FB1、fb2 = F1 + FB2、入口の <code>tblfre</code>・断片) と MULT (<code>tmulte</code>: F1・F2 は L≠0 かつ K1≠0 のときだけ、<code>tqfrie</code>・<code>tbfrme</code>・<code>tqlfre</code>・<code>tradke(f1in)</code> の順、<code>tbfrmle</code> の線形フリンジ)。k64 は K64 と全桁一致 (§6)。F1 の効果は U0 で −4.4 eV (ステアリング)、運動量圧縮で 2e-3 (MULT)</td>
-<td>MULT の AE1・AE2 (読まない)、<code>FB1/FB2</code> の <code>tblfre</code> (<code>multae.py</code>)、ステアリングに ROTATE と DX/DY を同時に付けると gs と CALC のチューンが 1e-4 違う (既存・未調査)</td>
+<td>(MULT の AE1・AE2 と、ANGLE≠0 の MULT の <code>FB1/FB2</code> (<code>multae.py</code>) は実装済み: docs/31 §2。) ステアリングに ROTATE と DX/DY を同時に付けると gs と CALC のチューンが 1e-4 違う (既存・未調査)</td>
 </tr>
 <tr>
 <td><strong>ANGLE=0 の BEND の端の角 AE1・AE2 (B108)</strong></td>
@@ -795,7 +795,7 @@ pysad <code>FFS.print_emit</code> はこの全行を同じ書式で出す (docs/
 <li><strong>RFSW OFF の RADCOD</strong>: SAD の tcod は RFSW OFF でも RADCOD ON なら放射込みの閉軌道を使う (<code>_tcod_radcod</code> の RFSW OFF 枝)。RFSW OFF を RADCOD OFF と同一視すると 実ラティス で U0 が 7e-5、α_c が 1e-4 ずれる。</li>
 <li><strong>RFSW OFF の RF の量</strong>: tturneg/tecalc は RFSW に関係なく空洞の積算量から Vc, wrfeff を作る (Vc, bh, dz, εz, σz は RFSW OFF でも 0 ではない)。</li>
 <li><strong>解析ヤコビアンの落とし穴</strong>:
-   (a) <code>lattice._tbendebody0_mat</code> の z 行 (5,6) (<code>xsn=sn−phi0</code>) は 4D の CALC では使われないので、z 行の検証は emit 側の照合 (<code>tests/test_emit_jac.py</code>) に依る。
+   (a) <code>lattice._tbendebody0_mat</code> の z 行 (5,6) (<code>xsn=sn−phi0</code>) は 4D の CALC では使われないので、z 行の検証は emit 側の照合 (<a href="../pysad/tests/script_tests/test_emit_jac.py"><code>test_emit_jac.py</code></a>) に依る。
    (b) Newton 法のヤコビアンを使い回す (chord) と軌道が 1.7e-14 変わるだけで εx が 2e-8 変わる — 量子励起の分割数 (<code>nq</code>, <code>ndiv</code> の <code>int()</code>) の境界。
    (c) <code>tecalc</code> の <code>tsolva</code> (= tsvd、特異値 1e-8 の打ち切り) を numpy の SVD で代用すると y 方向に εy~1e-21 の雑音が出る (SAD は ~1e-38) → <a href="../pysad/tsvd.py"><code>pysad/tsvd.py</code></a> (SAD の直訳) を使う。
    emit の結果は軌道の連続関数ではない (1e-8 のレベル) ので、SAD との照合では軌道の差 1e-9 の影響を見分けられない場合がある (解析式で SAD と同じ分割になっている)。</li>
@@ -808,8 +808,8 @@ pysad <code>FFS.print_emit</code> はこの全行を同じ書式で出す (docs/
 </ul>
 <p>対応済み (別モジュール): INTRA (touschek.py: tintrb、TouschekTable/TouschekLifetime)、OneTurnInformation/Matrix 系 (emit_extra.py)、EMITXE/EMITYE/EMITZE の下限、CAVI の DX/DY/ROTATE。
 INTRA ON の EMIT 報告 (docs/29 A40): 零電流の報告 → Touschek の表 (運動量アクセプタンス 0.4〜24.2 % の寿命、Nx/Nz・Ny/Nz ごとの寿命/100s) → <code>Parameters with intrabeam scattering:</code> (PBUNCH/1e10、MINCOUP %、IBS 込みの EMITXC/EMITYC/EMITZC・SIGE・SIGZ)。PBUNCH の既定は 1e10 (A41)。<code>ffscmd._print_touschek</code>、<code>_print_emit_intra</code>。
-対応済み (4b 節): POL (calpol, spnorm, srequpol)、SOL (tsole)、SpinPrecessionMatrix の表、SynchroBetaEmittance (<a href="../pysad/synchrobeta.py"><code>pysad/synchrobeta.py</code></a>、gs と相対 1e-5)。
-未対応: Region (部分区間)、InitialBeamMatrix、TRPT 分岐、<code>Polarization</code> (K64 が NaN)、SOL 領域内の MULT・BEND・CAVI。</p>
+対応済み (4b 節): POL (calpol, spnorm, srequpol。<code>Polarization</code> は k64 モードが K64 と同じ NaN、v2 モードは有限値)、SOL (tsole)、SpinPrecessionMatrix の表、SynchroBetaEmittance (<a href="../pysad/synchrobeta.py"><code>pysad/synchrobeta.py</code></a>、gs と相対 1e-5)。
+未対応: Region (部分区間)、InitialBeamMatrix、TRPT 分岐、SOL 領域内 (bz≠0) の ANGLE≠0 の MULT。</p>
 </main><script>
 document.querySelectorAll('table').forEach(function (t) {
   t.querySelectorAll('th').forEach(function (th, i) {

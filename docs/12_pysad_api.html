@@ -275,7 +275,7 @@ qf<span class="o">.</span>K1, qf<span class="o">.</span>_raw                    
 <tr>
 <td><code>Solenoid</code></td>
 <td><code>BZ</code> [T]</td>
-<td>追跡のみ</td>
+<td>追跡・CALC・Emittance[]・幾何 (BOUND≠0 の領域。<a href="17_sol.html">17_sol.md</a>)</td>
 </tr>
 <tr>
 <td><code>Marker</code></td>
@@ -522,7 +522,7 @@ lat<span class="o">.</span>twiss_table()[<span class="o">-</span><span class="m"
 <h2 id="7-track6py--track6npy--trackparticles-tturn">7. track6.py / track6n.py — TrackParticles (tturn)</h2>
 <p>対応: <code>tftrack.f</code>, <code>tturn.f</code>, <code>tquad.f</code>/<code>tsolqu.f</code>, <code>tthin</code>, <code>tbend.f</code>/<code>tbendi.f</code>, <code>tcav.f</code>, <code>tmulti.f</code>, <code>tsol</code>, <code>photons.f</code> (tradk / tradkfn)。要素外側・粒子内側のループ、FLUC の乱数を引く順序も SAD と同じ。</p>
 <p><code>track_particles(elements, coords, nturn, momentum_eV, trf0=0.0, rfsw=True, rad=False, fluc=False, seed=None, charge=1.0, amass=None, progress=0) -&gt; ndarray(np, 6)</code> (track6: 純 Python)
-<code>track_particles_fast(...)</code> (track6n: numba、同じ引数・戻り。MULT/SOL を含むと track6 へフォールバック)</p>
+<code>track_particles_fast(...)</code> (track6n: numba、同じ引数・戻り。MULT・SOL 領域・COORD・TCAVI・UND・MAP も numba のカーネルを持つ。<code>Prog</code> が作れない要素があるときだけ track6 へフォールバックする: <a href="10_tracking.html">10_tracking.md</a> §6.2)</p>
 <table>
 <thead>
 <tr>
@@ -606,13 +606,13 @@ x <span class="o">=</span> track_particles_fast(lat<span class="o">.</span>eleme
 </tr>
 </tbody>
 </table>
-<p>戻り: <code>score</code> (= <code>Σ nsc</code>) と <code>result = [[[a2min,a2max],[a3min,a3max],[a1min,a1max]], [[a1, nsc, [ntloss×51]], ...]]</code> (SAD の <code>ResultOfDAPERT</code>)。<code>ntloss</code> は損失までの完了周数 (生存は nturn)。未対応: <code>Damping-&gt;True</code>、<code>DAPWIDTH</code> の窓。</p>
+<p>戻り: <code>score</code> (= <code>Σ nsc</code>) と <code>result = [[[a2min,a2max],[a3min,a3max],[a1min,a1max]], [[a1, nsc, [ntloss×51]], ...]]</code> (SAD の <code>ResultOfDAPERT</code>)。<code>ntloss</code> は損失までの完了周数 (生存は nturn)。<code>Damping</code>・<code>DampEnough</code>・<code>DAPWIDTH</code> の窓の扱いは <a href="11_dynamic_aperture.html">11_dynamic_aperture.md</a> §5。</p>
 <pre><code class="language-python"><span class="k">from</span> pysad.dapert <span class="k">import</span> dynamic_aperture
 emx <span class="o">=</span> math<span class="o">.</span>sqrt(<span class="b">abs</span>(em[<span class="s">'</span><span class="s">emittance_x</span><span class="s">'</span>]) <span class="o">+</span> <span class="b">abs</span>(em[<span class="s">'</span><span class="s">emittance_y</span><span class="s">'</span>])); emz <span class="o">=</span> math<span class="o">.</span>sqrt(<span class="b">abs</span>(em[<span class="s">'</span><span class="s">emittance_z</span><span class="s">'</span>]))
 score, result <span class="o">=</span> dynamic_aperture(lat<span class="o">.</span>elements, [[<span class="m">0</span>, <span class="m">40</span>], [<span class="m">0</span>, <span class="m">20</span>]], [<span class="o">-</span><span class="m">0.02</span>, <span class="m">0.0</span>, <span class="m">0.02</span>], <span class="m">50</span>,
                                  [<span class="m">0.0</span>, <span class="m">0.0</span>, <span class="o">-</span>math<span class="o">.</span>pi<span class="o">/</span><span class="m">2</span>], <span class="m">3</span>, <span class="m">1</span>, <span class="m">2.5e9</span>, em, emx, emz, em[<span class="s">'</span><span class="s">trf0</span><span class="s">'</span>],
                                  rfsw<span class="o">=</span><span class="k">True</span>, rad<span class="o">=</span><span class="k">False</span>, out<span class="o">=</span>sys<span class="o">.</span>stdout<span class="o">.</span>write)
-<span class="c">#  Range    Xmin:   0.000 Xmax:  40.000 ... / -0.02 48 UUUU...  /    Score:   144</span>
+<span class="c">#  Range    Xmin:   0.000 Xmax:  40.000 ... / (行ごとの地図) /    Score: (§14 のリングで v2 115、k64 147)</span>
 </code></pre>
 <h3 id="8b-maintrackpy--main-の-track-コマンド-acttratracktracka">8b. maintrack.py — MAIN の TRACK コマンド (ActTra/track/tracka)</h3>
 <p>対応: <code>ActTra.f</code>, <code>track.f</code>, <code>tracka.f</code>, <code>tinip</code> (trackd.f), <code>tsmear.f</code>, <code>wjfit.f</code>, <code>wtunem.f</code>, <code>tcftr.f</code>, <code>tapert.f</code> の損失報告 (docs/history/work_main_track.md)。</p>
@@ -749,7 +749,7 @@ fmt_real(<span class="m">1.2345678901234e-3</span>, <span class="s">'</span><spa
 </tr>
 </tbody>
 </table>
-<p>FFS 層に接続済みの機能: <code>CalculateOptics</code>、<code>CALC6D</code> フラグ (CELL のみ)、<code>INTRA</code> + <code>emit</code> + <code>TouschekLifetime[]</code>、<code>LINE["GX"..]</code>/<code>ORG</code>、<code>Emittance[OneTurnInformation/Orbit/Matrix-&gt;True]</code> と <code>LINE["SIG..",l]</code>、解析微分 (既定)。詳細は docs/history/work_integration.md。</p>
+<p>FFS 層に接続済みの機能: <code>CalculateOptics</code>、<code>CALC6D</code> フラグ (CELL と INS。INS は <code>calc6d.calc6d_ins</code>: docs/07 §1)、<code>INTRA</code> + <code>emit</code> + <code>TouschekLifetime[]</code>、<code>LINE["GX"..]</code>/<code>ORG</code>、<code>Emittance[OneTurnInformation/Orbit/Matrix-&gt;True]</code> と <code>LINE["SIG..",l]</code>、解析微分 (既定)。詳細は docs/history/work_integration.md。</p>
 <pre><code class="language-python"><span class="k">import</span> io
 <span class="k">from</span> pysad.ffscmd <span class="k">import</span> run_sad_string
 script <span class="o">=</span> <span class="b">open</span>(LAT, encoding<span class="o">=</span><span class="s">'</span><span class="s">utf-8</span><span class="s">'</span>)<span class="o">.</span>read() <span class="o">+</span> <span class="s">'''</span>
@@ -1013,7 +1013,7 @@ Do[ v = CaGet[&quot;DEMO:BPM:X&quot;][1];
 <li><strong>名前</strong>: 英字か <code>$</code> で始まる英数字と <code>$</code> だけ (<code>_</code> は SAD ではパターンの記号なので使えない)。SAD がすでに持つ名前 (<code>Print</code>・<code>Twiss</code> など) は、<code>override=True</code> でない限り拒否 (<code>ValueError</code>)。SAD のパッケージが自動で読み込む名前 (<code>CaGet</code> など) は登録できる (登録が優先)。<code>PythonEval</code> は予約。</li>
 <li>Python の <code>print</code> は標準出力に出る (SAD の出力の流れとは別)。</li>
 </ul>
-<p><strong>図を notebook に残す</strong>: Python の関数の中で matplotlib を呼べば、図はそのセルの出力に出る (X サーバは要らない)。SAD の描画関数 <code>OpticsPlot</code> は、<code>g = OpticsPlot[..., DisplayFunction-&gt;Identity];</code> で <code>g</code> に入れ、Python のセルで <code>from pysad import mpl_display; mpl_display.render(sad.interp, sad.interp.get('g'))</code> (セルの最後の式にすると図が出る)。<code>DRAW</code> は、<code>%%sad</code> のセルでは notebook に図を出さない (ファイル保存か、対話の画面だけ。<code>docs/21</code> §5・§6)。</p>
+<p><strong>図を notebook に残す</strong>: Python の関数の中で matplotlib を呼べば、図はそのセルの出力に出る (X サーバは要らない)。SAD の描画関数 <code>OpticsPlot</code> は、<code>g = OpticsPlot[..., DisplayFunction-&gt;Identity];</code> で <code>g</code> に入れ、Python のセルで <code>from pysad import mpl_display; mpl_display.render(sad.interp, sad.interp.get('g'))</code> (セルの最後の式にすると図が出る)。<code>DRAW</code>・<code>OpticsPlot</code> を <code>%%sad</code> のセルに直接書いたときは、図がセルの下にそのまま出る (§11b の表の「図の表示」)。</p>
 <p><strong>確認したこと</strong>: 偽の関数で、値の変換、<code>Do[]</code> の中での呼び出しと <code>Break[]</code>、例外、引数の数の違い、キーワード引数、<code>interp</code> の受け渡し、<code>--continue</code> と最初からの実行の両方での呼び出し、登録の取り消し、<code>PythonEval["式"]</code> (IPython の名前空間を含む)、名前の拒否、matplotlib (Agg) の図を台本の <code>Do[]</code> の中から作ること。Python 3.12 と 3.9 (NumPy 1.20.3・SciPy 1.7.1・Numba 0.54.0・IPython 7.27.0) で、<code>test_python_in_sad.py</code> (22 件。IPython・matplotlib が無い環境では 2 件が skip)。例: <a href="../example/17_notebook/README.html"><code>example/17_notebook/</code></a> の <code>python_in_sad.ipynb</code>。</p>
 <p><strong>限界・未確認</strong></p>
 <ul>
@@ -1119,7 +1119,7 @@ lat <span class="o">=</span> load_sad_string(SRC)<span class="o">.</span>build_l
 tab <span class="o">=</span> lat<span class="o">.</span>twiss_table()                                    <span class="c"># 2. CELL; CALC → Twiss 表</span>
 <span class="b">print</span>(tab[<span class="o">-</span><span class="m">1</span>]<span class="o">.</span>mux <span class="o">/</span> <span class="m">2</span> <span class="o">/</span> math<span class="o">.</span>pi, tab[<span class="o">-</span><span class="m">1</span>]<span class="o">.</span>muy <span class="o">/</span> <span class="m">2</span> <span class="o">/</span> math<span class="o">.</span>pi)   <span class="c"># 2.0779, 2.2566</span>
 em <span class="o">=</span> emittance6d(lat, <span class="m">2.5e9</span>, rfsw<span class="o">=</span><span class="k">True</span>)                    <span class="c"># 3. RFSW; emit</span>
-<span class="b">print</span>(em[<span class="s">'</span><span class="s">emittance_x</span><span class="s">'</span>], em[<span class="s">'</span><span class="s">momentum_spread</span><span class="s">'</span>], em[<span class="s">'</span><span class="s">trf0</span><span class="s">'</span>])   <span class="c"># 1.770e-6, 9.93e-4, 0.0823</span>
+<span class="b">print</span>(em[<span class="s">'</span><span class="s">emittance_x</span><span class="s">'</span>], em[<span class="s">'</span><span class="s">momentum_spread</span><span class="s">'</span>], em[<span class="s">'</span><span class="s">trf0</span><span class="s">'</span>])   <span class="c"># v2 (既定): 2.814e-6, 8.34e-4, 0.0823。k64: 1.770e-6, 9.93e-4, 0.0823</span>
 m <span class="o">=</span> Matcher(lat, out<span class="o">=</span><span class="b">print</span>)                                <span class="c"># 4. FREE QF QD; FIT NX 2.18 NY 1.84; GO</span>
 m<span class="o">.</span>free(<span class="s">'</span><span class="s">QF,QD</span><span class="s">'</span>); m<span class="o">.</span>fit(<span class="s">'</span><span class="s">NX</span><span class="s">'</span>, <span class="m">2.18</span>); m<span class="o">.</span>fit(<span class="s">'</span><span class="s">NY</span><span class="s">'</span>, <span class="m">1.84</span>)
 res <span class="o">=</span> m<span class="o">.</span>go(); <span class="b">print</span>(res<span class="o">.</span>r, m<span class="o">.</span>values())                     <span class="c"># 2.5e-16, {'QF K1': 0.25215, 'QD K1': -0.20305}</span>
@@ -1129,8 +1129,9 @@ emx <span class="o">=</span> math<span class="o">.</span>sqrt(<span class="b">ab
 score, result <span class="o">=</span> dynamic_aperture(lat<span class="o">.</span>elements, [[<span class="m">0</span>, <span class="m">40</span>], [<span class="m">0</span>, <span class="m">20</span>]], [<span class="o">-</span><span class="m">0.02</span>, <span class="m">0.0</span>, <span class="m">0.02</span>], <span class="m">50</span>,   <span class="c"># 6. DA</span>
                                  [<span class="m">0.0</span>, <span class="m">0.0</span>, <span class="o">-</span>math<span class="o">.</span>pi <span class="o">/</span> <span class="m">2</span>], <span class="m">3</span>, <span class="m">1</span>, <span class="m">2.5e9</span>, em, emx, emz, em[<span class="s">'</span><span class="s">trf0</span><span class="s">'</span>],
                                  rfsw<span class="o">=</span><span class="k">True</span>, rad<span class="o">=</span><span class="k">False</span>, out<span class="o">=</span>sys<span class="o">.</span>stdout<span class="o">.</span>write)
-<span class="b">print</span>(score)                                               <span class="c"># 144</span>
+<span class="b">print</span>(score)                                               <span class="c"># v2 (既定): 115。k64: 147</span>
 </code></pre>
+<p>(コメントの値は 2026-12-02 に両モードで実行したもの。エミッタンスと Score が互換モードで違うのは、このリングの偏向磁石が端の角を持ち (<code>E1=E2=0.5</code>)、K64 の Emittance[] が端の角の項を 2 倍に数える (B75。docs/09 の「v2 モードで変わった放射・エミッタンス」(b)) ためで、DA の振幅の単位 (σ) もその分だけ変わる。チューンとマッチングの結果は両モードで同じ。)</p>
 <p>同じことを SAD スクリプトとして <code>run_sad_string</code> / <code>run_sad.py</code> に渡す場合は §11 の形 (<code>FFS;</code> 以降に <code>USE RING; CELL; CALC; FIT ...; FREE ...; GO; RFSW; emit; DynamicApertureSurvey[{{-.02,0,.02},{0,40},{0,20}}, 50, Output-&gt;6];</code>) で書く。</p>
 <h2 id="15-旧-api-非推奨">15. 旧 API (非推奨)</h2>
 <p><code>ffs.py</code>, <code>matching.py</code>, <code>tracking.py</code>, <code>optics.py</code> (<code>FFSState</code>, <code>Match</code>, <code>track_particles</code>(旧), <code>dynamic_aperture</code>(旧), <code>periodic_optics</code> 等) と <code>parser.SADScript.ffs</code> / <code>run_ffs</code> は独自実装で SAD と未照合 (tracking.py は放射係数に疑い)。<a href="../pysad/__init__.py"><code>pysad/__init__.py</code></a> がこれらを export しているが、新規コードでは使わず、本書のモジュールを直接 import すること。<code>lattice.py</code> の <code>chromaticity()</code> / <code>summary()</code> / <code>emittance()</code> も同じ系統。</p>
@@ -1175,7 +1176,7 @@ score, result <span class="o">=</span> dynamic_aperture(lat<span class="o">.</sp
 </table>
 <p><code>CaGet[PVのリスト]</code> は、接続を並列に、数値の PV を一括で読む (300 個で 0.4 秒。1 つずつだと 17 秒)。NaN・無限大の書き込みは拒否。書き込みの時間切れ (pyepics は <code>-1</code> を返す) はエラー。</p>
 <p>確認: 偽の IOC (caproto) と pyepics の試験 24 件 (Python 3.12・3.9.6)。本物の制御系では、読み取り専用版で、実在の PV (double のスカラー・double の配列 (0 でない値)・float の配列 (全部 0)・short・文字列・enum) の読み取りだけ (Python 3.9.6・pyepics 3.5.0)。</p>
-<p>限界: 本物で未確認: 0 でない値の float の配列・char の配列・多数の PV の速さ・書き込み (読み取り専用版は持たない)・alarm のある PV。戻り値の形は、サーバの gs の出力に合わせた (存在しない PV のときは、gs は文を中断し、pysad は <code>$Failed</code> を返して続ける)。<code>CaMonitor</code>・文字列の配列の書き込みは未対応。</p>
+<p>限界: 本物で未確認: 0 でない値の float の配列・char の配列・多数の PV の速さ・書き込み (読み取り専用版は持たない)・alarm のある PV。戻り値の形は、サーバの gs の出力に合わせた (存在しない PV のときは、gs は文を中断し、pysad は <code>$Failed</code> を返して続ける)。<code>CaMonitor</code> は <code>epicsmon.py</code> で対応 (画面の接点 <code>PYSAD_GUI=1</code> が要る。書き込み <code>Put</code> は対応しない。docs/38 §6.1)。文字列の配列の書き込みは未対応。</p>
 <h3 id="161-組み込み関数の登録場所-一覧">16.1 組み込み関数の登録場所 (一覧)</h3>
 <table>
 <thead>
@@ -1354,7 +1355,7 @@ score, result <span class="o">=</span> dynamic_aperture(lat<span class="o">.</sp
 <ul>
 <li>引数の検査 (引数の数・型のエラー文) は関数ごとに違うので、細部は各モジュールのソースを見ること。実行例は作っていない。</li>
 <li><code>B['名前']</code> の数え上げは全数ではない (§16.1 の注)。</li>
-<li>未翻訳: <code>wjfit/wfres/wfbin/wiord/wjdraw</code> (MAIN の TRACK の Fourier 解析。gs も SIGSEGV で参照が無い。チューンの抽出は <code>pysad.naff</code>: §16.7)。k64 モードでは MEASURE/TRCOD、SOL 領域内の MULT・BEND・CAVI、PHSROT、空間電荷、<code>Polarization</code> の有限値は動かない (v2 モードで実装。§16.6)。<code>measure.py</code> の <code>tlum/tluma</code>・MEASURE 系は gs と数値比較ができない (gs で MEASURE が動かない)。</li>
+<li>MAIN の TRACK の Fourier 解析: <code>wjfit/wfres/wfbin/wiord</code> は <code>fourier_fit.py</code> に翻訳してある (FFS からは呼べない。gs が SIGSEGV で参照が無い。docs/01 §5・docs/31)。<code>wjdraw</code> (描画) は未翻訳。チューンの抽出は <code>pysad.naff</code> (§16.7)。k64 モードでは MEASURE/TRCOD、PHSROT、空間電荷、<code>Polarization</code> の有限値は動かない (v2 モードで実装。§16.6)。<code>measure.py</code> の <code>tlum/tluma</code>・MEASURE 系は gs と数値比較ができない (gs で MEASURE が動かない)。</li>
 </ul>
 <h3 id="166-互換モード-pysadcompat-と-v2-のモジュールapi">16.6 互換モード <code>pysad.compat</code> と v2 のモジュール・API</h3>
 <p><strong>互換モード</strong> (<a href="../pysad/compat.py"><code>pysad/compat.py</code></a>)</p>
@@ -1476,7 +1477,7 @@ score, result <span class="o">=</span> dynamic_aperture(lat<span class="o">.</sp
 </tr>
 <tr>
 <td><code>specfn_cx.py</code></td>
-<td>複素の特殊関数 (mpmath が無いので自前)。<code>zeta_c(s)</code>・<code>hurwitz_c(s, a)</code> (Euler–Maclaurin)、<code>polylog_c(s, z)</code> (冪級数・μ = ln z の展開・倍角の公式の再帰)、<code>hyperu_c(a, b, z)</code> (積分表示・多項式・漸化式と Kummer の変換)。SADScript の <code>Zeta</code>・<code>HurwitzZeta</code>・<code>PolyLog</code>・<code>HypergeometricU</code> が複素の引数のときに呼ぶ。範囲は docs/06</td>
+<td>複素の特殊関数 (mpmath に頼らず自前)。<code>zeta_c(s)</code>・<code>hurwitz_c(s, a)</code> (Euler–Maclaurin)、<code>polylog_c(s, z)</code> (冪級数・μ = ln z の展開・倍角の公式の再帰)、<code>hyperu_c(a, b, z)</code> (積分表示・多項式・漸化式と Kummer の変換)。SADScript の <code>Zeta</code>・<code>HurwitzZeta</code>・<code>PolyLog</code>・<code>HypergeometricU</code> が複素の引数のときに呼ぶ。範囲は docs/06</td>
 <td>docs/06</td>
 </tr>
 <tr>
@@ -1570,7 +1571,7 @@ score, result <span class="o">=</span> dynamic_aperture(lat<span class="o">.</sp
 </tr>
 </tbody>
 </table>
-<p>限界・未確認 (詳細は docs/26 §7・docs/25 §5・§11.8・docs/31): 周波数マップ・LMA の誤差つき・結合・FLUC は調べた条件だけ (docs/31)。k64 モードの LMA、PF リング、SP8 (大きなリング B) は未確認。共鳴駆動項・ADTS は結合・垂直分散・端部・運動学的な項・6 極×8 極・10 極以上を入れない。</p>
+<p>限界・未確認 (詳細は docs/26 §7・docs/25 §5・§11.8・docs/31): 周波数マップ・LMA の誤差つき・結合・FLUC は調べた条件だけ (docs/31)。k64 モードの LMA、PF リング、SP8 (大きなリング B) は未確認。共鳴駆動項・ADTS の解析式に入れていない項 (6 極 × 8 極・8 極の 2 次・10 極以上・端の 4 次の項など) は docs/25 §11 と docs/31 (運動学的な項と四極の端部のフリンジは <code>adts().total</code> に入っている。結合した光学は <code>ampnf_coupled</code>)。</p>
 </main><script>
 document.querySelectorAll('table').forEach(function (t) {
   t.querySelectorAll('th').forEach(function (th, i) {

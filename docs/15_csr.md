@@ -1,6 +1,6 @@
 # 15. CSR (コヒーレント放射)
 
-最終更新: 2026-11-23
+最終更新: 2026-12-02
 
 **この文書で分かること**: 偏向磁石の中でバンチが出す CSR (coherent synchrotron radiation) のウェイクを、SAD K64 の組み込み関数と `CSR.n` で計算・追跡する方法、物理と式、K64 の癖、限界。
 **前提**: 縦方向のビーム力学 (バンチ長、エネルギー広がり、R56) の基本。SAD の台本の書き方 ([`docs/03_ffs_commands.md`](03_ffs_commands.md))。
@@ -203,7 +203,7 @@ r=s@OYStability[aw,nj,nphi];                     (* {安定か, 成長率, 固�
 
 
 - `MakeZL` (上の 3 点) は pysad で約 7 分 (試験は `PYSAD_SLOW=1`)。メッシュ数が波数とともに増え (`mxmax=3201`)、各 k で `CSRMatrix` と固有値分解 (密行列) が走る。k の点数 `Nk` の既定は 32 (+ `StandardKList`)、実用の ZL の作成は桁違いに長くなる (未計測)。
-- `CSR[...]` の `Wait[]` は `FreeMem[]` (K64 では `top` を呼ぶ) と `Sleep` で空きメモリと並列数を見て待つ (`NParallel` 本)。gs はこの環境に `top` が無く `FreeMem` が OpenRead エラーで失敗する。pysad の `FreeMem` は Python (psutil) で代替して 1.0 を返す。pysad は fork しないので、並列を多くして速くなるかは確かめていない (未確認)。
+- `CSR[...]` の `Wait[]` は `FreeMem[]` (K64 では `top` を呼ぶ) と `Sleep` で空きメモリと並列数を見て待つ (`NParallel` 本)。gs はこの環境に `top` が無く `FreeMem` が OpenRead エラーで失敗する。pysad の `FreeMem` は Python (psutil) で代替して 1.0 を返す。pysad の `Parallelize` は POSIX では fork するが Windows では逐次なので ([05_sadscript.md](05_sadscript.md) §6.2)、`NParallel` を増やして速くなるかは確かめていない (未確認)。
 - `CSRTrack` と `CSRHaissin` の中の `tsvd` (ヤコビアン) は numpy で速い。`CSRSetupOY` は nj・nphi に比例して重い。
 
 ### 7.2 限界・未確認
@@ -217,7 +217,7 @@ r=s@OYStability[aw,nj,nphi];                     (* {安定か, 成長率, 固�
 - 抵抗壁 (`Resistive->True`、`ResDamp`) と `Adaptive->True` の経路は gs と照合していない。
 - 中心がダクトの中央でない (`Center≠PipeWidth/2`) 場合、`PipeFun` が定数でない断面、`MeshRatio` が 1 でない場合の一致は、`MakeZL` の 1 例 (`Center=0.02`、`PipeWidth=0.04`、`MeshRatio->{2,2}`、一定の高さ) 以外は未確認。
 - `CSRMatrix` mode 1000 は小さな断面 2 例のみ。{4,4,4,4} など gs が落ちる断面は参照がない。
-- 物理モデルとしての CSR の公式 (ウェイク・Haissinski・OY の式) の独立な導出や、実験との比較はしていない。K64 の実装の直訳であり、`fudge` 係数は当てはめ値。
+- 式の独立な導出があるのは、自由空間・定常の CSR のウェイク (単一電子のスペクトルと因果律から) と Haissinski 方程式 (Fokker-Planck 方程式の定常解) だけ ([物理ガイド 17 章](../physics_guide/17_collective.md) §10・§11。`CSRHaissin` の解は独立に書いた Newton 解と σz で 0.5% 以内、`CSRTrack` の平衡とは弱いウェイクで 0.4% 以内)。ダクトの遮蔽を含むインピーダンス (`CSR.n` の `MakeZL`)、過渡的なウェイク、OY の安定性の式は導出しておらず、K64 の実装の直訳である (`fudge` 係数は当てはめ値)。実験との比較はしていない。
 
 ## 8. 開発者向け: 実装の構成
 

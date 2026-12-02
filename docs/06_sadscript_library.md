@@ -1,6 +1,6 @@
 # 06. SADScript の関数ライブラリ (特殊関数・Fit・GaussianCoulomb・SAD の Packages)
 
-最終更新: 2026-11-23 (現状のスナップショット)
+最終更新: 2026-12-02 (現状のスナップショット)
 
 **この文書で分かること**: SADScript から呼べる数学の関数 (特殊関数、数値積分、最小二乗フィット、求根、最適化)、ファイル・文字列の小さな関数、空間電荷の力を計算する `GaussianCoulomb` 系、SAD 付属の `Packages/*.n` (軌道補正・最適化・記号微分など) を pysad でどう使うか。
 **前提**: SADScript の文法は [05_sadscript.md](05_sadscript.md)。物理への応用は [08_matching.md](08_matching.md)・[14_beambeam.md](14_beambeam.md) など。
@@ -25,8 +25,9 @@ scipy.special で実数引数の値を返す。K64 の実装 (gamma.f、hg.f、P
 - **K64 が誤値を返すので、両モードで真値にしたもの**: [30_sad_bug_report.md](30_sad_bug_report.md) の B43〜B46 (§6 (b))。
 - 複素引数の PolyLog・HypergeometricU・Zeta・HurwitzZeta は実装している (§6「複素の特殊関数」)。
 - PolyLog の整数次 n>=2 の z>1 は切断線の下側の複素数 (K64 と同じ)。非整数 s で z>1 (切断線の下側の複素数) と z<-1 (実数)、`HurwitzZeta[s, q]` の q<=0 の非整数 (`(n+q)^-s` は主値の複素数) も実装している (`Li_s(z) = Γ(1-s)(-μ)^{s-1} + Σ ζ(s-k) μ^k/k!`、|μ|<2π の範囲 = |z|<150。試験 `test_polylog_noninteger_outside_unit_disk_and_hurwitz_negative_q_like_gs`)。
-- 未対応: 複素の次数の PolyLog、Re a ≤ 0 の複素の a・b の HypergeometricU (SADError)、z = 0 の U、HurwitzZeta の q が非正の整数 (`HurwitzZeta[2,-1]` は K64 が 2.6449 = 極の項を除いた和、pysad は NaN)、D.n の記号微分のうち `Derivative`・`ReduceExpression` (旧記述は未対応。§5 の表では D.n が動くとあり、食い違い。`D` は動く。この 2 つの現状は未確認)、`Short`、`Skip`、`Inequality`、`MessageName`、`ToInputString`。
-- 検証: 458 式で K64 の値と一致 (`tests/specfn_ref.json`、`tests/test_specfn.py`)。
+- 未対応: 複素の次数の PolyLog、Re a ≤ 0 の複素の a・b の HypergeometricU (SADError)、z = 0 の U、HurwitzZeta の q が非正の整数 (`HurwitzZeta[2,-1]` は K64 が 2.6449 = 極の項を除いた和、pysad は NaN)、後置の `'` による微分の書き方 (`f'[x]` は構文エラーになる。2026-12-02 に確認。gs での書き方は確かめていない)。
+- D.n の `D`・`Derivative`・`ReduceExpression` は、Packages を読む経路 (台本の実行) で動く (`D[x^2 Sin[x],x]` → `(Cos[x] x^2)+(2 x Sin[x])`、`Derivative[1][Sin]` → `Cos`、`ReduceExpression[x+x]` → `(2 x)`。2026-12-02 に確認)。`Short`・`Inequality`・`ToInputString` は値を返すが、K64 の表示との一致は確かめていない。`Skip`・`Read` の型は [03_ffs_commands.md](03_ffs_commands.md) §9、`MessageName` は [05_sadscript.md](05_sadscript.md) §6.2。
+- 検証: 458 式で K64 の値と一致 (`pysad/tests/script_tests/specfn_ref.json`、[`test_specfn.py`](../pysad/tests/script_tests/test_specfn.py))。
 
 ## 2. Fit・FindRoot・NIntegrate (`pysad/fitroot.py`)
 
@@ -104,7 +105,7 @@ pysad の SADScript インタプリタが、SAD の `Packages/*.n` を最初に�
 - **ResponseMatrix** (pgrmat.f): COD (閉軌道) の応答行列 (リングは周期解、ライン、`X Y PX PY MX MY MPX MPY`、`Tune`)。TRPT (加速、`gammab` の比) は実装済み (応答に sqrt(gammab(stt+1)/gammab(mon)) を掛ける)。
 - **LinearSolveConditioned** (pgsolvcond.f、pmicad.f): 最小二乗 (tsvd)、条件付き (psvdcond)、Micado (ベストコレクタ法)。
 - **Master[]** (pgmast.f)、**FFS["VAR"]** (tfvars.f): FREE した変数の表。
-- 検証 (`tests/test_corr.py`: 12 セル、24 BPM、24 ステアラ、DX/DY の誤差つき QUAD): 応答行列、CorrectOrbit の補正量 (Y、X、Micado 6 本)、OptimizeOptics の結果が K64 と一致。
+- 検証 ([`test_corr.py`](../pysad/tests/script_tests/test_corr.py): 12 セル、24 BPM、24 ステアラ、DX/DY の誤差つき QUAD): 応答行列、CorrectOrbit の補正量 (Y、X、Micado 6 本)、OptimizeOptics の結果が K64 と一致。
 - 注意: `CorrectOrbit` が `LINE["K0"]` に足した値は `CALC NOEXP;` では効かない (SAD は "Element values are not expanded" と表示。pysad も同じ)。
 
 ### 5.3 Packages を動かすための評価器の対応
@@ -128,7 +129,7 @@ pysad の SADScript インタプリタが、SAD の `Packages/*.n` を最初に�
 | `element.n` | `Element` の読み出し・代入、`PROFILE`、`SetElement` | **`Element[..]+=`・`LINE[..]+=`**: 複合代入は `Element`・`LINE` のフックを通る。**`SetElement` の戻り値**は K64 と同じく MAIN の定義の値。残った差: `PROFILE` の代入は K64 も `General::invset` で pysad は別の文言のエラー、MARK の Twiss のキー (AX など) は CALC のあとの `SetElement` で K64 は MAIN の 0、pysad は CALC が書き戻した値、`Element["K1","QF"]=0.9` の読み戻しが 1 ulp (0.8999999999999999) |
 | `beamline.n` | `BeamLine`、`ExtractBeamLine`、`WriteBeamLine`・`PrintBeamLine`、`Fill$String`、`Remove$Paren` | **`WriteBeamLine` の `Name`**: K64 は `Name->"L2"` (文字列) で `Insufficient number of Names` (K64 の誤り。`{"L2"}` と書く。B122) → k64 は K64 と同じ、v2 は文字列も受ける。`Fill$String`・`Remove$Paren` は組み込みを持つ |
 | `emit.n` | `Emittance[]` (既定、`OneTurnInformation`、`Matrix`、`Orbit`、`Emittance->False`、`Region`、`SaveEMIT`)、`SymplecticJ`・`SymplecticInverse`、`TouschekF`、`TouschekLifetime`、`Beamstrahlung*` | **`Emittance->False`**: K64 と同じく DampingRate 以降の規則を返さない。`Touschek` のメッセージの形は `???Touschek::undef:  …`。残った差: `SymplecticInverse` の `-0` の表示 |
-| `dapert.n` | `DynamicApertureSurvey`、`AccelerateParticles`、`TrackParticles` | `TURNS` の既定は両方 −1。**残った差**: `DAPWIDTH` の既定 (K64 は 7 で x の振幅を上から 7 個ずつ追跡し、続けて生き残れば残りは追跡せず `*` で表示。pysad は 51 で全点を追跡。`Maximum number of particles` が K64 42、pysad 306。[11_dynamic_aperture.md](11_dynamic_aperture.md))、`Axes->"XZ"` で z の範囲が 3 点のとき K64 はエラー、pysad は受ける、不正な `Axes` のメッセージ (`DALib::wrongmode`) は未比較 |
+| `dapert.n` | `DynamicApertureSurvey`、`AccelerateParticles`、`TrackParticles` | `TURNS` の既定は両方 −1。`DAPWIDTH` の既定は両方 7 (行ごとに、損失が見つかった最小の振幅から下へ 7 点の窓の中だけを追跡し、窓の外は `*` で表示。gs との比較は `test_v2_P4_dapwidth.py`。[11_dynamic_aperture.md](11_dynamic_aperture.md))。**残った差**: `Axes->"XZ"` で z の範囲が 3 点のとき K64 はエラー、pysad は受ける、不正な `Axes` のメッセージ (`DALib::wrongmode`) は未比較 |
 | `Optics.n` の `PeriodicR` | 4x4 の一周行列 | `PeriodicOptics` を先に呼ぶ必要がある (先に呼ぶと未評価。K64 も同じ) |
 | `correction.n` の `CorrectLocal` | 局所バンプの補正 | 領域の外の軌道は変わらない (局所バンプが閉じる) |
 | `correction.n` の `CorrectOrbit` の Micado | `Solver->{"Micado",n}` | **K64 の誤り (B129)**: `pmicad.f` が `tsvd` に nx を渡さず、全補正量の最小二乗の先頭 nx 個を使う (24 セル FODO で補正前 9.41e-5 m に対し n=1 で 1.46e-4 に悪化、n=8 で 1.75e-4)。**k64 は K64 と同じ、v2 は選んだ nx 本だけを解く** (n = 1・2・3・4・6・8・12・24 で 4.74e-5・4.43e-5・4.37e-5・4.31e-5・4.11e-5・3.97e-5・3.51e-5・2.06e-5 m と単調に下がる。最小二乗と同じ 2.06e-5)。`Condition` つき (`CorrectLocal`) の Micado は選んだ列だけで `psvdcond` を解く元の分岐で K64 でも正しい。未確認: 水平・2 平面同時の Micado、`Bump`・`SVDmode->1` つきの Micado |
@@ -139,7 +140,7 @@ pysad の SADScript インタプリタが、SAD の `Packages/*.n` を最初に�
 
 ## 6. v2 モードで変わった値と、モードによらない修正
 
-根拠は K64 (gs) ではなく独立な計算 (閉じた式、級数、AGM、積分表示の数値積分、Wronskian などの恒等式、numpy の最小二乗)。mpmath はこの環境に無いので使っていない (scipy.special と、scipy に依らない独立な計算を突き合わせた)。K64 は動作の確認にだけ使った。試験 `test_v2_B_specfn.py` 13 件、`test_v2_B_script.py`。条件: 実数の倍精度。複素引数は実数のパラメータだけ確かめた。例: [`example/10_math_data/fn_SpecialFunctions_gs_errors.sad`](../example/10_math_data/fn_SpecialFunctions_gs_errors.sad)。
+根拠は K64 (gs) ではなく独立な計算 (閉じた式、級数、AGM、積分表示の数値積分、Wronskian などの恒等式、numpy の最小二乗)。mpmath は使っていない (scipy.special と、scipy に依らない独立な計算を突き合わせた)。K64 は動作の確認にだけ使った。試験 `test_v2_B_specfn.py` 13 件、`test_v2_B_script.py`。条件: 実数の倍精度。複素引数は実数のパラメータだけ確かめた。例: [`example/10_math_data/fn_SpecialFunctions_gs_errors.sad`](../example/10_math_data/fn_SpecialFunctions_gs_errors.sad)。
 
 ### 6.1 v2 モードだけ値が変わるもの (k64 モードは K64 の値)
 
@@ -172,7 +173,7 @@ K64 が誤値を返す、または pysad の不具合だったもの。k64 モ�
 
 **複素の FindRoot** (v2): 初期値に複素数があると、式を変数について正則と仮定して、前進差分のヤコビアンと最小二乗 (numpy lstsq) の Newton 法 (歩幅を半分にする減速つき) で解く。z² = -1 → i、e^z = 2 → ln 2、z³ = 1、連立 zw = i・z + w = 2 が残差 1e-12 以下。使い方・使えない範囲は [05_sadscript.md](05_sadscript.md) §6.2。
 
-**複素の特殊関数** ([`pysad/specfn_cx.py`](../pysad/specfn_cx.py)。両モード。mpmath はこの環境に無いので、級数・Euler–Maclaurin・解析接続・積分表示を自前で実装した。試験 [`test_v2_B2_specfn_cx.py`](../pysad/tests/script_tests/test_v2_B2_specfn_cx.py)、例 [`example/10_math_data/fn_SpecialFunctions_complex.sad`](../example/10_math_data/fn_SpecialFunctions_complex.sad)): 次の表は、複素の特殊関数の実装・使える範囲・独立な参照との一致。
+**複素の特殊関数** ([`pysad/specfn_cx.py`](../pysad/specfn_cx.py)。両モード。mpmath に頼らず、級数・Euler–Maclaurin・解析接続・積分表示を自前で実装した。試験 [`test_v2_B2_specfn_cx.py`](../pysad/tests/script_tests/test_v2_B2_specfn_cx.py)、例 [`example/10_math_data/fn_SpecialFunctions_complex.sad`](../example/10_math_data/fn_SpecialFunctions_complex.sad)): 次の表は、複素の特殊関数の実装・使える範囲・独立な参照との一致。
 
 | 関数 | 実装 (複素の z・s。主値) | 使える範囲 | 参照との一致 |
 |---|---|---|---|

@@ -179,7 +179,16 @@ x'' = -w^2 x,\qquad y'' = +w^2 y
 \tag{4.8}
 $$
 
-調和振動子の解を、1 刻み (長さ $\ell$、$\varphi = w\ell$) の更新の形で書く (K64 の Fortran と同じ形)。**途中の確認**: 水平は初期値 $x(0) = x$、$x'(0) = q_x$ の解が $x(s) = x\cos ws + (q_x/w)\sin ws$ (微分して $x'' = -w^2x$、$s = 0$ で値と傾きが合う)、$q(s) = x'(s) = -xw\sin ws + q_x\cos ws$。$s = \ell$ を代入して $x(\ell) - x$、$q(\ell) - q_x$ を取ると下の $u_1$、$u_2$ (引き算で $\cos\varphi - 1$ の形に集めた)。垂直は $y(s) = y\cosh ws + (q_y/w)\sinh ws$、$q_y(s) = yw\sinh ws + q_y\cosh ws$ で、$y'' = +w^2y$ を満たす。([quad_08_derivations.out.txt](outputs/quad_08_derivations.out.txt) (C) の最初の 4 行で sympy 確認。) **水平 (集束)**:
+調和振動子の解を、1 刻み (長さ $\ell$、$\varphi = w\ell$) の更新の形で書く (K64 の Fortran と同じ形)。
+
+**(4.8) の解き方** (2 階の微分方程式に慣れていない人のために、解を「見つける」ところから書く)。
+
+1. $x'' = -w^2x$ は、「2 回微分すると、自分自身の $-w^2$ 倍になる関数」を探す問題である。$\cos ws$ を微分すると $-w\sin ws$、もう 1 回微分すると $-w^2\cos ws$。$\sin ws$ も、$w\cos ws$、$-w^2\sin ws$ となる。どちらも条件を満たす。
+2. 方程式が線形 (解どうしを足しても、定数をかけても解) なので、一般の解は 2 つの定数 $A$、$B$ を使って $x(s) = A\cos ws + B\sin ws$。2 階の方程式なので、定数は 2 つで足りる。
+3. 定数は入口 ($s = 0$) の値で決める。$x(0) = A\cos0 + B\sin0 = A$ なので、$A$ は入口の位置 $x$。微分は $x'(s) = -Aw\sin ws + Bw\cos ws$ で、$x'(0) = Bw$。(4.7) から $x' = q_x$ なので $Bw = q_x$、$B = q_x/w$。
+4. $y'' = +w^2y$ は「2 回微分すると $+w^2$ 倍」。指数関数 $e^{ws}$ と $e^{-ws}$ がこれを満たす。その組合せ $\cosh ws = (e^{ws} + e^{-ws})/2$、$\sinh ws = (e^{ws} - e^{-ws})/2$ を使うと、$(\cosh ws)' = w\sinh ws$、$(\sinh ws)' = w\cosh ws$、$\cosh0 = 1$、$\sinh0 = 0$ なので、3 と同じ手順で $y(s) = y\cosh ws + (q_y/w)\sinh ws$。$\cos$・$\sin$ は振動する (集束)、$\cosh$・$\sinh$ は増え続ける (発散)。
+
+**途中の確認**: 水平は初期値 $x(0) = x$、$x'(0) = q_x$ の解が $x(s) = x\cos ws + (q_x/w)\sin ws$ (微分して $x'' = -w^2x$、$s = 0$ で値と傾きが合う)、$q(s) = x'(s) = -xw\sin ws + q_x\cos ws$。$s = \ell$ を代入して $x(\ell) - x$、$q(\ell) - q_x$ を取ると下の $u_1$、$u_2$ (引き算で $\cos\varphi - 1$ の形に集めた)。垂直は $y(s) = y\cosh ws + (q_y/w)\sinh ws$、$q_y(s) = yw\sinh ws + q_y\cosh ws$ で、$y'' = +w^2y$ を満たす。([quad_08_derivations.out.txt](outputs/quad_08_derivations.out.txt) (C) の最初の 4 行で sympy 確認。) **水平 (集束)**:
 
 $$
 \begin{aligned}

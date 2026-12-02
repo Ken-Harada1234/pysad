@@ -159,9 +159,8 @@ DampEnough 用の閾値 `aenox/y/z = (振幅²)·em²·dampenough` もここで�
 | 落ちる粒子の乱数 | `track6n` の `sqrt1`/`pxy2dpz` (max(1e-200,·))、`asinz(NaN)=-π/2`、`norm2_3`、`gfloor` (NaN で gmin)、`rot1` (th2=0 は回さない)、`Prog.la_count` (DRIFT/MARK/MONI は la を減らさない) | 発散した粒子が tapert で除かれるまでの乱数の引き方 (θ=π/2 なら約 100 個、NaN なら 1 個) を SAD と揃える。SAD デバッグ版との再同期テスト で 30 周分の seed が一致 (`history/work_loss_rng.md`, `history/work_loss_rng2.md`、docs/10 §7) |
 
 **対応済み**: `ExpandElementValues->False` (成分ごとの値を揃えない。既定 True は揃える。gs の help: 'Machine errors may be reset') と `ReferenceOrbit->{x0,px0,y0,py0,z0,dp0}` (その軌道のまわりで追跡。`Default` は emit の閉軌道)。補正した COD・K0 を持つリングでは、この 2 つを読まないと gs と DA が違う (DDBA v07_14 の誤差の例: gs 34σ・29σ、補正が消えた状態の pysad は 0〜38σ。`docs/history/v24_A.md` §A5、試験 `test_v24_A5_dapert_options.py`)。
-**未対応**: `Damping->True` (SADError)、`DampEnough` (無視)、
-DAPWIDTH<51 の窓 (常に行全体を起動するので、損失が多いときの起動順と NP 上限が SAD と異なる)、NPARA>1 の fork、
-nw=16 周ごとの詰め替え (全粒子を同時に起動するので不要)、Output が 6 以外のユニット、tftrad の n1=0 経路。
+**対応済み (追加)**: `Damping->True`・`DampEnough` (`tpdamp`: 1 周ごとに正規座標へ移して減衰を掛ける。`ffscmd.fn_dasurvey` が読み、`dapert.py` が掛ける)、`DAPWIDTH` の窓 (既定は K64 と同じ 7。行ごとに、損失が見つかった最小の振幅から下へ DAPWIDTH 点の窓の中だけを追跡し、窓の外は `*` で表示する。`trackd.f` の粒子スロットの管理の直訳で、gs との比較は `test_v2_P4_dapwidth.py`)。`DAPWIDTH = 51;` と書けば、上の表の「全 n1p×51 粒子を一度に並べる」動作になる。
+**未対応**: NPARA>1 の fork、Output が 6 以外のユニット、tftrad の n1=0 経路。
 
 ## 6. 検証と見積り
 

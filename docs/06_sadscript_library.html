@@ -61,7 +61,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <main>
 <div class="meta">元: 06_sadscript_library.md <span class="nav-links">| <a href="../search.html">検索</a> | <a href="../index.html">入口</a></span></div>
 <h1 id="06-sadscript-の関数ライブラリ-特殊関数fitgaussiancoulombsad-の-packages">06. SADScript の関数ライブラリ (特殊関数・Fit・GaussianCoulomb・SAD の Packages)</h1>
-<p>最終更新: 2026-11-23 (現状のスナップショット)</p>
+<p>最終更新: 2026-12-02 (現状のスナップショット)</p>
 <p><strong>この文書で分かること</strong>: SADScript から呼べる数学の関数 (特殊関数、数値積分、最小二乗フィット、求根、最適化)、ファイル・文字列の小さな関数、空間電荷の力を計算する <code>GaussianCoulomb</code> 系、SAD 付属の <code>Packages/*.n</code> (軌道補正・最適化・記号微分など) を pysad でどう使うか。
 <strong>前提</strong>: SADScript の文法は <a href="05_sadscript.html">05_sadscript.md</a>。物理への応用は <a href="08_matching.html">08_matching.md</a>・<a href="14_beambeam.html">14_beambeam.md</a> など。
 <strong>読む順</strong>: 使う関数を §1〜§5 から探す。k64 と v2 で値が変わるものは §6 の表。限界は §7。</p>
@@ -114,8 +114,9 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <li><strong>K64 が誤値を返すので、両モードで真値にしたもの</strong>: <a href="30_sad_bug_report.html">30_sad_bug_report.md</a> の B43〜B46 (§6 (b))。</li>
 <li>複素引数の PolyLog・HypergeometricU・Zeta・HurwitzZeta は実装している (§6「複素の特殊関数」)。</li>
 <li>PolyLog の整数次 n&gt;=2 の z&gt;1 は切断線の下側の複素数 (K64 と同じ)。非整数 s で z&gt;1 (切断線の下側の複素数) と z&lt;-1 (実数)、<code>HurwitzZeta[s, q]</code> の q&lt;=0 の非整数 (<code>(n+q)^-s</code> は主値の複素数) も実装している (<code>Li_s(z) = Γ(1-s)(-μ)^{s-1} + Σ ζ(s-k) μ^k/k!</code>、|μ|&lt;2π の範囲 = |z|&lt;150。試験 <code>test_polylog_noninteger_outside_unit_disk_and_hurwitz_negative_q_like_gs</code>)。</li>
-<li>未対応: 複素の次数の PolyLog、Re a ≤ 0 の複素の a・b の HypergeometricU (SADError)、z = 0 の U、HurwitzZeta の q が非正の整数 (<code>HurwitzZeta[2,-1]</code> は K64 が 2.6449 = 極の項を除いた和、pysad は NaN)、D.n の記号微分のうち <code>Derivative</code>・<code>ReduceExpression</code> (旧記述は未対応。§5 の表では D.n が動くとあり、食い違い。<code>D</code> は動く。この 2 つの現状は未確認)、<code>Short</code>、<code>Skip</code>、<code>Inequality</code>、<code>MessageName</code>、<code>ToInputString</code>。</li>
-<li>検証: 458 式で K64 の値と一致 (<code>tests/specfn_ref.json</code>、<code>tests/test_specfn.py</code>)。</li>
+<li>未対応: 複素の次数の PolyLog、Re a ≤ 0 の複素の a・b の HypergeometricU (SADError)、z = 0 の U、HurwitzZeta の q が非正の整数 (<code>HurwitzZeta[2,-1]</code> は K64 が 2.6449 = 極の項を除いた和、pysad は NaN)、後置の <code>'</code> による微分の書き方 (<code>f'[x]</code> は構文エラーになる。2026-12-02 に確認。gs での書き方は確かめていない)。</li>
+<li>D.n の <code>D</code>・<code>Derivative</code>・<code>ReduceExpression</code> は、Packages を読む経路 (台本の実行) で動く (<code>D[x^2 Sin[x],x]</code> → <code>(Cos[x] x^2)+(2 x Sin[x])</code>、<code>Derivative[1][Sin]</code> → <code>Cos</code>、<code>ReduceExpression[x+x]</code> → <code>(2 x)</code>。2026-12-02 に確認)。<code>Short</code>・<code>Inequality</code>・<code>ToInputString</code> は値を返すが、K64 の表示との一致は確かめていない。<code>Skip</code>・<code>Read</code> の型は <a href="03_ffs_commands.html">03_ffs_commands.md</a> §9、<code>MessageName</code> は <a href="05_sadscript.html">05_sadscript.md</a> §6.2。</li>
+<li>検証: 458 式で K64 の値と一致 (<code>pysad/tests/script_tests/specfn_ref.json</code>、<a href="../pysad/tests/script_tests/test_specfn.py"><code>test_specfn.py</code></a>)。</li>
 </ul>
 <h2 id="2-fitfindrootnintegrate-pysadfitrootpy">2. Fit・FindRoot・NIntegrate (<code>pysad/fitroot.py</code>)</h2>
 <ul>
@@ -208,7 +209,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <li><strong>ResponseMatrix</strong> (pgrmat.f): COD (閉軌道) の応答行列 (リングは周期解、ライン、<code>X Y PX PY MX MY MPX MPY</code>、<code>Tune</code>)。TRPT (加速、<code>gammab</code> の比) は実装済み (応答に sqrt(gammab(stt+1)/gammab(mon)) を掛ける)。</li>
 <li><strong>LinearSolveConditioned</strong> (pgsolvcond.f、pmicad.f): 最小二乗 (tsvd)、条件付き (psvdcond)、Micado (ベストコレクタ法)。</li>
 <li><strong>Master[]</strong> (pgmast.f)、<strong>FFS["VAR"]</strong> (tfvars.f): FREE した変数の表。</li>
-<li>検証 (<code>tests/test_corr.py</code>: 12 セル、24 BPM、24 ステアラ、DX/DY の誤差つき QUAD): 応答行列、CorrectOrbit の補正量 (Y、X、Micado 6 本)、OptimizeOptics の結果が K64 と一致。</li>
+<li>検証 (<a href="../pysad/tests/script_tests/test_corr.py"><code>test_corr.py</code></a>: 12 セル、24 BPM、24 ステアラ、DX/DY の誤差つき QUAD): 応答行列、CorrectOrbit の補正量 (Y、X、Micado 6 本)、OptimizeOptics の結果が K64 と一致。</li>
 <li>注意: <code>CorrectOrbit</code> が <code>LINE["K0"]</code> に足した値は <code>CALC NOEXP;</code> では効かない (SAD は "Element values are not expanded" と表示。pysad も同じ)。</li>
 </ul>
 <h3 id="53-packages-を動かすための評価器の対応">5.3 Packages を動かすための評価器の対応</h3>
@@ -260,7 +261,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <tr>
 <td><code>dapert.n</code></td>
 <td><code>DynamicApertureSurvey</code>、<code>AccelerateParticles</code>、<code>TrackParticles</code></td>
-<td><code>TURNS</code> の既定は両方 −1。<strong>残った差</strong>: <code>DAPWIDTH</code> の既定 (K64 は 7 で x の振幅を上から 7 個ずつ追跡し、続けて生き残れば残りは追跡せず <code>*</code> で表示。pysad は 51 で全点を追跡。<code>Maximum number of particles</code> が K64 42、pysad 306。<a href="11_dynamic_aperture.html">11_dynamic_aperture.md</a>)、<code>Axes-&gt;"XZ"</code> で z の範囲が 3 点のとき K64 はエラー、pysad は受ける、不正な <code>Axes</code> のメッセージ (<code>DALib::wrongmode</code>) は未比較</td>
+<td><code>TURNS</code> の既定は両方 −1。<code>DAPWIDTH</code> の既定は両方 7 (行ごとに、損失が見つかった最小の振幅から下へ 7 点の窓の中だけを追跡し、窓の外は <code>*</code> で表示。gs との比較は <code>test_v2_P4_dapwidth.py</code>。<a href="11_dynamic_aperture.html">11_dynamic_aperture.md</a>)。<strong>残った差</strong>: <code>Axes-&gt;"XZ"</code> で z の範囲が 3 点のとき K64 はエラー、pysad は受ける、不正な <code>Axes</code> のメッセージ (<code>DALib::wrongmode</code>) は未比較</td>
 </tr>
 <tr>
 <td><code>Optics.n</code> の <code>PeriodicR</code></td>
@@ -284,7 +285,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <li>Python 3.14 (Tcl/Tk 9.0) でも <a href="../pysad/tests/script_tests/test_tclbridge.py"><code>test_tclbridge.py</code></a>・<a href="../pysad/tests/script_tests/test_plot.py"><code>test_plot.py</code></a>・<a href="../pysad/tests/script_tests/test_gui_lang.py"><code>test_gui_lang.py</code></a>・<a href="../pysad/tests/script_tests/test_corr.py"><code>test_corr.py</code></a> が通る (Windows の Tk 9.0 は <code>$DefaultFixedFont</code> を <code>Courier New</code> にする: <a href="20_tcltk_gui.html">20_tcltk_gui.md</a>)。numba のキャッシュは <code>py -3.12 -m pysad.nbcache</code> (<a href="12_pysad_api.html">12_pysad_api.md</a>)。</li>
 </ul>
 <h2 id="6-v2-モードで変わった値とモードによらない修正">6. v2 モードで変わった値と、モードによらない修正</h2>
-<p>根拠は K64 (gs) ではなく独立な計算 (閉じた式、級数、AGM、積分表示の数値積分、Wronskian などの恒等式、numpy の最小二乗)。mpmath はこの環境に無いので使っていない (scipy.special と、scipy に依らない独立な計算を突き合わせた)。K64 は動作の確認にだけ使った。試験 <code>test_v2_B_specfn.py</code> 13 件、<code>test_v2_B_script.py</code>。条件: 実数の倍精度。複素引数は実数のパラメータだけ確かめた。例: <a href="../example/10_math_data/fn_SpecialFunctions_gs_errors.sad"><code>example/10_math_data/fn_SpecialFunctions_gs_errors.sad</code></a>。</p>
+<p>根拠は K64 (gs) ではなく独立な計算 (閉じた式、級数、AGM、積分表示の数値積分、Wronskian などの恒等式、numpy の最小二乗)。mpmath は使っていない (scipy.special と、scipy に依らない独立な計算を突き合わせた)。K64 は動作の確認にだけ使った。試験 <code>test_v2_B_specfn.py</code> 13 件、<code>test_v2_B_script.py</code>。条件: 実数の倍精度。複素引数は実数のパラメータだけ確かめた。例: <a href="../example/10_math_data/fn_SpecialFunctions_gs_errors.sad"><code>example/10_math_data/fn_SpecialFunctions_gs_errors.sad</code></a>。</p>
 <h3 id="61-v2-モードだけ値が変わるもの-k64-モードは-k64-の値">6.1 v2 モードだけ値が変わるもの (k64 モードは K64 の値)</h3>
 <p>次の表は、同じ入力で k64 と v2 の値が違う関数。</p>
 <table>
@@ -393,7 +394,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 </table>
 <p><strong>PolyLog の非整数次・大きい |z|</strong>: μ = ln z の展開は |μ| → 2π で収束が遅く z &lt; -12・z &gt; 60 で精度が落ちる (z = -140、s = -1.5 で相対誤差 1、|z| ≥ 150 は NaN) ので、そこは <code>specfn._polylog_far</code> を使う (s &lt; 2.2 は反転公式、s ≥ 2.2 は積分表示)。使える範囲: 実数の z、実数の非整数 s。使えない範囲: 複素数の z (SADError)、負の非整数 s が大きい (s &lt; -10 程度) ときの精度は未確認。</p>
 <p><strong>複素の FindRoot</strong> (v2): 初期値に複素数があると、式を変数について正則と仮定して、前進差分のヤコビアンと最小二乗 (numpy lstsq) の Newton 法 (歩幅を半分にする減速つき) で解く。z² = -1 → i、e^z = 2 → ln 2、z³ = 1、連立 zw = i・z + w = 2 が残差 1e-12 以下。使い方・使えない範囲は <a href="05_sadscript.html">05_sadscript.md</a> §6.2。</p>
-<p><strong>複素の特殊関数</strong> (<a href="../pysad/specfn_cx.py"><code>pysad/specfn_cx.py</code></a>。両モード。mpmath はこの環境に無いので、級数・Euler–Maclaurin・解析接続・積分表示を自前で実装した。試験 <a href="../pysad/tests/script_tests/test_v2_B2_specfn_cx.py"><code>test_v2_B2_specfn_cx.py</code></a>、例 <a href="../example/10_math_data/fn_SpecialFunctions_complex.sad"><code>example/10_math_data/fn_SpecialFunctions_complex.sad</code></a>): 次の表は、複素の特殊関数の実装・使える範囲・独立な参照との一致。</p>
+<p><strong>複素の特殊関数</strong> (<a href="../pysad/specfn_cx.py"><code>pysad/specfn_cx.py</code></a>。両モード。mpmath に頼らず、級数・Euler–Maclaurin・解析接続・積分表示を自前で実装した。試験 <a href="../pysad/tests/script_tests/test_v2_B2_specfn_cx.py"><code>test_v2_B2_specfn_cx.py</code></a>、例 <a href="../example/10_math_data/fn_SpecialFunctions_complex.sad"><code>example/10_math_data/fn_SpecialFunctions_complex.sad</code></a>): 次の表は、複素の特殊関数の実装・使える範囲・独立な参照との一致。</p>
 <table>
 <thead>
 <tr>

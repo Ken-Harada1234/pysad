@@ -282,7 +282,7 @@ $$
 
 ### 4.2 ベクトル恒等式
 
-3 つのベクトル場 $\vec a$、$\vec b$ について、次の恒等式が成り立つ:
+2 つのベクトル場 $\vec a$、$\vec b$ について、次の恒等式が成り立つ:
 
 $$
 \nabla(\vec a\cdot\vec b) = (\vec a\cdot\nabla)\vec b + (\vec b\cdot\nabla)\vec a + \vec a\times(\nabla\times\vec b) + \vec b\times(\nabla\times\vec a)
@@ -670,7 +670,7 @@ $$
 
 ### 8.3 新しいハミルトニアン
 
-新しい座標 $(x, y, t)$ と運動量 $(P_x, P_y, P_t)$ に対するハミルトニアンは、(1a.30b) と同じ手順で
+新しい座標 $(x, y, t)$ と運動量 $(P_x, P_y, P_t)$ に対するハミルトニアンは、(1a.30d) の定義 ($H = \sum p\dot q - L$) と同じ形で
 
 $$
 \tilde H = P_xx' + P_yy' + P_tt' - \tilde L
@@ -714,7 +714,7 @@ P_s = eA_s + \left(1 + \frac{X}{\rho}\right)\sqrt{\left(\frac{E - e\phi}{c}\righ
 \tag{1a.52}
 $$
 
-(粒子が $+s$ 向きに進む枝の平方根を選ぶ。) 根号の中の $\left(\frac{E - e\phi}{c}\right)^2 - m_0^2c^2$ は、機械的運動量の大きさの 2 乗 $p_{\rm m}^2$ である ($E - e\phi = \gamma m_0c^2$ と (1a.33) から)。したがって
+(解く手順: 1 行目の式から $(P_X - eA_X)^2 + (P_Y - eA_Y)^2 + m_0^2c^2$ を左辺に移すと $\dfrac{(P_s - eA_s)^2}{(1 + X/\rho)^2} = \left(\dfrac{E - e\phi}{c}\right)^2 - m_0^2c^2 - (P_X - eA_X)^2 - (P_Y - eA_Y)^2$。両辺に $(1 + X/\rho)^2$ をかけて平方根を取ると $P_s - eA_s = \pm(1 + X/\rho)\sqrt{\cdots}$。$P_s - eA_s$ は進行方向の力学的な運動量に $(1 + X/\rho)$ をかけたものなので、粒子が $+s$ 向きに進む枝では正。そこで $+$ を選び、$eA_s$ を右辺に移す。) 根号の中の $\left(\frac{E - e\phi}{c}\right)^2 - m_0^2c^2$ は、機械的運動量の大きさの 2 乗 $p_{\rm m}^2$ である ($E - e\phi = \gamma m_0c^2$ と (1a.33) から)。したがって
 
 $$
 \tilde H = -P_s = -eA_s - \left(1 + \frac{X}{\rho}\right)\sqrt{p_{\rm m}^2 - (P_X - eA_X)^2 - (P_Y - eA_Y)^2}

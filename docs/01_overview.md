@@ -21,7 +21,7 @@ pysad は、加速器コード SAD (K64 版) の計算 (光学・エミッタン
 - 翻訳の範囲: Fortran/C の物理計算は直接翻訳する。`Packages/*.n` は SADScript のまま pysad のインタプリタで実行するか、Python で書き直す。ファイル・リスト・GUI・描画は Python のライブラリで代替し翻訳しない ([36_sadhelp_purpose_policy.md](36_sadhelp_purpose_policy.md))。
 - 実行環境: Python 3.12 (`py -3.12`) に numba / scipy / pytest。`PYTHONIOENCODING=utf-8`。参照値 (gs) は WSL Ubuntu の `bin/gs` で取る (`NPARA=1;` を入れる)。長い計算は優先度を下げて 1 本ずつ流す。
 - 対象外: EPICS (本物の EPICS との接続は未確認。台本の `CaGet`・`CaPut` を pyepics に置き換える使い方は [38_sad_and_python.md](38_sad_and_python.md))、SAD 側の Python ブリッジ `PySad.c` の翻訳 (非コンパイル。代わりに、Python の関数を SAD の関数として登録する `sad.register` を pysad に足した)。`System[]` は既定で実行しない (環境変数 `PYSAD_ALLOW_SYSTEM=1` で許可。[05_sadscript.md](05_sadscript.md))。Tcl/Tk の GUI と描画 (`ListPlot`・`Plot`・`OpticsPlot` など) は、SAD 自身の `Packages/*.n` を pysad のインタプリタで解釈して tkinter に表示する方式で対応している ([20_tcltk_gui.md](20_tcltk_gui.md)、[21_graphics.md](21_graphics.md))。見た目 (色・大きさ・フォント)・操作の動作は SAD と比べておらず、`Canvas3D*` は未対応。既知の差: 最初の `Window[]` の親が、gs では Toplevel、pysad ではルート窓。`Options[g]` は gs が全オプションを返し、pysad は `{}`。`OpticsPlot` の text 項目数は Tk のフォントによる `RemoveOverlap` の差で違う。`w=Window[]`・`e=Entry[w]` は `Widget[…]` 値になり、`e[Insert]`・`e[Get]`・`e[Delete]` は gs と同じく働く。
-- 扱う要素: DRIFT / BEND / QUAD / SEXT / OCT / DECA / DODECA / MULT (ANGLE≠0 を含む) / SOL / CAVI / TCAVI / UND / COORD / MAP / BEAMBEAM / MARK / MONI / APERT / INS。PHSROT は K64 で動作しない (行列が 0、B38) ため、k64 モードでは追跡が NotImplementedError、v2 モードは意図された写像を実装した ([10_tracking.md](10_tracking.md) §9.7)。SPCH は K64 の `tturn.f:521` の `case (icSPCH)` が PSPAC フラグのとき `tpspac` (粒子のメッシュによる空間電荷) を呼ぶ要素で、**v2 モードでは SPAC・PSPAC・WSPAC が `TrackParticles` に入る** (k64 モードは入らない)。PROF は K64 のソースに現れず、parser が読むだけ。要素別の状況は [19_other_elements.md](19_other_elements.md) ほか各文書。
+- 扱う要素: DRIFT / BEND / QUAD / SEXT / OCT / DECA / DODECA / MULT (ANGLE≠0 を含む) / SOL / CAVI / TCAVI / UND / COORD / MAP / BEAMBEAM / MARK / MONI / APERT / INS。PHSROT は K64 で動作しない (行列が 0、B38) ため、k64 モードでは追跡が NotImplementedError、v2 モードは意図された写像を実装した ([10_tracking.md](10_tracking.md) §9.7)。SPCH は K64 の `tturn.f:521` の `case (icSPCH)` が PSPAC フラグのとき `tpspac` (粒子のメッシュによる空間電荷) を呼ぶ要素で、**v2 モードでは SPAC・PSPAC・WSPAC が `TrackParticles` に入る** (k64 モードは PSPAC だけが入る。K64 の形状関数まで写した `spch_k64.py`。SPAC・WSPAC は k64 モードの追跡に入らない)。PROF は K64 のソースに現れず、parser が読むだけ。要素別の状況は [19_other_elements.md](19_other_elements.md) ほか各文書。
 - 未対応・未確認の唯一の一覧は [31_unimplemented_and_unverified.md](31_unimplemented_and_unverified.md)。
 
 ## 2. 目的別: どの文書を読むか
@@ -124,7 +124,7 @@ MAIN 層 (toplvl.f)   要素定義 / LINE / 数値代入 / FFS, TRACK, EMIT の�
 
 ## 5. pysad のモジュール地図
 
-pysad は `pysad/` の 119 本の Python ファイル (計 86613 行。2026-12-02 に実測) でできている。次の表は、SAD の機能ごとにどのモジュールが受け持つか (内容)、行数、翻訳元の SAD のファイル (直訳元) を並べたものである。表は上から、MAIN 部・光学・エミッタンス・マッチング・追跡・機能別・台本・FFS の順に近い。
+pysad は `pysad/` の 120 本の Python ファイル (計 87094 行。2026-12-03 に実測) でできている。次の表は、SAD の機能ごとにどのモジュールが受け持つか (内容)、行数、翻訳元の SAD のファイル (直訳元) を並べたものである。表は上から、MAIN 部・光学・エミッタンス・マッチング・追跡・機能別・台本・FFS の順に近い。
 
 | モジュール | 行数 | 内容 | 直訳元 |
 |---|---:|---|---|
@@ -139,7 +139,7 @@ pysad は `pysad/` の 119 本の Python ファイル (計 86613 行。2026-12-0
 | emit6d.py / teigen.py / emit_extra.py | 2927 / 492 / 362 | Emittance[] / EMIT: 6D 一周 (T + D、量子励起 B)、tradke、tcave/trf0、tecalc (synchm、固有値 teigen/tnorm の直訳)、close_z、RADCOD、報告の全行、EMITXE.. の下限、Emittance[] のオプション (OneTurnInformation/Matrix) | temit.f, tturne.f, photons.f tradke, tcave.f, tmulte.f, emit.n |
 | solmap.py | 130 | SOL 領域の COD 写像と行列 (CALC/INS の Twiss。追跡のカーネルを数値微分。docs/17) | tsole.f tsole1 |
 | solemit.py | 523 | SOL 領域の放射込みの 1 周 (Emittance[]・EMIT: bz 付き tradke、tsolque の刻み。docs/17) | tsole.f, tsolque.f, tqente.f, photons.f tradke |
-| multa.py / multae.py | 210 / 227 | MULT ANGLE≠0 (追跡 / COD 写像・行列。docs/19) | tmulta.f (tmulta, tmultae) |
+| multa.py / multae.py | 208 / 251 | MULT ANGLE≠0 (追跡 / COD 写像・行列。docs/19) | tmulta.f (tmulta, tmultae) |
 | touschek.py | 1045 | INTRA (IBS 付き emit)、TouschekTable / TouschekLifetime。`touschek_piwinski` (独立な Piwinski 型の式。v2 の `TouschekLifetime[INF, INF, nz]`・`TouschekLifetimeLMA[]` の既定。`Formula->"K64"`・k64 モードは K64 の表。docs/26 §4.4、B162) | temit.f tintrb, emit.n |
 | match6.py / match6d.py / tsvd.py | 1482 / 1687 / 405 | FIT/FREE/FIX/GO: tffsmatch (Newton/DESCEND、fuzz、fmincube、tweigh、tfsolv SVD)、tdfun、twfit、FITP>1 と fam 点 (MatchingAmplitude/NFAMP)、FitValue/FitWeight/FitFunction/VariableRange/VariableWeight、OpticsProlog/Epilog。既定は解析微分 (match6d、qdcell/tffsqu の直訳)、`FFS$NumericalDerivative` で数値微分 | tffsmatch.f, tffscalc.f, qdcell.f, tgetfv.f, tsolvg.f |
 | track6.py / track6n.py / track6n_ext.py | 3726 / 2927 / 2045 | TrackParticles: 純 Python 版 (要素外側・粒子内側、tdrift/tquad/tthin/tbend/tbendi/tsteer/tcav/tmulti/tsol、tradk/tradkfn) と numba 版 (粒子配列 S(n,10)、同じ演算順序、乱数も int64)。粒子損失 (tapert、alive フラグ)、MULT/SOL 領域のカーネル。POL かつ RAD ON のときのスピン追跡 (`sprot`・`bsi`。純 Python 版のみで損失の処理なし、docs/16) | tftrack.f, tturn.f, tquad.f, tsolqu.f, tbend.f, tcav.f, tmulti.f, photons.f |
@@ -175,8 +175,9 @@ pysad は `pysad/` の 119 本の Python ファイル (計 86613 行。2026-12-0
 | warmup.py | 420 | numba のカーネルの事前コンパイル (コマンド `pysad-warmup`。インストールの直後に 1 回走らせると、初回の約 1 分の変換待ち (測定: 光学・追跡・エミッタンスの最初の実行で約 57 秒、キャッシュがあると 1〜2 秒)がなくなる。`--check`・`--clear`。docs/12 §16.7) | — |
 | banner.py / cli.py | 58 / 155 | 起動の案内 (バナー。notebook では 1 行) とコマンド (`pysad-run`・`pysad-share`・`pysad-warmup`・`pysad-help`・`pysad-convert` の入口。`python -m pysad`) | — |
 | sadhelp.py | 430 | pysad ヘルプ (SAD の関数・コマンドの説明を引く。`pysad.sad_help`・`%sad_help`・`pysad-help`。docs/12 §11c) | — |
-| pyfunc.py | 244 | SAD の台本から Python の関数を呼ぶ (`sad.register`・`pysad.register_function`・`PythonEval["式"]`。`Do[]`・`If[]` の中でも、SAD の構造のまま。docs/38、docs/12 §11e) | — |
-| epicssad.py / epicssad_readonly.py | 377 / 315 | SAD の EPICS の関数 (`CaGet`・`CaPut`・`CaRead`・`CaWrite`・`CaOpen`・`CaClose`) を pyepics で動かす (`pysad.epicssad`。戻り値は gs と同じ `{値, 状態, 重大度, 時刻}`、書き込みは既定で実行しない)。`epicssad_readonly.py` は、書き込みの処理を持たない読み取り専用版 (`tools/build_epicssad_readonly.py` が作る)。docs/38 §6.1 | — |
+| pyfunc.py | 245 | SAD の台本から Python の関数を呼ぶ (`sad.register`・`pysad.register_function`・`PythonEval["式"]`。`Do[]`・`If[]` の中でも、SAD の構造のまま。docs/38、docs/12 §11e) | — |
+| epicssad.py / epicssad_readonly.py | 391 / 329 | SAD の EPICS の関数 (`CaGet`・`CaPut`・`CaRead`・`CaWrite`・`CaOpen`・`CaClose`) を pyepics で動かす (`pysad.epicssad`。戻り値は gs と同じ `{値, 状態, 重大度, 時刻}`、書き込みは既定で実行しない)。`epicssad_readonly.py` は、書き込みの処理を持たない読み取り専用版 (`tools/build_epicssad_readonly.py` が作る)。docs/38 §6.1 | — |
+| epicsmon.py | 199 | EPICS の監視 (`CaMonitor`) を pyepics で動かす。SAD の `Packages/CaSad2c.n` のクラスをそのまま使い、その下の組み込み関数 (`EPICS$CaOpen`・`EPICS$CaAddEvent`・`EPICS$CaPendIO` など) を pyepics で作る。`After`・`TkWait` が要るので、画面の接点 (`PYSAD_GUI=1`) を有効にしたときだけ動く。書き込み (`mon@Put`) は無い。本物の制御系では未確認 (偽の IOC の試験と gs の出力との照合だけ)。docs/38 §6.1、docs/20 §4.1 | — |
 | notebook.py | 539 | Jupyter の notebook に貼った SAD のラティスとコマンドの実行 (`%%sad`、`-q`)・`%sad_help`・タブ補完・`sad.table`・図のインライン表示 (docs/12 §11b) | — |
 | widgets.py | 273 | notebook の ipywidgets 部品: `sad.zoom` (磁石配置つきの光学図の区間の拡大・縮小)・`sad.explore` (滑り棒) (docs/12 §11b) | — |
 | latticeio.py / lio_model.py / lio_madx.py / lio_elegant.py / lio_ocelot.py / lio_at.py / lio_sad.py | 132 / 281 / 684 / 348 / 325 / 432 / 164 | 他のコード (MAD-X・elegant・Ocelot・AT) のラティスの読み書き。台本の `ImportLattice[]`・`ExportLattice[]`、コマンド `pysad-convert` (docs/37、docs/12 §11d) | — |
@@ -191,10 +192,10 @@ pysad は `pysad/` の 119 本の Python ファイル (計 86613 行。2026-12-0
 | vecfn.py | 56 | Vector・ReleaseVector (ベクトル評価。Plots.n の PlotInterpolate) | — |
 | radfield.py | 160 | RadiationField・RadiationSpectrum。RADLIGHT の軌道記録 (`TrackParticles` が `{結果, 軌道{t,x,y,z}}` を返す) は `ffscmd._RadLight` (v2 モードは 3 次元の軌道で BEND の中も記録。docs/18) | tlinit.f, tlstore, tlresult |
 | sadrandom.py | 213 | SAD の乱数 (LCG、Box–Muller、drndsr/tdusrn、ParabolaRandom) | random_plugin_sad.c, tfRandom_.c, drndsr.f |
-| sadscript.py / sadlist.py | 5708 / 1469 | SADScript インタプリタ (字句・Pratt 構文・評価、Module/Do/Table/純関数/パターン/REPEAT/UNTIL/IF、単位付き数値、`?FLAG`、fmt_real=autofg) とリスト・文字列関数 | tfetok.f, tfeval.f, tfstk.f iprior, autofg.f, functions.n, Misc.n |
+| sadscript.py / sadlist.py | 5712 / 1469 | SADScript インタプリタ (字句・Pratt 構文・評価、Module/Do/Table/純関数/パターン/REPEAT/UNTIL/IF、単位付き数値、`?FLAG`、fmt_real=autofg) とリスト・文字列関数 | tfetok.f, tfeval.f, tfstk.f iprior, autofg.f, functions.n, Misc.n |
 | wake.py | 311 | 追跡へのウェイク場の適用 (WakeFunction、LWAKE/TWAKE。TrackParticles の TRPT のみ) ([13_wake.md](13_wake.md)) | txwake.f, tffssetupwake (tffswake.f), tcav.f / tturn.f の呼び出し箇所 |
-| tclbridge.py / sadclass.py | 396 / 425 | Tcl/Tk の接点 (tkinter) と SAD の Class。SAD 自身の Tkinter.n / KBFrame.n を SADScript として解釈して GUI を動かす ([20_tcltk_gui.md](20_tcltk_gui.md)) | tfTkInter_.c, tfTclArg.f, tfXlib_.c, Tkinter.n, KBFrame.n, KBMainFrame.n, TabFrame.n, SADHelp の Class |
-| ffscmd.py | 5947 | FFS コマンド層 (tffsa の解釈順)、USE/CELL/INS/CALC/CALC6D/GO/EMIT/TYPE/DISP/SAVE/RESET/RADINT/CHROMATICITY/誤差コマンド (DELX…)、Twiss[]/LINE[]/FFS[]/Element[]/Emittance[]/TrackParticles[]/CalculateOptics/SeedRandom[]、EMIT の結果変数、`FFS$SHOW` | tffsa.f, tftwiss.f, tflag.f, terror.f, tftype.f, tfdisp.f |
+| tclbridge.py / sadclass.py | 396 / 459 | Tcl/Tk の接点 (tkinter) と SAD の Class。SAD 自身の Tkinter.n / KBFrame.n を SADScript として解釈して GUI を動かす ([20_tcltk_gui.md](20_tcltk_gui.md)) | tfTkInter_.c, tfTclArg.f, tfXlib_.c, Tkinter.n, KBFrame.n, KBMainFrame.n, TabFrame.n, SADHelp の Class |
+| ffscmd.py | 6115 | FFS コマンド層 (tffsa の解釈順)、USE/CELL/INS/CALC/CALC6D/GO/EMIT/TYPE/DISP/SAVE/RESET/RADINT/CHROMATICITY/誤差コマンド (DELX…)、Twiss[]/LINE[]/FFS[]/Element[]/Emittance[]/TrackParticles[]/CalculateOptics/SeedRandom[]、EMIT の結果変数、`FFS$SHOW` | tffsa.f, tftwiss.f, tflag.f, terror.f, tftype.f, tfdisp.f |
 | diag_fit.py / diag_trace.py | 254 / 276 | 旧い照合用の診断 (fit の反復表、追跡の途中値)。`py -3.12 -m pysad.diag_trace` で走る (import だけでは何も出さない)。`diag_fit` は `scipy` の `fsolve` の呼び出しで途中でエラー終了する | — |
 | ampnf.py・ampnf_coupled.py・ampnf_ext.py・ampnf_k0.py | 1268 / 594 / 317 / 892 | 1 周の写像のべき級数 (TPSA) の Birkhoff 正規形で、振幅・δ に依るチューン (ADTS の J¹・J² の項、クロマティシティの全次数、振幅と δ の交差項) を求める (`ampnf`)。結合した光学 (ROTATE した磁石)・DX/DY/DZ/DROTATE の誤差・4 次の共鳴駆動項 (`ampnf_coupled`)、5・6 次の共鳴の駆動項の表と 1 本の共鳴の島の幅 (`ampnf_ext`)、K0≠0 の偏向磁石 (挿入光源・逆曲げ・MPW) の取り込み (`ampnf_k0`)。docs/25 | K64 にない追加 |
 | fourier_fit.py | 327 | MAIN の TRACK の FOURIER 解析 (作用変数の多項式 + 共鳴項の最小二乗フィット。FFS からは呼べない。docs/31) | wjfit.f, wfres.f, wfbin.f, wiord.f |
@@ -246,7 +247,7 @@ MON / MCOD / TCOD はこの SAD ビルドでは何もしない (式として評�
   QUICK=1 py -3.12 -u pysad/tests/regression_tests/run_regression.py
   ```
 
-  `--ignore` する 3 本 ([`test_bend_feeddown.py`](../pysad/tests/script_tests/test_bend_feeddown.py)・[`test_coord.py`](../pysad/tests/script_tests/test_coord.py)・[`test_sext_radiation.py`](../pysad/tests/script_tests/test_sext_radiation.py)) は sys.exit で終わる旧式のスクリプト。環境変数 `PYSAD_SAD_PACKAGES=<SAD の Packages のフォルダ>` が無いと GUI 系は skip。`PYSAD_SLOW=1` で遅い試験 (CSR の MakeZL、約 7 分) も走る。GUI 系 (`test_plot`・`test_tclbridge`) は全体実行で数回に 1 回失敗することがある (単独なら通る)。
+  `--ignore` する 3 本 ([`test_bend_feeddown.py`](../pysad/tests/script_tests/test_bend_feeddown.py)・[`test_coord.py`](../pysad/tests/script_tests/test_coord.py)・[`test_sext_radiation.py`](../pysad/tests/script_tests/test_sext_radiation.py)) は sys.exit で終わる旧式のスクリプト。GUI 系は、[`conftest.py`](../pysad/tests/script_tests/conftest.py) が `PYSAD_SAD_PACKAGES` の既定を同梱のコピー (`pysad/sad_copy/Packages`) にするので、環境変数なしでも走る (画面が無く `tkinter.Tk()` が作れないときは skip)。別の SAD の `Packages` で試すときだけ `PYSAD_SAD_PACKAGES=<SAD の Packages のフォルダ>` を指定する。`PYSAD_SLOW=1` で遅い試験 (CSR の MakeZL、約 7 分) も走る。GUI 系 (`test_plot`・`test_tclbridge`) は全体実行で数回に 1 回失敗することがある (単独なら通る)。
 - 回帰 [`pysad/tests/regression_tests/run_regression.py`](../pysad/tests/regression_tests/run_regression.py) (k64 モード。説明は [`pysad/tests/regression_tests/README.md`](../pysad/tests/regression_tests/README.md)) は 50 ベンチ。`QUICK=1` は遅い 4 件 (7・12t・13a・16a) を SKIP して 46 件を実行する。2026-11-29 の `QUICK=1` の通しは **FAIL 0** (247 秒)。QUICK なしの全 50 ベンチ (205 s) の記録は 2026-11-16 夜 (`local/wake/verify_log.md`)。
 - ベンチ: `pysad/tests/regression_tests/bench/` (自動判定の対象外は `bench_extra/`) の `bench_level1〜31*.sad/.result` (gs の出力) と `*_pysad.py/.result`。結果の一覧と一致度は [27_benchmarks.md](27_benchmarks.md)。
 - 試験が走らせる SAD スクリプトと gs・pysad の画面表示は [`pysad/tests/script_tests/scripts/`](../pysad/tests/script_tests/scripts/) (`NAME.sad`・`NAME.gs.txt`・`NAME.pysad.txt`)、試験関数との対応は [`pysad/tests/script_tests/OUTPUTS.md`](../pysad/tests/script_tests/OUTPUTS.md)。

@@ -103,11 +103,11 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 </tr>
 <tr>
 <td>pysad (現行系統)</td>
-<td><code>pysad/*.py</code> 71 本、計 57,124 行 (2026-11-17 に数えた。非推奨の旧 API ffs/matching/tracking/optics の 3,911 行を含む)。試験の件数は docs/27 §5.1 の最新の通し (GUI 系は <code>PYSAD_SAD_PACKAGES</code> が無いと skip)</td>
+<td><code>pysad/*.py</code> の本数・行数は docs/01 のモジュールの表 (2026-12-02 の実測で約 120 本・約 8.7 万行。非推奨の旧 API ffs/matching/tracking/optics を含む)。試験の件数は docs/27 §5.1 (GUI 系は画面が無いときだけ skip)</td>
 </tr>
 </tbody>
 </table>
-<p>ファイルの分類 (この記号は docs/33 の表でも使う): 🔴A 物理コア / 🟡B 数学 / 🔵C インタープリタ / 🟢D グラフィックス / ⚫E ビルド / 🟣F SADScript パッケージ / 🟤G 外部ライブラリ。pysad の翻訳の対象は A と B。C は <code>sadscript.py</code> + <code>ffscmd.py</code> で最小限を自前実装し、D・E・G は不要としている。</p>
+<p>ファイルの分類 (この記号は docs/33 の表でも使う): 🔴A 物理コア / 🟡B 数学 / 🔵C インタープリタ / 🟢D グラフィックス / ⚫E ビルド / 🟣F SADScript パッケージ / 🟤G 外部ライブラリ。pysad の翻訳の対象は A と B。C は <code>sadscript.py</code> + <code>ffscmd.py</code> で自前実装。D (描画・GUI) と F (パッケージ) は、SAD の <code>.n</code> を書き直さずに pysad のインタプリタで解釈し、Tk との接点だけを Python で作る (docs/20・21・06)。E・G は不要としている。</p>
 <h2 id="2-フォルダツリー-実在するもののみ">2. フォルダツリー (実在するもののみ)</h2>
 <pre><code>&lt;SAD&gt;/
 ├ src/   *.f 474 / *.c 38 / *.h 9
@@ -244,7 +244,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <tr>
 <td><code>DynamicApertureSurvey</code></td>
 <td>dapert.n → tfdapert:1 → trackd:37 → tturn、損失は tapert</td>
-<td><code>dapert.dynamic_aperture</code> (trackd/tapert の独自実装)、追跡は track6n</td>
+<td><code>dapert.dynamic_aperture</code> (trackd のスロット管理・DAPWIDTH の窓の直訳)、追跡は track6n</td>
 <td>NORAD は地図・Score が完全一致。RAD+FLUC は損失周の乱数が未一致</td>
 </tr>
 <tr>
@@ -275,7 +275,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <td>CSR 系 (<code>CSRTrack</code> <code>CSRHaissin</code> <code>CSRSetupOY</code> <code>CSRMatrix</code> <code>CSRInit</code> <code>CSRConvert</code>)</td>
 <td>csrtrack.f、csroy.f、csrtest.f (csrhelmat)</td>
 <td><code>csr.py</code></td>
-<td>CSROYMatrix は gs が wrongtype (B60) で未照合</td>
+<td>CSROYMatrix は、<code>CSRSetupOY</code> の出力を渡すと gs が wrongtype (B60)。手で作った入力の行列は gs と一致 (docs/31 §3)</td>
 </tr>
 <tr>
 <td><code>GaussianCoulomb(Fitted)</code> / BBBrem</td>
@@ -292,7 +292,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <tr>
 <td>MAIN TRACK</td>
 <td>ActTra:257 → track.f:1</td>
-<td><code>maintrack.py</code> (TRACK コマンドの手順を再現。PHSPLOTS の描画は無視、FOURIE ON は未対応)</td>
+<td><code>maintrack.py</code> (TRACK コマンドの手順を再現。PHSPLOTS の描画は無視。FOURIER の解析は <code>fourier_fit.py</code>: docs/31 §1)</td>
 <td>SAD K64 の MAIN TRACK 自体は tinip で SIGSEGV のため、SADScript で同じ手順を書いた版 (bench_level27a/b) と照合</td>
 </tr>
 </tbody>
@@ -350,7 +350,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 </tr>
 <tr>
 <td>tcod:31 (tturne の Newton 閉軌道)</td>
-<td><code>emittance6d</code> 内 (割線法/6D Newton)、<code>calc6d._closed_orbit</code></td>
+<td><code>emit6d.closed_orbit6d</code> (RF のあるリングは tcod の直訳 <code>_tcod_radcod</code>。空洞のないリング・RFSW OFF は z が閉じる δ を割線法で探す: docs/29 A12)、<code>calc6d._closed_orbit</code></td>
 </tr>
 <tr>
 <td>tturne:1 / tturne1:334</td>
@@ -393,11 +393,11 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 </tr>
 <tr>
 <td>qtwiss1:14 → qquad / qbend / qthin</td>
-<td>要素ごとの COD 写像 (<code>_tquade_cod</code>, <code>_bend_cod_update</code>, <code>_tthine_cod</code>) の数値微分ヤコビアン (<code>_num_jacobian</code>、eps=1e-7)</td>
+<td>要素ごとの COD 写像 (<code>_tquade_cod</code>, <code>_bend_cod_update</code>, <code>_tthine_cod</code>)。行列は、四極・薄い多極・BEND の本体が解析行列、MULT・ANGLE=0 の BEND・F1 つきの BEND・空洞などが数値微分 (<code>_num_jacobian</code>、eps=1e-7。docs/31 §2)</td>
 </tr>
 <tr>
 <td>qmdiag</td>
-<td><code>Lattice.twiss</code> 内 (numpy 固有値分解)</td>
+<td><code>lattice._qmdiag</code> (直訳)、周期解は <code>_qcell_periodic_sad</code></td>
 </tr>
 <tr>
 <td>qcell6d:404 (CALC6D)</td>
@@ -443,7 +443,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 </tr>
 <tr>
 <td>trackd:37 (走査・境界探索・Score)</td>
-<td><code>dapert.dynamic_aperture</code> (独自実装。スロット順・DAPWIDTH 窓・62 進地図 <code>rad62</code>)</td>
+<td><code>dapert.dynamic_aperture</code> (trackd の直訳。スロット順・DAPWIDTH 窓・62 進地図 <code>rad62</code>)</td>
 </tr>
 <tr>
 <td>tturn (1 周)</td>

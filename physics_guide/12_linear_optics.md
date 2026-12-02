@@ -371,7 +371,7 @@ $$
 \tag{12.12}
 $$
 
-($K < 0$ は $\phi \to i|\phi|$ で $\sin \to \sinh$。) 一方、薄いレンズの式の $(\beta_0 + \beta_1)/2$ ($\beta_1 = \beta(L)$)。$L$ で展開すると ($\sin2\phi/4\phi = \tfrac12 - \tfrac{\phi^2}{3} + \tfrac{2\phi^4}{15} - \cdots$ を使う。展開は sympy でも確認):
+($K < 0$ は $\phi \to i|\phi|$ で $\sin \to \sinh$。) 一方、薄いレンズの式の $(\beta_0 + \beta_1)/2$ ($\beta_1 = \beta(L)$)。$L$ で展開すると ($\sin2\phi = 2\phi - \tfrac{(2\phi)^3}{6} + \tfrac{(2\phi)^5}{120} - \cdots$ を $4\phi$ で割った $\sin2\phi/4\phi = \tfrac12 - \tfrac{\phi^2}{3} + \tfrac{\phi^4}{15} - \cdots$ を使う。下の式に効くのは $\phi^2$ の項まで。展開は sympy でも確認):
 
 $$
 \begin{aligned}

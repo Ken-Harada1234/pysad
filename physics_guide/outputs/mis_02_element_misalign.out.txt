@@ -1,4 +1,4 @@
-pysad: D:\work\SAD-master\pysad-v250-work\pysad
+pysad: D:\work\SAD-master\Claude outputs\pysad
 == (a) DX・DY・ROTATE の QUAD ==
 DX=0.001 DY=0.002 ROTATE=0: 回す角 sigma*ROTATE の sigma = +1: 差 0.00e+00
 DX=0.001 DY=0.002 ROTATE=0: 回す角 sigma*ROTATE の sigma = -1: 差 0.00e+00
@@ -22,7 +22,12 @@ ent=False DROTATE=0 CHI2=0.015: 最小の差 1.56e-17 (候補 ('Rn Rt', 't=+1', 
 ent=False DROTATE=0.02 CHI2=0.015: 最小の差 5.38e-17 (候補 ('Rn Rt', 't=-1', 'n=+1', 'roll=-1', 'chi2=+1'))
 
 == (d) CHI1・CHI2・DZ (直線の MULT の tsolrot) ==
-CHI1・CHI2・DZ を指定した MULT と指定なしの MULT の追跡の差 = 0.0e+00 (0 なら pysad の追跡は CHI1・CHI2・DZ を使っていない)
+合成 = tsolrot の出口 ∘ 傾きなしの MULT (L = 1 m、K1 = 0.3) ∘ tsolrot の入口。支点 alg = L/2。差は x, px, y, py と z の最大
+DX=0 DY=0 DZ=0 CHI1=0.01 CHI2=0: 傾きなしとの差 2.39e-04。合成との差: (-CHI, +DZ) 3.5e-18、(-CHI, -DZ) 3.5e-18、(+CHI, +DZ) 4.8e-04、(+CHI, -DZ) 4.8e-04
+DX=0 DY=0 DZ=0 CHI1=0 CHI2=0.02: 傾きなしとの差 5.23e-04。合成との差: (-CHI, +DZ) 3.5e-18、(-CHI, -DZ) 3.5e-18、(+CHI, +DZ) 1.0e-03、(+CHI, -DZ) 1.0e-03
+DX=0 DY=0 DZ=0.02 CHI1=0 CHI2=0: 傾きなしとの差 6.29e-06。合成との差: (-CHI, +DZ) 2.2e-19、(-CHI, -DZ) 1.3e-05、(+CHI, +DZ) 2.2e-19、(+CHI, -DZ) 1.3e-05
+DX=0.001 DY=-0.0005 DZ=0.02 CHI1=0.01 CHI2=0.02: 傾きなしとの差 4.41e-04。合成との差: (-CHI, +DZ) 3.5e-18、(-CHI, -DZ) 9.4e-06、(+CHI, +DZ) 1.0e-03、(+CHI, -DZ) 1.0e-03
+→ pysad の追跡は CHI1・CHI2・DZ を使う。tsolrot に渡るのは (-CHI1, -CHI2, +DZ) (DZ = 0 や CHI = 0 の行は、その符号で差が変わらない)
 
 == (e) MARK・APERT・MAP ==
 MARK: 出力 - 入力 の最大 = 0.0e+00

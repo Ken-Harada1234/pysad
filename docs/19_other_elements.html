@@ -234,7 +234,7 @@ pre .o { opacity:.8; }
 </tr>
 <tr>
 <td>Twiss (CALC)</td>
-<td>RFSW OFF はドリフト。<strong>RFSW ON の CALC は未対応</strong> (NotImplementedError。Twiss が momentum を持たないため)</td>
+<td>RFSW OFF はドリフト。<strong>RFSW ON の CALC (4 次元) は K0 のキックが効く</strong> (gs と照合: COD 6e-8・チューン 4e-8〜6e-7。z・δ は媒介変数で、行列から落とす。CAVI は 4 次元の CALC ではドリフトのまま。<code>lattice._tcavi_cod_step</code>、試験 <code>test_tcav_calc.py</code>)。放射つきの 4 次元の CALC と、チューンの差の原因は未確認</td>
 </tr>
 </tbody>
 </table>
@@ -417,9 +417,10 @@ pre .o { opacity:.8; }
 <p>追跡 (K1・K0・スキュー・E1 E2・フリンジ・ずれ・放射・大角度など 11 通り) は gs と相対 0、Twiss はチューン 1e-15・β α 1e-13、Emittance[] (12 セルのリング) は ε 1e-11・チューン 1e-13 で一致する。<a href="../pysad/tests/script_tests/test_mult_angle.py"><code>pysad/tests/script_tests/test_mult_angle.py</code></a> 21 本。詳細は <a href="history/19_other_elements_validation.md">history/19_other_elements_validation.md</a>。</p>
 <h3 id="限界未確認">限界・未確認</h3>
 <ul>
-<li>未対応 (NotImplementedError): BZ≠0 (K64 自体が abort)、VOLT (RF)、F1、TAPER、スキュー双極 SK0 (K64 の ndiv 計算が <code>fact(-1)</code> を読む。結果が定まらない)、L=0。</li>
-<li>追跡の光子 (PHOTONS) は未対応 (ffscmd が SADError で拒否)。偏極 (CALPOL・POL) のスピンは、ANGLE=0 の MULT は <a href="16_spin_pol.html">16_spin_pol.md</a> のとおり gs と一致し、ANGLE≠0 の MULT (<code>tmultae</code>) も gs と一致した (2026-11-16: 偏極時間 14 桁、スピンチューン 1e-14。平面リングなので偏極ベクトルは 0,1,0 で、縦成分のある偏極ベクトルは確かめていない。TrackParticles のスピン追跡での ANGLE≠0 の MULT は未確認)。</li>
-<li>Twiss・Emittance[] で FB1/FB2 (tblfre) は未対応 (NotImplementedError)。CHI2 は対応 (追跡・CALC・Emittance[]。gs と 5e-13)。追跡は FB1/FB2 も対応。</li>
+<li>未対応 (NotImplementedError): BZ≠0 (K64 自体が abort)、TAPER (要素のキーワード)、スキュー双極 SK0 (K64 の ndiv 計算が <code>fact(-1)</code> を読む。結果が定まらない)、L=0。</li>
+<li>F1 と VOLT (RF) は、K64 の <code>tmulta</code>・<code>tmultae</code> が受け取らないので、pysad も無視する (gs で、F1 = 0.1 と 0、VOLT = 1e5〜3e5 と 0 が、CALC・Emittance[]・追跡で全桁一致)。</li>
+<li>追跡の光子 (PHOTONS) は未対応 (ffscmd が SADError で拒否)。偏極 (CALPOL・POL) のスピンは、ANGLE=0 の MULT は <a href="16_spin_pol.html">16_spin_pol.md</a> のとおり gs と一致し、ANGLE≠0 の MULT (<code>tmultae</code>) も gs と一致した (2026-11-16: 偏極時間 14 桁、スピンチューン 1e-14。平面リングなので偏極ベクトルは 0,1,0 で、縦成分のある偏極ベクトルは確かめていない。TrackParticles のスピン追跡 (POL + RAD) は ANGLE≠0 の MULT に未対応: スピン追跡が使う Python の追跡 <code>track6</code> の MULT は ANGLE = 0 だけで、<code>track6: MULT の曲げ・RF は未対応</code> の NotImplementedError になる)。</li>
+<li>FB1/FB2 は、追跡も Twiss・Emittance[]・EMIT も対応 (<code>multae.py</code>。gs とチューン 10 桁、εx 5 桁、εz 6e-6。試験 <code>test_mult_angle_fb.py</code>)。CHI2 は対応 (追跡・CALC・Emittance[]。gs と 5e-13)。</li>
 <li>DROTATE≠0 の Emittance[] は ε で 5e-6 ずれる (チューン 1e-9)。追跡は一致。tchge の DROTATE の行列が数値微分のため (BEND と同じ)。</li>
 <li>K0 + DX DY + ROTATE を同時に与えたリングの Emittance[] は gs と一致しない (δ の閉軌道が 4e-3 と 5e-4 に分かれる)。水平チューンが 1e-3 で整数に近く、閉軌道の探索が不安定なためとみて追っていない。2 つずつの組み合わせはすべて一致する。</li>
 <li>tmultae の tradke は m ループの中にあり 22 回/スライス呼ばれる。結果に影響しない (1 回でも同じ) が、そのまま写してある (<code>multae.TRADKE_CALLS</code>)。</li>

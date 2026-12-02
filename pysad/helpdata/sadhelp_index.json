@@ -336,9 +336,10 @@
    "summary": "Usage: MEA [end-component] [OUT file plot-spaces]",
    "sad_source": "Fortran tffsa.f",
    "status": "v2",
-   "note": "モードで実装 ([`pysad/measure.py`](../pysad/measure.py)。K64 のソースの読み。gs は無出力なので gs との比較は無い: B42。docs/03)。k64 モードは無視 (読み飛ばし、[pysad] FFS command … は未対応 と表示",
+   "note": "モードで実装 ([`pysad/measure.py`](../pysad/measure.py)。K64 のソースの読み。gs は無出力なので gs との比較は無い: B42。docs/03)。k64 モードは、先頭の MARK の位置の MEASURE だけ実装 (gs と統計が 4 桁一致。それ以外の位置は警告して無視。docs/31 §1a",
    "docs": [
-    "03_ffs_commands.md"
+    "03_ffs_commands.md",
+    "31_unimplemented_and_unverified.md"
    ]
   },
   {
@@ -461,7 +462,10 @@
    "summary": "RENUM comp renumbers the component number starting from a component comp.",
    "sad_source": "Fortran tffsa.f",
    "status": "実装",
-   "note": "tffsrenumber の直訳。gs と一致。INDX 属性の初期値は未対応"
+   "note": "tffsrenumber の直訳。INDEX 属性を含め gs と一致。docs/31 §6",
+   "docs": [
+    "31_unimplemented_and_unverified.md"
+   ]
   },
   {
    "name": "REPEAT(REP)",
@@ -1250,10 +1254,10 @@
    "summary": "To calculate the field of the synchrotron radiation from particles, first record trajectories of particles. This is done by th",
    "sad_source": "Fortran tfinitn.f",
    "status": "実装",
-   "note": "pysad/radfield.py。BEND の中を記録しない K64 の仕様のまま。gs の RadiationField は SIGSEGV (docs/30 B49) なので値の照合は等速運動の場との比較だけ。docs/16",
+   "note": "pysad/radfield.py。k64 は BEND の中を記録しない K64 の仕様のまま、v2 は BEND の中も記録する (B65)。gs の RadiationField は SIGSEGV (docs/30 B49) なので、値の照合は等速運動の場・Liénard-Wiechert の数値との比較と、`tlcalc` の 1 行を直した gs との 1 例 (1e-6)。docs/18",
    "docs": [
     "30_sad_bug_report.md",
-    "16_spin_pol.md"
+    "18_radlight.md"
    ]
   },
   {
@@ -1266,9 +1270,9 @@
    "summary": "To calculate the field of the synchrotron radiation from particles, first record trajectories of particles. This is done by th",
    "sad_source": "Fortran tfinitn.f",
    "status": "実装",
-   "note": "pysad/radfield.py。docs/16",
+   "note": "pysad/radfield.py。docs/18",
    "docs": [
-    "16_spin_pol.md"
+    "18_radlight.md"
    ]
   },
   {
@@ -1320,7 +1324,7 @@
    "summary": "SynchroBetaEmittance calculates equilibrium emittance under influence of synchrotron motion and chromaticity.",
    "sad_source": ".n emit.n",
    "status": "実装",
-   "note": "pysad/synchrobeta.py。gs と相対 1e-5、24 セルの平面リング + CAVI で emitx が 1.4e-7〜1.4e-6。24 セル FODO + skew 四極の結合のあるリングは gs と 7 桁一致。大きなリング A では使えない (B128)。組み込みの登録ではなく emit.n の呼び出しを置き換える"
+   "note": "pysad/synchrobeta.py。gs と相対 1e-5、24 セルの平面リング + CAVI で emitx が 1.4e-7〜1.4e-6。24 セル FODO + skew 四極の結合のあるリングは gs と 7 桁一致。大きなリング A で Emittance[] と 40 倍違うのは K64 の式の誤り (B128)。v2 は直してあり、k64 は K64 のまま。組み込みの登録ではなく emit.n の呼び出しを置き換える"
   },
   {
    "name": "TouschekLifetime",
@@ -2571,8 +2575,11 @@
    "category": "special-variables",
    "summary": "TITLE is a character-string to make the title of the plot in DRAW or GEO commands.",
    "sad_source": "Fortran tffsa.f,twsdrw.f",
-   "status": "未対応",
-   "note": "参照なし"
+   "status": "参照あり",
+   "note": "draw_mpl.py。`DRAW` の図の題に使う。docs/21 §5",
+   "docs": [
+    "21_graphics.md"
+   ]
   },
   {
    "name": "Track$Excitation",
@@ -5286,7 +5293,10 @@
    "summary": "ABSW or NORELW sets the weights of variable elements independent from their values in the matching. Otherwise they are weighte",
    "sad_source": "Fortran tffs.f (fname/sino)",
    "status": "実装",
-   "note": "値を保持するだけ"
+   "note": "FIT の重みに効く。反対の `RELW` で結果が変わり、gs と全桁一致。docs/29 A54",
+   "docs": [
+    "29_sad_quirks.md"
+   ]
   },
   {
    "name": "BIPOL",
@@ -5298,7 +5308,10 @@
    "summary": "BIPOL or NOUNIPOL allows the change of sign of the value of the element during the matching. It affects the default keywords o",
    "sad_source": "Fortran tffs.f (fname/sino)",
    "status": "実装",
-   "note": "値を保持するだけ"
+   "note": "FIT の変数の符号の扱いに効く。反対の `UNIPOL` で結果が変わり、gs と全桁一致。docs/29 A54",
+   "docs": [
+    "29_sad_quirks.md"
+   ]
   },
   {
    "name": "CALC4D",
@@ -5334,7 +5347,7 @@
    "summary": "The default behavior on EXPAND for CALCULATE(CAL) and GO, when unspecified. If it is ON, the values of elements are expanded t",
    "sad_source": "Fortran tffs.f (fname/sino)",
    "status": "実装",
-   "note": "値を保持するだけ"
+   "note": "CALC・GO で成分ごとの値を代表の値に揃えるかを決める。`ffscmd.py` が使う"
   },
   {
    "name": "CELL",
@@ -5489,7 +5502,7 @@
    "summary": "FIXSEED or NOMOVESEED disables the change of the seed of the random number generator after the particle tracking.",
    "sad_source": "Fortran tffs.f (fname/sino)",
    "status": "実装",
-   "note": "値を保持するだけ"
+   "note": "MEASURE のあと乱数の種を戻す。`measure.py` が使う。v2"
   },
   {
    "name": "FLUC",
@@ -5621,7 +5634,7 @@
    "summary": "If it is ON, CALCULATE(CAL) preserves the behavior on EXPAND of the last CALCULATE(CAL) or GO. The default is ON.",
    "sad_source": "Fortran tffs.f (fname/sino)",
    "status": "実装",
-   "note": "値を保持するだけ"
+   "note": "CALC・GO のあと CALEXP を保つかを決める。`ffscmd.py` が使う"
   },
   {
    "name": "LOG",
@@ -5828,7 +5841,10 @@
    "summary": "RELW is the antonym of ABSW.",
    "sad_source": "Fortran tffs.f (fname/sino)",
    "status": "実装",
-   "note": "値を保持するだけ"
+   "note": "FIT の重みを変える。gs と全桁一致。docs/29 A54",
+   "docs": [
+    "29_sad_quirks.md"
+   ]
   },
   {
    "name": "RFSW",
@@ -5972,7 +5988,10 @@
    "summary": "UNIPOL is the antonym of BIPOL.",
    "sad_source": "Fortran tffs.f (fname/sino)",
    "status": "実装",
-   "note": "値を保持するだけ"
+   "note": "FIT で変数の符号を変えない。gs と全桁一致。docs/29 A54",
+   "docs": [
+    "29_sad_quirks.md"
+   ]
   },
   {
    "name": "UNSTABLE",

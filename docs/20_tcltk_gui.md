@@ -154,7 +154,7 @@ TclEval["update"];
 - Xlib の関数 (`XQueryTree`、`XInternAtom` など) は「他のアプリは見つからない」と答える空の実装 (Windows の tkinter には X のウィンドウ木が無い)。
 - SAD の既定値: X11 のフォント名 (`$DefaultSansSerifFont` = "helvetica neue"、serif = "utopia"、fixed = "courier"、…、WSL の gs で実測)、`$FontSystem` = "X11"、`ReturnToSAD` = 0、`KBF$ConfDir` = `<SAD>/KBFrame` (`share/KBFrame` が無いソース配布のとき)。
 - Windows の Tcl はまれに起動直後の初期化 (tk.tcl の探索) に失敗するので、`tkinter.Tk()` は数回やり直す。
-- EPICS (`CaGet`、`CaPut`、`CaMonitor` …) と `System[]` は実行しない。サンプルを動かすときは、複製の中でこれらの呼び出しを `$off` の名前に替えて無効にする。原本は書き換えない。
+- EPICS (`CaGet`、`CaPut`、`CaMonitor` …) と `System[]` は、既定では実行しない (EPICS の関数は `pysad.epicssad` を読み込んだときだけ定義される。[38_sad_and_python.md](38_sad_and_python.md) §6.1。`CaMonitor` は `pysad/epicsmon.py` が受け持ち、画面の接点 (`PYSAD_GUI=1`) が要る。`System[]` は `PYSAD_ALLOW_SYSTEM=1` か `allow_system(True)` のときだけ動く)。GUI のサンプルは、これらを使わない形で確かめた: サンプルを動かすときは、複製の中でこれらの呼び出しを `$off` の名前に替えて無効にする。原本は書き換えない。
 - 窓の更新は `TclEval["update"]`。台本の最後の `TkEventLoop[]` は、`PYSAD_TK_NOLOOP=1` なら 1 回の `update` で戻る。
 
 ### 4.2 `pysad/tkcanvas.py` (キャンバス)
@@ -216,7 +216,7 @@ pysad が合わせた K64 の挙動。
 2. `py -3.12 -m pytest pysad/tests/script_tests/test_tclbridge.py pysad/tests/script_tests/test_sadclass.py pysad/tests/script_tests/test_gui_lang.py pysad/tests/script_tests/test_plot.py -q`。
    全体は `py -3.12 -m pytest pysad/tests -q` (手順は `docs/history/00_RESUME.md` §4)。
 
-- tkinter が使えない (画面が無い) ときは GUI の試験は skip になる (環境変数が無くても、同梱のコピーで走る) (GUI を使わない言語機能の試験は常に走る)。試験の fixture は `PYSAD_TK_NOLOOP=1` を設定し、`tkinter.Tk()` が作れなければ skip する。
+- GUI の試験は、環境変数が無くても同梱のコピーで走る。tkinter が使えない (画面が無い) ときだけ skip になる。GUI を使わない言語機能の試験は常に走る。試験の fixture は `PYSAD_TK_NOLOOP=1` を設定し、`tkinter.Tk()` が作れなければ skip する。
 - Windows の Tcl はまれに起動直後に "Can't find a usable tk.tcl" で失敗するので、`tkinter.Tk()` は最大 5 回やり直す (ブリッジ側は 4 回)。
 - **窓を出さずに描画だけ確かめる**: `PYSAD_NO_DISPLAY=1` で `ListPlot` などを呼ぶと `Graphics[...]` の式 (`Head` = Graphics、`Length` = 2) が返る (`test_listplot_returns_graphics_and_plot_matches_gs`)。この方式では Tk を使わない。
 - **ウィジェット木で比べる**: `PYSAD_GUI=1` (または `PYSAD_SAD_PACKAGES`) を設定して台本を走らせたあと、`TclEval` で `winfo children` を再帰して、クラス・`-text`・`-state`・`-title` を書き出し、SAD (gs) の同じ台本の木と比べる。
@@ -234,7 +234,7 @@ pysad が合わせた K64 の挙動。
 - `TabFrame.n` の描画 (`KBFTabFrame`、`KBFToggleFrame`) は未検証。demo-KBFrame1 は入れ子の部品の配置で失敗する (`cf[13]` が未定義。原因は未解決)。
 - `Class` の未対応: §5。
 - キャンバス: `CanvasSymbol` (Tcl 文字列を返す版)、`Canvas3DClipTriangle`・`Canvas3DLightTriangle`・`Canvas3DProjection` (`Canvas3D.n`) は未対応。`BeamPlot` は gs が `SIGXX=0` で楕円を描かず、比べられない ([21_graphics.md](21_graphics.md))。`UseBG->True` の文字の背景は描かない。
-- EPICS 関係 (`CaGet` など) と `System[]` は動かさない。
+- EPICS 関係 (`CaGet` など) と `System[]` を使う GUI の台本は、それらを無効にした複製でしか確かめていない (§4.1)。`pysad.epicssad` と GUI の部品 (KBFrame の窓など) を組み合わせた台本は未確認 (`CaMonitor` 単体は、偽の IOC に対して gs の出力と照合してある: docs/38 §6.1)。
 - 使った環境の制約: Windows、Python 3.12、Tk 8.6 (tkinter)。画面が無いと Tk の試験は skip になる。GUI の台本は、本物の mainloop で長く動かし続ける使い方 (ユーザーの操作に反応し続ける) は確認していない。
 
 ## 9. 関連文書

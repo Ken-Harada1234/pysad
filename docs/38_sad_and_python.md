@@ -262,7 +262,7 @@ ep.install(write=True, allow=('DEMO:MAG:',))        # 書き込みを許す。al
 - **書き込みは既定で実行しません。** `[EPICS 書き込みなし] CaPut[PV, 値]` を表示して `epicssad.LOG` に記録し、現在の値を返します。書くには `install(write=True)` か、環境変数 `PYSAD_EPICS_WRITE=1`。
 - 失敗 (つながらない・書き込み禁止・型が合わない) は、`???Python::error` と `$Failed` で、台本は続きます (SAD のエラーと同じ流儀)。
 - pyepics が無いと、`install()` が分かりやすいエラーを出します (pyepics は必須の依存ではありません)。
-- **読み取り専用版 `pysad.epicssad_readonly`** (同梱): 制御系に近い計算機では、書き込みの処理そのものを持たない、こちらを import します: `import pysad.epicssad_readonly as ep`。使い方 (`install()`・`CaGet`・`CaPut`) は `pysad.epicssad` と同じで、import の 1 行で切り替えます。フラグや環境変数ではなく、ファイルが違うので、`CaPut`・`CaWrite` は、環境変数・`write=True`・`allow` のどれでも必ずエラーになります (`install(write=True)` も `ValueError`)。元の `epicssad.py` から `py -3.12 tools/build_epicssad_readonly.py pysad/epicssad_readonly.py` で作り (出力に `.put(` が残っていないことを、作るたびに確かめます)、試験 `test_epicssad_readonly.py` が、元との一致を確かめます。監視 (`CaMonitor`・`CaOpenMonitor`) は、実装していません (呼ぶと、`???EPICS::notimplemented` と代わりの方法を出して `$Failed` を返します)。
+- **読み取り専用版 `pysad.epicssad_readonly`** (同梱): 制御系に近い計算機では、書き込みの処理そのものを持たない、こちらを import します: `import pysad.epicssad_readonly as ep`。使い方 (`install()`・`CaGet`・`CaPut`) は `pysad.epicssad` と同じで、import の 1 行で切り替えます。フラグや環境変数ではなく、ファイルが違うので、`CaPut`・`CaWrite` は、環境変数・`write=True`・`allow` のどれでも必ずエラーになります (`install(write=True)` も `ValueError`)。元の `epicssad.py` から `py -3.12 tools/build_epicssad_readonly.py pysad/epicssad_readonly.py` で作り (出力に `.put(` が残っていないことを、作るたびに確かめます)、試験 `test_epicssad_readonly.py` が、元との一致を確かめます。監視 `CaMonitor` は、`install()` のあとで使えます (下の「監視 (`CaMonitor`)」。読み取り専用版も同じ。`install()` の前に呼ぶと、`???EPICS::notimplemented` と使い方を出して `$Failed` を返します)。`CaOpenMonitor` は実装していません。
 - **pyepics が無い・読み込めないとき**: `install()` が、`pyepics が入っていません (pip install pyepics)`、または `pyepics を読み込めません (libca が見つからない…)` の `EpicsSadError` を出します。`install()` を呼ぶ前に、台本で `CaGet`・`CaPut` を使うと、`???EPICS::notinstalled` と使い方を表示して `$Failed` を返します (台本は続きます)。
 
 **偽の IOC での確認** (`pysad/tests/script_tests/test_epics_pyepics.py` 24 件。caproto で作った偽の IOC (PV は `DEMO:` の偽の名前だけ) を、手元 `127.0.0.1` の空いているポートで別のプロセスに立て、pyepics が探す相手もそこに閉じます。環境変数 `EPICS_CA_ADDR_LIST=127.0.0.1`・`EPICS_CA_AUTO_ADDR_LIST=NO`。手元の外へは、探索も流しません):
@@ -291,7 +291,16 @@ ep.install(write=True, allow=('DEMO:MAG:',))        # 書き込みを許す。al
 - **待ち時間**: gs は、0.5 秒から始めて、数回やり直します (1.5 秒かかる PV の読み出しは失敗し、遅い書き込みは、完了を待たずに古い値を返します)。pysad は、`timeout` (既定 2 秒) まで待ちます。
 - **ハンドル**: `CaOpen` の戻り値は、gs では大きな数 (ポインタに由来)、pysad は 1 からの番号です (どちらも、`CaRead[ハンドル]` に渡せます)。`CaClose[]`・`CaOpen[]` (引数なし) は、gs は式のまま、pysad は `Null`・`{}` です。
 - **制御文字を含む文字列の表示**: gs は `"\001"` のように書き、pysad は文字そのものを出します (pysad の文字列の表示の違い)。
-- **`CaMonitor`** は、pysad に実装がありません (gs にはあります)。
+
+**監視 (`CaMonitor`)**:
+- **`CaMonitor`** (値が変わると `ValueCommand` を実行する監視) は、`CaGet` などと同じ `install()` で使えます (`pysad/epicsmon.py`。**画面の接点が要ります**: 環境変数 `PYSAD_GUI=1`。`After`・`TkWait`・`TkReturn` が SAD の `Tkinter.n` の関数だからです)。SAD の `Packages/CaSad2c.n` をそのまま使い、その下の組み込み関数 (`EPICS$CaOpen`・`EPICS$CaAddEvent` など) を pyepics で作っています:
+  ```
+  mon = CaMonitor["DEMO:CNT", ValueCommand:>Print[mon@Value[], " ", mon@Severity[]], ConStatCommand:>Print["connection ", mon@ConStat[]]];
+  mon@WaitValue[5];                (* 最初の値が来るまで、最長 5 秒待つ *)
+  After[10, TkReturn[]]; TkWait[]; (* 待つあいだ、値が変わるたびに ValueCommand が走る *)
+  mon@Stop[];  mon@Start[];        (* 監視をやめる・再開する (再開すると今の値が届く) *)
+  ```
+  PV のリスト (`CaMonitor[{PV1, PV2}, …]`・`ValueL[]`・`NameL[]`・`PositionL[]`)・`CaMonitor@CheckConStat[]` も動きます。確認したのは、偽の IOC (caproto) に対する、WSL の K64 の gs (EPICS ありのビルド) と同じ台本の出力との照合です (初期値・接続の通知・値の更新・`WaitValue`・`Stop`・リスト)。違い: 複数の PV の `PositionL[]` は、gs は 0 を返し (K64 の癖)、pysad は `CaSad2c.n` のとおり PV の番号 (1 から)。**書き込み (`mon@Put[]`) は対応しません** (「未対応」と出るだけ)。画面が無い計算機では動きません。本物の制御系・enum の PV・多数の PV・接続が切れるときの動作は、確認していません。
 **この照合は、偽の IOC (caproto) に対してです。本物の IOC (R3.13 など) との照合は、していません** (要素数より短い配列の PV の返り方・型の変換の書き方は、IOC の実装で違いうる)。
 
 ### 6.2 描画の部分だけを、matplotlib で直接書く
@@ -326,7 +335,7 @@ g = OpticsPlot[{{"BX","BY"},{"EX"}}, PlotLabel->"FODO ring 3 GeV", DisplayFuncti
 from pysad import mpl_display
 mpl_display.render(sad.interp, sad.interp.get('g'))          # セルの最後の式にすると、図が出る
 ```
-`DRAW` は、`%%sad` のセルでは、notebook に図を出しません (ファイルへの保存か、対話の画面だけ。[`21_graphics.md`](21_graphics.md) §5・§6)。同じ内容は `OpticsPlot` で書きます。
+`DRAW`・`OpticsPlot` を `%%sad` のセルに直接書いたときは、図がセルの下にそのまま出ます (`%load_ext pysad.notebook` のあと。PNG にして出すので、matplotlib の backend に依りません。[`12_pysad_api.md`](12_pysad_api.md) §11b、[`21_graphics.md`](21_graphics.md) §5)。上の (b) は、図を Python の側で受け取って、加工・保存したいときの形です。
 
 ### 6.3 Python の制御プログラムに、SAD のシミュレーションの結果を反映する
 
@@ -364,7 +373,7 @@ apply_to_magnet(k1)
 - **使った条件**: Windows、Python 3.12.4、IPython 9.19.1、NumPy 2.5.4、matplotlib 3.11.2。ラティスは §3 (FODO リング、3 GeV、周長 105.6 m)。Python 3.9 (サーバと同じ古い版: NumPy 1.20.3・SciPy 1.7.1・Numba 0.54.0・IPython 7.27.0) でも、試験 (`test_python_in_sad.py`) は通りました。この文書の notebook の実行は、3.12 だけです。
 - **任意の Python のコードが動きます** (notebook に自分で書くコードと同じ)。信頼できない台本を、`PythonEval[...]` や、登録した関数を呼ぶ形で、動かさないでください。
 - **本物の EPICS での確認は、読み取りだけ・数個の PV だけです** (§6.1)。§6.1 の実例の制御系は辞書で作った偽のもので、PV の名前も偽です。書き込みは、本物では試していません (読み取り専用版は、書き込みの処理を持ちません)。
-- JupyterLab・VS Code の画面での図の表示は未確認です。`Return[]`・`Catch[]`・`Throw[]`・評価されない引数 (`Hold` 系) を渡す形、スレッドからの呼び出しは、確認していません。評価前の式は渡りません (評価した値だけが渡ります)。
+- VS Code の notebook・Colab の画面での図の表示は未確認です (確認した環境は JupyterLab 4.6 と Notebook 6.4: docs/31 §9.7)。`Return[]`・`Catch[]`・`Throw[]`・評価されない引数 (`Hold` 系) を渡す形、スレッドからの呼び出しは、確認していません。評価前の式は渡りません (評価した値だけが渡ります)。
 - Python の関数の中から、同じ解釈器に `sad.run(...)` で、台本を流す (入れ子の実行) ことは、確認していません。台本の途中の Python の関数からは、`interp.get`・`interp.assign` で変数を読み書きするだけにしてください。
 - 登録は、プロセスで 1 つの表です。カーネルを再起動すると消えるので、最初のセルの近くに書きます。
 - SAD 自身の Python の組み込み (C のソース `tfPyInter_.c` の `PyEvalString[]`、`Tkinter.n` の `Python` (対話)) は、pysad では翻訳していません。名前がぶつからないよう、pysad の式の評価は `PythonEval` にしました。

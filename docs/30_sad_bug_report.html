@@ -86,7 +86,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <main>
 <div class="meta">元: 30_sad_bug_report.md <span class="nav-links">| <a href="../search.html">検索</a> | <a href="../index.html">入口</a></span></div>
 <h1 id="30-sad-k64-のバグ報告-pysad-移植中に見つかったもの">30. SAD K64 のバグ報告 (pysad 移植中に見つかったもの)</h1>
-<p>最終更新: 2026-11-29 (現状のスナップショット。B01〜B167・B180〜B201・B220〜B227・B230〜B243・B250・B260・B270・B290〜B292・B320〜B326・B330〜B337・B340〜B342 を載せる。それ以外の番号は欠番 (使っていない)。B160 は「誤りではなく K1 の暗黙の定義」に再分類、B161 は v2 で直した、B162 は Touschek の損失率の式の適用範囲で v2 は Piwinski 型の式を既定にしている)</p>
+<p>最終更新: 2026-12-02 (現状のスナップショット。B01〜B167・B180〜B201・B220〜B227・B230〜B243・B250・B260・B270・B290〜B292・B320〜B326・B330〜B337・B340〜B342 を載せる。それ以外の番号は欠番 (使っていない)。B160 は「誤りではなく K1 の暗黙の定義」に再分類、B161 は v2 で直した、B162 は Touschek の損失率の式の適用範囲で v2 は Piwinski 型の式を既定にしている)</p>
 <blockquote>
 <p>対象: SAD K64 (github KatsOide/SAD、WSL Ubuntu でビルドした <code>bin/gs</code>)。ソースは <code>&lt;SAD&gt;/src</code>、<code>Packages/</code>。
 材料: docs/29_sad_quirks.md、docs/history/work_*.md、docs/history/00_RESUME.md。行番号は 2026-10-13〜16 の照合時点のソース。
@@ -148,7 +148,7 @@ pysad 自身の不具合は K64 のバグではないのでここには入れな
 <td>落ちる</td>
 <td>高</td>
 <td>確定 (実行)</td>
-<td>描画は対象外</td>
+<td>pysad の <code>DRAW</code> は matplotlib で描く別の実装 (docs/21 §5)。gs の描画そのものは比べていない</td>
 </tr>
 <tr>
 <td>B05</td>
@@ -156,8 +156,8 @@ pysad 自身の不具合は K64 のバグではないのでここには入れな
 <td>未調査</td>
 <td>落ちる (最終解が取れない)</td>
 <td>高</td>
-<td>確定 (実行)</td>
-<td>未照合</td>
+<td>確定 (実行。2026-10 のビルド。今の gs は再起動せず完走し、最小値の手前で止まる: docs/29 D1)</td>
+<td>反復の列は未照合 (最終解は独立な最小化と 5e-8 で一致: docs/03 §9)</td>
 </tr>
 <tr>
 <td>B06</td>
@@ -526,7 +526,7 @@ pysad 自身の不具合は K64 のバグではないのでここには入れな
 <td>RadiationField の参照が取れない</td>
 <td>低</td>
 <td>確定 (gs で再現)</td>
-<td>pysad はソースどおりに翻訳 (<code>radfield.py</code>)。等速運動の電荷の速度場と相対 6e-3 で一致を確認</td>
+<td>pysad はソースどおりに翻訳 (<code>radfield.py</code>)。等速運動の電荷の速度場と相対 6e-3 で一致を確認。<code>tlcalc</code> のこの 1 行を直した gs とは、ドリフトだけの軌道の 1 例で 1e-6 (docs/18 §5.1 の 6)</td>
 </tr>
 <tr>
 <td>B50</td>
@@ -724,7 +724,7 @@ pysad 自身の不具合は K64 のバグではないのでここには入れな
 <td>同じ入力で gs のビルドにより RAD の追跡結果が変わる。現在の gs が RAD ON・BZ≠0 の領域内の四極の力を入れていない疑いが強い (local/wake/verify_log.md の bench_level9 の項: <code>SB D1 QD SE</code> が <code>SB D1 SE</code> と 8 桁一致。10-19 と 11-14 -O0 の 2 ビルドは同値で、最適化の差ではない)</td>
 <td>中</td>
 <td>疑いが強い (gs 側。ソースの箇所は未特定)</td>
-<td>pysad は 10-14 の参照・物理と一致。現在の gs とは合わない</td>
+<td>k64 は現在の gs (放射つきの四極の本体が恒等) を再現する (座標 2e-12。回帰の bench_level9 の基準も現在の gs)。v2 は四極が効く (docs/17 §5.4)</td>
 </tr>
 <tr>
 <td>B69</td>
@@ -733,7 +733,7 @@ pysad 自身の不具合は K64 のバグではないのでここには入れな
 <td>SOL 領域内の BEND の追跡</td>
 <td>低</td>
 <td>疑い (原因は未確認。K64 側の癖かもしれない)。生の gs の出力は <code>local/wake/ps23.sad</code>〜<code>ps28.sad</code></td>
-<td>v2 で SOL 領域内の BEND・MULT・CAVI・APERT に対応 (直線の座標のままの一様な双極磁場。ローレンツ力の数値積分と一致)。k64 モードは未対応 (NotImplementedError)</td>
+<td><strong>取り下げ (K64 の誤りではない)</strong>: 領域内の BEND の曲がりは設計軌道に入り、出口の SOL の座標変換が吸収する (K0 つきの MULT と同じ)。k64 は K64 の tdrift のまま gs と合う (EMITX 2e-10)。v2 はソレノイドの軸の座標のままの一様な双極磁場 (ローレンツ力の数値積分と一致)。docs/17 §5.4</td>
 </tr>
 <tr>
 <td>B70</td>
@@ -832,7 +832,7 @@ pysad 自身の不具合は K64 のバグではないのでここには入れな
 <td>SOL 領域内の BEND・MULT の放射損失。K64 では領域内の BEND の偏向が効かない (B69) ので現状は見えにくい</td>
 <td>低</td>
 <td>ソースの読み + 解析式 (gs での照合は記録に無い)</td>
-<td>v2 で修正 (領域内の BEND・MULT は bz·L/ndiv ≤ 0.02 に刻む)。k64 モードは領域内の BEND・MULT が未対応 (NotImplementedError)</td>
+<td>v2 で修正 (領域内の BEND・MULT は bz·L/ndiv ≤ 0.02 に刻む)。k64 モードは K64 の刻みのまま (領域内の BEND・MULT (ANGLE=0) は両モードで対応: docs/17 §5.4)</td>
 </tr>
 <tr>
 <td>B81</td>
@@ -886,7 +886,7 @@ pysad 自身の不具合は K64 のバグではないのでここには入れな
 <td>入口の DZ≠0 (GEO が出口側の SOL にあるとき) の z の差 dv·DZ (3 GeV で 1e-13 m 以下)</td>
 <td>低</td>
 <td>ソースの読み (参考。gs では未確認)</td>
-<td>v2 は入口・出口とも (1 − dv)。k64 モードは SOL のずれ・回転が未対応</td>
+<td>v2 は入口・出口とも (1 − dv)。k64 モードは K64 と同じ (入口は DZ、出口は DZ·(1 − dv)。docs/28 §2)</td>
 </tr>
 <tr>
 <td>B87</td>
@@ -949,7 +949,7 @@ pysad 自身の不具合は K64 のバグではないのでここには入れな
 <td>PSPAC を既定のまま使うと落ちる (<code>PSPACNZ=64</code> を与えると走る)</td>
 <td>高</td>
 <td>確定 (gs で再現)</td>
-<td>v2 は <code>PSPACNZ&lt;4</code> のときバンチに合わせた 64 ノードを自動で張る (PSPAC を追跡に入れる新機能。k64 モードは空間電荷なし)</td>
+<td>v2 は <code>PSPACNZ&lt;4</code> のときバンチに合わせた 64 ノードを自動で張る (PSPAC を追跡に入れる新機能。k64 モードの PSPAC は K64 の形状関数 <code>spch_k64.py</code>: docs/28 §3)</td>
 </tr>
 <tr>
 <td>B94</td>
@@ -1111,7 +1111,7 @@ pysad 自身の不具合は K64 のバグではないのでここには入れな
 <td>RADCOD ON の閉軌道が追跡で閉じない (3 GeV・周長 105.6 m の FODO で 1 周 x −4.3e-7 m、z 2.4e-6 m。RADTAPER ありで 2e-6・1e-5 m)。閉軌道・U0・チューン・ダンピング・エミッタンスが相対 1e-5〜1e-3 動く (大きなリング A (3 GeV、603 m): εx +1.9e-4、ダンピング率 +2e-4)</td>
 <td>中</td>
 <td>確定 (gs で再現。符号は解析的な導出と、反転後に閉軌道が 1 周で 1e-9 m で閉じることによる。作者の意図の裏づけは無い)</td>
-<td>v2 で修正 (tradke の ddpx・ddpy と行列 D・B の微分の符号を反転。RADTAPER の追跡の BEND の重みも tturne と同じ (3δ_l + δ_l+1)/4 にした: これは「閉じる」ことを根拠にした選択で、どちらの重みが物理的かは未判断)。k64 モードは再現。v2 の Emittance[] (RADCOD) は gs と相対 1e-4〜1e-3 ずれる <strong>追記</strong>: 符号は確定 (放射反作用つきのローレンツ力の数値積分と v2 の tradke が 6 桁一致。k64 は 1 台の偏向磁石・既定の EMITDIV = 1 で Δpx が 9% 違う)。RADTAPER の BEND の係数は (δ_l + δ_l+1)/2 が物理的なので、v2 は Emittance[] も追跡もこれにした (3/4 は K64 の粗い離散化に合わせた係数)。v2 の Emittance[] が gs とずれるのは K64 の誤差。微分の誤りは B138</td>
+<td>v2 で修正 (tradke の ddpx・ddpy と行列 D・B の微分の符号を反転。RADTAPER の BEND の重みは、Emittance[]・EMIT・追跡とも (δ_l + δ_l+1)/2 にそろえた: K64 は Emittance[] が (3δ_l + δ_l+1)/4、追跡が (δ_l + δ_l+1)/2。連続な放射で要素の中の損失が線形のとき、曲げ角を設計値にする係数は運動量の調和平均で (δ_l + δ_l+1)/2 になる。同じ係数を両方に使うので閉軌道は追跡で閉じる)。k64 モードは再現。v2 の Emittance[] (RADCOD) は gs と相対 1e-4〜1e-3 ずれる <strong>追記</strong>: 符号は確定 (放射反作用つきのローレンツ力の数値積分と v2 の tradke が 6 桁一致。k64 は 1 台の偏向磁石・既定の EMITDIV = 1 で Δpx が 9% 違う)。RADTAPER の BEND の係数は (δ_l + δ_l+1)/2 が物理的なので、v2 は Emittance[] も追跡もこれにした (3/4 は K64 の粗い離散化に合わせた係数)。v2 の Emittance[] が gs とずれるのは K64 の誤差。微分の誤りは B138</td>
 </tr>
 <tr>
 <td>B112</td>
@@ -2146,7 +2146,7 @@ pysad 自身の不具合は K64 のバグではないのでここには入れな
 <td>FB1・FB2 ≠ 0 かつ FRINGE = 1・2・3 の ANGLE ≠ 0 の MULT の追跡 (本体が二重に短くなり、x・z が F1 = 0.5・φ = 0.3 で 3e-7・2e-8、分散のある粒子で効く)</td>
 <td>低</td>
 <td>確定 (gs)</td>
-<td><strong>v2 は直した</strong> (<code>multa.k_multa</code> の 2 回目の補正を <code>b2</code> で省く。MULT が BEND と全桁一致)。k64 は K64 のまま (gs と同じ)。CALC・Emittance[] は pysad が FB1/FB2 を未対応。試験 <code>test_v250_mult_angle_fb_double.py</code></td>
+<td><strong>v2 は直した</strong> (<code>multa.k_multa</code> の 2 回目の補正を <code>b2</code> で省く。MULT が BEND と全桁一致)。k64 は K64 のまま (gs と同じ)。CALC・Emittance[] の ANGLE ≠ 0 の MULT の FB1/FB2 は <code>multae.py</code> に実装済み (docs/31 §2。試験 <code>test_mult_angle_fb.py</code>)。試験 <code>test_v250_mult_angle_fb_double.py</code></td>
 </tr>
 <tr>
 <td>B332</td>
@@ -2195,12 +2195,12 @@ pysad 自身の不具合は K64 のバグではないのでここには入れな
 </tr>
 <tr>
 <td>B337</td>
-<td><strong><code>tsolrot</code> の傾いた枝 (SOL 領域内の MULT・QUAD の CHI1・CHI2・DZ、Bz ≠ 0) で、位置・運動量の更新の dcosphi の符号が面の条件の式と逆</strong>: <code>tsol.f:83-100</code> は <code>xsincos</code> の dcosphi = cos θ − 1 を、面の条件 <code>s = plz*xsinphi + pz0*sinphi - pbz*dcosphi</code> では + pbz (1 − cos θ) の正しい符号で使い、更新 <code>x += (plx*phi + ptx*sinphi + pbx*dcosphi)*alb</code>・<code>px -= ptx*dcosphi + pbx*sinphi ...</code> では 1 − cos θ の想定の符号 (古い <code>dcosphi = 2 sin²(θ/2)</code> の名残とみられる) で使う。同じらせん運動 u(θ) = u_l + u_t cos θ + u_b sin θ の式の中で符号が逆。独立な基準 (長さ 0 の傾いた要素は恒等写像): 入口 (<code>ent</code>) と出口の写像を numpy に写して合成すると、更新を Fortran のまま (cos − 1) にしたものは恒等から 2.2e-7・3.9e-7・1.4e-6・6.5e-6 (px 最大 0.05 の 4 粒子) ずれ、更新の符号を反転したものは 1e-17 で恒等。gs で確認: 3 GeV/c、SOL (BZ = 13 T、bz = 1.3 /m) → MULT (L = 0、K2 = 1e-9、CHI1 = 0.03、CHI2 = −0.02、DZ = 0.01) → SOL (BZ = 0) の TrackParticles は入力に戻らず、同じ 2.2e-7・3.9e-7・1.4e-6・6.5e-6 (numpy の as と 3% 以内) ずれる (傾きなしは 5e-16〜6e-15 で戻る)。ずれの大きさは θ² p_t の程度。K64 自身の誤りで、pysad の翻訳の誤りではない (pysad には SOL 領域内の MULT の CHI1・CHI2・DZ の枝が無い: 未実装)。また (F) MULT の CHI1・CHI2 の符号は誤りではない: gs の MULT (L = 1 m、K1 = 0.3) の軸上の粒子の出口は CHI1 = +0.05 で x = +1.1939e-3・px = −1.8396e-4、CHI2 = +0.05 で y = −1.3064e-3・py = −1.9141e-4 (符号を変えると反転)。ヘルプの R₁・R₂ (3×3 の式) が与える軸の向き (R の 3 行目: CHI1 で (−sin χ1, 0, cos χ1)、CHI2 で (0, −sin χ2, cos χ2)) の周りの厚い四極の ODE の 1.1954e-3・−1.8393e-4・−1.3080e-3・−1.9144e-4 と 0.13% 以内で一致 (<code>tmulti</code> が −chi を <code>tsolrot</code> に渡すのは内部の規約)</td>
+<td><strong><code>tsolrot</code> の傾いた枝 (SOL 領域内の MULT・QUAD の CHI1・CHI2・DZ、Bz ≠ 0) で、位置・運動量の更新の dcosphi の符号が面の条件の式と逆</strong>: <code>tsol.f:83-100</code> は <code>xsincos</code> の dcosphi = cos θ − 1 を、面の条件 <code>s = plz*xsinphi + pz0*sinphi - pbz*dcosphi</code> では + pbz (1 − cos θ) の正しい符号で使い、更新 <code>x += (plx*phi + ptx*sinphi + pbx*dcosphi)*alb</code>・<code>px -= ptx*dcosphi + pbx*sinphi ...</code> では 1 − cos θ の想定の符号 (古い <code>dcosphi = 2 sin²(θ/2)</code> の名残とみられる) で使う。同じらせん運動 u(θ) = u_l + u_t cos θ + u_b sin θ の式の中で符号が逆。独立な基準 (長さ 0 の傾いた要素は恒等写像): 入口 (<code>ent</code>) と出口の写像を numpy に写して合成すると、更新を Fortran のまま (cos − 1) にしたものは恒等から 2.2e-7・3.9e-7・1.4e-6・6.5e-6 (px 最大 0.05 の 4 粒子) ずれ、更新の符号を反転したものは 1e-17 で恒等。gs で確認: 3 GeV/c、SOL (BZ = 13 T、bz = 1.3 /m) → MULT (L = 0、K2 = 1e-9、CHI1 = 0.03、CHI2 = −0.02、DZ = 0.01) → SOL (BZ = 0) の TrackParticles は入力に戻らず、同じ 2.2e-7・3.9e-7・1.4e-6・6.5e-6 (numpy の as と 3% 以内) ずれる (傾きなしは 5e-16〜6e-15 で戻る)。ずれの大きさは θ² p_t の程度。K64 自身の誤りで、pysad の翻訳の誤りではない (この項を書いた時点では、pysad に SOL 領域内の MULT の CHI1・CHI2・DZ の枝が無かった。その後に実装した: 右端の欄)。また (F) MULT の CHI1・CHI2 の符号は誤りではない: gs の MULT (L = 1 m、K1 = 0.3) の軸上の粒子の出口は CHI1 = +0.05 で x = +1.1939e-3・px = −1.8396e-4、CHI2 = +0.05 で y = −1.3064e-3・py = −1.9141e-4 (符号を変えると反転)。ヘルプの R₁・R₂ (3×3 の式) が与える軸の向き (R の 3 行目: CHI1 で (−sin χ1, 0, cos χ1)、CHI2 で (0, −sin χ2, cos χ2)) の周りの厚い四極の ODE の 1.1954e-3・−1.8393e-4・−1.3080e-3・−1.9144e-4 と 0.13% 以内で一致 (<code>tmulti</code> が −chi を <code>tsolrot</code> に渡すのは内部の規約)</td>
 <td>tsol.f:83-100 (tsolrot)</td>
 <td>SOL 領域内の傾いた (CHI1・CHI2・DZ ≠ 0) MULT・QUAD の追跡 (入口・出口で恒等でない。px = 0.05・bz = 1.3 /m で 6.5e-6)</td>
 <td>低</td>
 <td>確定 (gs。独立な基準は恒等写像)</td>
-<td>pysad は未実装 (NotImplementedError。k64・v2 とも)。実装するときは、k64 は K64 のまま、v2 は更新の dcosphi の符号を反転する。試験 <code>test_v250_tsolrot_tilt.py</code></td>
+<td><strong>v2 は直した</strong> (領域内の傾いた MULT を実装し、入口の更新の dcosphi の符号を <code>tdrift</code> と同じにした。入口 + 出口が L=0 で恒等 1e-17)。k64 は K64 のまま (gs と同じ。docs/28 §2、docs/17 §5.4)。試験 <code>test_v250_tsolrot_tilt.py</code></td>
 </tr>
 <tr>
 <td>B340</td>
@@ -2248,7 +2248,7 @@ pysad 自身の不具合は K64 のバグではないのでここには入れな
 <li>再現: <code>bench_level25e</code> の初版 (tmp25/bis3.py)。<a href="history/work_rotate.md"><code>docs/history/work_rotate.md</code></a> §4、<a href="history/work_bend_k0.md"><code>docs/history/work_bend_k0.md</code></a> §7。<code>BEND</code> に <code>ANGLE=0 K0=… K1=…</code> を同時に与えた LINE を <code>USE</code> する (最小スクリプトは未保存)。</li>
 <li>期待される動作: tbend.f:565-611 の分岐 (ANGLE=0 で K1=0 なら tsteer、K0=0 なら tquad、他は tmulti) に従って計算される。</li>
 <li>原因: <strong>特定 (B290)</strong>: 落ちるのは初期化でなく CALC (USE・CELL・追跡は通る)。<code>tbende</code> の <code>tmulte</code> 呼び出しの引数が 2 個足りない。追跡 <code>tbend</code> は <code>tmulti</code> の rtaper に 0 を渡すので、この BEND はただのドリフトになる。</li>
-<li>影響: この組み合わせの要素を含むラティスは読み込めない。参照値が取れない。</li>
+<li>影響: この組み合わせの要素を含むラティスは CALC (Twiss・Emittance[]) が落ち、追跡はその BEND をドリフトにする (読み込み・USE は通る: 「原因」の項)。参照値が取れない。</li>
 <li>重要度: 高 (落ちる)。</li>
 <li>pysad での扱い: 追跡・CALC・Emittance[] とも同じ K0・K1・L の MULT と同じ値で計算する (numba の追跡も)。gs は CALC が落ちる・追跡がドリフトなので、gs との照合は MULT で行う (全桁一致)。B290 を見よ。</li>
 </ul>
@@ -2270,7 +2270,7 @@ pysad 自身の不具合は K64 のバグではないのでここには入れな
 <li>原因: 未調査 (WSL に表示環境がないための可能性が高い。環境依存)。</li>
 <li>影響: 描画を含むスクリプトが最後まで走らない。</li>
 <li>重要度: 高 (落ちる。ただし環境依存)。</li>
-<li>pysad での扱い: 描画は対象外。参照の取得時は <code>FFS["draw ..."]</code> を <code>Print["nodraw ..."]</code> に置換。</li>
+<li>pysad での扱い: pysad の <code>DRAW</code> は matplotlib で描く別の実装 (docs/21 §5。描く前のデータは gs の <code>OpticsPlot[…, DisplayFunction-&gt;Identity]</code> と照合)。gs の参照の取得時は <code>FFS["draw ..."]</code> を <code>Print["nodraw ..."]</code> に置換。</li>
 </ul>
 <h3 id="b05-fitp1-の-go-で再起動を繰り返す">B05 FITP&gt;1 の GO で再起動を繰り返す</h3>
 <ul>
@@ -2280,7 +2280,7 @@ pysad 自身の不具合は K64 のバグではないのでここには入れな
 <li>原因: 未調査 (プロセスが異常終了して親が再起動していると見られる。実行環境の再起動機構の影響の可能性もある)。</li>
 <li>影響: 最終解が取れず、比較は「再起動の途中で出た値」との照合になる。</li>
 <li>重要度: 高 (落ちる)。</li>
-<li>pysad での扱い: match6/ffscmd の FITP&gt;1 は直訳のまま未照合。<code>FITP 1</code> に落とした版で解の一致を確認する。</li>
+<li>pysad での扱い: match6/ffscmd の FITP&gt;1 は直訳で、反復の列は gs と未照合。<code>FITP 1</code> に落とした版で解の一致を確認する。今の gs (2026-10-19 以降のビルド) は FITP&gt;1 の別の台本を再起動せずに完走し、最小値の手前で止まる。pysad の最終解は独立な最小化と 5e-8 で一致 (docs/03 §9、docs/29 D1)。</li>
 </ul>
 <h2 id="2-結果が変わる誤り-重要度-高">2. 結果が変わる誤り (重要度 高)</h2>
 <h3 id="b06-radint-が全-bend-に最後に処理した-bend-の-langle-を使う">B06 RADINT が全 BEND に最後に処理した BEND の L/ANGLE を使う</h3>
@@ -2511,7 +2511,7 @@ pysad 自身の不具合は K64 のバグではないのでここには入れな
 </ul>
 <h3 id="b29-quad-に-rad1-を書くと-codエミッタンスが-0-になる">B29 QUAD に RAD=1 を書くと COD・エミッタンスが 0 になる</h3>
 <ul>
-<li>現象: QUAD の定義に <code>RAD=1</code> を書くと COD・エミッタンスが 0 になる。原因不明。</li>
+<li>現象: QUAD の定義に <code>RAD=1</code> を書くと COD・エミッタンスが 0 になる (見つけた当時は原因不明。下の「原因」のとおり仕様)。</li>
 <li>再現: <code>sadrun/c3ye_nq</code> (Level 3C)。</li>
 <li>原因: バグではなく仕様。K64 は <code>krad = (RAD_QUAD == 0) .and. al /= 0</code> (tturn.f:360、tsol.f:677、tturne.f:572) で、要素の RAD が 0 以外ならその要素の放射を止める (RAD=1 は「この要素は放射しない」。2026-11-16 にソースで確認)。</li>
 <li>影響: 切り分けには DampingRate を使う。</li>
@@ -2543,8 +2543,8 @@ pysad 自身の不具合は K64 のバグではないのでここには入れな
 <li>B65: RADLIGHT の「記録しない」のは tlstore の仕様 (型 &lt; CAVI の要素の後だけを記録)。意図なら癖、そうでなければ誤り。</li>
 <li>B66: init.n の AutoLoad の行が指す <code>WAKECOMMAND.n</code> が配布に無いこと自体は確認済み (ファイルが無い)。</li>
 <li>B67: 仕様と考えられるが、1 GeV と思い込んだ文書が過去にあったため載せた。</li>
-<li>B68: 現在の gs が RAD ON・BZ≠0 の領域内の四極の力を入れていない疑いが強い (証拠は local/wake/verify_log.md の bench_level9 の項。単一粒子 1 周追跡で、領域内がドリフトだけなら gs=pysad、四極ありは BZ≠0 で gs が四極なしの結果と一致)。ソースのどこかは未特定、保存した参照 (10-14 の gs) を出した版は今は動かず確認できない。</li>
-<li>B69: どちらが正しいか決められない。pysad 側の誤りの可能性も残る。pysad と gs が合わない未解決の差のうち、B68・B69 以外は、SAD の誤りか pysad の誤りかも未判定なのでこの表に載せていない (docs/history/work_unimpl.md)。BEND の F1=0.1 FRINGE=3 の RAD ON 追跡の差 (B113) と L≠0 の CAVI の DX・DY の差 (CAVI の TENT・TEXIT が pysad に無かった) は解決済み (gs と全桁一致、<code>history/v2next_A1.md</code>)。K3 が強い MULT リングの CALC (qcod) の閉軌道は未解決のまま。</li>
+<li>B68: 現在の gs は、RAD ON・BZ≠0 の領域内の四極の本体が恒等になる (gdb でも確かめた。K1=0.4 と 0.001 で 16 桁同じ。1 粒子・3 粒子、EMIT・POL の有無、F1・F2・FRINGE・K1&lt;0・ROTATE の 11 通りで同じ。docs/17 §5.4)。以下は、そう分かる前の記録: 現在の gs が RAD ON・BZ≠0 の領域内の四極の力を入れていない疑いが強い (証拠は local/wake/verify_log.md の bench_level9 の項。単一粒子 1 周追跡で、領域内がドリフトだけなら gs=pysad、四極ありは BZ≠0 で gs が四極なしの結果と一致)。ソースのどこかは未特定、保存した参照 (10-14 の gs) を出した版は今は動かず確認できない。</li>
+<li>B69: 取り下げ。K64 の誤りではなかった (領域内の BEND の曲がりは設計軌道に入り、出口の SOL の座標変換が吸収する。docs/17 §5.4)。pysad と gs が合わない未解決の差のうち、B68・B69 以外は、SAD の誤りか pysad の誤りかも未判定なのでこの表に載せていない (docs/history/work_unimpl.md)。BEND の F1=0.1 FRINGE=3 の RAD ON 追跡の差 (B113) と L≠0 の CAVI の DX・DY の差 (CAVI の TENT・TEXIT が pysad に無かった) は解決済み (gs と全桁一致、<code>history/v2next_A1.md</code>)。K3 が強い MULT リングの CALC (qcod) の閉軌道の差も解決済み (原因は <code>Emittance[]</code> の tcod の初期値。docs/31 §4 の <code>pm1.sad</code> の行)。</li>
 <li>B70: gs で <code>MessageName[Sin,"usage"]</code> が <code>Undefined MessageName General::"usage"</code> を返すことを 2026-11-17 に再確認 (原因は未調査)。</li>
 <li>B71: gs で <code>For[i=0,i&lt;3,i++,Print[i]]</code> が何も印字せず <code>i</code> は 3 になることを 2026-11-17 に再確認 (pysad は 0 1 2 を印字して i=3)。<code>Packages/functions.n:34</code> の定義は本体を実行する形なので、組み込みの <code>For</code> が先に評価されると思われるが、原因は未特定。</li>
 </ul>
@@ -2584,7 +2584,7 @@ pysad 自身の不具合は K64 のバグではないのでここには入れな
 <ul>
 <li>pysad 側の誤りだったもの: fmincube の <code>m_euler</code> (SAD はオイラー定数 γ、pysad がネイピア数 e を入れていた)、MASS の既定値、<code>MINCOUP</code> の既定値、<code>Cavity.PHI</code> の既定値、<code>lattice._tbendebody0_mat</code> の z 行の符号。
   作業で見つかった pysad 自身の不具合 (MULT のスキュー成分、<code>CalculateOptics</code> の TRPT、加速区間の分散、<code>LegendreP</code> の符号、EMITDIV ほか) の v2 の動作は、<a href="28_v2_vs_k64.html"><code>28_v2_vs_k64.md</code></a> の表にある。</li>
-<li>仕様・癖: docs/29_sad_quirks.md の A1-A48 のうち上記 (B63〜B71) 以外、B1-B5、C1-C23、D1-D5。</li>
+<li>仕様・癖: docs/29_sad_quirks.md の A1〜A60 のうち上記 (B63〜B71 ほか、各行に B 番号を付けたもの) 以外、B1〜B7、C1〜C28、D1〜D5。</li>
 </ul>
 </main><script>
 document.querySelectorAll('table').forEach(function (t) {

@@ -31,7 +31,7 @@ SAD のヘルプには、各要素の転送や計算の元になるハミルト�
 | [14_emittance.md](14_emittance.md) | **平衡エミッタンス**。$\Sigma = M\Sigma M^\top + \Delta$ の導出 (14.2) と解の存在、$\Delta$ と $D$ の組み立て (14.3) (`tmulbs`)、`tecalc` (正規座標、減衰率 (14.5)(14.6)、分配数)、各モード $\varepsilon_k = \bar\Delta_k/(1-e^{-2a_k})$ (14.7)、21 成分の連立方程式 `btr` (14.8)、同期運動 (14.9)(14.10) と RFSW・MINCOUP、有限の $\nu_s$ の補正、結合のあるリングの $\varepsilon_y$。K64 の誤りの疑いなし | 12 (1 周の行列)、13 (励起 $\Delta_i$) | ✓ (`tnorm` の縮退・`btr` のスケーリング・IBS・SynchroBeta の閉じた式は未確認) |
 | [15_spin.md](15_spin.md) | **スピンと偏極**。Thomas-BMT (静止系の歳差 + Thomas 歳差、(15.5)、縦・横の係数 $(1+a)$・$(1+a\gamma)$)、1 スライスの回転 `sprot` (15.9)(15.10)、軌道との結合 $D$ (15.12)、`spnorm`、SLIM の $N$ (15.13) と脱偏極率 (15.15)、平衡偏極度 (15.16)、Sokolov-Ternov の定数が `anrad`・`cuc`・`cave`・`cuu` から出ること (15.20)、DK の $11/18$ (15.21)。K64 の誤り: B336・B56 (確定)、B55・B125 (原因は推定) | 13、14、12 | ✓ (ST・DK の QED の導出、`spdepol` の級数の係数、高次共鳴は未確認) |
 | [16_undulator_beambeam.md](16_undulator_beambeam.md) | **アンジュレータ (UND) とビーム・ビーム (BEAMBEAM)**。ヘルプに節がないのでソースから。UND: $A_x, A_y$ の模型と $\nabla\times B = 0$ の条件 (16.2c)(16.2e)、傍軸の $H$、陰的な 1 次のシンプレクティック写像 (16.4)(16.5)。BEAMBEAM: 2 次元ガウス分布のキック (16.6)〜(16.8)、$\delta$ のキック (16.9)、スライスの 6 次元写像 (16.10)、強ビームの包絡とスライス (16.11)、交差角の写像 (16.12) の導出、ビームストラールング (16.13)。K64 の誤り: B334・B335 (確定)、B37・B34 (gs で再現)、B78 (読み) | 13、03、02、付録 C | ✓ (交差角の幾何の読みと密度の変換との整合は未確認。UND の磁場つきの $z$ の絶対値は未確認) |
-| [17_collective.md](17_collective.md) | **集団効果**。ヘルプに式が無いので、標準の物理から導いてソースと対応させる。空間電荷 WSPAC ($1/(\beta^2\gamma^3)$、ガウス分布のキック、線形のレンズ、チューンシフト)、ウェイク (自己項の 1/2、K64 の切片の方法)、SPAC・PSPAC (連続の式)、Touschek の損失率 (17.30)〜(17.33)、IBS の拡散行列、CSR の自由空間の定常ウェイク、Haissinski 方程式 (17.49)。**導出した範囲とソースの対応表だけの範囲は、章の冒頭の表と §12 に明記**。gs の比較は行っていない | 16 (2 次元ガウス分布の電場)、14、13 | ✓ (WSPAC の縦の力の基準は未決。B127・B89 など。SPAC・PSPAC のメッシュの離散化、IBS の Coulomb 対数、CSR のダクトは未導出) |
+| [17_collective.md](17_collective.md) | **集団効果**。ヘルプに式が無いので、標準の物理から導いてソースと対応させる。空間電荷 WSPAC ($1/(\beta^2\gamma^3)$、ガウス分布のキック、線形のレンズ、チューンシフト)、ウェイク (自己項の 1/2、K64 の切片の方法)、SPAC・PSPAC (連続の式)、Touschek の損失率 (17.30)〜(17.33)、IBS の拡散行列、CSR の自由空間の定常ウェイク、Haissinski 方程式 (17.49)。**導出した範囲とソースの対応表だけの範囲は、章の冒頭の表と §12 に明記**。gs を走らせた比較は、WSPAC の縦のキックの基準と B133 の NaN の再現だけ | 16 (2 次元ガウス分布の電場)、14、13 | ✓ (WSPAC の縦の力の基準は未決。B127・B89 など。SPAC・PSPAC のメッシュの離散化、IBS の Coulomb 対数、CSR のダクトは未導出) |
 | [18_nonlinear_bridge.md](18_nonlinear_bridge.md) | **非線形への橋渡し**。要素の写像の合成 = 1 周の写像、リー表現 $F = -h_3 - h_4$ (18.18)、共鳴駆動項 $h_{jklmp}$ (18.19)〜(18.22)、ADTS は 1 次で 8 極・運動学・フリンジから (18.24)〜(18.27)、6 極は 2 次の正規形で (18.32)〜(18.36)、クロマティシティ (18.37)、共鳴の近く、周波数マップ・LMA の式、追跡の写像から係数を取り出す方法 (18.46)(18.47)。§3〜§4 は導出と sympy・追跡の確認。pysad との比較 (§6 の第 2 表) は docs/24〜26 からの転記 | 02〜11 の各要素の章、付録 C、03 (BCH) | ✓ (導出は薄い 6 極・8 極まで。厚い要素の閉形式、偏向磁石の 3 次の生成関数、$\delta \ne 0$ は未導出) |
 | [C_poisson_lie.md](C_poisson_lie.md) | 付録 C: ポアソン括弧 (C.1) と $\exp(:f:)$ (C.7)、ドリフト・集束四極・6 極の例 (C.8)〜(C.12)、合成の順序、BCH の導出 (C.14)、SAD のヘルプの記法との対応 (§8) | なし (03・07・16・18 章の前に読むとよい) | ✓ |
 | (独立した章なし) | 付録 A: ヘルプの式と K64 のソースの食い違い・誤植 | 各章の付録 A と、[00_overview.md](00_overview.md) §7.1 の集約にある |
@@ -52,7 +52,7 @@ SAD のヘルプには、各要素の転送や計算の元になるハミルト�
 | K1、K2 … | 積分強度 ($K1 = B'L/B\rho$ など) | 1/m、1/m² …。K1 > 0 は水平収束 |
 | $\rho$、$\rho_b$ | 曲率半径 | 偏向磁石の章で定義 |
 | cod | 閉軌道 | 正準運動量の 6 成分 |
-| `trans(6,12)` | CALC・Emittance[] の行列。1:6 が $T$、7:12 が励起 $D$ (放射の章) | |
+| `trans(6,12)` | CALC・Emittance[] の行列。1:6 列が $T$、7:12 列が放射による微分 (減衰の行列 $D$。Emittance[] のとき。14 章 §2)。量子励起は別の配列 `beam` に持つ | |
 
 ## ヘルプの原文
 
@@ -119,7 +119,7 @@ py -3.12 physics_guide/scripts/ham_01_lorentz_potential.py      # 01a、付録 C
 | `cav_01_energy_map.py` | 10 | CAVI の薄い写像 (追跡との一致)、シンプレクティック性、非相対論の補正と $I_0$、重み `ws`、TCAVI、端の収束の $1/\beta$ |
 | `cav_02_edge_lorentz.py` | 10 | CAVI の端の収束・エネルギー変化の $1/\beta$ を、Maxwell の場のローレンツ力の数値積分と gs の保存した出力で確認 (K64 の誤り、v2 は修正) |
 | `mis_01_coord_geometry.py` | 11 | ヘルプの回転行列と `tcoord.f` の $r_{ij}$ (DIR ≠ 0 は不一致)、独立な剛体運動 + 面への戻しと追跡・CALC の一致、6×6 の解析式と数値微分、シンプレクティック性、DIR の非可逆 |
-| `mis_02_element_misalign.py` | 11 | QUAD の DX・DY・ROTATE の順序と符号、BEND の `tbrot` (DROTATE・CHI2) と支点まわりの剛体回転、直線の MULT の CHI1・CHI2・DZ が追跡で無視されること、MARK・APERT |
+| `mis_02_element_misalign.py` | 11 | QUAD の DX・DY・ROTATE の順序と符号、BEND の `tbrot` (DROTATE・CHI2) と支点まわりの剛体回転、直線の MULT の CHI1・CHI2・DZ の追跡と `tsolrot` の書き写しの合成の一致、MARK・APERT |
 | `opt_01_linear_optics.py` | 12 | 閉軌道の Newton 法の収束、分散 $(1-M_4)^{-1}m_6$ と追跡の差分、$BAB^{-1}=P(\mu)$ と Twiss の伝搬 (sympy)、`qmdiag` の式で $RMR^{-1}$ がブロック対角、色収差、ヘルプの $H$ のシンプレクティック性 |
 | `rad_01_kinematical.py` | 13 | 定数 `anrad`・`cuc`・`cave`・`cuu`、放射スペクトルのモーメント、`drndsr` のモーメント、偏向磁石 1 台の平均・分散、ずれた四極の損失、$-\tfrac12dp_x\,dg$ と $al/3$ の数値積分、$U_0 = C_\gamma E^4I_2/2\pi$ |
 | `emit_01_equilibrium.py` | 14 | `calc6d` (`tecalc`) の結果と放射積分の式 ($U_0$・$J_x$・$\varepsilon_x$・$\sigma_\delta$・$\alpha_p$・$\nu_s$)、$\Delta = \Sigma - M\Sigma M^\top$ と 13 章の励起、正規座標の $\Sigma_n$、各モードの $\varepsilon_k$ の式 |
@@ -151,7 +151,7 @@ py -3.12 physics_guide/scripts/ham_01_lorentz_potential.py      # 01a、付録 C
 ## 数式の書き方と HTML の注意
 
 - 数式は md の中に TeX で書く: インラインは `$x_1$`、独立した行は `$$ ... $$`、式番号は `\tag{4.7}`。文字の `$` は `\$`。インラインの `$` の内側の前後は空白にしない (閉じる `$` の直後に数字を置かない)。コードブロックと、バッククォートの中の `$` は数式にならない。
-- HTML は `py -3.12 tools/build_html.py --include-untracked physics_guide` で作る (md と同じ名前の `.html`)。**このリポジトリの `tools/build_html.py` は数式 (TeX) を変換しない** (`tools/README.md` の「限界」)。数式は TeX のまま HTML に入るので、数式として読むときは md を、TeX を描画できるビューアで読む。KaTeX による描画 (Node.js が要る) の変換器は、この作業ツリーの `tools/` にはない。
+- HTML は `py -3.12 tools/build_html.py --include-untracked physics_guide` で作る (md と同じ名前の `.html`)。数式 (TeX) は、HTML を作るときに KaTeX (Node.js が要る。`tools/katex/`・`tools/mathtex.py`・`tools/katex_render.js`) で HTML の部品にして埋め込む (`tools/README.md` の「数式」)。できた HTML は、開くときに JavaScript も外部通信も要らない。Node.js が見つからないときは、数式は TeX の文字のまま HTML に入り、警告が 1 回出る (`--require-math` を付けるとエラーで止まる)。変換できない数式は赤字の TeX のまま残り、文書名と行が警告に出る。
 - 図は `physics_guide/figures/` に置き、md から相対パスで参照する (300 KB 以下の png。日本語のラベルは、スクリプトの `_common.font()` の設定で描く)。
 - 文書間のリンクは `[04_quad.md](04_quad.md)` のような相対リンク。docs への参照は、`docs/<名前>` の形で統一する (docs の番号が変わったときの一括置換のため)。
 

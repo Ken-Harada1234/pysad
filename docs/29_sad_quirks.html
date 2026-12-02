@@ -43,10 +43,10 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <main>
 <div class="meta">元: 29_sad_quirks.md <span class="nav-links">| <a href="../search.html">検索</a> | <a href="../index.html">入口</a></span></div>
 <h1 id="29-sad-の癖仕様ビルド依存の挙動-pysad-での扱い">29. SAD の癖・仕様・ビルド依存の挙動 (pysad での扱い)</h1>
-<p>最終更新: 2026-11-18</p>
+<p>最終更新: 2026-12-02</p>
 <blockquote>
 <p>対象: K64 版 SAD (github KatsOide/SAD、WSL Ubuntu で <code>bin/gs</code> 実行)。ソースは <code>&lt;SAD&gt;\src</code> と <code>Packages/</code>。
-行番号は 2026-10〜11 の照合時点。K64 自体の誤り (バグ) は <code>30_sad_bug_report.md</code> (B01〜B162) に集約し、ここは「結果の値に効く仕様・癖」を番号 (A/B/C/D) で並べる。対応する B 番号は各行の根拠欄に付ける。「ベンチ」は <code>&lt;repo&gt;\bench_level*.sad/.result</code> と <code>*_pysad.py/.result</code>。
+行番号は 2026-10〜11 の照合時点。K64 自体の誤り (バグ) は <code>30_sad_bug_report.md</code> (B01〜B162 と、それ以降の番号) に集約し、ここは「結果の値に効く仕様・癖」を番号 (A/B/C/D) で並べる。対応する B 番号は各行の根拠欄に付ける。「ベンチ」は <code>pysad/tests/regression_tests/bench/</code> の <code>bench_level*.sad/.result</code> と <code>*_pysad.py/.result</code> (docs/27)。
 pysad は「再導出せず直訳」が方針なので、下記の癖は (バグに見えるものも) そのまま再現している (<strong>k64 モード</strong>。既定の v2 モードは、K64 のバグと分かったものの一部を修正している。修正したものには各行に「<strong>v2 で修正</strong>」と B 番号を付けた。一覧は docs/28)。</p>
 </blockquote>
 <h2 id="a-数値計算の癖-結果の値に効くもの">A. 数値計算の癖 (結果の値に効くもの)</h2>
@@ -220,7 +220,7 @@ pysad は「再導出せず直訳」が方針なので、下記の癖は (バグ
 <td>A27</td>
 <td><strong>ANGLE=0 かつ K1≠0 かつ K0≠0 の BEND を定義すると SAD K64 (WSL) は FFS 初期化で SIGSEGV (exit 139)</strong> (ROTATE の有無・L に依らない。K1 のみ、K0 のみは動く)。参照値が取れない</td>
 <td>bench 25e の初版で確認</td>
-<td>照合不可。CALC/emit は tmulte (<code>_bend_as_mult</code>)、追跡は NotImplementedError</td>
+<td>照合不可。pysad は両モードで、追跡・CALC・Emittance[] とも同じ K0・K1・L の MULT として扱う (<code>lattice._bend_as_mult</code>。B290・B02、docs/28 §1)</td>
 </tr>
 <tr>
 <td>A28</td>
@@ -256,7 +256,7 @@ pysad は「再導出せず直訳」が方針なので、下記の癖は (バグ
 <td>A33</td>
 <td><strong>FSHIFT (Orbit dilation)</strong>: RFSW ON のとき <code>dvfs=FSHIFT</code> が全要素の <code>dv</code> に足される (tsetdvfs)。報告の <code>Orbit dilation dl = -dleng·1e3 mm</code>、<code>dleng = FSHIFT·周長</code> (tfgeo.f:134)。FSHIFT=1e-6 (周長 603.12 m で dl=−0.60312 mm) で閉軌道の δ が −4.3e-3、U0 が 0.2943 MV に変わる</td>
 <td>bench_level26c</td>
-<td><code>_Phys.dvfs</code> (emittance6d/emit_extra/calc6d の <code>fshift=</code>)。追跡 (track6/track6n) は未対応</td>
+<td><code>_Phys.dvfs</code> (emittance6d/emit_extra/calc6d の <code>fshift=</code>)。追跡 (track6/track6n) も <code>dvfs</code> を持つ (回帰 29E で gs と 1.9e-11。docs/10 §2.1)</td>
 </tr>
 <tr>
 <td>A34</td>
@@ -616,9 +616,9 @@ pysad は「再導出せず直訳」が方針なので、下記の癖は (バグ
 </tr>
 <tr>
 <td>C22</td>
-<td><strong>QUAD 定義に RAD=1 を書くと COD・エミッタンスが 0 になる</strong> (原因不明) → 切り分けには DampingRate を使う</td>
-<td>Level 3C (Level 3C)</td>
-<td>—</td>
+<td><strong>QUAD 定義に RAD=1 を書くと COD・エミッタンスが 0 になる</strong> (K64 の仕様: 要素の <code>RAD=1</code> はその要素の放射を止める。<code>krad = (RAD_QUAD == 0) .and. al /= 0</code>。docs/30 B29) → 切り分けには DampingRate を使う</td>
+<td>Level 3C、tturn.f:360</td>
+<td>仕様どおり</td>
 </tr>
 <tr>
 <td>C23</td>
@@ -699,11 +699,11 @@ pysad は「再導出せず直訳」が方針なので、下記の癖は (バグ
 <ul>
 <li>B6: 損失周の乱数消費は論理が再同期テストで一致するが、最終 seed はカオスで一致しない (history/work_loss_rng2.md)。</li>
 <li>C3: ドリフトなしで続く要素の連動 (未実装、ベンチ側で回避)。</li>
-<li>D1: FITP&gt;1 の照合 (SAD 側が落ちるため別ビルドか別環境が必要)。</li>
+<li>D1: FITP&gt;1 の照合 (2026-10 のビルドの gs は再起動した。今の gs は完走するが最小値の手前で止まるので、反復の列の照合はできていない。pysad の最終解は独立な最小化と 5e-8 で一致: docs/03 §9)。</li>
 <li>2026-11-16 時点で見つけた pysad と gs の差 (いずれも <code>history/work_unimpl.md</code>。癖か pysad の不備か未判定):<ol>
-<li>SOL (BZ≠0) 内の四極 + RAD の追跡で、現在の gs (2026-10-19 ビルド) が保存済みの参照 (bench_level9、10-14 の gs の出力) と別の値を返す (x が -0.0027867898 から -0.0014539780)。pysad は保存済みの参照 (と tsolqur の癖 A1) に合わせている。2026-11-16 の単一粒子 1 周追跡 (BZ を 0→0.01 T) で、領域内がドリフトだけなら gs=pysad、<code>SB D1 QD SE</code> の gs は <code>SB D1 SE</code> (四極なし) と 8 桁一致するので、<strong>現在の gs が RAD ON・BZ≠0 の領域内の四極の力を入れていない疑いが強い</strong> (B68。10-19 と 11-14 -O0 の 2 ビルドは同値で最適化の差ではない。ソースの箇所は未特定。NORAD は両方で一致)。</li>
-<li>SOL 領域内の BEND・MULT・CAVI は k64 モードでは未対応 (v2 モードは実装している: docs/17)。K64 の tsol.f どおりの BEND (<code>tdrift(al,bzs,phiy,phix,…)</code>) は gs が偏向をほぼ無視して (ANGLE=0.1 でも 1e-5) 合わないため、k64 モードには入れていない。原因は未確認。</li>
-<li>K3 が強くずれの大きい MULT リング (K3=300、ずれ 1e-4) で pysad の CALC (qcod) の閉軌道が gs と違う解 (y=-0.033) になり Emittance が NaN。gs は小さい軌道で通る。</li>
+<li>(解決。K64 の癖) SOL (BZ≠0) 内の四極 + RAD の追跡で、現在の gs (2026-10-19 以降のビルド) は四極の本体が恒等になる (K1 によらない。<code>tsolqur</code> の最初の (正準 → 力学) は粒子ごとの bzp、最後の (力学 → 正準) は最後の粒子の bzp で、その差だけ運動量が残る: A1。理由は未特定)。2026-10-12 のビルドの gs は四極が効く動作だった。k64 モードは現在の gs に合わせてあり、v2 は四極が効く (docs/17 §5.4・7 の 1)。NORAD は、どのビルドでも一致する。</li>
+<li>(解決) SOL 領域内の BEND・MULT (ANGLE=0)・CAVI は両モードで対応 (docs/17 §5.4)。領域内の BEND・K0 つきの MULT・ずれた四極の曲がりは設計軌道に入り、出口の SOL の座標変換 (K64 の <code>tsgeo</code> が出口の SOL の DX DY DZ CHI1..3 に書く) が吸収するので、gs の出口では偏向がほとんど見えない (ANGLE=0.1 でも 1e-5)。K64 の誤りではない。領域内の CAVI は、K64 では Emittance[]・CALC が電圧のないドリフト、追跡が vc=0 の <code>tmultiacc</code> (電圧が効かず、出口で基準運動量が質量 1 個ぶん上がる)。</li>
+<li>(解決) K3 が強くずれの大きい MULT リング (K3=300、ずれ 1e-4) で pysad の CALC (qcod) の閉軌道が gs と違う解 (y=-0.033) になり Emittance が NaN だった。原因は <code>Emittance[]</code> の tcod の初期値で、対応済み (docs/31 §4 の <code>pm1.sad</code> の行)。</li>
 <li>(解決しなかった・再現しない: <code>emit6d._tquade</code> の解析ヤコビアンの δ の微分の欠落は再現せず、Python 版・numba 版・数値微分が 1e-12 で一致した)</li>
 <li><code>Check[Return[1],2]</code>・<code>Thread[a==b]</code> (a が値、b が未定義)・<code>Out[n]</code> の繰り返し表示など SADScript の細部 (docs/05 §6)。</li>
 </ol>

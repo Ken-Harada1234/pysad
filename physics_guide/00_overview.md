@@ -67,7 +67,7 @@
 | 系統 | 何をするか | 呼び出しの入口 | 要素ルーチン (例) | 配列 |
 |---|---|---|---|---|
 | **追跡** (`t<要素>.f`) | 粒子の座標を 1 要素ぶん進める。非線形、粒子ごと。`TrackParticles`、ダイナミックアパーチャ、周波数マップ | `tftrack` → `tturn` → `tturn1` (`tturn.f`) | `tdrift`、`tquad` (本体は `tsolqu`、`tsolqur`)、`tbend` (`tbendcore`、K1 ≠ 0 は `tbendi`)、`tthin`、`tmulti` (ANGLE ≠ 0 は `tmulta`)、`tcav`、`ttcav`、`tsol`、`tcoord`、`tchge` (座標の取り替え)、`trad`/`tradk` (放射) | `x, px, y, py, z, g, dv, sx, sy, sz` (粒子の配列) |
-| **行列** (`t<要素>e.f`) | 閉軌道のまわりの 6×6 の行列 (`trans(6,12)`)、閉軌道 (`cod`)、ビーム行列 (`beam(42)`)、スピン (`srot(3,9)`) を、1 要素ぶん更新。`Emittance[]`・`CALC6D`・RADCOD | `temit` → `tcod` → `tturne` → `tturne1` (`tturne.f`) | `tdrife`、`tquade` (本体は `tsolque`)、`tbende` (`tbendebody`)、`tthine`、`tmulte`、`tcave`、`ttcave`、`tsole`、`tcoorde`、`tchge`、`trade`/`tradke` | `trans(6,12)` (前半の 1:6 が $T$。後半 7:12 の用途は未確認。`tdrife` の `1:irad` の `irad` が更新する列数を決める。[02](02_drift.md) §15)、`cod(6)`、`beam(42)`、`srot(3,9)` |
+| **行列** (`t<要素>e.f`) | 閉軌道のまわりの 6×6 の行列 (`trans(6,12)`)、閉軌道 (`cod`)、ビーム行列 (`beam(42)`)、スピン (`srot(3,9)`) を、1 要素ぶん更新。`Emittance[]`・`CALC6D`・RADCOD | `temit` → `tcod` → `tturne` → `tturne1` (`tturne.f`) | `tdrife`、`tquade` (本体は `tsolque`)、`tbende` (`tbendebody`)、`tthine`、`tmulte`、`tcave`、`ttcave`、`tsole`、`tcoorde`、`tchge`、`trade`/`tradke` | `trans(6,12)` (前半の 1:6 列が $T$。後半の 7:12 列は放射による微分 (減衰の行列 $D$。`temit.f:336` の `rd = ri*trans(:,7:12)*r`。[14](14_emittance.md) §2)。`tdrife` の `1:irad` の `irad` が更新する列数を決める (CALC は 6、Emittance[] は 12)。[02](02_drift.md) §15)、`cod(6)`、`beam(42)`、`srot(3,9)` |
 | **解析微分** (`q*`) | 4 次元の光学 (`CALC`): `qtwiss1` が各要素の `q<要素>` (`qquad`、`qthin`、`qmult`、`qcav`...) を呼ぶ。これらは**同じ `t*e` を呼んで 4×5 に写し取る** (`qquad`: `tquade` → `qcopymat`) 薄いラッパー。さらに FIT の勾配のため、パラメータに関する Twiss の**解析微分** `qd*` (`qdquad`、`qdthin`、`qdbend`、`qddrif`、`qdtwis`) | `tffscalc` → `qcell1` → `qtwiss` (`qtwiss.f`)、`qdtwis` | `qdrift`、`qquad`、`qthin`、`qmult`、`qcav`、`qcoord`、`qchg`、`qdquad`... | `trans(4,5)`、`twiss` |
 
 - **追跡 ↔ 行列の関係**: 設計軌道の近くでは、追跡のヤコビアンと CALC の行列は $10^{-12}$〜$10^{-13}$ で一致する (四極: [04](04_quad.md) §10、偏向: [05](05_bend.md) §9)。ドリフトは、pysad の行列と pysad の追跡の数値微分の比較で、設計軌道で $5\times10^{-13}$、傾いた COD で $7\times10^{-12}$〜$4\times10^{-11}$ (中心差分の精度 $\sim10^{-9}$ で制限される。[02](02_drift.md) §13。K64 の CALC との比較ではない)。軌道がずれると、分割の次数や刻みの数の違いだけ食い違う (薄い多極: 追跡 4 次・CALC 2 次、[07](07_thin_multipole.md) §7。四極の刻み: 追跡 0.2、CALC 0.1)。
@@ -83,7 +83,7 @@ K64 のサブルーチンの名前は、頭の文字と接尾の文字で系統�
 | `t<要素>` | 追跡 (粒子の配列)。`t` は tracking | `tdrift`、`tquad`、`tbend`、`tthin`、`tmulti`、`tcav`、`tsol` |
 | `t<要素>e` | 行列・閉軌道・ビーム行列 (`trans`、`cod`、`beam`、`srot`)。`e` は emittance | `tdrife`、`tquade`、`tbende`、`tthine`、`tmulte`、`tcave`、`tsole` |
 | `t<要素>i` | 複合機能 (K1 ≠ 0 の偏向) | `tbendi` |
-| `t<要素>a`・`tmultae` | ANGLE ≠ 0 の MULT | `tmulta`、`tmulte` |
+| `t<要素>a`・`tmultae` | ANGLE ≠ 0 の MULT | `tmulta`、`tmultae` |
 | `t<要素>r` | 放射つきの本体 | `tsolqur` (`tsolqu` の放射つき) |
 | `tsolqu`・`tsolque` | 四極 + ソレノイドの本体 (追跡・行列)。四極も `tquad` から `tsolqu` を呼ぶ | |
 | `tradk`・`tradk1`・`tradkn`・`tradke` | 放射 (kinematical method): `tradk` 追跡 (1 粒子/配列)、`tradke` 行列 | [13](13_radiation.md) |
@@ -119,8 +119,8 @@ K64 のサブルーチンの名前は、頭の文字と接尾の文字で系統�
 | [14](14_emittance.md) | 平衡エミッタンス | equilibrium-beam-envelope | `temit`、`tecalc`、`tmulbs` | `emit6d.py` |
 | [15](15_spin.md) | スピン・偏極 | POL・RADPOL (式なし) | `sprot`、`tradke`、`spnorm`、`srequpol` | `spin.py` |
 | [16](16_undulator_beambeam.md) | UND・BEAMBEAM | **節なし** | `undulator.f`、`bbstrhl.f` | `und.py`、`beambeam.py` |
-| [17](17_collective.md) | 集団効果 (空間電荷・ウェイクを導出、CSR・Touschek・IBS は対応表) | WSPAC・LWAKE・TWAKE・INTRA・Touschek (機能の説明だけ。式なし) | `tintrb`(`twspac`)、`txwake`、`tffswake`、`spkick`、`csrtrack` | `spch.py`、`wake.py`、`csr.py`、`touschek.py` |
-| [18](18_nonlinear_bridge.md) | 非線形への橋渡し (要約と参照) | — (式なし) | — | `resdrive.py`、`nform.py`、`rdttrack.py`、`adtsdirect.py` |
+| [17](17_collective.md) | 集団効果 (空間電荷・ウェイク・Touschek・IBS・CSR の自由空間の定常ウェイク・Haissinski 方程式を導出。メッシュの離散化・ダクトのインピーダンスなどは対応表だけ) | WSPAC・LWAKE・TWAKE・INTRA・Touschek (機能の説明だけ。式なし) | `tintrb`(`twspac`)、`txwake`、`tffswake`、`spkick`、`csrtrack` | `spch.py`、`wake.py`、`csr.py`、`touschek.py` |
+| [18](18_nonlinear_bridge.md) | 非線形への橋渡し (1 周の写像のリー表現・共鳴駆動項・ADTS・正規形を導出。pysad との比較は docs/24〜26 からの転記) | — (式なし) | — | `resdrive.py`、`nform.py`、`rdttrack.py`、`adtsdirect.py` |
 | [C](C_poisson_lie.md) | ポアソン括弧とリー演算子 | — | — | — |
 
 **読み方の目安**:
@@ -221,7 +221,7 @@ K64 のサブルーチンの名前は、頭の文字と接尾の文字で系統�
 | 08 | MULT (ANGLE ≠ 0) の FB1・FB2 による $L'$ の補正が二重 (`tffs.f:1368` と `tmulta.f:82-90`)。gs の BEND と MULT が $x$ で $2.8\times10^{-7}$ 違い、$L$ を先に伸ばした MULT は BEND と差 0 (B331) | **gs で確認** | 2 回目の補正を省く |
 | 08 | K1 ≠ 0・ANGLE ≠ 0 の MULT で、前半の `tbend` に fb2・後半に fb1 も渡り、`tbendi` が mfr を見ないため端のキックが途中にも入る。gs の BEND と MULT が F1 = 0.5 で $y$ に $1.4\times10^{-4}$ (両端) 違う (B340) | **gs で確認** | 前半に fb2、後半に fb1 を渡さない |
 | 09 | SOL 領域内の QUAD の $\Delta H$ の運動量の回転が更新後の $p_x$ を使う (`tsolqu.f:122-123`。行列式 $\cos^2 w\ell$、ヤコビアンの欠陥 $p_x$ = 0.1 で $3.4\times10^{-6}$、B333) | **gs で確認** (ヤコビアン) | 更新前の $p_x$ で回す |
-| 09 | `tsolrot` の傾いた枝 (SOL 領域内の MULT・QUAD の CHI1・CHI2・DZ、$B_z \ne 0$) の更新の `dcosphi` の符号が、面の条件の式と逆 (長さ 0 の傾いた要素が恒等にならず $6.5\times10^{-6}$、B337) | **gs で確認** (恒等写像からのずれ) | pysad にこの枝が無い (未実装) |
+| 09 | `tsolrot` の傾いた枝 (SOL 領域内の MULT・QUAD の CHI1・CHI2・DZ、$B_z \ne 0$) の更新の `dcosphi` の符号が、面の条件の式と逆 (長さ 0 の傾いた要素が恒等にならず $6.5\times10^{-6}$、B337) | **gs で確認** (恒等写像からのずれ) | 入口の更新の `dcosphi` の符号を `tdrift` と同じにする (入口 + 出口が $L = 0$ で $10^{-17}$ の恒等。k64 は K64 のまま) |
 | 10 | CAVI の端の収束・エネルギー変化に $1/\beta$ が無い (0.6 MeV/c で収束が 24% 不足、B330) | **gs** と、軸の近くの Maxwell の場の**ローレンツ力の数値積分** | 粒子の $\beta$ の $1/\beta$ と時間のずれを入れる |
 | 10 | CAVI の端 (`tcavfrin`) がエネルギー変化のあと $q = p_x/p$ を再スケールしない (端付き空洞が非シンプレクティック。ヤコビアンの欠陥 0.6 MeV/c で $8.1\times10^{-5}$、B332) | **gs で確認** (ヤコビアン) | 再スケールを入れる |
 | 11 | `tbgrote` の `trans(5,6)` の式 (B109) | 写像の微分との比較 (gs 未確認) | 訂正した式を使う |
@@ -268,7 +268,7 @@ K64 のサブルーチンの名前は、頭の文字と接尾の文字で系統�
 | 06 | 偏向の $y^4$ の係数、$p_y$ 依存の補正 $f_4$、CAVI の端の導出 ($1/\beta$ は 10 章で確認済み)、MULT の端 (`ttfrins`・`tblfri`)、ソレノイドの $p_x, y, p_y$ の 3〜20% の確認。SAD (gs) との比較は、偏向の Maxwell の因子 $p$ (B324) だけ |
 | 07 | 補正キックの確認は $k = 2, 3$ (DECA・DODECA・四極の `kord == 1` は一般形の構造を確認していない)、$\gamma$ の項が誤差を減らすとは限らないこと、$K$ の 2 次のフリンジ、ROTATE・DROTATE・DZ との組合せ |
 | 08 | CHI1・CHI2・DZ、端面の角の式 (8.9) の導出、刻み数の式の係数 6 の根拠、複数の多極・SK$n$・K1 ≠ 0 の ANGLE ≠ 0 の ODE との比較、DZ・CHI3 の符号、CALC `tmultae` の $L'$ と端 (二重適用 (B331) と端の重複 (B340) は gs で確認済み) |
-| 09 | `tztafs` の係数の個別の導出、傾いた領域の中の MULT の本体 (`tsolrot` の枝の更新の符号 (B337) は gs で確認、pysad は未実装)、SOL 内の QUAD の $(x, \delta)$・$(y, \delta)$ の欠陥の原因 (未決)、放射 (`tsolqur`)・スピン・CALC の解析微分、四極のフリンジと SOL の端の合成 |
+| 09 | `tztafs` の係数の個別の導出、傾いた領域の中の MULT の本体の式の導出 (`tsolrot` の枝の更新の符号 (B337) は gs で確認。pysad は k64 が K64 のまま (領域内の傾いた MULT の追跡が gs と $10^{-9}$)、v2 が符号を直したもの)、SOL 領域の設計軌道 (`tsgeo`) の式、SOL 内の QUAD の $(x, \delta)$・$(y, \delta)$ の欠陥の原因 (未決)、放射 (`tsolqur`)・スピン・CALC の解析微分、四極のフリンジと SOL の端の合成 |
 | 10 | TRPT の写像・重みの選び方・`ndiv` の式、端の収束の $1/\beta$ (確認済み。長い空洞の本体との組合せ・定在波の位相の進み・時間のずれの項の積分での確認は未)、端のエネルギー変化の符号と係数 ($1/\beta$ の因子は確認済み)、`offset` の物理的な意味、V1・V11・V02 の CALC の係数 |
 | 11 | `tsolrot` の DZ・CHI3 の符号 (CHI1・CHI2 の符号は gs で確認)、偏向磁石の回転 (11.9) の代数的な導出、DIR ≠ 0 のヘルプの誤記の確認 (設計者へ)、ソレノイド中の変位による $p_x$ のゲージ、CALC の `tchge` の全成分とスピン、端のフリンジが回転した軸に対して持つ構造 |
 | 12 | `qmdiag` の特別な場合、RADCOD、`tecalc` の $V$、偏向ありの色収差の他のエネルギー・リング、強い 6 極・8 極以上、2 次以上の $\delta$ 依存 |
@@ -296,7 +296,7 @@ K64 の要素ルーチンが共通に持つ配列の名前 (定義の場所: `tt
 
 | 名前 | 意味 | 宣言 | pysad |
 |---|---|---|---|
-| `trans(6,12)` | 閉軌道のまわりの転送行列を持つ 6×12 の配列 (前半の 6×6 が $(x, p_x, y, p_y, z, \delta)$ の行列。後半の列の用途は未確認) | `tturne.f:17` | `lattice._transport_6x6`・`emit6d.py` の 6×6 行列 |
+| `trans(6,12)` | 閉軌道のまわりの転送行列を持つ 6×12 の配列 (前半の 6×6 が $(x, p_x, y, p_y, z, \delta)$ の行列 $T$。後半の 6 列は放射による微分 $D$ (Emittance[] のとき。14 章 §2)) | `tturne.f:17` | `lattice._transport_6x6`・`emit6d.py` の 6×6 行列 |
 | `cod(6)` | 閉軌道 ($x, p_x, y, p_y, z, \delta$) | `tturne.f:17` | `c[0..5]` (0 始まり) |
 | `beam(42)` | ビーム行列 (長さ 42 の配列。内訳は 14 章で扱う) | `tturne.f:17` | 14 章 |
 | `srot(3,9)` | スピンの回転の行列 (3×9。内訳は 15 章で扱う) | `tturne.f:17` | 15 章 |
@@ -317,7 +317,7 @@ K64 の要素ルーチンが共通に持つ配列の名前 (定義の場所: `tt
 | 06 | 偏向の Maxwell は $p_y$ の補正を持たない (仕様) | **確定** (05 の B324、10 の B330・B332 の再確認)。誤りではない: 母関数 $G$ の打ち切り | sympy (4 つの生成関数)、ローレンツ力の積分、gs (B324) | 偏向の $y^4$、$p_y$ 依存の補正 $f_4$、MULT の端 (`ttfrins`・`tblfri`)、ソレノイド端の $p_x, y, p_y$ (3〜20%)、$\Delta z$ の gs での確認 |
 | 07 | **確定**: SEXT・DECA などの説明の文面 (平文版)。**疑い**: SEXT〜DODECA の並びの非対称 | **確定**: CALC の `tthine` に非線形フリンジ・放射が無い (B291・B240)、2 次の分割 (B326。**gs で確認**) | $\exp(:f:)$ の閉じた式、厳密な積分、ローレンツ力、gs (B326) | $k = 2, 3$ 以外 (DECA・DODECA・四極の `kord == 1`) の補正キックの構造、$K$ の 2 次のフリンジ、ROTATE・DROTATE・DZ との組合せ |
 | 08 | **確定**: `multipole_with_nonzero_ANGLE` の $g_{kn}$ の $(2k-1)!!$ は $(2k+1)!!$、$z$ の冪は $n + k + 1$ | **確定、gs で確認**: $L'$ の補正の二重 (B331)、K1 ≠ 0 の端の重複 (B340)。**取り下げ**: CHI1・CHI2 の符号 (gs で確認)。**未決**: 端面の角の式 (8.9) の高次の項 (K64 と pysad v2 の違い) | sympy (Maxwell の残差)、ODE、ROTATE との等価、gs | DZ・CHI3 の符号、(8.9) の導出、刻み数の式の係数 6、複数の多極・SK$n$・K1 ≠ 0 の ANGLE ≠ 0 の ODE、$L'$ と端の重複の CALC・RAD ON |
-| 09 | **確定**: solution-dH の $\Delta x$、$\Delta y$ に $1/B_z$ が無い (ODE)。**疑い**: `a_c` は $a_x$ の誤記か | **確定、gs で確認**: `tsolqu` の $\Delta H$ の回転の更新順序 (B333)、`tsolrot` の傾いた枝の `dcosphi` の符号 (B337。pysad は未実装)。**未決**: SOL 内の QUAD の $(x, \delta)$・$(y, \delta)$ の欠陥 | sympy、行列指数、ODE、gs (ヤコビアン・恒等写像) | `tztafs` の係数の個別の導出、放射 (`tsolqur`)・スピン・CALC の解析微分、四極のフリンジと SOL の端の合成、傾いた領域の中の MULT の本体 |
+| 09 | **確定**: solution-dH の $\Delta x$、$\Delta y$ に $1/B_z$ が無い (ODE)。**疑い**: `a_c` は $a_x$ の誤記か | **確定、gs で確認**: `tsolqu` の $\Delta H$ の回転の更新順序 (B333)、`tsolrot` の傾いた枝の `dcosphi` の符号 (B337。v2 は修正)。**未決**: SOL 内の QUAD の $(x, \delta)$・$(y, \delta)$ の欠陥 | sympy、行列指数、ODE、gs (ヤコビアン・恒等写像) | `tztafs` の係数の個別の導出、放射 (`tsolqur`)・スピン・CALC の解析微分、四極のフリンジと SOL の端の合成、傾いた領域の中の MULT の本体 |
 | 10 | **疑い**: CAVI の $H_f$ の $\sin$ の中の位相の書き方 | **確定、gs で確認**: 端の収束・エネルギー変化の $1/\beta$ (B330。ローレンツ力の数値積分でも確認)、`tcavfrin` の $q$ の再スケールの欠落 (B332) | 追跡の写像、$I_0$、Maxwell の場の ODE、gs (端の $p_x$、ヤコビアン) | TRPT の写像・重みの選び方・`ndiv` の式、長い空洞の本体との組合せ、定在波の位相の進み、端の時間のずれの積分での確認、`offset` の意味、V1・V11・V02 の CALC の係数 |
 | 11 | **確定**: APERT (平文版) の `Max[DY2, DY2]` の誤植。**取り下げ側 (誤記の可能性が高い、設計者に未確認)**: COORD の DIR ≠ 0 の式の積の順序 | **確定**: `tbgrote` の `trans(5,6)` (B109)。**取り下げ**: DIR ≠ 0 の行列 (gs で、真の逆変換を符号の反転で表せる)、MULT の CHI1・CHI2 の符号 (gs で確認) | 独立な剛体運動 + 面への戻し、sympy、gs (COORD の逆変換) | DZ・CHI3 の符号、偏向磁石の回転 (11.9) の代数的な導出、ソレノイド中の変位による $p_x$ のゲージ、CALC の `tchge` の全成分とスピン |
 | 12 | **疑い**: DETR の閾値 ($\det r \ge 1$ と $0.625$) | **確定、gs で確認**: CALC の厚い 6 極の 2 次の分割 (B326)。仕様: `CHROMATICITY` は BEND を数えない (B325)。pysad 側: `lat.chromaticity()` (直した) | 追跡の差分、sympy、厳密な $H$ の ODE、gs の `Twiss["NX",-1]` の差分 | `qmdiag` の特別な場合、RADCOD、`tecalc` の $V$、2 次以上の $\delta$ 依存、強い 6 極・8 極以上 |

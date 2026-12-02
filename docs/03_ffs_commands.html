@@ -262,7 +262,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <td>LWAKE / TWAKE / WSPAC / SPAC / PSPAC</td>
 <td></td>
 <td>F</td>
-<td>ウェーク (LWAKE/TWAKE は TrackParticles の TRPT で実装、docs/13)・空間電荷 (SPAC 系は未翻訳)</td>
+<td>ウェーク (LWAKE/TWAKE は TrackParticles の TRPT で実装、docs/13)・空間電荷 (v2 モードは SPAC・PSPAC・WSPAC が TrackParticles に入る。k64 モードは PSPAC だけ。docs/10 §9.7)</td>
 </tr>
 <tr>
 <td>SELFCOD</td>
@@ -476,7 +476,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <li><strong>TrackParticles[beam, dest, nbegin, nend]</strong> (tftrack.f:35-100): beam は <code>{loc, {{x..},{px..},{y..},{py..},{z..},{dp..}[,{sz},{psi}],{flag..}[,{lost..}]}}</code>。dest は到達位置 (省略 nlat)、nbegin/nend で周回数 (<code>#4 &gt;= #3</code>)。<code>loc</code> と dest は nlat-1 を法として巻く (ls∈[1,nlat]、ld∈[2,nlat]; ld&lt;=ls なら 1 周足す)。mt=nend−nbegin+1 周: mt&gt;1 なら ls→nlat、(mt−2) 周、1→ld、mt==1 なら ls→ld。戻りは <code>{正規化した ld, 座標}</code> (<code>merge(ld,ls,normal)</code>)。RFSW OFF では tturn (区間) ごとに z=0。NPARA≥2 で粒子 9 個以上なら fork。tapert (LOSSAMPL/LOSSDZ) で落ちた粒子は alive=0 になり、座標は落ちた時点の値 (limittrack で抑えたもの) で返る。初期フラグ 0 は追跡しない。<strong>セッション最初の TrackParticles は <code>l_track=0</code></strong> (K64 の tmacro のセッション変数。CALC をしても変わらない): 最初から LOSSAMPL の外にいる粒子は、最初の tapert (tturn の最初の要素) で落ちる印 <code>kptbl(i,4)=l_track</code> が 0 = 「生きている」になり落ちず、座標は 3·LOSSAMPL に頭打ちされて追跡を続け、後の tapert で落ちる。2 回目の TrackParticles からは <code>l_track≠0</code> で最初の要素で落ちる。pysad は <code>TrackRun.l_track0</code> と <code>k_apert</code> の lcur==0 で再現する (gs を直した版と全桁一致。検証の節。元の K64 は B33 でこの状況に SIGSEGV する)。ANGLE=0 で K1≠0 の BEND の追跡は tbend の tquad/tmulti 呼び出しに従う (K1&lt;0 の符号を失う SAD の癖、docs/29 A38)。pysad <code>fn_track</code> は区間ごとに <code>track_particles_fast(els[a-1:b-1], …, circ=全周長)</code> (docs/history/work_zdp.md)。
   <strong>POL のスピン追跡</strong> (POL かつ RAD が ON のときだけ): 純 Python の追跡 (<code>track6.py</code> の <code>sprot</code>・<code>bsi</code>) に切り替わり、入力の 9〜11 列 <code>{x,px,y,py,z,dp, 角度, sy/|s|, flag}</code>、戻りの 7・8 列は <code>atan(sz,sx)</code> と <code>sy/|s|</code> (tftrack.f の ktfresetparticles と tfsetparticles)。gs と 4e-12 以下 (<a href="../pysad/tests/script_tests/test_spin_track.py"><code>test_spin_track.py</code></a>)。限界: 損失 (flag) の処理が無く粒子は落ちない、SOL 領域内の MULT・BEND・CAVI のスピンは未確認 (docs/16)。
   <strong>RADLIGHT</strong>: RADLIGHT のとき RAD・TRPT を ON にし、戻りは <code>{{ls または ld, 座標}, 軌道}</code> (軌道は粒子ごとに <code>{t,x,y,z}</code> の 4 本の表)。gs と差 0 (<a href="../pysad/tests/script_tests/test_radlight.py"><code>test_radlight.py</code></a>)。K64 は BEND と曲げのある MULT の中を記録せず (各区間の始めと、L≠0 の BEND 以外の要素の後だけ)、横方向の座標も軌道に入れない。
-  <strong>SOL (BZ≠0) 領域内の BEND・MULT・CAVI</strong> は未対応 (NotImplementedError)。MAP は <code>ExternalMap["TRACK",…]</code>、TCAVI は RANKICK・RANPHASE 未対応 (docs/19)。</li>
+  SOL 領域内の BEND・MULT (ANGLE=0)・CAVI は両モードで対応 (docs/17。領域内の ANGLE≠0 の MULT は NotImplementedError)。MAP は <code>ExternalMap["TRACK",…]</code>、TCAVI は RANKICK・RANPHASE 未対応 (docs/19)。</li>
 <li><strong>SeedRandom[n]</strong> (tfRandom_.c): 種を設定し <code>{"SAD", seed, …}</code> 形式の状態リストを返す。<code>tfaddseed</code> は第 2 要素に kseed を足して再設定。</li>
 <li><strong>Random[]</strong> は RandomUniform0 (tfRandom_.c <code>REG8("Random", RandomUniform0)</code>) = random_plugin_sad.c の RANDOM_UNIFORM0: (seed + 2³¹)/2³² の [0,1)。RANDOM_UNIFORM (0,1) は +0.5 の式で別物 (こちらを使うと seed 列が稀に 2 ずれる)。GaussRandom[] は tgauss (Box–Muller、GCUT 付き)。</li>
 <li><strong>単位付き数値</strong>: SADScript の <code>1GEV</code> <code>30DEG</code> <code>3MM</code> は SAD では <code>1*GEV</code> = 1 になる (docs/29 C24)。pysad は単位を掛けて読む (仕様差)。</li>
@@ -696,7 +696,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 </tr>
 <tr>
 <td>MAIN の一般の代入 <code>NAME = 式;</code> と要素定義の式 (<code>ANGLE=PI/8</code>)</td>
-<td>無視されていた (要素定義の式は <code>PI</code>・関数を文字列として扱い警告して要素を捨てた)</td>
+<td>v2 モードと同じ (モードによらない。<code>A=SIN(0.5)+1;</code>・<code>L=SQRT(4)</code>・<code>ANGLE=PI/8</code> を両モードで確かめた)</td>
 <td>gs と同じ式の文法 (約 100 通りを gs で実測): 単位つき数 (<code>DEG MM CM …</code> は<strong>数の直後だけ</strong>。<code>10 DEG/2</code> は (10 DEG)/2)、<code>+ - * / ^</code> (<code>^</code> は右結合)、関数 <code>SIN COS TAN ATAN SQRT EXP LOG (常用) LN SINH COSH TANH ATAN2(y,x)</code> (関数名は大文字小文字を問わない、丸括弧)、<code>PI</code> (大文字だけ)、<code>MOMENTUM</code>、前の変数。0 での割り算は ±Infinity・NaN、定義域の外は NaN。gs で構文エラーになる形 (<code>pi/8</code>・<code>Pi/8</code>・<code>(1+2) MM</code>・<code>SQRT 2</code>・<code>ABS</code>・<code>2**3</code>・<code>2^-1</code> ・引数の数が違う関数など) は警告 <code>syntax error in MAIN expression (gs: …)</code> を出して捨てる</td>
 <td>代入 32 個の式を gs の値と 2e-14、要素定義の式 37 通りの値と 19 通りの構文エラーを gs と全桁 (モードによらない)。大きなリング A・B、PF、ASTRID2 の全要素の値は v2.0.0 の読み取りとビット一致。例 <a href="../example/01_lattice_elements/syntax_MAIN_expression.sad"><code>example/01_lattice_elements/syntax_MAIN_expression.sad</code></a></td>
 </tr>

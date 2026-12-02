@@ -106,10 +106,10 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <p>現行の対応モジュール: parser / sadelem / lattice / elkern / perfkern / perfkern_bend / turnkern / emit6d / teigen / match6 / match6d / tsvd / track6 / track6n / track6n_ext / dapert / sadrandom / sadscript / sadlist / sadclass / ffscmd / ffsextra / calc6d / touschek / geo / sgeo / emit_extra / radint / maintrack / trptacc / optics_fn、
 要素・機能別のモジュール: coord / tcav / und / multa / multae / solmap / solemit / spin / csr / synchrobeta / wake / wakeopt / beambeam / gausscoul / bbbrem / measure / radfield / specfn / fitroot / miscfn / vecfn / fileops / corr / pkgload / tclbridge / tkcanvas、
 v2 のモジュール: compat (互換モード) / phsrot / radtaper / spch (空間電荷)。<code>measure</code> は v2 で MEASURE・TRCOD ほかを実装している。
-(<code>pysad/*.py</code> は 71 本・計 57124 行。<code>tracking.py</code> の ttcav 等への言及は旧 API の名残で、実装は <code>tcav.py</code>)
+(<code>pysad/*.py</code> の本数・行数は docs/01 のモジュールの表。<code>tracking.py</code> の ttcav 等への言及は旧 API の名残で、実装は <code>tcav.py</code>)
 <code>ffs.py</code>, <code>matching.py</code>, <code>tracking.py</code>, <code>optics.py</code> は非推奨の旧 API (SAD 未照合の独自実装) で、表には数えない。
 calc6d / match6d / touschek / geo / track6n_ext / emit_extra はいずれも <code>ffscmd.py</code> から呼ばれる (CALC6D、解析微分、INTRA/TouschekLifetime、LINE["GX"..]/GEO/ORG、MULT/SOL の numba 追跡、Emittance[] のオプション)。</p>
-<p>試験の現状 (<code>PYSAD_SAD_PACKAGES</code> つき): <code>py -3.12 -m pytest pysad/tests -q --ignore=pysad/tests/script_tests/test_bend_feeddown.py --ignore=pysad/tests/script_tests/test_coord.py --ignore=pysad/tests/script_tests/test_sext_radiation.py</code> を実行する (件数は docs/27 §5.1 の最新の通し)。互換モードは k64 が既定 (<a href="../pysad/tests/script_tests/conftest.py"><code>pysad/tests/script_tests/conftest.py</code></a>)。v2 の試験 (<code>test_v2_*.py</code>) は <code>compat.set_mode('v2')</code> を明示する (本数・件数は未確認)。回帰 (<code>QUICK=1 pysad/tests/regression_tests/run_regression.py</code>) の結果は docs/27 §5.1 (k64 モード)。</p>
+<p>試験の現状 (GUI 系は、環境変数が無ければ同梱の SAD のコピーで走る): <code>py -3.12 -m pytest pysad/tests -q --ignore=pysad/tests/script_tests/test_bend_feeddown.py --ignore=pysad/tests/script_tests/test_coord.py --ignore=pysad/tests/script_tests/test_sext_radiation.py</code> を実行する (件数は docs/27 §5.1 の最新の通し)。互換モードは k64 が既定 (<a href="../pysad/tests/script_tests/conftest.py"><code>pysad/tests/script_tests/conftest.py</code></a>)。v2 の試験 (<code>test_v2_*.py</code>) は <code>compat.set_mode('v2')</code> を明示する (本数・件数は未確認)。回帰 (<code>QUICK=1 pysad/tests/regression_tests/run_regression.py</code>) の結果は docs/27 §5.1 (k64 モード)。</p>
 <p>照合桁の目安 (CALC 光学・Emittance[]・追跡・マッチング・DA) は <a href="history/33_fortran_status_validation.md">history/33_fortran_status_validation.md</a>。表の「照合」欄には個別の桁を書く。</p>
 <h2 id="1-粒子トラッキング">1. 粒子トラッキング</h2>
 <p>追跡 (TrackParticles) のほぼ全要素が翻訳済みで、SOL 領域内の一部と PHSROT・空間電荷はモードによる (次の表)。</p>
@@ -177,7 +177,7 @@ calc6d / match6d / touschek / geo / track6n_ext / emit_extra はいずれも <co
 <td>tsolqu.f (tsolqu、tsolqum、tsolqur)、tsol.f (tsol:510)</td>
 <td>ソレノイド領域 (bz 分岐、tsolqur)</td>
 <td>track6 <code>_tsol_region</code>, <code>_tsolqu_bz_*</code>、track6n_ext.py (ほか <code>_tsolqur_ens</code>。n 版 <code>track6n.tsolqu1</code>、<code>track6n_ext.tsolqu_bz_all</code> (track6 と 4e-17)、<code>k_sol_*</code> (4e-17))</td>
-<td>翻訳済み・照合済み (領域内の DRIFT・QUAD・SOL)。v2 モード: 領域内の BEND・MULT・CAVI・APERT、ずれ・回転 (trots)・F1 (tradks)、領域内の空洞の TRPT 加速・wake・AUTOPHI も実装 (ローレンツ力の数値積分との一致で、gs との比較ではない。docs/17)。v2 は tsolqur の bzp (B08)・tsolqum の dv 項 (B14) も直している。K64 は SOL (BOUND≠0) の長さを周長に入れない (B63) ので、追跡の <code>circ</code> も <code>emit6d._emit_circ</code> を使う</td>
+<td>翻訳済み・照合済み (領域内の DRIFT・QUAD・SOL・BEND・MULT (ANGLE=0)・CAVI・APERT、SOL のずれ・回転 (trots)・F1 (tradks)。k64 は gs と照合: docs/17 §5.4)。v2 モード: K64 と変えた部分 (領域内の BEND の扱い・刻み・空洞の TRPT 加速・wake・AUTOPHI) は、ローレンツ力の数値積分との一致で、gs との比較ではない (docs/17 §5.3)。v2 は tsolqur の bzp (B08)・tsolqum の dv 項 (B14) も直している。K64 は SOL (BOUND≠0) の長さを周長に入れない (B63) ので、追跡の <code>circ</code> も <code>emit6d._emit_circ</code> を使う</td>
 <td>≤1.5e-10 (L9)。EPS≠1 は制限あり</td>
 </tr>
 <tr>
@@ -191,13 +191,13 @@ calc6d / match6d / touschek / geo / track6n_ext / emit_extra はいずれも <co
 <td>tapert.f (tapert、tapert1)</td>
 <td>損失判定・APERT 要素 (tapert1)</td>
 <td>track6n.py <code>k_apert_gen</code>・<code>k_apert</code>・<code>k_apert_el</code>、track6.py <code>_apert_pass</code>、dapert.py、<code>TrackRun.l_track0</code></td>
-<td>翻訳済み・照合済み (APERT 要素: 楕円・矩形・DX DY・ROTATE・全部 0・複数周・JDPX JDPY DP が gs と一致、<code>tests/test_apert.py</code>。SOL 領域内の APERT は k64 モードでは未対応 (v2 モードは領域内の APERT で落ちる)。TRPT・RAD つきは未確認。JDPX の乱数は粒子 12 個以上で gs と不一致)</td>
+<td>翻訳済み・照合済み (APERT 要素: 楕円・矩形・DX DY・ROTATE・全部 0・複数周・JDPX JDPY DP が gs と一致、<code>tests/test_apert.py</code>。SOL 領域内の APERT も両モードで落ちる (スピン追跡の経路だけ未対応)。TRPT・RAD つきは未確認。JDPX の乱数の粒子 12 個以上での gs との差は、gs の既定の NPARA が原因で、<code>NPARA=n;</code> で一致する: docs/31 §2)</td>
 <td>DA の地図一致 (L16A)。ただし損失周の乱数消費は不一致 (RAD+FLUC)。K64 は落とす印に <code>kptbl(i,4)=l_track</code> を書くので、セッション最初の TrackParticles (l_track=0) の最初の tapert では最初から LOSSAMPL の外の粒子が落ちない。k64 モードはこの癖を再現し gs (1・2 回目) と全桁一致 (B33 の出力座標の差は出ない、docs/29 A52)。v2 モード: 最初の tapert で落とす。LOSSMAP (戻りに落ちた要素・周の 2 行) は両モードで gs の例と一致 (docs/10 §9.7)</td>
 </tr>
 <tr>
 <td>tsteer.f</td>
 <td>BEND ANGLE=0, K0≠0, L≠0</td>
-<td>track6.py <code>_tsteer_ens</code> (F1/FB1/FB2 フリンジ付きは NotImplementedError)</td>
+<td>track6.py <code>_tsteer_ens</code> (F1・FB1・FB2・FRINGE つきも対応: docs/31 §6)</td>
 <td>翻訳済み・照合済み</td>
 <td>bendk1_* (history/work_bend_k0.md, history/work_trpt_acc.md 10 節)</td>
 </tr>
@@ -206,13 +206,13 @@ calc6d / match6d / touschek / geo / track6n_ext / emit_extra はいずれも <co
 <td>MULT ANGLE≠0</td>
 <td>multa.py (追跡)、multae.py (Twiss・Emittance[])</td>
 <td>翻訳済み・照合済み (docs/19)</td>
-<td>追跡は相対 0、Twiss 1e-13、Emittance[] 1e-11。BZ・RF・F1・SK0 は未対応</td>
+<td>追跡は相対 0、Twiss 1e-13、Emittance[] 1e-11。未対応は BZ (K64 も abort)・TAPER・SK0・L=0。F1・VOLT は K64 と同じく無視。FB1/FB2 は Twiss・Emittance[] も対応 (docs/19 §4)</td>
 </tr>
 <tr>
 <td>ttcav.f, ttcave.f</td>
 <td>TCAVI (クラブ空洞) の追跡と 6 次元写像</td>
 <td>pysad/tcav.py</td>
-<td>翻訳済み・照合済み (追跡 0、Emittance[] は L=0 のみ gs と一致。L≠0 は gs が壊れる) (ttcave の RFSW ON の CALC は未対応)</td>
+<td>翻訳済み・照合済み (追跡 0、Emittance[] は L=0 のみ gs と一致。L≠0 は gs が壊れる) (RFSW ON の 4 次元の CALC も対応: gs と COD 6e-8・チューン 4e-8〜6e-7、<code>test_tcav_calc.py</code>)</td>
 <td>docs/19_other_elements.md</td>
 </tr>
 <tr>
@@ -240,14 +240,14 @@ calc6d / match6d / touschek / geo / track6n_ext / emit_extra はいずれも <co
 <td>bbstrhl.f (beambeam、bbinit)、bbtool.f、matrix.f (包絡行列)</td>
 <td>BEAMBEAM</td>
 <td>pysad/beambeam.py</td>
-<td>追跡 (track6n) を翻訳。BSTRL と光子 (PHOTONS、BEAMBEAM の分だけ)、LuminosityMonitor も対応。光学は恒等。傾き tilt の K64 の癖 (B34) は k64 モードでは直訳、v2 モードは (cos t, sin t) の回転に直している (残る差は docs/14)</td>
+<td>追跡 (track6n) を翻訳。BSTRL と光子 (PHOTONS)、LuminosityMonitor も対応 (BEND・QUAD・MULT などの光子は <code>track6.py</code>: docs/31 §1)。光学は恒等。傾き tilt の K64 の癖 (B34) は k64 モードでは直訳、v2 モードは (cos t, sin t) の回転に直している (残る差は docs/14)</td>
 <td>docs/14_beambeam.md</td>
 </tr>
 <tr>
 <td>photons.f の sprot、tradk のスピン部</td>
 <td>TrackParticles のスピン追跡 (POL かつ RAD ON のときだけ)</td>
 <td>track6.py (<code>sprot</code>、<code>bsi</code>)</td>
-<td>翻訳済み・照合済み (gs と 4e-12 以下: 平面リング、ずれ・回転した四極・偏向・6 極、MULT、K1 のある BEND、SEXT・薄い MULT、SOL 内のドリフト)。k64 モードは損失 (flag) の処理なし (v2 モードは落とす。領域内の BEND・MULT・CAVI・ずれ・F1、UND、PHSROT のスピンも通る。docs/16)。SOL 内の四極のスピン追跡は gs の食い違い (docs/17_sol.md §7) のため未確認</td>
+<td>翻訳済み・照合済み (gs と 4e-12 以下: 平面リング、ずれ・回転した四極・偏向・6 極、MULT、K1 のある BEND、SEXT・薄い MULT、SOL 内のドリフト)。k64 モードは損失 (flag) の処理なし (v2 モードは落とす。領域内の BEND・MULT・CAVI・ずれ・F1、UND、PHSROT のスピンも通る。docs/16)。SOL 内の四極・MULT・BEND・CAVI のスピン追跡は k64 で gs と合う (1e-10〜1e-13。docs/17 §5.4)</td>
 <td>test_spin_track.py、docs/16_spin_pol.md</td>
 </tr>
 <tr>
@@ -268,7 +268,7 @@ calc6d / match6d / touschek / geo / track6n_ext / emit_extra はいずれも <co
 <td>csrtrack.f, csroy.f, csrtest.f</td>
 <td>CSR 関数 (CSR.n が使う 7 関数: CSRTrack CSRHaissin CSRSetupOY CSROYMatrix CSRMatrix CSRConvert CSRInit)</td>
 <td>pysad/csr.py</td>
-<td>翻訳済み。CSRTrack・CSRHaissin は gs と 11 桁、CSRSetupOY は J・ω 1e-9、CSRMatrix (mode 22・33・23・32・110・220・330 と mode 1000 = csrhelmat)・CSRConvert (= K64 の tfcsrvec)・CSRInit は gs と相対 1e-10〜1e-13。CSROYMatrix は gs が wrongtype を返す (B60) ので未照合。<code>Packages/CSR.n</code> の MakeZL・SkinDepth・PathDifference などは SADScript のまま動かして gs と一致 (MakeZL は約 7 分、相対 1e-10)。ScanTrack・OYStability などの長い流れは未照合。<code>CSR.n</code> 全体は描画 (ListPlot) が要るので読み込まない</td>
+<td>翻訳済み。CSRTrack・CSRHaissin は gs と 11 桁、CSRSetupOY は J・ω 1e-9、CSRMatrix (mode 22・33・23・32・110・220・330 と mode 1000 = csrhelmat)・CSRConvert (= K64 の tfcsrvec)・CSRInit は gs と相対 1e-10〜1e-13。CSROYMatrix は、<code>CSRSetupOY</code> の出力を渡すと gs が wrongtype を返す (B60)。手で作った入力の行列と <code>OYStability</code> の後半は gs と一致 (docs/31 §3)。<code>Packages/CSR.n</code> の MakeZL・SkinDepth・PathDifference などは SADScript のまま動かして gs と一致 (MakeZL は約 7 分、相対 1e-10)。ScanTrack・OYStability の通しなどの長い流れは未照合。<code>CSR.n</code> は SAD のソースのまま読み込んで動かす (docs/15 §2.5)</td>
 <td>docs/15_csr.md、test_csr.py</td>
 </tr>
 <tr>
@@ -276,13 +276,13 @@ calc6d / match6d / touschek / geo / track6n_ext / emit_extra はいずれも <co
 <td>MAIN の TRACK コマンド・初期分布</td>
 <td>ffscmd <code>TrackParticles[]</code> (SADScript 関数経由)、MAIN の TRACK コマンドは maintrack.py</td>
 <td>翻訳済み・照合済み</td>
-<td>TrackParticles は L6〜12。MAIN TRACK は SADScript で同じ手順を書いた版 (bench_level27a/b) と照合 (SAD K64 の MAIN TRACK 自体は tinip で SIGSEGV)。PHSPLOTS の描画は無視、FOURIE ON は未対応</td>
+<td>TrackParticles は L6〜12。MAIN TRACK は SADScript で同じ手順を書いた版 (bench_level27a/b) と照合 (SAD K64 の MAIN TRACK 自体は tinip で SIGSEGV)。PHSPLOTS の描画は無視。FOURIER の解析は <code>fourier_fit.py</code> (docs/31 §1)</td>
 </tr>
 <tr>
 <td>trackb.f, tracke.f, trcoda.f, ttinit.f, ttstat.f, tbdecoup.f, nalign.f, tfojit.f, tfgetm.f</td>
 <td>MEASURE・TRCOD・LOGMEASURE・ORBITJITTER・PUTMEASURE・GETMEASURE、MAIN の <code>TRACK TURNS=-1</code></td>
 <td><code>measure.py</code></td>
-<td><strong>v2 モードで翻訳</strong> (K64 のソースの読み。TRCOD の FIXCOD/MVCOD/STNCOD/ALIGN も)。k64 モードは語を受理するのみ (無視)。<strong>gs との比較は無い</strong> (gs で TRCOD は SIGSEGV、MEASURE は出力なし: docs/30 B42)。解析式と pysad の独立な経路で確認。ttinit の読みの誤り B41 は v2 で直している。DRAW の中の粒子追跡 (tdrwdt.f) は K64 でも動かない死んだコードで翻訳しない (B105)</td>
+<td><strong>v2 モードで翻訳</strong> (K64 のソースの読み。TRCOD の FIXCOD/MVCOD/STNCOD/ALIGN も)。k64 モードは、先頭の MARK の位置の MEASURE・TRCOD・LOGMEASURE だけ実装 (gs と統計が 4 桁一致。それ以外は警告して無視: docs/31 §1a)。<strong>v2 の追跡を通した値は gs と比べられない</strong> (gs は先頭以外の位置で全粒子を落とす: docs/30 B42・B151)。解析式と pysad の独立な経路で確認。ttinit の読みの誤り B41 は v2 で直している。DRAW の中の粒子追跡 (tdrwdt.f) は K64 でも動かない死んだコードで翻訳しない (B105)</td>
 <td>test_v2_C_measure.py、test_v2_C2_measure.py、docs/03</td>
 </tr>
 <tr>
@@ -296,7 +296,7 @@ calc6d / match6d / touschek / geo / track6n_ext / emit_extra はいずれも <co
 <td>spkick.f、tspch_.c・spch.c・psn.c、tintrb.f twspac</td>
 <td>空間電荷 SPAC・PSPAC・WSPAC</td>
 <td><code>spch.py</code></td>
-<td><strong>v2 モードで翻訳</strong> (k64 モードは入れない)。K64 の SPAC は力が 1/γ 倍に弱い (B89) ほか B90〜B98 の誤りがあり、v2 は直している。PSPAC は gs と 3〜4 桁、WSPAC は gs と 1% (Δν)、SPAC は gs の誤りのため解析式 (包絡方程式・Laslett の式) と比較。Emittance[]・EMIT・CALC6D・CALC (RFSW ON) の WSPAC は実装 (Emittance[]・EMIT は k64 も gs と全桁。K64 の最後のスライスのレンズが 8 倍強い誤り: B127)。追跡の WSPAC のビーム行列は空間電荷なしのまま</td>
+<td><strong>v2 モードで翻訳</strong> (k64 モードは、PSPAC だけ K64 の形状関数 <code>spch_k64.py</code> で入る。SPAC・追跡の WSPAC は入れない)。K64 の SPAC は力が 1/γ 倍に弱い (B89) ほか B90〜B98 の誤りがあり、v2 は直している。PSPAC は gs と 3〜4 桁、WSPAC は gs と 1% (Δν)、SPAC は gs の誤りのため解析式 (包絡方程式・Laslett の式) と比較。Emittance[]・EMIT・CALC6D・CALC (RFSW ON) の WSPAC は実装 (Emittance[]・EMIT は k64 も gs と全桁。K64 の最後のスライスのレンズが 8 倍強い誤り: B127)。追跡の WSPAC のビーム行列は空間電荷なしのまま</td>
 <td>test_v2_C_spch.py、test_v2_C2_spch.py、docs/10 §9.7</td>
 </tr>
 <tr>
@@ -355,13 +355,13 @@ calc6d / match6d / touschek / geo / track6n_ext / emit_extra はいずれも <co
 <td>22</td>
 <td>icMULT</td>
 <td>tmulti:395</td>
-<td>△ <code>_tmulti_ens</code> / <code>k_mult</code> (ANGLE=0。RF は <code>mult_full</code>)。ANGLE≠0 は ✓ <code>multa.py</code> (tmulta)。SK0・F1・TAPER・VOLT は未</td>
+<td>△ <code>_tmulti_ens</code> / <code>k_mult</code> (ANGLE=0。RF は <code>mult_full</code>)。ANGLE≠0 は ✓ <code>multa.py</code> (tmulta)。SK0・TAPER・L=0 は未。F1・VOLT は K64 と同じく無視</td>
 </tr>
 <tr>
 <td>20</td>
 <td>icSOL</td>
 <td>tsol:410</td>
-<td>△ <code>_tsol_region</code> / <code>k_sol_*</code> (DRIFT/QUAD を含む領域のみ。内部 BEND/MULT/CAVI、DX/DY/DZ/CHI、F1 は未。領域内の BEND は gs が偏向をほぼ無視して合わず取り下げ: B69)</td>
+<td>✓ <code>_tsol_region</code> / <code>k_sol_*</code> / <code>compile_sol_region</code> (領域内の DRIFT・QUAD・BEND・MULT (ANGLE=0)・CAVI・APERT・SOL、SOL の DX/DY/DZ/CHI・F1。gs と照合: docs/17 §5.4。未: 領域内の ANGLE≠0 の MULT、BEND の K1・DX・DY)</td>
 </tr>
 <tr>
 <td>31</td>
@@ -379,13 +379,13 @@ calc6d / match6d / touschek / geo / track6n_ext / emit_extra はいずれも <co
 <td>43</td>
 <td>icAPRT</td>
 <td>tapert1:418</td>
-<td>✓ <code>k_apert_el</code> (SOL 領域内の tapert1 は未翻訳)</td>
+<td>✓ <code>k_apert_el</code> (SOL 領域内の APERT も両モードで落ちる。スピン追跡の経路だけ未)</td>
 </tr>
 <tr>
 <td>32</td>
 <td>icTCAV</td>
 <td>ttcav:480</td>
-<td>✓ <code>tcav.apply_tcav</code> (RANKICK・RANPHASE は未)</td>
+<td>✓ <code>tcav.apply_tcav</code> (RANKICK・RANPHASE も実装: docs/31 §2)</td>
 </tr>
 <tr>
 <td>33</td>
@@ -415,19 +415,19 @@ calc6d / match6d / touschek / geo / track6n_ext / emit_extra はいずれも <co
 <td>37</td>
 <td>icPROT</td>
 <td>phsrot:517</td>
-<td>✗ (K64 で動作しない: B38。NotImplementedError)</td>
+<td>k64: ✗ (K64 で動作しない: B38。NotImplementedError)。v2: ✓ <code>phsrot.py</code> (意図された写像)</td>
 </tr>
 <tr>
 <td>38</td>
 <td>icSPCH</td>
 <td>tpspac:525</td>
-<td>✗</td>
+<td>✓ PSPAC (k64 は <code>spch_k64.py</code>、v2 は <code>spch.py</code>)</td>
 </tr>
 <tr>
 <td>18</td>
 <td>icUND</td>
 <td>undulator:537</td>
-<td>✓ <code>und.py</code> (磁場なしのドリフト: B37)</td>
+<td>✓ <code>und.py</code> (k64 は磁場なしのドリフト: B37。v2 は <code>FBX</code>・<code>FBY</code> の磁場つき)</td>
 </tr>
 <tr>
 <td>19</td>
@@ -445,7 +445,7 @@ calc6d / match6d / touschek / geo / track6n_ext / emit_extra はいずれも <co
 <td>—</td>
 <td>wake / wspac</td>
 <td>txwake:266 / twspac:274</td>
-<td>wake ✓ <code>wake.py</code>。wspac (空間電荷) ✗</td>
+<td>wake ✓ <code>wake.py</code>。wspac (追跡の空間電荷) は v2 だけ ✓ (<code>spch.py</code>。k64 は入れない)</td>
 </tr>
 </tbody>
 </table>
@@ -489,7 +489,7 @@ calc6d / match6d / touschek / geo / track6n_ext / emit_extra はいずれも <co
 <td>20</td>
 <td>icSOL</td>
 <td>tsole:597</td>
-<td>△ <code>solemit.py</code> / <code>emit_extra._tturne1</code> の SOL 領域 (領域内は DRIFT・QUAD。POL のスピンも通る)</td>
+<td>✓ <code>solemit.py</code> / <code>emit_extra._tturne1</code> の SOL 領域 (領域内の DRIFT・QUAD・BEND・MULT (ANGLE=0)・CAVI。POL のスピンも通る。docs/17 §5.4)</td>
 </tr>
 <tr>
 <td>21</td>
@@ -501,7 +501,7 @@ calc6d / match6d / touschek / geo / track6n_ext / emit_extra はいずれも <co
 <td>22</td>
 <td>icMULT</td>
 <td>tmulte:621</td>
-<td>✓ <code>_tmulte</code> (ANGLE=0)、<code>multae.py</code> (ANGLE≠0。BZ・RF・F1・SK0 は未)</td>
+<td>✓ <code>_tmulte</code> (ANGLE=0)、<code>multae.py</code> (ANGLE≠0。BZ・TAPER・SK0・L=0 は未。F1・VOLT は K64 と同じく無視)</td>
 </tr>
 <tr>
 <td>31</td>
@@ -557,9 +557,9 @@ calc6d / match6d / touschek / geo / track6n_ext / emit_extra はいずれも <co
 <tr>
 <td>qtwiss.f (qtwiss1:14、qcod:810、qquad:1737、qmat2twiss)</td>
 <td>Twiss 伝搬</td>
-<td>lattice.py <code>twiss_table</code> (<code>_transport_twiss</code>: qmat2twiss は独自の非結合の標準式)</td>
+<td>lattice.py <code>twiss_table</code> (<code>_transport_twiss</code>: qmat2twiss の直訳。結合 R と分散を含む)</td>
 <td>翻訳済み・照合済み</td>
-<td>≤1e-10 (L1,12,13)、結合・誤差経由 ≤3e-7 (L3, L5)。結合時の qmat2twiss は部分</td>
+<td>≤1e-10 (L1,12,13)、結合・誤差経由 ≤3e-7 (L3, L5)。DETR ≥ 1 の INS・MEASURE は未確認 (docs/07)</td>
 </tr>
 <tr>
 <td>qtwiss.f の qcod:810 / tcod.f</td>
@@ -571,14 +571,14 @@ calc6d / match6d / touschek / geo / track6n_ext / emit_extra はいずれも <co
 <tr>
 <td>qcell.f (qcell1:27、qcell6d:404)</td>
 <td>CELL 周期解・INS</td>
-<td>lattice.py <code>twiss</code>, <code>ins_twiss</code> (A/B/分散は直訳、qmdiag は numpy 固有値分解)</td>
+<td>lattice.py <code>twiss</code>, <code>ins_twiss</code> (<code>_qcell_periodic_sad</code>・<code>_qmdiag</code> とも直訳)</td>
 <td>翻訳済み・照合済み</td>
 <td>CELL ≤1e-10。INS: 軌道 ≤1.3e-11、Twiss ≤2.6e-7 (L5)。初期軌道オフセット付き INS はチューン不一致</td>
 </tr>
 <tr>
 <td>qmdiag.f</td>
 <td>4x4 対角化</td>
-<td>lattice.py (numpy 固有値分解)</td>
+<td>lattice.py <code>_qmdiag</code> (直訳)</td>
 <td>翻訳済み・照合済み</td>
 <td>≤1e-10</td>
 </tr>
@@ -586,7 +586,7 @@ calc6d / match6d / touschek / geo / track6n_ext / emit_extra はいずれも <co
 <td>tquade.f、tsolque.f (tsolque:313)、tbende.f (tbende:351、qbend:627、tbedge:88)、tdrife.f、tmulte.f</td>
 <td>6D 転送行列 (emit 用)</td>
 <td>emit6d.py。CALC 側の COD 写像は <code>lattice._tquade_cod</code>, <code>_tsolque_cod</code>, <code>_tqfrie_cod</code>, <code>_tqlfre_cod</code>, <code>_tqente_cod</code>, <code>_bend_cod_update</code>, <code>_tbedge_cod</code>, <code>_tblfre_cod</code>, <code>_mult_sequence</code>、emit 側は <code>emit6d._tquade</code>, <code>_tbende</code> (<code>_tbendecorr</code>, <code>_tbendebody</code>), <code>_tmulte</code></td>
-<td>翻訳済み・照合済み。BEND の K1≠0 は ≤3e-9。ANGLE=0 の BEND の F1 分岐は未実装。MULT ANGLE≠0 (tmultae) は <code>multae.py</code> (Twiss 1e-13、Emittance[] 1e-11。BZ・RF・F1・SK0・FB1/FB2 の Twiss は未対応。docs/19)。tmulke の bsir0 の更新も写している (B64)</td>
+<td>翻訳済み・照合済み。BEND の K1≠0 は ≤3e-9。ANGLE=0 の BEND の F1・FB1・FB2 も実装 (docs/31 §6)。MULT ANGLE≠0 (tmultae) は <code>multae.py</code> (Twiss 1e-13、Emittance[] 1e-11。FB1/FB2 も対応。BZ・TAPER・SK0・L=0 は未対応、F1・VOLT は K64 と同じく無視。docs/19)。tmulke の bsir0 の更新も写している (B64)</td>
 <td>Emittance[] ≤1.3e-11 (L16B〜E)</td>
 </tr>
 <tr>
@@ -607,7 +607,7 @@ calc6d / match6d / touschek / geo / track6n_ext / emit_extra はいずれも <co
 <td>tsole.f (tsole1)、tsolque.f、tqente.f (SOL 領域)</td>
 <td>ソレノイド領域の写像・放射</td>
 <td>solmap.py (Twiss)、solemit.py (Emittance[]・EMIT)</td>
-<td>追跡カーネルの数値微分で翻訳。Twiss は領域内の β・α・分散・結合 1e-11、Emittance[] は εx 2e-12〜4e-9・εy 4e-10〜2e-8 で gs と照合済み。未対応 (両モード): CALC6D・Touschek。k64 モードで未対応: 領域内の MULT・BEND・CAVI、SOL の DX DY DZ CHI・F1 (Twiss・Emittance[]・追跡)。v2 モードはこれらを実装 (ローレンツ力の積分との一致。gs との比較は無い。Emittance[] の POL の量は領域内だけ K64 の式)。数値微分なので解析行列の gs と 1e-10 程度の差が残る</td>
+<td>追跡カーネルの数値微分で翻訳。Twiss は領域内の β・α・分散・結合 1e-11、Emittance[] は εx 2e-12〜4e-9・εy 4e-10〜2e-8 で gs と照合済み。CALC6D・Touschek (INTRA) も両モードで対応。領域内の MULT (ANGLE=0)・BEND・CAVI、SOL の DX DY DZ CHI・F1 (Twiss・Emittance[]・追跡) も両モードで対応 (k64 は gs と照合: docs/17 §5.4。v2 で K64 と変えた部分はローレンツ力の積分との一致)。数値微分なので解析行列の gs と 1e-10 程度の差が残る</td>
 <td>test_sol_optics.py、test_sol_emit.py、docs/17_sol.md</td>
 </tr>
 <tr>
@@ -693,7 +693,7 @@ calc6d / match6d / touschek / geo / track6n_ext / emit_extra はいずれも <co
 <td>Emittance[] のオプション (OneTurnInformation, Matrix)</td>
 <td>emit_extra.py</td>
 <td>翻訳済み・照合済み</td>
-<td>2.1e-10 (L21A)。SOL を含むと使えず <code>run_emit</code> の値に落ちる (Stable=0、HarmonicNumber=NaN)。軌道のある QUAD で Python 版 <code>_tquade</code> が 1e-5 ずれる (history/work_unimpl.md 不具合 1)</td>
+<td>2.1e-10 (L21A)。SOL を含むと使えず <code>run_emit</code> の値に落ちる (Stable=0、HarmonicNumber=NaN)。「軌道のある QUAD で Python 版 <code>_tquade</code> が 1e-5 ずれる」という以前の記述は再現しなかった (docs/29 §E)</td>
 </tr>
 <tr>
 <td>temitf.f</td>
@@ -706,14 +706,14 @@ calc6d / match6d / touschek / geo / track6n_ext / emit_extra はいずれも <co
 <td>tfemit.f の tfemits、temits.f (temits1, tefsetup, tesolvd, tevdif, tesumb など)</td>
 <td>SynchroBetaEmittance</td>
 <td>synchrobeta.py、<code>ffscmd.fn_synchrobeta</code></td>
-<td>翻訳済み・一部照合 (12 セルのリング + CAVI で emitx が相対 4e-7〜1e-5、emity は 1e-18 の雑音で符号も違う。24 セルの平面リング + CAVI VOLT=2e6 の 4 点で emitx 1.4e-7〜1.4e-6 (local/wake/sb11.sad)。結合のあるラティスは gs が SIGSEGV で比較不能、不安定なチューン、emiout、RFSW の組み合わせは未確認)</td>
+<td>翻訳済み・一部照合 (12 セルのリング + CAVI で emitx が相対 4e-7〜1e-5、emity は 1e-18 の雑音で符号も違う。24 セルの平面リング + CAVI VOLT=2e6 の 4 点で emitx 1.4e-7〜1.4e-6 (local/wake/sb11.sad)。結合のあるラティス (24 セル FODO + skew 四極) は gs も落ちず k64 と 7 桁一致 (docs/31 §2)。不安定なチューン、emiout、RFSW の組み合わせは未確認。v2 は B128 の修正で値が変わる)</td>
 <td>test_synchrobeta.py (許容 3e-5)</td>
 </tr>
 <tr>
 <td>calpol、spnorm、srequpol、spdepol (photons.f の tradke のスピン部、tchge.f の srot)</td>
 <td>POL (偏極時間・スピンチューン・偏極ベクトル・スピン歳差行列)</td>
 <td>spin.py、emit6d / emit_extra / elkern の spin 分岐</td>
-<td>翻訳済み・照合済み (平面リングの PolarizationTime は全桁、縦ずれ・傾き・6 極のリングは 13 桁。MULT・空洞・SOL (ドリフトのある領域) まで)。<code>Polarization</code> は K64 が NaN (B55) で K64 の式のまま。SOL 領域内の MULT・BEND・CAVI のスピンは未確認</td>
+<td>翻訳済み・照合済み (平面リングの PolarizationTime は全桁、縦ずれ・傾き・6 極のリングは 13 桁。MULT・空洞・SOL (ドリフトのある領域) まで)。<code>Polarization</code> は K64 が NaN (B55) で、k64 は K64 の式のまま (v2 は有限値: docs/16)。SOL 領域内の MULT・BEND・CAVI のスピンも k64 で gs と合う (docs/17 §5.4)</td>
 <td>test_spin.py、docs/16_spin_pol.md</td>
 </tr>
 </tbody>
@@ -777,7 +777,7 @@ calc6d / match6d / touschek / geo / track6n_ext / emit_extra はいずれも <co
 <tr>
 <td>tcod.f (tcod:31)</td>
 <td>6D/4D COD、RADCOD</td>
-<td>lattice.py, emit6d.py (6D Newton)。<code>calc6d._closed_orbit</code>、<code>emit6d.emittance6d</code> 内の割線法 (RADCOD OFF は tcodz 相当)</td>
+<td>lattice.py, emit6d.py (6D Newton)。<code>calc6d._closed_orbit</code>、<code>emit6d.closed_orbit6d</code> (RF のあるリングは tcod の直訳 <code>_tcod_radcod</code>。空洞のないリング・RFSW OFF は z が閉じる δ の割線法)</td>
 <td>翻訳済み・照合済み</td>
 <td>9〜10 桁 (L7 の δ, trf0 一致)</td>
 </tr>
@@ -806,14 +806,14 @@ calc6d / match6d / touschek / geo / track6n_ext / emit_extra はいずれも <co
 <td>tfinit.f tffsrenumber/tfinimult</td>
 <td>RENUMBER、LINE["MULT"]</td>
 <td>ffscmd <code>_renumber_cmd</code>、<code>line_value</code></td>
-<td>翻訳済み・照合済み (INDX 属性の初期値は未対応)</td>
+<td>翻訳済み・照合済み (INDEX 属性を含め gs の実測と一致: docs/31 §6)</td>
 <td></td>
 </tr>
 <tr>
 <td>tffsa.f の USE/CALC/GO の EXPAND・NOEXPAND</td>
 <td>成分ごとの値を残す</td>
 <td>ffscmd <code>use</code>、<code>calc</code>、<code>go</code>、<code>spread_pending</code></td>
-<td>翻訳済み・照合済み (NOKEEPEXP は未対応)</td>
+<td>翻訳済み・照合済み (NOKEEPEXP も gs の実測と一致: docs/31 §6)</td>
 <td></td>
 </tr>
 <tr>
@@ -834,7 +834,7 @@ calc6d / match6d / touschek / geo / track6n_ext / emit_extra はいずれも <co
 <td>LDSolve.n、行列演算 (Dot・Inverse)</td>
 <td>Optics.n・LDSolve.n の線形代数</td>
 <td>pysad の式評価</td>
-<td>翻訳済み・照合済み (<code>DiagonalMatrix</code> は複素数の列を受ける。行列の演算結果は要素ごとに虚部 0 の複素数を実数に戻す (gs と同じ)。LDSolve の終点と 3 通りの呼び出しが gs と一致。TransferMatrix・BeamMatrix・NormalCoordinates・OrbitGeo も表示桁で一致)。PeriodicR は呼び出し方が不明で比較できず</td>
+<td>翻訳済み・照合済み (<code>DiagonalMatrix</code> は複素数の列を受ける。行列の演算結果は要素ごとに虚部 0 の複素数を実数に戻す (gs と同じ)。LDSolve の終点と 3 通りの呼び出しが gs と一致。TransferMatrix・BeamMatrix・NormalCoordinates・OrbitGeo も表示桁で一致)。PeriodicR は 12 成分が gs と 3e-16 (docs/31 §2)</td>
 <td>test_evalfixes.py</td>
 </tr>
 <tr>
@@ -946,7 +946,7 @@ calc6d / match6d / touschek / geo / track6n_ext / emit_extra はいずれも <co
 <tr>
 <td>tfdapert.f (tfdapert:1)、trackd.f (trackd:37)</td>
 <td>DynamicAperture[]</td>
-<td>dapert.py (独自実装。スロット順・DAPWIDTH 窓・62 進地図 <code>rad62</code>。<code>ffscmd.FFS.fn_dasurvey</code> から呼ぶ)</td>
+<td>dapert.py (trackd の直訳。スロット順・DAPWIDTH 窓・62 進地図 <code>rad62</code>。<code>ffscmd.FFS.fn_dasurvey</code> から呼ぶ)</td>
 <td>翻訳済み・照合済み</td>
 <td>L16A</td>
 </tr>
@@ -954,7 +954,7 @@ calc6d / match6d / touschek / geo / track6n_ext / emit_extra はいずれも <co
 <td>tffamsetup.f</td>
 <td>FITP の有限振幅ファミリー (MatchingAmplitude/NFAMP)</td>
 <td>match6.py <code>fam_setup</code> ほか</td>
-<td>翻訳済み・未照合 (SAD が FITP&gt;1 の GO で再起動するため自己検証のみ)</td>
+<td>翻訳済み・一部照合 (12 セルの FODO の 3 例で最終の残差が gs と 2e-4 以内。fam 点は不変量とチューンで確認: docs/31 §3)</td>
 <td>test_fam_points.py</td>
 </tr>
 <tr>
@@ -1025,7 +1025,7 @@ calc6d / match6d / touschek / geo / track6n_ext / emit_extra はいずれも <co
 <td>tsgeo.f</td>
 <td>ソレノイドの幾何</td>
 <td>sgeo.py</td>
-<td>翻訳済み・照合済み (ずれ・傾きのある SOL の幾何)。k64 モード: 領域内の BEND・MULT・CAVI、領域内の L=0 / K1=0 の四極は未対応 (NotImplementedError)、tdgeo の領域幾何は未翻訳。v2 モード: 領域内の BEND・MULT・CAVI・K1=0 の四極も軌道を追い、領域内の変数の幾何 fit は中心差分 (設計軌道の粒子が出口で 0 に戻る 1e-12。gs との比較は無い)</td>
+<td>翻訳済み・照合済み (ずれ・傾きのある SOL の幾何)。領域内の BEND・MULT (ANGLE=0)・CAVI・L=0 / K1=0 の四極も両モードで軌道を追う (k64 は K64 の tmulte の式で、出口の SOL の DX DY DZ CHI1..3 が gs と 1e-16。v2 は追跡と同じカーネル)。tdgeo の領域幾何は、k64 は領域の外の式のまま、v2 は領域内の変数を中心差分 (設計軌道の粒子が出口で 0 に戻る 1e-12)</td>
 <td>test_sol_geo.py</td>
 </tr>
 <tr>
@@ -1045,7 +1045,7 @@ calc6d / match6d / touschek / geo / track6n_ext / emit_extra はいずれも <co
 </tbody>
 </table>
 <h2 id="8-寿命その他">8. 寿命・その他</h2>
-<p>寿命・ウェイク・空間電荷関数・特殊関数は翻訳済みで、MAIN の TRACK の Fourier 解析 (wjfit 系) だけ未翻訳である。</p>
+<p>寿命・ウェイク・空間電荷関数・特殊関数・MAIN の TRACK の Fourier 解析 (wjfit 系) は翻訳済みである。</p>
 <table>
 <thead>
 <tr>
@@ -1089,15 +1089,15 @@ calc6d / match6d / touschek / geo / track6n_ext / emit_extra はいずれも <co
 <td>tfwake.f、twinit.f 他</td>
 <td>旧 WAKE コマンド</td>
 <td>— (同じ経路で動く)</td>
-<td>移植不要: K64 の tffsa.f:972 は tfwake.f を呼ばず WAKECOMMAND[] (配布に無い) を評価する。gs はエラーを出して行の残りを捨て、pysad も同じ経路 (エラー文の表示だけ未再現)</td>
+<td>移植不要: K64 の tffsa.f:972 は tfwake.f を呼ばず WAKECOMMAND[] (配布に無い) を評価する。gs はエラーを出して行の残りを捨て、k64 モードの pysad も同じ経路 (エラー文の表示だけ未再現)。v2 モードは <code>WAKE … ENDWAKE</code> を WakeFunction の表として登録する (B66)</td>
 <td>docs/13</td>
 </tr>
 <tr>
 <td>wjfit、wfres、wfbin、wiord、wjdraw</td>
 <td>MAIN の TRACK の Fourier 解析・共鳴の描画</td>
-<td>—</td>
-<td>未翻訳 (FFS から使えない。maintrack.py の <code>FOURIE ON</code> も未対応)</td>
-<td>—</td>
+<td><code>fourier_fit.py</code> (<code>maintrack.run_track</code> が呼ぶ)</td>
+<td>翻訳済み (両モード。gs は MAIN の TRACK が SIGSEGV なので、基準は K64 の Fortran を gfortran で組んだもの: 表示は全行一致、係数は相対 1e-7。<code>wjdraw</code> (TopDrawer の描画) は実装しない。docs/31 §1)</td>
+<td>test_fourier_fit.py</td>
 </tr>
 <tr>
 <td>tspac.f (GaussianCoulomb) / tintrb.f (twspu、twspfu)</td>
@@ -1110,7 +1110,7 @@ calc6d / match6d / touschek / geo / track6n_ext / emit_extra はいずれも <co
 <td>tlinit.f (tlfield、tlcalc、tlspect)</td>
 <td>RadiationField・RadiationSpectrum</td>
 <td>radfield.py</td>
-<td>翻訳済み。RadiationField は gs が SIGSEGV (B49) なので等速運動の電荷の速度場と相対 6e-3 の確認のみ。RadiationSpectrum は gs と一致 (NPARA の fork 並列は逐次)</td>
+<td>翻訳済み。RadiationField は、受け取ったままの gs が SIGSEGV (B49)。確認は、等速運動の電荷の速度場と相対 6e-3、<code>tlcalc</code> の 1 行を直した gs とドリフトだけの軌道の 1 例で 1e-6 (docs/18 §5.1 の 6)。RadiationSpectrum は gs と一致 (NPARA の fork 並列は逐次)</td>
 <td>test_radfield.py、docs/18_radlight.md</td>
 </tr>
 <tr>
@@ -1151,7 +1151,7 @@ calc6d / match6d / touschek / geo / track6n_ext / emit_extra はいずれも <co
 <td>teigen.f</td>
 <td>teigenc ほか</td>
 <td>固有値</td>
-<td>numpy (qmdiag も固有値分解)</td>
+<td>numpy (qmdiag は <code>lattice._qmdiag</code> の直訳)</td>
 </tr>
 <tr>
 <td>matrix.f / tmultr.f / tinitr.f</td>
@@ -1192,7 +1192,7 @@ calc6d / match6d / touschek / geo / track6n_ext / emit_extra はいずれも <co
 <li>🟢D: tfTkInter_.c、tfXlib_.c、sad_tcltk.c、sad_xlib.c、geodrw.f、Packages の Plots 系。pysad の描画は matplotlib (<code>plot_optics.py</code>) が基本だが、<strong>例外あり</strong>: GUI (Tkinter.n・KBFrame.n) と描画 (ListPlot・Plot・OpticsPlot など) は SAD 自身の .n を pysad のインタプリタで解釈し、tkinter のキャンバスに描く (<code>tclbridge.py</code>・<code>tkcanvas.py</code>・<code>pkgload.py</code>。docs/20・21)。tfTkInter_.c のキャンバス関数は <code>tkcanvas.py</code> が tkinter の Tcl に置き換える。matplotlib の描画 (<code>plot_optics.py</code>) は別に残る。</li>
 <li>C: calc.c は SAD1 の数式用 (byacc 生成)、PySad.c は Python 2 API で非ビルド、tspch_.c/spch.c は空間電荷、tgauss_.c/random_driver.c/random_plugin_sad.c は乱数、sim/ は OS 抽象化 (unix_memory 系、sad_api、dynl 系ほか)。</li>
 <li>inc/: 実コードを含むのは TENT/TEXIT/common/MACexpn/TFMACRO/TMACRO/TFSF/coroper 程度。要素コードの実定義は tfstk.f の module maccode (icDRFT=1, icBEND=2, icQUAD=4, icSEXT=6, icOCTU=8, icDECA=10, icDODECA=12, icUND=18, icWIG=19, icSOL=20, icST=21, icMULT=22, icCAVI=31, icTCAV=32, icMAP=33, icINS=34, icCOORD=35, icBEAM=36, icPROT=37, icSPCH=38, icMARK=41, icMONI=42, icAPRT=43, icLINE=100)。pysad の <code>ffscmd._TYPECODE</code> が SOL=20, MULT=22 を使う。</li>
-<li>Packages: init.n (NPARA=4 など既定値)、Optics.n (CALC6D, NormalCoordinates)、emit.n (Emittance[] の規則名、TouschekLifetime)、dapert.n、Fit.n、correction.n、optimize.n、extmap.n。さらに <code>pkgload.py</code> が correction.n・bump.n・corutility.n・optimize.n・D.n・Plots.n・ListPlot.n・CSR.n などを SADScript のまま読む (<code>PYSAD_SAD_PACKAGES</code> が要る。docs/06)。</li>
+<li>Packages: init.n (NPARA=4 など既定値)、Optics.n (CALC6D, NormalCoordinates)、emit.n (Emittance[] の規則名、TouschekLifetime)、dapert.n、Fit.n、correction.n、optimize.n、extmap.n。さらに <code>pkgload.py</code> が correction.n・bump.n・corutility.n・optimize.n・D.n・Plots.n・ListPlot.n・CSR.n などを SADScript のまま読む (同梱の SAD のコピーを使う。別の SAD の <code>Packages</code> は <code>PYSAD_SAD_PACKAGES</code>。docs/06)。</li>
 <li>extensions: RandomMT (MT19937/SFMT、既定の乱数は "SAD" 合同法)、sad+ (微分代数の C++)、Standard (Tkinter/Xlib)。pysad は使わない。</li>
 <li>contrib: gdtoa、BBBrem_dir (BBBrem.C)、libtai、tcl/tk ほか。不要。</li>
 </ul>
@@ -1219,7 +1219,7 @@ calc6d / match6d / touschek / geo / track6n_ext / emit_extra はいずれも <co
 <tr>
 <td>FIT / FREE / GO / FITP / VariableRange / VariableWeight</td>
 <td><code>tffsmatch.f</code>、<code>qdcell.f</code> の tffsqu</td>
-<td>済み (解析微分 match6d.py が既定。多解問題の 2 段目以降は SAD と別解のことがある。FITP&gt;1 は SAD 側が再起動を繰り返して落ちるので参照値なし)</td>
+<td>済み (解析微分 match6d.py が既定。多解問題の 2 段目以降は SAD と別解のことがある。FITP&gt;1 は、小さなリングの 3 例で最終の残差が gs と 2e-4 以内、24 セルでは独立な最小化と 5e-8: docs/31 §3)</td>
 </tr>
 <tr>
 <td>DP / DP0 / GCUT / COUP / COUPLE</td>
@@ -1264,7 +1264,7 @@ calc6d / match6d / touschek / geo / track6n_ext / emit_extra はいずれも <co
 <tr>
 <td>MAIN の TRACK (<code>TRACK USE= NPART= TURNS= NX= NY= NZ=</code>)</td>
 <td><code>track.f</code>、<code>tracka.f</code>、<code>ttinit.f</code></td>
-<td>済み (<a href="../pysad/maintrack.py"><code>pysad/maintrack.py</code></a>。K64 の MAIN の TRACK は SIGSEGV で動かず、SADScript で同じ手順を書いた版と一致)。PHSPLOTS の描画は無視、FOURIE ON は未対応 (docs/history/work_main_track.md)</td>
+<td>済み (<a href="../pysad/maintrack.py"><code>pysad/maintrack.py</code></a>。K64 の MAIN の TRACK は SIGSEGV で動かず、SADScript で同じ手順を書いた版と一致)。PHSPLOTS の描画は無視。FOURIER の解析は <code>fourier_fit.py</code> (docs/31 §1)</td>
 </tr>
 <tr>
 <td>PRINT / REF / ORG / SHOW / STATUS / MATRIX / BEAMSIZE / VARY / RECOVER / REVERSE</td>
@@ -1304,7 +1304,7 @@ calc6d / match6d / touschek / geo / track6n_ext / emit_extra はいずれも <co
 <tr>
 <td>MEASURE / PUTMEASURE / GETMEASURE / LOGMEASURE / ORBITJITTER / TRCOD (FIXCOD / MVCOD / STNCOD / ALIGN)</td>
 <td><code>tffsa.f:639-985</code>、<code>trcoda.f</code>、<code>trackb.f</code>、<code>tracke.f</code>、<code>ttinit.f</code>、<code>ttstat.f</code></td>
-<td><strong>v2 モードで実装</strong> (K64 のソースの読み。gs は MEASURE が無出力・TRCOD が SIGSEGV (B42) なので gs との比較は無い)。k64 モードは受理のみ (警告して無視)。docs/03</td>
+<td><strong>v2 モードで実装</strong> (K64 のソースの読み。gs は MEASURE が無出力・TRCOD が SIGSEGV (B42) なので、v2 の追跡を通した値は gs と比べられない)。k64 モードは、先頭の MARK の位置の MEASURE・TRCOD・LOGMEASURE だけ実装 (gs と統計が 4 桁一致。docs/31 §1a)。docs/03</td>
 </tr>
 <tr>
 <td>LTRACK / PKSEED / PUSHSEED / POPSEED / EXCGSEED / DELWAVE</td>
@@ -1348,7 +1348,7 @@ calc6d / match6d / touschek / geo / track6n_ext / emit_extra はいずれも <co
 </tr>
 <tr>
 <td>WSPAC / SPAC / SELFCOD / PSPAC</td>
-<td>k64 モード: 受理のみ (空間電荷は追跡に入らない)。<strong>v2 モード: <code>TrackParticles</code> に入る</strong> (SPAC = DRIFT・MULT の RADIUS、PSPAC = SPCH 要素、WSPAC = ビーム行列のガウス分布の力、SELFCOD)。光学・Emittance への空間電荷は実装済み (Emittance[]・EMIT は両モード、CALC・CALC6D は v2 だけ。docs/09)。docs/10 §9.7。tspac.f の bbkick1 と tintrb.f の twspu は <code>GaussianCoulomb(Fitted)</code> として翻訳済み (docs/06)</td>
+<td>k64 モード: PSPAC だけ K64 の形状関数で追跡に入る (<code>spch_k64.py</code>。SPAC・追跡の WSPAC は入らない)。<strong>v2 モード: <code>TrackParticles</code> に入る</strong> (SPAC = DRIFT・MULT の RADIUS、PSPAC = SPCH 要素、WSPAC = ビーム行列のガウス分布の力、SELFCOD)。光学・Emittance への空間電荷は実装済み (Emittance[]・EMIT は両モード、CALC・CALC6D は v2 だけ。docs/09)。docs/10 §9.7。tspac.f の bbkick1 と tintrb.f の twspu は <code>GaussianCoulomb(Fitted)</code> として翻訳済み (docs/06)</td>
 </tr>
 </tbody>
 </table>
@@ -1386,7 +1386,7 @@ calc6d / match6d / touschek / geo / track6n_ext / emit_extra はいずれも <co
 <td>Emittance</td>
 <td>W (emit.n)</td>
 <td><code>tfemit.f</code> (226 行)、<code>temit.f</code></td>
-<td>済み。オプション OneTurnInformation・Matrix・OneTurnTransferMatrix・SaveEMIT・Output は emit_extra.py (2.1e-10)。偏極・SpinTune は 0 固定</td>
+<td>済み。オプション OneTurnInformation・Matrix・OneTurnTransferMatrix・SaveEMIT・Output は emit_extra.py (2.1e-10)。偏極 (PolarizationTime・SpinTune・偏極ベクトル) は下の Polarization の行</td>
 </tr>
 <tr>
 <td>DynamicApertureSurvey</td>
@@ -1476,7 +1476,7 @@ calc6d / match6d / touschek / geo / track6n_ext / emit_extra はいずれも <co
 <td>SynchroBetaEmittance</td>
 <td>B (<code>tfemit.f:144</code> の tfemits)</td>
 <td><code>temits.f</code> (1325 行)</td>
-<td>済み (<code>synchrobeta.py</code>、gs と相対 1e-5。24 セルの平面リング + CAVI。24 セル FODO + skew 四極の結合のあるリングは gs も落ちず 7 桁一致。<strong>大きなリング A では独立な値と 40 倍違い使えない (B128。v2 は警告)</strong>。不安定なチューンは未確認)</td>
+<td>済み (<code>synchrobeta.py</code>、gs と相対 1e-5。24 セルの平面リング + CAVI。24 セル FODO + skew 四極の結合のあるリングは gs も落ちず 7 桁一致。<strong>大きなリング A で 40 倍違ったのは K64 の式の誤り (B128)。v2 は直してあり Emittance[] の 1.0084 倍、k64 は K64 のまま</strong>。不安定なチューンは未確認)</td>
 </tr>
 <tr>
 <td>SeedRandom / GaussRandom / Random</td>
@@ -1488,7 +1488,7 @@ calc6d / match6d / touschek / geo / track6n_ext / emit_extra はいずれも <co
 <td>LDSolve ほか (ExpMatrix、rational.n、extmap.n、Misc.n)</td>
 <td>P</td>
 <td></td>
-<td>SAD 自身の <code>.n</code> を解釈する方式で動く (docs/06)。LDSolve は複素数・行列演算の虚部の扱いも含めて gs と一致。rational.n (Rational の和・積) と Couple.n の ElementValues (VISIT/BYE の退避・復元を除く) も gs と一致 (docs/06)。他は個別の照合なし</td>
+<td>SAD 自身の <code>.n</code> を解釈する方式で動く (docs/06)。LDSolve は複素数・行列演算の虚部の扱いも含めて gs と一致。rational.n (Rational の和・積) と Couple.n の ElementValues (VISIT/BYE の退避・復元を含む: docs/31 §2) も gs と一致 (docs/06)。他は個別の照合なし</td>
 </tr>
 <tr>
 <td>Polarization / SpinTune / PolarizationTime</td>
@@ -1500,7 +1500,7 @@ calc6d / match6d / touschek / geo / track6n_ext / emit_extra はいずれも <co
 <td>PHOTONS (<code>PhotonList</code>)</td>
 <td></td>
 <td><code>tftrack.f:144,315</code>、<code>photons.f</code> の kphlist</td>
-<td>一部対応 (BEND・QUAD・MULT・SEXT・OCT・磁場つきドリフト・BEAMBEAM + BEND の光子に対応 (k64 は gs と全列一致)。SOL 領域内・COORD・TCAVI・MAP のあるラティスの光子は未対応。RADLIGHT の軌道と RadiationField・RadiationSpectrum は docs/18)</td>
+<td>一部対応 (BEND・QUAD・MULT・SEXT・OCT・磁場つきドリフト・BEAMBEAM + BEND の光子に対応 (k64 は gs と全列一致)。COORD・TCAVI のあるラティスの光子も対応 (両モード)。SOL 領域内は、v2 が DRIFT・QUAD・MULT (ANGLE=0) を記録する。MAP のあるラティスと、領域内の BEND・SEXT・OCT は未対応 (docs/31 §1)。RADLIGHT の軌道と RadiationField・RadiationSpectrum は docs/18)</td>
 </tr>
 <tr>
 <td>LMA</td>
@@ -1513,7 +1513,7 @@ calc6d / match6d / touschek / geo / track6n_ext / emit_extra はいずれも <co
 <h3 id="94-sadscript-言語系の組み込み">9.4 SADScript 言語系の組み込み</h3>
 <p><a href="../pysad/sadlist.py"><code>pysad/sadlist.py</code></a> に MapThread, ScanThread, MapAt, Complement, DeleteCases, Cases, MatchQ, Extract, Intersection, Union, Position, Count, MemberQ, FreeQ, Select, Sort, Take/Drop, Insert/Delete/ReplacePart, Apply, Map, Fold, Nest, FixedPoint, Through ほかを実装済み (SAD 側は <code>tfinitn.f</code> の <code>itfunaloc</code> 登録と tfefun*.f / tfeeval.f のディスパッチ)。Total/Cross/Norm/Riffle/StringSplit は SAD にも無い (未評価のまま返る。gs で確認)。Sleep は no-op、Fourier / InverseFourier / BesselJ / BesselK は FFT / Bessel で実装。</p>
 <h3 id="95-パッケージ経由のものの注意">9.5 パッケージ経由のものの注意</h3>
-<p>Emittance / Element / SetElement / Monitor / Steer / DynamicApertureSurvey / TouschekLifetime / PolynomialFit は SAD では SADScript パッケージ (<code>Packages/*.n</code>) の関数で、Fortran の組み込みではない。Python で個別に書き直しているものは、SAD のパッケージの既定値・オプションとの差が出やすい。<code>pkgload.py</code> が SAD の <code>Packages/*.n</code> を最初に使うときに読む (環境変数 <code>PYSAD_SAD_PACKAGES</code> が要る。docs/06)。</p>
+<p>Emittance / Element / SetElement / Monitor / Steer / DynamicApertureSurvey / TouschekLifetime / PolynomialFit は SAD では SADScript パッケージ (<code>Packages/*.n</code>) の関数で、Fortran の組み込みではない。Python で個別に書き直しているものは、SAD のパッケージの既定値・オプションとの差が出やすい。<code>pkgload.py</code> が SAD の <code>Packages/*.n</code> を最初に使うときに読む (同梱の SAD のコピー。別の SAD を使うときは環境変数 <code>PYSAD_SAD_PACKAGES</code>。docs/06)。</p>
 <h3 id="96-要素物理モジュール">9.6 要素・物理モジュール</h3>
 <table>
 <thead>
@@ -1542,7 +1542,7 @@ calc6d / match6d / touschek / geo / track6n_ext / emit_extra はいずれも <co
 <tr>
 <td>SOL</td>
 <td><code>tsole.f</code>、<code>tsolque.f</code>、<code>tsgeo.f</code></td>
-<td>Twiss・Emittance[]・EMIT・追跡 (k64 モードは領域内が DRIFT・QUAD のみ)、幾何は gs と一致 (docs/17)。v2 モードは領域内の BEND・MULT・CAVI・APERT、ずれて傾いたソレノイドと F1、領域内の空洞の TRPT の加速・wake・AUTOPHI も (ローレンツ力の積分との一致で gs との比較ではない)。K64 は SOL (BOUND≠0) の長さを周長に入れない (B63) ので同じにしている</td>
+<td>Twiss・Emittance[]・EMIT・追跡・幾何は gs と一致 (両モードで、領域内の DRIFT・QUAD・BEND・MULT (ANGLE=0)・CAVI・APERT、ずれて傾いたソレノイドと F1。docs/17 §5.4)。v2 モードで K64 と変えた部分と、領域内の空洞の TRPT の加速・wake・AUTOPHI は、ローレンツ力の積分との一致で gs との比較ではない。K64 は SOL (BOUND≠0) の長さを周長に入れない (B63) ので同じにしている</td>
 </tr>
 <tr>
 <td>TCAVI</td>
@@ -1597,7 +1597,7 @@ calc6d / match6d / touschek / geo / track6n_ext / emit_extra はいずれも <co
 <tr>
 <td>空間電荷の追跡側 (SPCH 要素)</td>
 <td><code>spkick.f</code>、<code>tspch_.c</code>・<code>spch.c</code>・<code>psn.c</code>、<code>tintrb.f</code> の twspac、<code>tturn.f:521</code></td>
-<td><strong>v2 モードで実装</strong> (<code>spch.py</code>。K64 の SPAC の誤りは B89〜B98。k64 モードは入れない)。<code>tspac.f</code> の <code>tspac</code> は K64 のどこからも呼ばれない死んだコード。PROF は K64 に無い。docs/10 §9.7</td>
+<td><strong>v2 モードで実装</strong> (<code>spch.py</code>。K64 の SPAC の誤りは B89〜B98。k64 モードは PSPAC だけ <code>spch_k64.py</code> で入る)。<code>tspac.f</code> の <code>tspac</code> は K64 のどこからも呼ばれない死んだコード。PROF は K64 に無い。docs/10 §9.7</td>
 </tr>
 </tbody>
 </table>

@@ -76,7 +76,7 @@ pre .o { opacity:.8; }
 <main>
 <div class="meta">元: 15_csr.md <span class="nav-links">| <a href="../search.html">検索</a> | <a href="../index.html">入口</a></span></div>
 <h1 id="15-csr-コヒーレント放射">15. CSR (コヒーレント放射)</h1>
-<p>最終更新: 2026-11-23</p>
+<p>最終更新: 2026-12-02</p>
 <p><strong>この文書で分かること</strong>: 偏向磁石の中でバンチが出す CSR (coherent synchrotron radiation) のウェイクを、SAD K64 の組み込み関数と <code>CSR.n</code> で計算・追跡する方法、物理と式、K64 の癖、限界。
 <strong>前提</strong>: 縦方向のビーム力学 (バンチ長、エネルギー広がり、R56) の基本。SAD の台本の書き方 (<a href="03_ffs_commands.html"><code>docs/03_ffs_commands.md</code></a>)。
 <strong>読む順</strong>: 1 (全体の流れ) → 2 (動く台本) → 3 (物理) → 5・7 (癖と限界)。実装の詳細は 8 (開発者向け)。</p>
@@ -312,7 +312,7 @@ r<span class="o">=</span>s<span class="o">@</span>OYStability[aw,nj,nphi];      
 <h3 id="71-遅い箇所">7.1 遅い箇所</h3>
 <ul>
 <li><code>MakeZL</code> (上の 3 点) は pysad で約 7 分 (試験は <code>PYSAD_SLOW=1</code>)。メッシュ数が波数とともに増え (<code>mxmax=3201</code>)、各 k で <code>CSRMatrix</code> と固有値分解 (密行列) が走る。k の点数 <code>Nk</code> の既定は 32 (+ <code>StandardKList</code>)、実用の ZL の作成は桁違いに長くなる (未計測)。</li>
-<li><code>CSR[...]</code> の <code>Wait[]</code> は <code>FreeMem[]</code> (K64 では <code>top</code> を呼ぶ) と <code>Sleep</code> で空きメモリと並列数を見て待つ (<code>NParallel</code> 本)。gs はこの環境に <code>top</code> が無く <code>FreeMem</code> が OpenRead エラーで失敗する。pysad の <code>FreeMem</code> は Python (psutil) で代替して 1.0 を返す。pysad は fork しないので、並列を多くして速くなるかは確かめていない (未確認)。</li>
+<li><code>CSR[...]</code> の <code>Wait[]</code> は <code>FreeMem[]</code> (K64 では <code>top</code> を呼ぶ) と <code>Sleep</code> で空きメモリと並列数を見て待つ (<code>NParallel</code> 本)。gs はこの環境に <code>top</code> が無く <code>FreeMem</code> が OpenRead エラーで失敗する。pysad の <code>FreeMem</code> は Python (psutil) で代替して 1.0 を返す。pysad の <code>Parallelize</code> は POSIX では fork するが Windows では逐次なので (<a href="05_sadscript.html">05_sadscript.md</a> §6.2)、<code>NParallel</code> を増やして速くなるかは確かめていない (未確認)。</li>
 <li><code>CSRTrack</code> と <code>CSRHaissin</code> の中の <code>tsvd</code> (ヤコビアン) は numpy で速い。<code>CSRSetupOY</code> は nj・nphi に比例して重い。</li>
 </ul>
 <h3 id="72-限界未確認">7.2 限界・未確認</h3>
@@ -328,7 +328,7 @@ r<span class="o">=</span>s<span class="o">@</span>OYStability[aw,nj,nphi];      
 <li>抵抗壁 (<code>Resistive-&gt;True</code>、<code>ResDamp</code>) と <code>Adaptive-&gt;True</code> の経路は gs と照合していない。</li>
 <li>中心がダクトの中央でない (<code>Center≠PipeWidth/2</code>) 場合、<code>PipeFun</code> が定数でない断面、<code>MeshRatio</code> が 1 でない場合の一致は、<code>MakeZL</code> の 1 例 (<code>Center=0.02</code>、<code>PipeWidth=0.04</code>、<code>MeshRatio-&gt;{2,2}</code>、一定の高さ) 以外は未確認。</li>
 <li><code>CSRMatrix</code> mode 1000 は小さな断面 2 例のみ。{4,4,4,4} など gs が落ちる断面は参照がない。</li>
-<li>物理モデルとしての CSR の公式 (ウェイク・Haissinski・OY の式) の独立な導出や、実験との比較はしていない。K64 の実装の直訳であり、<code>fudge</code> 係数は当てはめ値。</li>
+<li>式の独立な導出があるのは、自由空間・定常の CSR のウェイク (単一電子のスペクトルと因果律から) と Haissinski 方程式 (Fokker-Planck 方程式の定常解) だけ (<a href="../physics_guide/17_collective.html">物理ガイド 17 章</a> §10・§11。<code>CSRHaissin</code> の解は独立に書いた Newton 解と σz で 0.5% 以内、<code>CSRTrack</code> の平衡とは弱いウェイクで 0.4% 以内)。ダクトの遮蔽を含むインピーダンス (<code>CSR.n</code> の <code>MakeZL</code>)、過渡的なウェイク、OY の安定性の式は導出しておらず、K64 の実装の直訳である (<code>fudge</code> 係数は当てはめ値)。実験との比較はしていない。</li>
 </ul>
 <h2 id="8-開発者向け-実装の構成">8. 開発者向け: 実装の構成</h2>
 <ul>

@@ -68,7 +68,7 @@ pre .o { opacity:.8; }
 前提: SAD の <code>Packages</code> が使えること (pysad に同梱した SAD のコピー <code>pysad/sad_copy/Packages</code>。別の SAD を使うときは <code>PYSAD_SAD_PACKAGES</code>)。窓を開く GUI は <code>PYSAD_GUI=1</code> か <code>PYSAD_SAD_PACKAGES</code> があるときだけ有効。GUI (Tk) の土台は <a href="20_tcltk_gui.html">20_tcltk_gui.md</a>。SADScript の評価器は <a href="05_sadscript.html">05_sadscript.md</a>。
 読む順: 1 (何ができるか) → 2 (仕組み) → 3 (動く例) → 4 (オプション)。保存・図の出力は 5 (DRAW) と 6 (matplotlib)。実装を触る人は 10。
 用語: <strong>Graphics[…]</strong> は SAD の描画の式 (線・文字・箱の並び)。<strong><code>$DisplayFunction</code></strong> はその式を実際に描く関数 (<code>CanvasDrawer</code> = Tk のキャンバス、<code>Identity</code> = 描かず式を返す、<code>MatplotlibDrawer</code> = matplotlib)。<strong>gs</strong> は K64 (SAD のソース) から作った SAD の実行体。</p>
-<p>最終更新: 2026-11-22</p>
+<p>最終更新: 2026-12-02</p>
 <h2 id="1-何ができるか">1. 何ができるか</h2>
 <ul>
 <li>SAD 自身の <code>.n</code> (<code>Packages/ListPlot.n</code>、<code>Plots.n</code>、<code>Canvas.n</code>、<code>OpticsPlot.n</code>、<code>GeometryPlot.n</code>、<code>Fit.n</code>) を <strong>書き直さず</strong>、pysad のインタプリタで SADScript のまま実行する。
@@ -243,6 +243,7 @@ fig <span class="o">=</span> draw_mpl<span class="o">.</span>draw(ffs, <span cla
 <p>図の読み方: <code>DRAW BX BY &amp; EX B*;</code> で描いた ASTRID2 (0.58 GeV、周長 45.7 m) の全周 (<code>example/11_graphics/fn_DRAW_astrid2.sad</code>)。横軸は s [m]。上段は √βx (青の実線)・√βy (橙の破線) [√m]、中段は水平分散 ηx [mm]、下段はラティス (黄が偏向磁石、緑が四極、水色が 6 極) と、名前が B で始まる要素の名前。6 セルで同じ形が繰り返し、ηx は偏向磁石の組 (BH) の位置で約 580 mm、直線部では 0 になる。</p>
 <p><strong>CALC していないとき</strong>: pysad は Twiss[] と同じく先に光学を計算する。gs の <code>OpticsPlot</code> は計算していない光学の値 (0) をそのまま描く (<code>Twiss["BX",5]</code> が 0) ので、ここは gs と違う (計算してから描く方が意図に合うと判断)。USE していなければ <code>???-DRAW-Missing beamline in USE.</code>。</p>
 <p><strong>gs との照合</strong> (gs は画像を出せないので、描く前のデータを比べた): pysad が matplotlib に渡す点列・箱・名前は、<code>OpticsPlot[…, DisplayFunction-&gt;Identity]</code> が返す Graphics と全点一致 (1e-12 以内)、gs (WSL) の Graphics とも FODO と ASTRID2 全周で 1.7e-13 以内で一致した。試験 <code>test_v25_draw_mpl.py</code>。詳細は <a href="history/21_graphics_validation.md">history/21_graphics_validation.md</a>。例: <a href="../example/11_graphics/fn_DRAW.html"><code>example/11_graphics/fn_DRAW.md</code></a>。</p>
+<p><strong>notebook</strong>: <code>%load_ext pysad.notebook</code> のあとは、窓を開かず、図を PNG にしてセルの下に出す (<code>draw_mpl.display_png</code>。backend が Agg でも、<code>%matplotlib inline</code> を実行していなくても出る。<a href="12_pysad_api.html">12_pysad_api.md</a> §11b)。</p>
 <p><strong>未確認・限界</strong>: 色・線の太さ・文字の大きさの見た目は Tk の窓と比べていない (比べたのはデータ)。文字の重なり消し (<code>RemoveOverlap</code>) は Tk のフォントの代わりに s 軸上の間隔で決めるので、gs の窓で残る名前とは違う。<code>PEX</code> などは pysad の <code>Twiss["PEX"]</code> (現状は EX と同じ値) をそのまま描く。SIG・SIZE の関数は EMIT 後の値。SADScript の <code>OpticsPlot[…]</code> の Graphics 自体を matplotlib に流すのは §6 の <code>MatplotlibDrawer</code> (DRAW は <code>draw_mpl</code> が自前でデータを組む)。対話表示の窓・クリックの InfoLabel は Agg では動かせず、手では確認していない (イベント処理の関数 <code>element_info</code> の文字だけ試験)。ラティス図の Element$Height は K64 の型の番号に従い、SOL (20) は 0.08 の細い箱になる。</p>
 <h2 id="6-matplotlibdrawer-graphics-を-matplotlib-に描く-displayfunction">6. MatplotlibDrawer: Graphics を matplotlib に描く <code>$DisplayFunction</code></h2>
 <p><code>Plot</code>・<code>ListPlot</code>・<code>HistoPlot</code>・<code>ListContourPlot</code>・<code>OpticsPlot</code>・<code>GeometryPlot</code> などが作る <code>Graphics[…]</code> を、Tk のキャンバスでなく matplotlib に描く出口 (<a href="../pysad/mpl_display.py"><code>pysad/mpl_display.py</code></a>。matplotlib は遅延 import で、無ければ警告するだけで評価は続く)。§5 の <code>DRAW</code> は OpticsPlot 相当のデータを自前で組むが、こちらは SAD 自身の <code>.n</code> (ListPlot.n・Plots.n・OpticsPlot.n・GeometryPlot.n) が作った <code>Graphics[…]</code> をそのまま描く。評価器・<code>.n</code> は変えていない。</p>
@@ -349,7 +350,7 @@ fig <span class="o">=</span> draw_mpl<span class="o">.</span>draw(ffs, <span cla
 <li><code>ListPlot</code>・<code>Plot</code>・<code>ListDensityPlot</code>・<code>HistoPlot</code>・<code>FitPlot</code> (当てはめ値は相対 1e-8)・<code>FitGaussian</code>・<code>GeometryPlot</code> は、キャンバスの項目が gs と一致 (<code>ListPlot[{1,4,9,16}, PlotJoined-&gt;True]</code> は 43 項目)。<code>ListContourPlot</code> は種類と数が一致し、等高線の始点・向きだけ違う (§8)。</li>
 <li><code>OpticsPlot</code> は枠・矩形・線が一致し、text 項目は pysad が 5〜14 個多い (文字の大きさによる名前の間引きの違い。§9)。</li>
 <li>オプション付きの戻りの Graphics 式は gs と文字列として一致 (§4 の表)。</li>
-<li>試験: <a href="../pysad/tests/script_tests/test_plot.py"><code>pysad/tests/script_tests/test_plot.py</code></a> (8 本)、<a href="../pysad/tests/script_tests/test_evalfixes.py"><code>test_evalfixes.py</code></a>、<a href="../pysad/tests/script_tests/test_v25_draw_mpl.py"><code>test_v25_draw_mpl.py</code></a>、<a href="../pysad/tests/script_tests/test_v241_mpl_display.py"><code>test_v241_mpl_display.py</code></a>。Tk を使う試験は <code>PYSAD_SAD_PACKAGES</code> と tkinter が要る (なければ skip)。全試験を回すと数回に 1 回、単独では通るのに落ちることがある (Tk の窓の更新の待ち)。落ちたら <code>py -3.12 -m pytest pysad/tests/script_tests/test_plot.py -q</code> で単独に回して確かめる。</li>
+<li>試験: <a href="../pysad/tests/script_tests/test_plot.py"><code>pysad/tests/script_tests/test_plot.py</code></a> (8 本)、<a href="../pysad/tests/script_tests/test_evalfixes.py"><code>test_evalfixes.py</code></a>、<a href="../pysad/tests/script_tests/test_v25_draw_mpl.py"><code>test_v25_draw_mpl.py</code></a>、<a href="../pysad/tests/script_tests/test_v241_mpl_display.py"><code>test_v241_mpl_display.py</code></a>。Tk を使う試験は tkinter (画面) が要る (<code>tkinter.Tk()</code> が作れなければ skip。<code>Packages</code> は、環境変数が無ければ試験の <code>conftest.py</code> が同梱のコピーを指す)。全試験を回すと数回に 1 回、単独では通るのに落ちることがある (Tk の窓の更新の待ち)。落ちたら <code>py -3.12 -m pytest pysad/tests/script_tests/test_plot.py -q</code> で単独に回して確かめる。</li>
 <li>回帰 (<code>pysad/tests/regression_tests/run_regression.py</code>) は描画を含まない (描画は pytest だけ)。</li>
 <li>比べていないもの: 色・フォント・大きさ・見た目、クリック・拡大などの操作、実画面のスクリーンショットの比較。値の一致は「キャンバスの項目の座標とタグ」まで。</li>
 <li>項目ごとの比較表は <a href="history/21_graphics_validation.md">history/21_graphics_validation.md</a>。</li>
@@ -388,7 +389,7 @@ fig <span class="o">=</span> draw_mpl<span class="o">.</span>draw(ffs, <span cla
 <li><code>OpticsPlot</code> の text 項目の数の差 (FODO 24 セルの例で gs 69、pysad 74) は、文字の大きさ (Tk のフォントの違い) による <code>RemoveOverlap</code> の結果。直せないので未対応として残す。</li>
 <li><code>Options[g]</code> の差: gs は Graphics の全オプションを返し、pysad は <code>{}</code> を返す (差が残る)。</li>
 <li>文字の数と外接矩形は Tk のフォントで決まるので、<code>OpticsPlot</code> の text 項目の数は gs と一致しない (pysad は +5〜14)。枠・矩形・線は一致する。</li>
-<li>比較したのは 3 GeV の 12 セルの小さなリング (E1=E2=θ/2 の BEND を持つ FODO) と、数値の列だけ。実ラティスの <code>OpticsPlot</code> は比べていない。</li>
+<li>比較したのは 3 GeV の 12 セルの小さなリング (§3 の例の FODO。BEND は E1 = E2 = 0.1309。E1・E2 は ANGLE との比なので、端の角度は 0.1309 × 0.2618 = 0.0343 rad。12 セルの偏向角の和は π で、幾何としては半周) と、数値の列だけ。実ラティスの <code>OpticsPlot</code> は比べていない。</li>
 <li>描画の窓は tkinter。Windows のほかは試していない (gs の比較は WSLg の X11)。</li>
 <li>GUI の試験は全体実行で不安定なことがある (§7)。評価器を変えたら GUI 系の試験も回すこと (環境変数なしでも、同梱のコピーで走る)。</li>
 </ul>
@@ -448,7 +449,7 @@ fig <span class="o">=</span> draw_mpl<span class="o">.</span>draw(ffs, <span cla
   <code>CanvasWidget[Create$Line] = …</code> と同じ。クラスの中の <code>Class@メンバー</code> で改名後の名前も引ける。</li>
 <li>リテラルだけの選択肢 (<code>""|" "</code>) を引数にもつ定義は、一般の定義より先に試す。</li>
 <li>定義の本体へ引数の値を埋め込むとき、定義自身のパターン変数 (<code>f[x_] := …</code> の x) は外側の同名の値に置き換えない。別の関数の呼び出しの引数は見ない。</li>
-<li>評価が <code>FromDate[]</code>・<code>MapAt[f, a-&gt;b, {2}]</code> に対応 (GUI の試験は環境変数がないと skip になるので、壊れても気づきにくい)。</li>
+<li>評価が <code>FromDate[]</code>・<code>MapAt[f, a-&gt;b, {2}]</code> に対応 (GUI の試験は画面が無いと skip になるので、画面のない環境では壊れても気づきにくい)。</li>
 <li>OpticsPlot.n を動かすための対応 (どれも gs と比べた。試験は <a href="../pysad/tests/script_tests/test_evalfixes.py"><code>test_evalfixes.py</code></a>):<ul>
 <li><code>`X</code>・<code>System`X</code>・<code>Global`X</code> は、<code>Begin[…]</code> で文脈を作らない限り大域の <code>X</code> (OpticsPlot.n は <code>`OpticsPlot=System`OpticsPlot=OPlot$@OpticsPlot</code>)。</li>
 <li>Module の局所変数への <code>h := Sqrt[Abs[#]]&amp;</code> と <code>h[4]</code> (遅延した純関数の適用)、大域の <code>fun := …&amp;</code> の <code>fun[4]</code>。</li>

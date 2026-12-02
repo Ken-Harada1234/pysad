@@ -77,7 +77,7 @@ RFSW OFF (CALC の既定) では長さ L のドリフト (tturn、ttcave とも)
 | --- | --- |
 | 追跡 | `track6n` の `K_TCAV` (`tcav.apply_tcav`)。TENT/TEXIT の回転は K64 の式の順 (更新した x を使う) のまま |
 | Emittance[]、CALC6D、Touschek | `emit6d._ttcave` (tchge → [tsetr0] → 半ドリフト → キック (解析行列) → 半ドリフト [tradke] → tchge) |
-| Twiss (CALC) | RFSW OFF はドリフト。**RFSW ON の CALC は未対応** (NotImplementedError。Twiss が momentum を持たないため) |
+| Twiss (CALC) | RFSW OFF はドリフト。**RFSW ON の CALC (4 次元) は K0 のキックが効く** (gs と照合: COD 6e-8・チューン 4e-8〜6e-7。z・δ は媒介変数で、行列から落とす。CAVI は 4 次元の CALC ではドリフトのまま。`lattice._tcavi_cod_step`、試験 `test_tcav_calc.py`)。放射つきの 4 次元の CALC と、チューンの差の原因は未確認 |
 
 ### 検証
 
@@ -182,9 +182,10 @@ MULT M1 = (L=1 ANGLE=0.05 K1=0.1 K2=0.5 E1=0.5 E2=0.5);
 
 ### 限界・未確認
 
-- 未対応 (NotImplementedError): BZ≠0 (K64 自体が abort)、VOLT (RF)、F1、TAPER、スキュー双極 SK0 (K64 の ndiv 計算が `fact(-1)` を読む。結果が定まらない)、L=0。
-- 追跡の光子 (PHOTONS) は未対応 (ffscmd が SADError で拒否)。偏極 (CALPOL・POL) のスピンは、ANGLE=0 の MULT は [16_spin_pol.md](16_spin_pol.md) のとおり gs と一致し、ANGLE≠0 の MULT (`tmultae`) も gs と一致した (2026-11-16: 偏極時間 14 桁、スピンチューン 1e-14。平面リングなので偏極ベクトルは 0,1,0 で、縦成分のある偏極ベクトルは確かめていない。TrackParticles のスピン追跡での ANGLE≠0 の MULT は未確認)。
-- Twiss・Emittance[] で FB1/FB2 (tblfre) は未対応 (NotImplementedError)。CHI2 は対応 (追跡・CALC・Emittance[]。gs と 5e-13)。追跡は FB1/FB2 も対応。
+- 未対応 (NotImplementedError): BZ≠0 (K64 自体が abort)、TAPER (要素のキーワード)、スキュー双極 SK0 (K64 の ndiv 計算が `fact(-1)` を読む。結果が定まらない)、L=0。
+- F1 と VOLT (RF) は、K64 の `tmulta`・`tmultae` が受け取らないので、pysad も無視する (gs で、F1 = 0.1 と 0、VOLT = 1e5〜3e5 と 0 が、CALC・Emittance[]・追跡で全桁一致)。
+- 追跡の光子 (PHOTONS) は未対応 (ffscmd が SADError で拒否)。偏極 (CALPOL・POL) のスピンは、ANGLE=0 の MULT は [16_spin_pol.md](16_spin_pol.md) のとおり gs と一致し、ANGLE≠0 の MULT (`tmultae`) も gs と一致した (2026-11-16: 偏極時間 14 桁、スピンチューン 1e-14。平面リングなので偏極ベクトルは 0,1,0 で、縦成分のある偏極ベクトルは確かめていない。TrackParticles のスピン追跡 (POL + RAD) は ANGLE≠0 の MULT に未対応: スピン追跡が使う Python の追跡 `track6` の MULT は ANGLE = 0 だけで、`track6: MULT の曲げ・RF は未対応` の NotImplementedError になる)。
+- FB1/FB2 は、追跡も Twiss・Emittance[]・EMIT も対応 (`multae.py`。gs とチューン 10 桁、εx 5 桁、εz 6e-6。試験 `test_mult_angle_fb.py`)。CHI2 は対応 (追跡・CALC・Emittance[]。gs と 5e-13)。
 - DROTATE≠0 の Emittance[] は ε で 5e-6 ずれる (チューン 1e-9)。追跡は一致。tchge の DROTATE の行列が数値微分のため (BEND と同じ)。
 - K0 + DX DY + ROTATE を同時に与えたリングの Emittance[] は gs と一致しない (δ の閉軌道が 4e-3 と 5e-4 に分かれる)。水平チューンが 1e-3 で整数に近く、閉軌道の探索が不安定なためとみて追っていない。2 つずつの組み合わせはすべて一致する。
 - tmultae の tradke は m ループの中にあり 22 回/スライス呼ばれる。結果に影響しない (1 回でも同じ) が、そのまま写してある (`multae.TRADKE_CALLS`)。

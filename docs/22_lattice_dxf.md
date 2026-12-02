@@ -1,6 +1,6 @@
 # ラティスの CAD 図 (DXF) — 平面図と磁石の立体 (3D) の書き出し
 
-最終更新: 2026-11-22
+最終更新: 2026-12-02
 
 この文書で分かること: ラティスを CAD で開ける DXF ファイルに書き出す方法 (Python 関数と SADScript の `DrawMagnetsDXF[]`)、描かれるもの (基準軌道・磁石の外形・要素名・3D の立体)、磁石の寸法の与え方、DXF の形式、確かめたことと限界。
 前提: ラティスを `USE` できること ([02_lattice_main.md](02_lattice_main.md)、[03_ffs_commands.md](03_ffs_commands.md))。光学計算 (CALC) は不要。DXF は CAD ソフトで開く図面の交換形式 (テキスト)。
@@ -36,8 +36,8 @@ DrawMagnetsDXF["ring.dxf"];
 DrawMagnetsDXF["part_mm.dxf", Region->{"QF.1", "QF.4"}, Scale->1000, TextHeight->.1,
                Spec->{"B"->{Width->.5, PoleWidth->.15, Type->Ctype1}, "QUAD"->{Width->.36}}];
 DrawMagnetsDXF["cell.dxf", TextHeight->.3, Overlap->"remove"];
-DrawMagnetsDXF["cell_3d.dxf", Mode->"3D", Spec->{"BEND"->{Height->.3}}];                 (磁石の立体、§5)
-DrawMagnetsDXF["cell_3d_split.dxf", Mode->"3D", Parts->"split"];                         (ヨークとポールに分ける)
+DrawMagnetsDXF["cell_3d.dxf", Mode->"3D", Spec->{"BEND"->{Height->.3}}];                 (* 磁石の立体、§5 *)
+DrawMagnetsDXF["cell_3d_split.dxf", Mode->"3D", Parts->"split"];                         (* ヨークとポールに分ける *)
 ```
 ```python
 write_dxf(ffs, 'cell_3d.dxf', mode='3d', spec={'BEND': {'Height': .3}})

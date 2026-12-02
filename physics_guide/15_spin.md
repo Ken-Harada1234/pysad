@@ -163,13 +163,13 @@ $\Lambda(-\vec v)$ は $\Lambda_{00} = \Lambda_{xx} = \gamma$、$\Lambda_{0x} = 
 - $P_{yx} = \Lambda_{y0}\,\gamma\beta + \Lambda_{yx}\,\gamma = -\gamma^2\beta\,\delta v_y + \gamma(\gamma-1)\,\delta v_y/\beta = \dfrac{\gamma\,\delta v_y}{\beta}\bigl[-\gamma\beta^2 + \gamma - 1\bigr]$。$\gamma(1-\beta^2) = \gamma\cdot\gamma^{-2} = 1/\gamma$ なので、括弧の中は $-\gamma\beta^2 + \gamma - 1 = \gamma(1-\beta^2) - 1 = 1/\gamma - 1$ で、$P_{yx} = \dfrac{\gamma\,\delta v_y}{\beta}\left(\dfrac1\gamma - 1\right) = -(\gamma-1)\,\delta v_y/\beta$。
 - $P_{zx}$、$P_{xz}$ は $y \to z$ で同じ。$P_{xx} = \Lambda_{x0}\gamma\beta + \Lambda_{xx}\gamma = -\gamma^2\beta^2 + \gamma^2 = 1$、$P_{yy} = P_{zz} = 1$、$P_{yz} = P_{zy} = 0$ (1 次)。
 
-**手順 4: 回転ベクトル**。$a \equiv (\gamma-1)/\beta$ とおくと、空間 $3\times3$ 部分は
+**手順 4: 回転ベクトル**。$k_T \equiv (\gamma-1)/\beta$ とおくと (この節だけの略記。異常磁気能率の $a$ とは別の量)、空間 $3\times3$ 部分は
 
 $$
-P_{\rm space} = I + \begin{pmatrix}0 & a\,\delta v_y & a\,\delta v_z\ -a\,\delta v_y & 0 & 0\ -a\,\delta v_z & 0 & 0\end{pmatrix}
+P_{\rm space} = I + \begin{pmatrix}0 & k_T\,\delta v_y & k_T\,\delta v_z\\ -k_T\,\delta v_y & 0 & 0\\ -k_T\,\delta v_z & 0 & 0\end{pmatrix}
 $$
 
-で、$I$ を除いた部分が**完全に反対称** (対称部分が 0)。反対称行列は回転 $I + [\vec w]_\times$、$[\vec w]_\times = \begin{pmatrix}0 & -w_z & w_y\ w_z & 0 & -w_x\ -w_y & w_x & 0\end{pmatrix}$ と書けるので、成分を比べて $-w_z = a\,\delta v_y$、$w_y = a\,\delta v_z$、$w_x = 0$:
+で、$I$ を除いた部分が**完全に反対称** (対称部分が 0)。反対称行列は回転 $I + [\vec w]_\times$、$[\vec w]_\times = \begin{pmatrix}0 & -w_z & w_y\\ w_z & 0 & -w_x\\ -w_y & w_x & 0\end{pmatrix}$ と書けるので、成分を比べて $-w_z = k_T\,\delta v_y$、$w_y = k_T\,\delta v_z$、$w_x = 0$:
 
 $$
 \vec w = \frac{\gamma-1}{\beta}\,(0,\ \delta v_z,\ -\delta v_y)
@@ -590,7 +590,7 @@ $$
 
 **Emittance[] 側の `gintd`**: `tradke` の `gintd += sw(1:3)*sflc*anp*(bt*h1*p/al1)**2` は、1 周の積算 ($\mathtt{sw}$ は $\hat g$ を (srot の列で) リング入口まで戻した成分、$\mathtt{sdamp} = n_0\cdot\mathtt{gintd}$ は (各スライスの $\hat g\cdot n$) の和)。係数 $s_{\rm flc}\,a_{\rm nrad} = \tfrac34\bar\lambda_C^2\cdot\tfrac{5\alpha}{2\sqrt3} = \tfrac{5\sqrt3}{8}\,r_e\bar\lambda_C = c_{\rm fpd}\,r_e\bar\lambda_C$ ($\tfrac{15}{8\sqrt3} = \tfrac{5\sqrt3}{8}$) で、各スライスの項の中身は、$\mathtt{anp} = a_{\rm nrad}\gamma\theta$、$\mathtt{bt}\simeq\theta$ (磁場に垂直な成分の大きさ)、$\mathtt{h1} = \gamma$、$\mathtt{p} = p_0 = \beta\gamma$ ($\delta = 0$) から $\mathtt{anp}\,(\mathtt{bt}\,\mathtt{h1}\,\mathtt{p}/al)^2 = a_{\rm nrad}\gamma\theta\cdot(\theta\gamma\cdot\beta\gamma/al)^2 = a_{\rm nrad}\,\beta^2\gamma^5\theta^3/al^2$ ($\gamma$ のべき: $1 + 2 + 2 = 5$、$\theta$: $1 + 2 = 3$)。したがって $\mathtt{gintd}\cdot\hat n$ はスライスごとに $c_{\rm fpd}\,r_e\bar\lambda_C\,\gamma^5\beta^2\,\theta^3/al^2\cdot(\hat g\cdot\hat n)$ を足す。これは (15.17) の $\tau_{ST}^{-1}$ の経路長の積分 ($\hat g\cdot\hat n = 1$ のとき) に当たる。**確認** (c): $s_{\rm flc}a_{\rm nrad}/(c_{\rm fpd}r_e\bar\lambda_C) = 1.000000000000$。
 
-**偏極時間**: $\tau = 1/(\mathtt{sdamp}\,f_{\rm rev})$ ($f_{\rm rev}$: 周回周波数。$\mathtt{sdamp}$ は 1 周あたり、$f_{\rm rev}$ は 1/s)。**確認** (e): 平面リング ($\rho = 4.5837$ m、偏向の長さ $14.4$ m、周長 $45.6$ m、$\langle\rho^{-3}\rangle = 3.2455\times10^{-3}$ m$^{-3}$、$\gamma = 5870.854$) で (15.17) の $\tau_{ST} = 123.8153$ s、Emittance[] の `PolarizationTime` $= 123.8153$ s (比 $1.000000$)。平衡偏極度 $P = 0.92376043$ (v2、$8/(5\sqrt3) = 0.923760$)。
+**偏極時間**: $\tau = 1/(\mathtt{sdamp}\,f_{\rm rev})$ ($f_{\rm rev}$: 周回周波数。$\mathtt{sdamp}$ は 1 周あたり、$f_{\rm rev}$ は 1/s)。**確認** (e): 平面リング ($\rho = 4.5837$ m、偏向の長さ $14.4$ m、周長 $45.6$ m、$\langle\rho^{-3}\rangle = (14.4/45.6)/\rho^3 = 3.2791\times10^{-3}$ m$^{-3}$、$\gamma = 5870.854$) で (15.17) の $\tau_{ST} = 123.8153$ s、Emittance[] の `PolarizationTime` $= 123.8153$ s (比 $1.000000$)。平衡偏極度 $P = 0.92376043$ (v2、$8/(5\sqrt3) = 0.923760$)。
 
 ### 7.3 SLIM の $\delta$ の項と DK の $11/18$
 

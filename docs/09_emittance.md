@@ -169,7 +169,7 @@ pysad `FFS.print_emit` はこの全行を同じ書式で出す (docs/history/wor
 | `_Phys` | tphyzp | p0, h0, brhoz, crad, cuc, anrad, ω0, `dv(δ)` (dvfs=0) |
 | `_State` | trans(6,12), beam, codr0/transr | `T, D, B(6×6), cod, u0, trf0, vc0/hvc0/vcacc/dvcacc/ddvcacc` |
 | `_State.piece(f, jac=)` | tmultr5+tmulbs | COD 写像 f の Jacobian を T, D, B に掛ける。**解析ヤコビアン `jac(cod)`** (ドリフト・薄い多極・四極 (tqente/tqfrie/tsolque 本体)・BEND (tbfrie.f/tbendebody0 の trans + dv 項)) があればそれを、なければ**数値 Jacobian** (`lattice._num_jacobian`, 中心差分 eps=1e-7)。z 行 (5,1..4) は SAD と同じ**シンプレクティック条件** `t(5,j) = −t(1,j)t(2,6)+t(2,j)t(1,6)−t(3,j)t(4,6)+t(4,j)t(3,6)` で組み直す (空洞は `symp_z=False`)。`want_jac=False` は cod だけ追う一周、`want_db=False` は SAD の irad=6 (D・B なし) |
-| `_jac_drift/_jac_thin/_jac_tqente/_jac_tqfrie/_jac_tsolque_body/_jac_quad_full/_jac_tqlfre`, `_dvz` | tdrife0, tthine, tqente, tqfrie, tsolque, tsolrote, tqlfre, `h0/h1emit**3` | 解析ヤコビアン。`z −= dv(δ)L` の δ 微分は `+h0/h1³·L` (`-dv'` と代数的に一致)。`_USE_ANALYTIC_JAC=False` で数値微分に戻る。ユニットテスト `tests/test_emit_jac.py` |
+| `_jac_drift/_jac_thin/_jac_tqente/_jac_tqfrie/_jac_tsolque_body/_jac_quad_full/_jac_tqlfre`, `_dvz` | tdrife0, tthine, tqente, tqfrie, tsolque, tsolrote, tqlfre, `h0/h1emit**3` | 解析ヤコビアン。`z −= dv(δ)L` の δ 微分は `+h0/h1³·L` (`-dv'` と代数的に一致)。`_USE_ANALYTIC_JAC=False` で数値微分に戻る。ユニットテスト [`test_emit_jac.py`](../pysad/tests/script_tests/test_emit_jac.py) |
 | `_State.tradke` | tradke | bzh=0 版の直訳 (radcod 分岐込み) |
 | `_tdrife0, _tquade, _tbende, 薄い多極, _tcave, _tmulte, _tsteee` | 同名 | 分割数の式は SAD と同一。`_tbendecorr/_tbendebody` は解析行列ごと直訳 |
 | `tturne(els, cod0, ph, trf0, rfsw, radcod)` | tturne1 | `_rf_effective` = tturneg、`_trf0_update` = tturne の update (mod は `math.fmod`) |
@@ -199,7 +199,7 @@ pysad `FFS.print_emit` はこの全行を同じ書式で出す (docs/history/wor
 - 平面リング・縦ずれ・傾き・6 極つきのリングで、偏極時間・スピンチューン・偏極ベクトルを K64 と 10〜13 桁で確認した (エネルギー 3.0〜3.08 GeV、aγ=6.8〜6.99 の格子の範囲。§6)。
 - **MULT**: K1・K2・K3 とずれのある MULT のリングが gs と 1e-11 (`test_mult_ring_matches_gs`、L=0 の薄い MULT は `test_thin_mult_ring_spin_tune_matches_gs`)。`tmulke` の bsir0 の更新も入れた (この例では効かない)。
   K3 が強くずれの大きい MULT リング (K3=300、ずれ 1e-4) は pysad の CALC (qcod) の閉軌道が gs と別の解になり Emittance が NaN (未解決、docs/07 4b)。
-- **SOL** (BOUND≠0 の領域): `emit_extra._tturne1` が SOL 領域 (`_solmap`) を通し、偏極時間・スピンチューン・偏極ベクトルが gs と一致 (`test_solenoid_ring_matches_gs`)。領域内の MULT・BEND・CAVI のスピンは未確認 (領域内の要素そのものが未対応)。
+- **SOL** (BOUND≠0 の領域): `emit_extra._tturne1` が SOL 領域 (`_solmap`) を通し、偏極時間・スピンチューン・偏極ベクトルが gs と一致 (`test_solenoid_ring_matches_gs`)。領域内の MULT・BEND・CAVI・QUAD のスピン (スピンチューン・偏極時間) も、k64 で gs と合う (スピンチューン 1e-7。docs/17 §5.4)。
 - **空洞**: ROTATE+DX+DY 付きの空洞を含む結合リングのスピンは、2026-11-16 に gs と比べて確認済み (偏極時間 13 桁、スピンチューン 1e-14、偏極ベクトル 1e-13)。ただし専用の pytest はまだ無い (gs の出力との手動比較)。
 - **MULT ANGLE≠0 (`tmultae`)** の POL スピン: 2026-11-16 に確認済み (偏極時間 14 桁、スピンチューン 1e-14。偏極ベクトルは平面リングなので 0,1,0 で、傾きのあるリングでの偏極ベクトルは見ていない)。**`tbrote`** (BEND の DROTATE+DX): 確認済み (偏極時間 14 桁、スピンチューン 1e-14、偏極ベクトル 1e-14)。
 - **Polarization2**: gs の `Emittance[]` は Polarization2 の値を返さず (`Polarization2/.em` が未評価のまま)、pysad も同じ (2026-11-16 確認)。
@@ -233,10 +233,10 @@ K64 の `tfemits`・`temits` ほか (`tevdif`・`tesolvd`・`tesumb` など) の
 - **SOL の長さを周長に入れない**: K64 は SOL (BOUND≠0) の長さを周長 (omega0・MomentumCompaction・偏極時間・空洞の位相) に入れない。`emit6d._emit_circ` が同じにしている (PLANAR + SOL で周長 45.6 のときと偏極時間が 15 桁一致)。
   追跡の `circ` も同じ。GEO のない SOL では K64 の S 座標が途切れて周長がさらに狂う (偏極時間が約半分) が、pysad は再現しない (GEO=1 の参照だけ照合)。
 - SOL を含む Emittance[] は `emit_extra.emittance_rules` (Orbit/Matrix の規則、BeamMatrices) を使わず `run_emit` に落ちる。EMT・TUN・ALP・COD は合うが、**Stable は 0、HarmonicNumber は NaN、OneTurnTransferMatrix などの規則は出ない** (docs/17)。
-- SOL の限界: CALC6D・RADCOD つきの CALC・Touschek (INTRA) との組み合わせは未対応、RADCOD の閉軌道探索中に K64 が内部分割の間で固定するパラメータを pysad は毎スライスの δ で計算し直す (影響は 2 次とみているが未確認)、
-  領域内の MULT・BEND・CAVI は k64 モードでは未対応 (v2 モードでは solemit が扱う。docs/17)、行列は数値微分なので解析行列の gs と 1e-10 程度の差。
+- SOL の限界: CALC6D・RADCOD つきの CALC・Touschek (INTRA) との組み合わせは両モードで走る ([17_sol.md](17_sol.md) §1・§4.4。TouschekLifetime の値は gs も pysad も NaN で未確認)。RADCOD の閉軌道探索中に K64 が内部分割の間で固定するパラメータを pysad は毎スライスの δ で計算し直す (影響は 2 次とみているが未確認)、
+  領域内の MULT (ANGLE=0)・BEND・CAVI も両モードで solemit が扱う (k64 は gs と EMITX・EMITY・SIGE・SIGZ が 1e-5 以内。docs/17 §5.4)、行列は数値微分なので解析行列の gs と 1e-10 程度の差。
 - v2 モードの SOL 領域: 領域内の BEND・MULT・CAVI (RF つき MULT を含む)・F1 つきの端の放射・ずれて傾いたソレノイド・TRPT の加速・AUTOPHI が Emittance[]・EMIT に入る (docs/17)。**POL の量 (SpinTune・Polarization など)**: k64 は領域の中が K64 の式 (縦磁場を z 軸の向きに足す: B130) のままで、ずれて傾いたソレノイドではスピンチューンが追跡と 1.5e-4〜1.1e-3、n0 の向きが 2.5e-3〜1.5e-2 rad 違う。**v2 は修正してある** (B⊥ と B∥ を運動量の向きに分けて足す。`spin.tradke_spin`・`solemit._trk`): 追跡との差は SpinTune で 1e-13〜5e-7、n0 で 0〜1e-5 rad (小さな FODO・大きなリング A・PF・ASTRID2・MPW 入りで確認)。回転した縦磁場の歳差の閉じた式とも 5e-7。条件 1〜3 T・0.3〜3 GeV。bz ≥ 3 1/m の QUAD・MULT の D は 1e-4 台 (docs/17)。
-- MULT (ANGLE≠0) の限界: FB1/FB2 は Twiss・Emittance[] で未対応 (CHI2 は対応。gs と Emittance[] 5e-13・ν 6e-14。スピンは MULT (ANGLE≠0) に未対応)、DROTATE≠0 は ε で 5e-6 ずれる、K0 + DX DY + ROTATE の同時指定は gs と閉軌道が一致しない (docs/19)。
+- MULT (ANGLE≠0) の限界: FB1/FB2 は Twiss・Emittance[] で未対応 (CHI2 は対応。gs と Emittance[] 5e-13・ν 6e-14。MULT (ANGLE≠0) のスピンは、Emittance[] の POL の量は上の POL の節のとおり gs と一致し、スピン追跡 (POL + RAD の TrackParticles) だけが未対応: docs/16 §7)、DROTATE≠0 は ε で 5e-6 ずれる、K0 + DX DY + ROTATE の同時指定は gs と閉軌道が一致しない (docs/19)。
 
 ### v2 モードで変わった放射・エミッタンス (RADINT・Jx・MomentumCompaction・EMITDIV ほか)
 
@@ -277,7 +277,7 @@ k64 モードは K64 (gs) と同じ。v2 モード (既定) は下の表の「v2
 | B64 | tmulke の bsir0 が imag(cx)/aln (次元 1/m)。四極・MULT の分割は放射の大きさだけで決まる | ψ = Im Σ k_n z^(n+1)/(n+1)! を入口で足し出口で引く。POL のときは四極・MULT を k·(L/n)² ≤ 2e-3 に分割 | MULT (K2=30) 3.1e-7 (K64 9.4e-5)。四極の分割が 1 個だと歳差の微分が追跡と 50% 違い、細かくすると 2% |
 | B55 | `Polarization` が NaN | 有限値 (docs/16) | 平面リング 92.376% (Sokolov–Ternov) |
 | B56 | tbrote の srot の更新が行の逐次更新 | (I+rr)·srot (直交性 1e-14) | 入口と出口が互いに逆 |
-| B111 | tradke (Emittance[]・閉軌道) の放射の反作用の角度の項の符号が tradkn (追跡) と逆。RADCOD の閉軌道が追跡で閉じない (小リングで x 4e-7 m) | 符号を反転 (`ddpx`・`ddpy` と行列 D・B の微分)。RADTAPER の追跡の BEND の重みも tturne と同じ (3δ_l + δ_l+1)/4 | 閉軌道の 1 周の追跡の動きが 4e-7 → 1e-9 m (小リング)、大きなリング A −2.0e-8 → −4.5e-11 m。**v2 の Emittance[] (RADCOD) は gs と 1e-4〜1e-3 ずれる** (ε_x +1.9e-4、U0 +1e-7。大きなリング A)。符号は導出と閉軌道の閉じ方による (K64 の作者の意図の裏づけは無い) |
+| B111 | tradke (Emittance[]・閉軌道) の放射の反作用の角度の項の符号が tradkn (追跡) と逆。RADCOD の閉軌道が追跡で閉じない (小リングで x 4e-7 m) | 符号を反転 (`ddpx`・`ddpy` と行列 D・B の微分)。RADTAPER の BEND の重みは、Emittance[]・EMIT・追跡とも (δ_l + δ_l+1)/2 にそろえる (K64 は Emittance[] が (3δ_l + δ_l+1)/4、追跡が (δ_l + δ_l+1)/2 で食い違う。`radtaper.factors`) | 閉軌道の 1 周の追跡の動きが 4e-7 → 1e-9 m (小リング)、大きなリング A −2.0e-8 → −4.5e-11 m。**v2 の Emittance[] (RADCOD) は gs と 1e-4〜1e-3 ずれる** (ε_x +1.9e-4、U0 +1e-7。大きなリング A)。符号は導出と閉軌道の閉じ方による (K64 の作者の意図の裏づけは無い) |
 | B112 | 放射の古典半径が質量によらない (`re0 = elradi`)。陽子 (30 GeV/c) の U0 が 1.2651 eV | `re0 = elradi·elmass/amass` | 古典式 U0 = (2/3) r_p mc² β³γ⁴ Σθ²/L = 6.88e-4 eV と追跡の 1 周の δ が 1e-6。電子は両モードで同じ |
 | B114 | ずれた BEND の CALC (tbrote の出口) の dx1・dz1 の符号 | 出口も入口と同じ回し方 | 厳密な幾何と CALC が 2e-8。矩形磁石 1 台の DX = 2 mm でチューンが動かない (K64 は 2.7e-5) |
 | B115 | RADINT が ANGLE=0・K0≠0 の BEND (挿入光源の極) を無視 | K0 を曲げ角として積分に入れる (端の角なし) | ASTRID2 + MPW で U0 6.17 keV → 7.81 keV (Emittance[] 7.80 keV)。極を直線の基準軌道の場として積分 + CALC の分散の補正で、εx・Jx は RF なしの Emittance[] と 1e-4・2e-4 (docs/history/v24_RAD.md) |
@@ -303,7 +303,7 @@ k64 モードは K64 (gs) と同じ。v2 モード (既定) は下の表の「v2
 | CALC のチューン・結合 (ロール + ずれのある BEND・6 極・薄い四極・空洞) | 追跡の一周写像と一致 (6 極 1e-9、BEND 4e-6) | ずれた BEND の CALC は v2 で追跡と一致 (B114。矩形磁石 1 台の DX = 2 mm でチューンが動かない。k64 は 2.7e-5 動く)。K1≠0 の BEND は B117 の修正で追跡と 4e-8。CALC の解析行列は y ≠ 0 の軌道で自身の写像の数値微分と y = 2 mm で 1.5e-6 違う |
 | Polarization (POL) | docs/16 | docs/16 |
 
-**要判断・直していない**: K1=0 の BEND の追跡のスピン (tbend + tradk) が Emittance[]・tbendi (v2) と 2.2e-5 rad 違う (放射の分割が粗く、スライスの前のエネルギーで歳差を計算する。K64 の精度の範囲)、tthine (長さのある6 極など) の bsir0 (B110。次元が合わない式だが放射なしで呼ばれ入口と出口で打ち消すので影響なし)、RADCOD の 1 周の解析 T と写像の数値微分の 2e-3 の差 (K64 の tradke の微分が近似)、RADINT の SEXT・BEND のずれ、tradke の符号 (B111) と RADTAPER の重みの選択 (「閉じる」を根拠にした判断で、gs の Emittance[] (RADCOD) と 1e-4〜1e-3 違う)。詳細は docs/28 と docs/31。
+**要判断・直していない**: K1=0 の BEND の追跡のスピン (tbend + tradk) が Emittance[]・tbendi (v2) と 2.2e-5 rad 違う (放射の分割が粗く、スライスの前のエネルギーで歳差を計算する。K64 の精度の範囲)、tthine (長さのある6 極など) の bsir0 (B110。次元が合わない式だが放射なしで呼ばれ入口と出口で打ち消すので影響なし)、RADCOD の 1 周の解析 T と写像の数値微分の 2e-3 の差 (K64 の tradke の微分が近似)、RADINT の SEXT・BEND のずれ。詳細は docs/28 と docs/31。(tradke の符号 (B111) は、放射反作用つきのローレンツ力の数値積分で確かめて決まった。RADTAPER の BEND の重みは (δ_l + δ_l+1)/2 に決めた。どちらも docs/30 の B111。v2 の Emittance[] (RADCOD) が gs と 1e-4〜1e-3 違うのは、この修正による。)
 
 ### F1・FRINGE・K0 の極・WSPAC・SynchroBeta の警告
 
@@ -311,8 +311,8 @@ k64 モードは K64 (gs) と同じ。v2 モード (既定) は下の表の「v2
 
 | 機能 | モード | 使い方・使える範囲と条件 | 使えない・未確認 |
 |---|---|---|---|
-| **BEND の F1・FRINGE・FB1・FB2** の Emittance[]・EMIT・CALC6D | 両 (K64 の動作の追加) | `F1=0.1 FRINGE=3` など (FRINGE = 1・2・3・−1 (入口側だけ)・−2 (出口側だけ)、F1 + FB1 + FB2、K1≠0 (tbendebody の分割)、K0、RADCOD、DX・DY・ROTATE・DROTATE、POL ON の減衰率)。K64 の `tbende` の長さ補正 `alcorr`・入口の `tblfre`・断片 (K1=0 は n = 0 と ndiv+1 に `tbendef1`、K1≠0 は n = −1, 0 と ndiv+1, ndiv+2 の `tbendal`) の直訳。**周長に F1 の長さ補正が入る** (ω0・運動量圧縮・周回周波数)。12 セル FODO (3 GeV、F1 = 0.1 FRINGE = 3) で U0 は 739673.742271 eV (F1 なし 781633 eV)、大きなリング A (全 BEND に `F1=0.03 FRINGE=3`) で U0 は 285476.566791 eV (F1 なし 296074.86 eV)。k64 は K64 と一致 (§6)。放射・RF なしの Emittance[] のチューン = CALC のチューン (1e-9)。 | CALC の解析行列と `tbende` は DISFRIN=1 でも Maxwell のフリンジを入れる (追跡の tbendi は DISFRIN に従う。B134)。逆向きの要素 (`direlc<0`) の F1 の入れ替えは未対応。隣り合う BEND の `bradprev` は tbende では使われない。**TrackParticles の F1 は ANGLE=0 の BEND・MULT で未対応** |
-| **ANGLE=0 の BEND (補正磁石・挿入光源の極) と MULT の F1** の Emittance[]・EMIT・CALC | 両 | ステアリング (`tsteee`: fb1 = F1 + FB1、fb2 = F1 + FB2、入口の `tblfre`・断片) と MULT (`tmulte`: F1・F2 は L≠0 かつ K1≠0 のときだけ、`tqfrie`・`tbfrme`・`tqlfre`・`tradke(f1in)` の順、`tbfrmle` の線形フリンジ)。k64 は K64 と全桁一致 (§6)。F1 の効果は U0 で −4.4 eV (ステアリング)、運動量圧縮で 2e-3 (MULT) | MULT の AE1・AE2 (読まない)、`FB1/FB2` の `tblfre` (`multae.py`)、ステアリングに ROTATE と DX/DY を同時に付けると gs と CALC のチューンが 1e-4 違う (既存・未調査) |
+| **BEND の F1・FRINGE・FB1・FB2** の Emittance[]・EMIT・CALC6D | 両 (K64 の動作の追加) | `F1=0.1 FRINGE=3` など (FRINGE = 1・2・3・−1 (入口側だけ)・−2 (出口側だけ)、F1 + FB1 + FB2、K1≠0 (tbendebody の分割)、K0、RADCOD、DX・DY・ROTATE・DROTATE、POL ON の減衰率)。K64 の `tbende` の長さ補正 `alcorr`・入口の `tblfre`・断片 (K1=0 は n = 0 と ndiv+1 に `tbendef1`、K1≠0 は n = −1, 0 と ndiv+1, ndiv+2 の `tbendal`) の直訳。**周長に F1 の長さ補正が入る** (ω0・運動量圧縮・周回周波数)。12 セル FODO (3 GeV、F1 = 0.1 FRINGE = 3) で U0 は 739673.742271 eV (F1 なし 781633 eV)、大きなリング A (全 BEND に `F1=0.03 FRINGE=3`) で U0 は 285476.566791 eV (F1 なし 296074.86 eV)。k64 は K64 と一致 (§6)。放射・RF なしの Emittance[] のチューン = CALC のチューン (1e-9)。 | CALC の解析行列と `tbende` は DISFRIN=1 でも Maxwell のフリンジを入れる (追跡の tbendi は DISFRIN に従う。B134)。逆向きの要素 (`direlc<0`) は、parser が FB1↔FB2・FRINGE の 1↔2 を入れ替える (docs/31 §4 の「逆向きに置いた要素」の行)。F1 つきの逆向きの BEND を gs と比べてはいない。隣り合う BEND の `bradprev` は tbende では使われない。**TrackParticles の F1 は ANGLE=0 の BEND・MULT で未対応** |
+| **ANGLE=0 の BEND (補正磁石・挿入光源の極) と MULT の F1** の Emittance[]・EMIT・CALC | 両 | ステアリング (`tsteee`: fb1 = F1 + FB1、fb2 = F1 + FB2、入口の `tblfre`・断片) と MULT (`tmulte`: F1・F2 は L≠0 かつ K1≠0 のときだけ、`tqfrie`・`tbfrme`・`tqlfre`・`tradke(f1in)` の順、`tbfrmle` の線形フリンジ)。k64 は K64 と全桁一致 (§6)。F1 の効果は U0 で −4.4 eV (ステアリング)、運動量圧縮で 2e-3 (MULT) | (MULT の AE1・AE2 と、ANGLE≠0 の MULT の `FB1/FB2` (`multae.py`) は実装済み: docs/31 §2。) ステアリングに ROTATE と DX/DY を同時に付けると gs と CALC のチューンが 1e-4 違う (既存・未調査) |
 | **ANGLE=0 の BEND の端の角 AE1・AE2 (B108)** | v2 | 行路を x tan(e) だけ短くする。k64 は K64 のまま (端の項が約 2 倍) | 傾き 5 mrad の極で独立な値と 3〜4%、30 mrad で 2〜3% |
 | **RADINT の K0 の極 (B115)・四極のずれ (B126)・BMAG (B107)** | v2 | 上の表と使える範囲の表 | |
 | **WSPAC の Emittance[]・EMIT・CALC6D・CALC (RFSW ON)** | Emittance[]・EMIT は両、CALC・CALC6D は v2 | `WSPAC` を ON にして `Emittance[]` を呼ぶと、反復して空間電荷つきの一周の写像からチューン・エミッタンス・Twiss を作る (`PBUNCH`・`MINCOUP`。INTRA とも併用可)。K64 の `twspace`・`tintrb`・`tintraconv` の直訳。0.2 GeV の 12 セル FODO (PBUNCH 1e5〜1e8)。k64 は K64 の最後のスライスの 8 倍のレンズ (B127) を再現する (§6)。v2 は一次のラスレットの積分 (Δν = −(1/4π) ∮ β_u 2 N r0 /(β²γ³ √(2π) σz σ_u (σx+σy)) ds) と 0.2〜1.8%、PBUNCH に比例 (1e5 → 1e7 で比 100 ± 0.3%)。CALC・CALC6D は v2 だけ (k64・gs は入口以外の Twiss が NaN: B133)。CELL の CALC6D の Twiss は反復の最終パスの T から。CALC のチューンは Emittance[] のチューンと 2e-6 | **追跡の WSPAC (`LINE["SIG…"]`) のビーム行列は空間電荷なし・MINCOUP なしのまま**。強い空間電荷 (0.2 GeV で PBUNCH ≳ 1e9) は反復が収束しない。RF なしの CALC。TouschekLifetime との併用。要素ごとのレンズの位置は K64 の近似。4D の CALC は K64 の `qwspac` の直訳ではない |
@@ -329,7 +329,7 @@ k64 モードは K64 (gs) と同じ。v2 モード (既定) は下の表の「v2
 6. **RFSW OFF の RADCOD**: SAD の tcod は RFSW OFF でも RADCOD ON なら放射込みの閉軌道を使う (`_tcod_radcod` の RFSW OFF 枝)。RFSW OFF を RADCOD OFF と同一視すると 実ラティス で U0 が 7e-5、α_c が 1e-4 ずれる。
 7. **RFSW OFF の RF の量**: tturneg/tecalc は RFSW に関係なく空洞の積算量から Vc, wrfeff を作る (Vc, bh, dz, εz, σz は RFSW OFF でも 0 ではない)。
 8. **解析ヤコビアンの落とし穴**:
-   (a) `lattice._tbendebody0_mat` の z 行 (5,6) (`xsn=sn−phi0`) は 4D の CALC では使われないので、z 行の検証は emit 側の照合 (`tests/test_emit_jac.py`) に依る。
+   (a) `lattice._tbendebody0_mat` の z 行 (5,6) (`xsn=sn−phi0`) は 4D の CALC では使われないので、z 行の検証は emit 側の照合 ([`test_emit_jac.py`](../pysad/tests/script_tests/test_emit_jac.py)) に依る。
    (b) Newton 法のヤコビアンを使い回す (chord) と軌道が 1.7e-14 変わるだけで εx が 2e-8 変わる — 量子励起の分割数 (`nq`, `ndiv` の `int()`) の境界。
    (c) `tecalc` の `tsolva` (= tsvd、特異値 1e-8 の打ち切り) を numpy の SVD で代用すると y 方向に εy~1e-21 の雑音が出る (SAD は ~1e-38) → [`pysad/tsvd.py`](../pysad/tsvd.py) (SAD の直訳) を使う。
    emit の結果は軌道の連続関数ではない (1e-8 のレベル) ので、SAD との照合では軌道の差 1e-9 の影響を見分けられない場合がある (解析式で SAD と同じ分割になっている)。
@@ -343,5 +343,5 @@ k64 モードは K64 (gs) と同じ。v2 モード (既定) は下の表の「v2
 
 対応済み (別モジュール): INTRA (touschek.py: tintrb、TouschekTable/TouschekLifetime)、OneTurnInformation/Matrix 系 (emit_extra.py)、EMITXE/EMITYE/EMITZE の下限、CAVI の DX/DY/ROTATE。
 INTRA ON の EMIT 報告 (docs/29 A40): 零電流の報告 → Touschek の表 (運動量アクセプタンス 0.4〜24.2 % の寿命、Nx/Nz・Ny/Nz ごとの寿命/100s) → `Parameters with intrabeam scattering:` (PBUNCH/1e10、MINCOUP %、IBS 込みの EMITXC/EMITYC/EMITZC・SIGE・SIGZ)。PBUNCH の既定は 1e10 (A41)。`ffscmd._print_touschek`、`_print_emit_intra`。
-対応済み (4b 節): POL (calpol, spnorm, srequpol)、SOL (tsole)、SpinPrecessionMatrix の表、SynchroBetaEmittance ([`pysad/synchrobeta.py`](../pysad/synchrobeta.py)、gs と相対 1e-5)。
-未対応: Region (部分区間)、InitialBeamMatrix、TRPT 分岐、`Polarization` (K64 が NaN)、SOL 領域内の MULT・BEND・CAVI。
+対応済み (4b 節): POL (calpol, spnorm, srequpol。`Polarization` は k64 モードが K64 と同じ NaN、v2 モードは有限値)、SOL (tsole)、SpinPrecessionMatrix の表、SynchroBetaEmittance ([`pysad/synchrobeta.py`](../pysad/synchrobeta.py)、gs と相対 1e-5)。
+未対応: Region (部分区間)、InitialBeamMatrix、TRPT 分岐、SOL 領域内 (bz≠0) の ANGLE≠0 の MULT。

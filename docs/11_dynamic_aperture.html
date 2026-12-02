@@ -379,9 +379,8 @@ DampEnough 用の閾値 <code>aenox/y/z = (振幅²)·em²·dampenough</code> �
 </tbody>
 </table>
 <p><strong>対応済み</strong>: <code>ExpandElementValues-&gt;False</code> (成分ごとの値を揃えない。既定 True は揃える。gs の help: 'Machine errors may be reset') と <code>ReferenceOrbit-&gt;{x0,px0,y0,py0,z0,dp0}</code> (その軌道のまわりで追跡。<code>Default</code> は emit の閉軌道)。補正した COD・K0 を持つリングでは、この 2 つを読まないと gs と DA が違う (DDBA v07_14 の誤差の例: gs 34σ・29σ、補正が消えた状態の pysad は 0〜38σ。<code>docs/history/v24_A.md</code> §A5、試験 <code>test_v24_A5_dapert_options.py</code>)。
-<strong>未対応</strong>: <code>Damping-&gt;True</code> (SADError)、<code>DampEnough</code> (無視)、
-DAPWIDTH&lt;51 の窓 (常に行全体を起動するので、損失が多いときの起動順と NP 上限が SAD と異なる)、NPARA&gt;1 の fork、
-nw=16 周ごとの詰め替え (全粒子を同時に起動するので不要)、Output が 6 以外のユニット、tftrad の n1=0 経路。</p>
+<strong>対応済み (追加)</strong>: <code>Damping-&gt;True</code>・<code>DampEnough</code> (<code>tpdamp</code>: 1 周ごとに正規座標へ移して減衰を掛ける。<code>ffscmd.fn_dasurvey</code> が読み、<code>dapert.py</code> が掛ける)、<code>DAPWIDTH</code> の窓 (既定は K64 と同じ 7。行ごとに、損失が見つかった最小の振幅から下へ DAPWIDTH 点の窓の中だけを追跡し、窓の外は <code>*</code> で表示する。<code>trackd.f</code> の粒子スロットの管理の直訳で、gs との比較は <code>test_v2_P4_dapwidth.py</code>)。<code>DAPWIDTH = 51;</code> と書けば、上の表の「全 n1p×51 粒子を一度に並べる」動作になる。
+<strong>未対応</strong>: NPARA&gt;1 の fork、Output が 6 以外のユニット、tftrad の n1=0 経路。</p>
 <h2 id="6-検証と見積り">6. 検証と見積り</h2>
 <p><strong>検証</strong>: 20 セルの実ラティス (NORAD/NOFLUC、100 周、<code>{{1,400},{1,1},{-0.5,0,0.5}}</code>) の地図 (3 行 × 51 文字) と Score 63 が K64 (gs) と一致する (bench_level16a)。RAD+FLUC は、損失のない場合は最終の乱数の状態まで一致し、損失がある場合は Score と nsc は一致するが、損失周の一部と最終 seed が一致しない (落ちる粒子が発散中に光子の乱数を引き続け、丸め誤差の 1 ulp で分かれ目が逆になるため。判定は SAD のデバッグ版との再同期テストの seed 一致で行い、30 周で全一致)。ベンチごとの表は <a href="history/11_dynamic_aperture_validation.md"><code>history/11_dynamic_aperture_validation.md</code></a>、乱数の扱いは docs/10 §7。
 <code>PYSAD_COMPAT=k64</code> でも本文の動作は同じ (DA 固有の k64 と v2 の違いはない。TrackParticles 側の違いは docs/10 §9.7)。</p>

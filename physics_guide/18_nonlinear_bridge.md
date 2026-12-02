@@ -206,7 +206,17 @@ H_{\rm int}(\zeta, s) = H_{\rm nl}\bigl(x(s), p_x(s), \ldots\bigr)\Big|_{(18.7),
 \tag{18.14}
 $$
 
-になる (非線形項の $x$、$p_x$ に (18.7)(18.8) を代入する。例: 6 極は $H_3 = \frac{K_2}{6}(x^3 - 3xy^2)$ の $x$ に $\frac12(w\zeta + \bar w\bar\zeta)$ を入れる)。1 周の写像は、この相互作用表示の写像 $\Phi_{\rm int}$ のあとに全周の線形な回転 $\rho(C)$ をかけたもの。
+になる (非線形項の $x$、$p_x$ に (18.7)(18.8) を代入する。例: 6 極は $H_3 = \frac{K_2}{6}(x^3 - 3xy^2)$ の $x$ に $\frac12(w\zeta + \bar w\bar\zeta)$ を入れる)。
+
+**(18.14) の理由 (線形部分が消えること)**。1 自由度で書く ($z = (x, p_x)^\top$。2 自由度でも同じ)。ハミルトニアンを線形部分と非線形部分に分けて $H = H_2 + H_{\rm nl}$ とすると、正準方程式は $\dfrac{dz}{ds} = S\,\nabla_zH$ ($S = \begin{pmatrix}0&1\\-1&0\end{pmatrix}$、$\nabla_z = (\partial_x, \partial_{p_x})^\top$。成分で書くと $x' = \partial H/\partial p_x$、$p_x' = -\partial H/\partial x$)。
+
+1. 線形部分だけの解が $z = \rho(s)\,z_0$ である。つまり $\rho' z_0 = S\nabla_zH_2$ ($\rho' = d\rho/ds$)。
+2. 非線形部分があるときも $z = \rho(s)\,\tilde z$ とおく (今度は $\tilde z$ が $s$ とともに動く)。積の微分で $\dfrac{dz}{ds} = \rho'\tilde z + \rho\,\dfrac{d\tilde z}{ds}$。右辺の第 1 項は、手順 1 と同じ形なので $S\nabla_zH_2$ に等しい。
+3. これを $\dfrac{dz}{ds} = S\nabla_zH_2 + S\nabla_zH_{\rm nl}$ と比べると、$H_2$ の項が両辺で消えて $\rho\,\dfrac{d\tilde z}{ds} = S\nabla_zH_{\rm nl}$、すなわち $\dfrac{d\tilde z}{ds} = \rho^{-1}S\,\nabla_zH_{\rm nl}$。
+4. $\rho$ はシンプレクティック ($\rho^\top S\rho = S$) なので $\rho^{-1}S = S\rho^\top$ ($\rho^\top S\rho = S$ の左から $S^{-1}$、右から $\rho^{-1}$ を掛けると $S^{-1}\rho^\top S = \rho^{-1}$。さらに右から $S$ を掛け、$S^2 = -1$、$S^{-1} = -S$ を使う)。また、$H_{\rm nl}$ を $\tilde z$ の関数 $H_{\rm nl}(\rho\tilde z)$ と見たときの勾配は、連鎖律で $\nabla_{\tilde z}H_{\rm nl} = \rho^\top\nabla_zH_{\rm nl}$。
+5. したがって $\dfrac{d\tilde z}{ds} = S\rho^\top\nabla_zH_{\rm nl} = S\,\nabla_{\tilde z}\bigl[H_{\rm nl}(\rho(s)\tilde z)\bigr]$。これは、ハミルトニアンが $H_{\rm int}(\tilde z, s) = H_{\rm nl}(\rho(s)\tilde z)$ の正準方程式である。線形部分 $H_2$ は現れず、非線形項の中の $x$、$p_x$ を「起点の座標 $\tilde z$ を位置 $s$ まで線形に運んだもの」(18.7)(18.8) で置き換えたものがハミルトニアンになる。
+
+1 周の写像は、この相互作用表示の写像 $\Phi_{\rm int}$ のあとに全周の線形な回転 $\rho(C)$ をかけたもの。
 
 **合成の順序**: 要素 $i$ ($i = 1$ が最初に通る) の相互作用表示の写像を $\Phi_i$、$z\circ\Phi_i = e^{:F_i:}z$、$F_i = -H_i\,ds_i$ とする。任意の関数 $g$ について $g\circ\Phi_i = e^{:F_i:}g$。2 つの要素 (1 が先、2 が後) の合成は、$u \equiv g\circ\Phi_2 = e^{:F_2:}g$ に $\Phi_1$ を合成して
 
@@ -586,7 +596,16 @@ K(I, \theta) = \pi G\,I^2 + V\cos\theta,\qquad V = 2\Bigl|\textstyle\sum_q h_q\,
 \tag{18.40}
 $$
 
-($I$ の 1 次の項 (離調) は $I$ の原点のずらしで消す。) $G > 0$、$V > 0$ なら不安定固定点は $(I, \theta) = (0, 0)$ ($K = V$)、安定は $\theta = \pi$。分離線 $K = V$: $\pi GI^2 = V(1 - \cos\theta)$、最大は $\theta = \pi$ で $I_{\max} = \sqrt{2V/(\pi G)}$。チューン平面の離調 $\Delta_0 = \mathbf m\cdot\boldsymbol\nu(\mathbf J) - N$ は $\Delta_0 = G\,\Delta I$ なので、島の半幅
+($I$ の 1 次の項 (離調) は $I$ の原点のずらしで消す。)
+
+**変数の取り替えの中身**。2 型の母関数 $F_2(\phi_x, \phi_y, I, I_2) = (m_x\phi_x + m_y\phi_y)\,I + \phi_y\,I_2$ を使う (古い座標 $\phi$ と新しい運動量 $I$、$I_2$ の関数。規則は、古い運動量 $J_a = \partial F_2/\partial\phi_a$、新しい座標 $= \partial F_2/\partial(\text{新しい運動量})$)。
+
+- 新しい座標: $\theta = \partial F_2/\partial I = m_x\phi_x + m_y\phi_y$ (共鳴角)、$\theta_2 = \partial F_2/\partial I_2 = \phi_y$。
+- 古い運動量: $J_x = \partial F_2/\partial\phi_x = m_xI$、$J_y = \partial F_2/\partial\phi_y = m_yI + I_2$。
+
+平均化したハミルトニアンは共鳴角 $\theta$ だけを含み、$\theta_2$ を含まないので、$I_2$ は保存する (定数)。したがって運動の間、$J_x$ と $J_y$ は $I$ を通してだけ変わり、$\Delta J_a = m_a\,\Delta I$ ($J_a = J_a^{(0)} + m_aI$ と書けるのはこのため。$J_a^{(0)}$ は共鳴の上の点)。チューンの離調も同じ変数で書ける: $\nu_a = \nu_a^{(0)} + \sum_bA_{ab}\Delta J_b$ に $\Delta J_b = m_b\Delta I$ を入れ、$m_a$ を掛けて足すと $\mathbf m\cdot\boldsymbol\nu - N = \sum_{a,b}m_aA_{ab}m_b\,\Delta I = G\,\Delta I$。下の $\Delta_0 = G\,\Delta I$ はこの式である。
+
+$G > 0$、$V > 0$ なら不安定固定点は $(I, \theta) = (0, 0)$ ($K = V$)、安定は $\theta = \pi$。分離線 $K = V$: $\pi GI^2 = V(1 - \cos\theta)$、最大は $\theta = \pi$ で $I_{\max} = \sqrt{2V/(\pi G)}$。チューン平面の離調 $\Delta_0 = \mathbf m\cdot\boldsymbol\nu(\mathbf J) - N$ は $\Delta_0 = G\,\Delta I$ なので、島の半幅
 
 $$
 W = G\,I_{\max} = \sqrt{\frac{2\,G\,V}{\pi}}
@@ -633,10 +652,9 @@ $$
 3. **括弧の展開**: $\varphi(\eta) \equiv e^{-i\pi\eta}/\sin\pi(\Delta + \eta)$ と置くと、括弧は $\varphi(0) - \tfrac12[\varphi(1/N) + \varphi(-1/N)]$ (第 2 項は $\eta = -1/N$ で $e^{-i\pi\eta} = e^{i\pi/N}$、第 3 項は $\eta = +1/N$)。$\eta$ の 2 次まで展開すると、1 次の項は打ち消し合って
    $$\varphi(0) - \tfrac12\left[\varphi\!\left(\tfrac1N\right) + \varphi\!\left(-\tfrac1N\right)\right] = -\frac1{2N^2}\varphi''(0) + O(N^{-4}).$$
    $\Delta\ll1$ ($\sin\pi\Delta\simeq\pi\Delta$) で、$\varphi\simeq e^{-i\pi\eta}/[\pi(\Delta + \eta)]$ の 2 階微分は $\varphi''(0) = \dfrac{2}{\pi\Delta^3} + \dfrac{2i}{\Delta^2} - \dfrac{\pi}{\Delta}$ (積の微分: $(1/\pi(\Delta+\eta))'' = 2/\pi\Delta^3$、交差項 $2\cdot(-i\pi)\cdot(-1/\pi\Delta^2) = 2i/\Delta^2$、$(e^{-i\pi\eta})'' = -\pi^2$ から $-\pi/\Delta$)。$N\Delta\gg1$ では第 1 項が主要部で、括弧 $\simeq -\dfrac{1}{\pi N^2\Delta^3}$。
-4. したがって $|S_{\rm Hann}|\simeq\dfrac{|\sin\pi N\Delta|}{N}\cdot\dfrac1{\pi N^2\Delta^3} \le \dfrac{1}{\pi(N\Delta)^3}$ で、**裾は $1/\Delta^3$** に減る (矩形窓の $1/(\pi N\Delta)$ に対し、差分で $1/\Delta$ と $1/\Delta^2$ の項が消える)。数値 ([nl_03_gap_fills.out.txt](outputs/nl_03_gap_fills.out.txt) (e)): $N\Delta = 5.5$ ($|\sin| = 1$) で $|S| = 1.979\times10^{-3}$、式 $1/(\pi\cdot5.5^3) = 1.913\times10^{-3}$、$N\Delta = 20.5$ で $3.7026\times10^{-5}$ と $3.6948\times10^{-5}$。$N = 1024$ では $N\Delta = 80.5$ でも $6.1013\times10^{-7}$ と $6.1019\times10^{-7}$。$\Delta$ が小さくない場合 ($N = 256$、$N\Delta = 80.5$ で $\Delta = 0.31$) は $\sin\pi\Delta\simeq\pi\Delta$ が崩れて式から外れる。括弧の式と (18.43) の直接の和は 5 桁以上一致する
+4. したがって $|S_{\rm Hann}|\simeq\dfrac{|\sin\pi N\Delta|}{N}\cdot\dfrac1{\pi N^2\Delta^3} \le \dfrac{1}{\pi(N\Delta)^3}$ で、**裾は $1/\Delta^3$** に減る (矩形窓の $1/(\pi N\Delta)$ に対し、差分で $1/\Delta$ と $1/\Delta^2$ の項が消える)。数値 ([nl_03_gap_fills.out.txt](outputs/nl_03_gap_fills.out.txt) (e)): $N\Delta = 5.5$ ($|\sin| = 1$) で $|S| = 1.979\times10^{-3}$、式 $1/(\pi\cdot5.5^3) = 1.913\times10^{-3}$、$N\Delta = 20.5$ で $3.7026\times10^{-5}$ と $3.6948\times10^{-5}$。$N = 1024$ では $N\Delta = 80.5$ でも $6.1013\times10^{-7}$ と $6.1019\times10^{-7}$。$\Delta$ が小さくない場合 ($N = 256$、$N\Delta = 80.5$ で $\Delta = 0.31$) は $\sin\pi\Delta\simeq\pi\Delta$ が崩れて式から外れる。括弧の式と (18.43) の直接の和は 5 桁以上一致する。
 
-
-nl_02 (F) の確認 ($|S|/|S(0)| = 2.4\times10^{-2}$ ($\Delta = 2.5/N$)、$2.0\times10^{-3}$ (5.5)、$3.7\times10^{-5}$ (20.5)、$5.6\times10^{-7}$ (80.5)。矩形窓の $|D|$ は 0.127、0.058、0.0157、0.0047)。2 本の線 (振幅比 $10^{-3}$、距離 0.0245) の下での $\nu_0$ の誤差は、$N = 256$、1024、4096 で矩形窓 $-8\times10^{-8}$、$-1\times10^{-8}$、$-2\times10^{-10}$、Hann 窓 $4\times10^{-9}$、$3\times10^{-11}$、$5\times10^{-14}$。(精度の $N$ 依存の指数は、本章では測っていない。docs/24 §6 は数値で確認している。)
+nl_02 (F) の確認: Hann 窓の $|S|/|S(0)|$ は $2.4\times10^{-2}$ ($\Delta = 2.5/N$)、$2.0\times10^{-3}$ (5.5)、$3.7\times10^{-5}$ (20.5)、$5.6\times10^{-7}$ (80.5) で、同じ 4 点の矩形窓の $|D|$ は 0.127、0.058、0.0157、0.0047。2 本の線 (振幅比 $10^{-3}$、距離 0.0245) の下での $\nu_0$ の誤差は、$N = 256$、1024、4096 で矩形窓 $-8\times10^{-8}$、$-1\times10^{-8}$、$-2\times10^{-10}$、Hann 窓 $4\times10^{-9}$、$3\times10^{-11}$、$5\times10^{-14}$。(精度の $N$ 依存の指数は、本章では測っていない。docs/24 §6 は数値で確認している。)
 
 **周波数マップ**: 追跡の前半・後半の各面の信号に NAFF をかけてチューン $\nu_1$、$\nu_2$ を求め、$D = \log_{10}\sqrt{(\nu_{x2} - \nu_{x1})^2 + (\nu_{y2} - \nu_{y1})^2}$。規則的な運動 ($\nu$ が一定) では $\Delta\nu$ は NAFF の誤差で、$D$ は小さい (FODO の線形な運動で $D\approx-11$、docs/26 §3.1)。共鳴・カオスで $\nu$ が周回とともに動くと $D$ が上がる。ADTS (§3.8) は $\nu$ が $J$ に依ることを意味し、RDT (§3.5) で $J$ が周回とともに変動すると、ADTS を通じてチューンが周回ごとに動き、前後半のずれ ($D$) になる (定性的な説明。定量的な関係は docs/26 §9.1)。「周波数マップが結果の地図、RDT と ADTS が原因の係数」という位置づけである。
 
@@ -657,7 +675,7 @@ $$
 
 ($H(\psi_u, 0) - H(0, 0) = a[-\cos(\pi - \varphi_s) - (\pi - 2\varphi_s)\sin\varphi_s + \cos\varphi_s] = a[2\cos\varphi_s - (\pi - 2\varphi_s)\sin\varphi_s]$。sympy で一致。) pysad の `lmabucket.rf_bucket_analytic` の式 ($A = V/E_0$ ($E_0 = p_0c$)、$\kappa = kC\alpha$ ($kC = 2\pi h$) と置いた形。ソースの docstring) と同じ形で、14 章 §5 の `bh` とも同じ式 ($a = V/p$。符号の約束の対応は下の段落)。減衰・$\alpha_p$ の 2 次を含まない理想化した式で、docs/26 の LMA の値は追跡で求める。docs/26 の `zlimit` $= (\pi + 2|\varphi_s|)/k$ は、力が 0 になる 2 つの不安定点 $\psi = \pi - 2\varphi_s$、$-\pi - 2\varphi_s$ の外側の値で、分離線が $\delta = 0$ と交わる反対側の位相 ($\varphi_s > 0$ ではこれより内側。(18.44) の線形項 $-a\psi\sin\varphi_s$ のため) とは別である。判定の端としての妥当性は本章では確認していない。
 
-**14 章 §5 との符号の約束の対応**: (18.44) は、SAD・pysad の約束 ($\psi = \varphi_s + kz$、$z$ は先行が正、`lmabucket` の docstring) の写像 $\Delta\psi = -\kappa\delta$、$\Delta\delta = +a[\sin(\varphi_s + \psi) - \sin\varphi_s]$ ($H_{\rm SAD} = -\tfrac12\kappa\delta^2 + a[\cos(\varphi_s + \psi) + \psi\sin\varphi_s]$) の**両式の右辺の符号を同時に反転した** ($H = -H_{\rm SAD}$、時間を逆向きにたどる) ものである。軌道の曲線 (等高線)・固定点・安定性・分離線は同じで、(18.45) の $\delta_{\rm rf}$ も同じ ($H_{\rm SAD}$ では、分離線の条件 $-\tfrac12\kappa\delta_{\rm rf}^2 + a\cos\varphi_s = a[-\cos\varphi_s + (\pi - 2\varphi_s)\sin\varphi_s]$ から (18.45) が出る)。14 章 §5 も同じ約束で、$\varphi = 2\pi hz/C$ ($\psi$ と同じ向きの位相。01 章 (1.7)・10 章 (10.4) から導いたもの)、$d\delta/dn = +(V/E)[\sin(\varphi_s + \varphi) - \sin\varphi_s]$、$d\varphi/dn = -2\pi h\alpha_p\delta$ と書く。これは上の SAD の約束の写像そのもの ($\varphi = \psi$、$H_{14} = H_{m SAD}$) である。したがって 14 章の $\cos\varphi_s$ は本章の $\cos\varphi_s$ と同じ符号で、安定性の条件は 14 章の $\alpha_p\cos\varphi_s > 0$ と本章の $\kappa a\cos\varphi_s > 0$ で同じ内容になる。(18.44) は 14 章 §5 の式を時間反転したもの (流れの向きだけ逆) で、等高線・分離線 ((18.45) と 14 章の $\delta_{\max}$) は同じである。
+**14 章 §5 との符号の約束の対応**: (18.44) は、SAD・pysad の約束 ($\psi = \varphi_s + kz$、$z$ は先行が正、`lmabucket` の docstring) の写像 $\Delta\psi = -\kappa\delta$、$\Delta\delta = +a[\sin(\varphi_s + \psi) - \sin\varphi_s]$ ($H_{\rm SAD} = -\tfrac12\kappa\delta^2 + a[\cos(\varphi_s + \psi) + \psi\sin\varphi_s]$) の**両式の右辺の符号を同時に反転した** ($H = -H_{\rm SAD}$、時間を逆向きにたどる) ものである。軌道の曲線 (等高線)・固定点・安定性・分離線は同じで、(18.45) の $\delta_{\rm rf}$ も同じ ($H_{\rm SAD}$ では、分離線の条件 $-\tfrac12\kappa\delta_{\rm rf}^2 + a\cos\varphi_s = a[-\cos\varphi_s + (\pi - 2\varphi_s)\sin\varphi_s]$ から (18.45) が出る)。14 章 §5 も同じ約束で、$\varphi = 2\pi hz/C$ ($\psi$ と同じ向きの位相。01 章 (1.7)・10 章 (10.4) から導いたもの)、$d\delta/dn = +(V/E)[\sin(\varphi_s + \varphi) - \sin\varphi_s]$、$d\varphi/dn = -2\pi h\alpha_p\delta$ と書く。これは上の SAD の約束の写像そのもの ($\varphi = \psi$、$H_{14} = H_{\rm SAD}$) である。したがって 14 章の $\cos\varphi_s$ は本章の $\cos\varphi_s$ と同じ符号で、安定性の条件は 14 章の $\alpha_p\cos\varphi_s > 0$ と本章の $\kappa a\cos\varphi_s > 0$ で同じ内容になる。(18.44) は 14 章 §5 の式を時間反転したもの (流れの向きだけ逆) で、等高線・分離線 ((18.45) と 14 章の $\delta_{\max}$) は同じである。
 
 ## 4. 追跡の写像から取り出す
 

@@ -47,7 +47,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <li><a href="#直下-1pysad-実装-1">(直下) (1、pysad 実装 1)</a></li>
 </ul>
 </li>
-<li><a href="#3-特別変数-48pysad-参照あり-44">3. 特別変数 (48、pysad 参照あり 44)</a></li>
+<li><a href="#3-特別変数-48pysad-参照あり-45">3. 特別変数 (48、pysad 参照あり 45)</a></li>
 <li><a href="#4-フラグ-60pysad-登録-59">4. フラグ (60、pysad 登録 59)</a></li>
 <li><a href="#5-要素の型とキーワード-13-型">5. 要素の型とキーワード (13 型)</a></li>
 <li><a href="#6-手で直した行-機械照合を作り直したら戻す">6. 手で直した行 (機械照合を作り直したら戻す)</a></li>
@@ -61,11 +61,11 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <p><strong>この文書で分かること</strong>: SADHelp の各項目 (FFS コマンド・関数・変数・要素) を、SAD 側のソースのどこで定義されているかと、pysad で実装済みか・未対応かの対応表。
 <strong>前提</strong>: 項目の説明は docs/34_sad_help_index.md。表中の「実装」は名前が登録されているという意味で、挙動が K64 と一致するかは各要素の文書 (docs/13〜21 など) を見る。
 <strong>読む順</strong>: まず §1 (FFS コマンド) と §2 (関数) で自分の使うものを引く。限界は §7。</p>
-<p>最終更新: 2026-11-29 (<code>DRAW</code> の行だけ直した。ほかの pysad の列は 2026-11-16 の照合のまま。現状のスナップショット。SADHelp は 1.4.4.2k64 Updated: 10/19/2026。pysad 側の列は 2026-11-16 の Interp.builtins と FFS の表から照合した)</p>
+<p>最終更新: 2026-12-03 (注記の旧い行を直した: §6。ほかの pysad の列は 2026-11-16 の照合のまま。現状のスナップショット。SADHelp は 1.4.4.2k64 Updated: 10/19/2026。pysad 側の列は 2026-11-16 の Interp.builtins と FFS の表から照合した)</p>
 <p>機械照合 (<code>perf_work/pysad_vs_sadhelp.py</code>)。「SAD 側」は名前が登録・定義されているソース: Fortran (src/<em>.f)、C (src/</em>.c の REGn)、.n (Packages/*.n の定義)。<code>?</code> 付きは登録の形が見つからず文字列として出現するだけのもの。「pysad」は名前の登録の有無 (実装の深さは docs/03・04・12 を参照): コマンドは FFS._COMMANDS/_abbrev、関数は Interp.builtins、変数はソース中の参照、フラグは _FLAGS_DEFAULT/_SINO、要素は parser/sadkw。</p>
 <p><strong>読み方 (2026-11-16)</strong>: 「実装」は名前の登録があるという意味で、gs (K64 の SAD) との一致の度合いは各要素の文書 (docs/13〜21) にある。
 中身が簡単な代用にとどまるものは、行に「(限定: …)」と書いた。<code>Packages/*.n</code> の関数 (Plot・OptimizeOptics・CorrectOrbit など) は、組み込みの登録ではなく
-SAD 自身の .n を pysad のインタプリタで動かす (環境変数 <code>PYSAD_SAD_PACKAGES</code> が要る。docs/06)。機械照合が見るのは組み込みの登録名と FFS の表だけなので、
+SAD 自身の .n を pysad のインタプリタで動かす (同梱の SAD のコピーを使う。別の SAD の <code>Packages</code> は環境変数 <code>PYSAD_SAD_PACKAGES</code>。docs/06)。機械照合が見るのは組み込みの登録名と FFS の表だけなので、
 そうした行とユーザー定義フックの行は手で直してある。この表を <code>perf_work/pysad_vs_sadhelp.py</code> で作り直すと、手で直した行は消える。§6 を見て戻すこと。</p>
 <h2 id="1-ffs-コマンド-56-実装-55未対応-1">1. FFS コマンド (56): 実装 55、未対応 1</h2>
 <table>
@@ -215,7 +215,7 @@ SAD 自身の .n を pysad のインタプリタで動かす (環境変数 <code
 <tr>
 <td><code>MEASURE(MEA)</code></td>
 <td>Fortran tffsa.f</td>
-<td>v2 モードで実装 (<a href="../pysad/measure.py"><code>pysad/measure.py</code></a>。K64 のソースの読み。gs は無出力なので gs との比較は無い: B42。docs/03)。k64 モードは無視 (読み飛ばし、[pysad] FFS command … は未対応 と表示)</td>
+<td>v2 モードで実装 (<a href="../pysad/measure.py"><code>pysad/measure.py</code></a>。K64 のソースの読み。gs は無出力なので gs との比較は無い: B42。docs/03)。k64 モードは、先頭の MARK の位置の MEASURE だけ実装 (gs と統計が 4 桁一致。それ以外の位置は警告して無視。docs/31 §1a)</td>
 </tr>
 <tr>
 <td><code>ORG</code></td>
@@ -265,7 +265,7 @@ SAD 自身の .n を pysad のインタプリタで動かす (環境変数 <code
 <tr>
 <td><code>RENUMBER(RENUM)</code></td>
 <td>Fortran tffsa.f</td>
-<td>実装 (tffsrenumber の直訳。gs と一致。INDX 属性の初期値は未対応)</td>
+<td>実装 (tffsrenumber の直訳。INDEX 属性を含め gs と一致。docs/31 §6)</td>
 </tr>
 <tr>
 <td><code>REPEAT(REP)</code></td>
@@ -575,12 +575,12 @@ SAD 自身の .n を pysad のインタプリタで動かす (環境変数 <code
 <tr>
 <td><code>RadiationField</code></td>
 <td>Fortran tfinitn.f</td>
-<td>実装 (pysad/radfield.py。BEND の中を記録しない K64 の仕様のまま。gs の RadiationField は SIGSEGV (docs/30 B49) なので値の照合は等速運動の場との比較だけ。docs/16)</td>
+<td>実装 (pysad/radfield.py。k64 は BEND の中を記録しない K64 の仕様のまま、v2 は BEND の中も記録する (B65)。gs の RadiationField は SIGSEGV (docs/30 B49) なので、値の照合は等速運動の場・Liénard-Wiechert の数値との比較と、<code>tlcalc</code> の 1 行を直した gs との 1 例 (1e-6)。docs/18)</td>
 </tr>
 <tr>
 <td><code>RadiationSpectrum</code></td>
 <td>Fortran tfinitn.f</td>
-<td>実装 (pysad/radfield.py。docs/16)</td>
+<td>実装 (pysad/radfield.py。docs/18)</td>
 </tr>
 <tr>
 <td><code>SetElement</code></td>
@@ -600,7 +600,7 @@ SAD 自身の .n を pysad のインタプリタで動かす (環境変数 <code
 <tr>
 <td><code>SynchroBetaEmittance</code></td>
 <td>.n emit.n</td>
-<td>実装 (pysad/synchrobeta.py。gs と相対 1e-5、24 セルの平面リング + CAVI で emitx が 1.4e-7〜1.4e-6。24 セル FODO + skew 四極の結合のあるリングは gs と 7 桁一致。大きなリング A では使えない (B128)。組み込みの登録ではなく emit.n の呼び出しを置き換える)</td>
+<td>実装 (pysad/synchrobeta.py。gs と相対 1e-5、24 セルの平面リング + CAVI で emitx が 1.4e-7〜1.4e-6。24 セル FODO + skew 四極の結合のあるリングは gs と 7 桁一致。大きなリング A で Emittance[] と 40 倍違うのは K64 の式の誤り (B128)。v2 は直してあり、k64 は K64 のまま。組み込みの登録ではなく emit.n の呼び出しを置き換える)</td>
 </tr>
 <tr>
 <td><code>TouschekLifetime</code></td>
@@ -966,7 +966,7 @@ SAD 自身の .n を pysad のインタプリタで動かす (環境変数 <code
 </tr>
 </tbody>
 </table>
-<h2 id="3-特別変数-48pysad-参照あり-44">3. 特別変数 (48、pysad 参照あり 44)</h2>
+<h2 id="3-特別変数-48pysad-参照あり-45">3. 特別変数 (48、pysad 参照あり 45)</h2>
 <table>
 <thead>
 <tr>
@@ -1204,7 +1204,7 @@ SAD 自身の .n を pysad のインタプリタで動かす (環境変数 <code
 <tr>
 <td><code>TITLE</code></td>
 <td>Fortran tffsa.f,twsdrw.f</td>
-<td>未対応 (参照なし)</td>
+<td>参照あり (draw_mpl.py。<code>DRAW</code> の図の題に使う。docs/21 §5)</td>
 </tr>
 <tr>
 <td><code>Track$Excitation</code></td>
@@ -1219,6 +1219,7 @@ SAD 自身の .n を pysad のインタプリタで動かす (環境変数 <code
 </tbody>
 </table>
 <h2 id="4-フラグ-60pysad-登録-59">4. フラグ (60、pysad 登録 59)</h2>
+<p>「値を保持するだけ」は機械照合の表示で、pysad のコードがその名前で値を読む所が見つからなかった、という意味である。対の名前 (<code>INS</code> ↔ <code>CELL</code>、<code>RING</code> ↔ <code>TRPT</code>、<code>CALC4D</code> ↔ <code>CALC6D</code>、<code>UNIFORM</code> ↔ <code>GAUSS</code>、<code>REAL</code> ↔ <code>IDEAL</code>、<code>MOVESEED</code> ↔ <code>FIXSEED</code>、<code>QUIET</code> ↔ <code>JITTER</code>、<code>UNSTABLE</code> ↔ <code>STABLE</code> など) は同じフラグの反対の値なので、対の側が計算に効くなら、この名前で切り替えても効く (<code>INS</code>・<code>RING</code>・<code>CALC4D</code> など)。<code>IDEAL</code>・<code>REAL</code> は pysad の計算を変えない (docs/31 §2)。</p>
 <table>
 <thead>
 <tr>
@@ -1231,12 +1232,12 @@ SAD 自身の .n を pysad のインタプリタで動かす (環境変数 <code
 <tr>
 <td><code>ABSW</code></td>
 <td>Fortran tffs.f (fname/sino)</td>
-<td>実装 (値を保持するだけ)</td>
+<td>実装 (FIT の重みに効く。反対の <code>RELW</code> で結果が変わり、gs と全桁一致。docs/29 A54)</td>
 </tr>
 <tr>
 <td><code>BIPOL</code></td>
 <td>Fortran tffs.f (fname/sino)</td>
-<td>実装 (値を保持するだけ)</td>
+<td>実装 (FIT の変数の符号の扱いに効く。反対の <code>UNIPOL</code> で結果が変わり、gs と全桁一致。docs/29 A54)</td>
 </tr>
 <tr>
 <td><code>CALC4D</code></td>
@@ -1251,7 +1252,7 @@ SAD 自身の .n を pysad のインタプリタで動かす (環境変数 <code
 <tr>
 <td><code>CALEXP</code></td>
 <td>Fortran tffs.f (fname/sino)</td>
-<td>実装 (値を保持するだけ)</td>
+<td>実装 (CALC・GO で成分ごとの値を代表の値に揃えるかを決める。<code>ffscmd.py</code> が使う)</td>
 </tr>
 <tr>
 <td><code>CELL</code></td>
@@ -1316,7 +1317,7 @@ SAD 自身の .n を pysad のインタプリタで動かす (環境変数 <code
 <tr>
 <td><code>FIXSEED</code></td>
 <td>Fortran tffs.f (fname/sino)</td>
-<td>実装 (値を保持するだけ)</td>
+<td>実装 (MEASURE のあと乱数の種を戻す。<code>measure.py</code> が使う。v2)</td>
 </tr>
 <tr>
 <td><code>FLUC</code></td>
@@ -1371,7 +1372,7 @@ SAD 自身の .n を pysad のインタプリタで動かす (環境変数 <code
 <tr>
 <td><code>KEEPEXP</code></td>
 <td>Fortran tffs.f (fname/sino)</td>
-<td>実装 (値を保持するだけ)</td>
+<td>実装 (CALC・GO のあと CALEXP を保つかを決める。<code>ffscmd.py</code> が使う)</td>
 </tr>
 <tr>
 <td><code>LOG</code></td>
@@ -1451,7 +1452,7 @@ SAD 自身の .n を pysad のインタプリタで動かす (環境変数 <code
 <tr>
 <td><code>RELW</code></td>
 <td>Fortran tffs.f (fname/sino)</td>
-<td>実装 (値を保持するだけ)</td>
+<td>実装 (FIT の重みを変える。gs と全桁一致。docs/29 A54)</td>
 </tr>
 <tr>
 <td><code>RFSW</code></td>
@@ -1511,7 +1512,7 @@ SAD 自身の .n を pysad のインタプリタで動かす (環境変数 <code
 <tr>
 <td><code>UNIPOL</code></td>
 <td>Fortran tffs.f (fname/sino)</td>
-<td>実装 (値を保持するだけ)</td>
+<td>実装 (FIT で変数の符号を変えない。gs と全桁一致。docs/29 A54)</td>
 </tr>
 <tr>
 <td><code>UNSTABLE</code></td>
@@ -1628,12 +1629,12 @@ SAD 自身の .n を pysad のインタプリタで動かす (環境変数 <code
 <li>§2: SynchroBetaEmittance・OptimizeOptics・PolynomialFit (.n を動かすもの)、ExternalMap・VariableRange・VariableWeight・WakeFunction (ユーザー定義のフック)、
   Graphics の行 (Plots.n などを動かす)、ListRandom・MemoryCheck・TracePrint (限定の代用)、Fork・OpenShared・Shared・SharedSize・System、LOSSMAP・PSPAC・RADTAPER・SELFCOD・SPAC・WSPAC、
   Read・StandardForm・Fit・GaussianCoulomb・RadiationField・RadiationSpectrum・TrackParticles の注。</li>
-<li>§3・§4: MOMENTUM の注、POL・RADLIGHT の注。</li>
+<li>§3・§4: MOMENTUM・TITLE の注、POL・RADLIGHT・ABSW・BIPOL の注。</li>
 </ul>
 <h2 id="7-未確認限界">7. 未確認・限界</h2>
 <ul>
 <li>「実装」は名前が登録されているという意味で、挙動が K64 と一致するかは要素ごとの文書による。Interp.builtins の登録名は 2026-11-16 に実行時に集めた (462 個)。</li>
-<li>特別変数 (§3) は「ソース中に名前の文字列があるか」だけの照合。<code>CASE</code>・<code>TITLE</code>・<code>Track$Excitation</code> は参照が無く未対応。<code>ElementValues</code> は機械照合では参照なしに見えるが、Couple.n 経由で実装済み (§3 の行。VISIT/BYE の退避・復元は未対応)。</li>
+<li>特別変数 (§3) は「ソース中に名前の文字列があるか」だけの照合。<code>CASE</code>・<code>Track$Excitation</code> は参照が無く未対応 (<code>TITLE</code> は <code>DRAW</code> の図の題に使う)。<code>ElementValues</code> は機械照合では参照なしに見えるが、Couple.n 経由で実装済み (§3 の行。VISIT の退避・BYE の復元も実装)。</li>
 <li><code>MessageName</code> の関数形 <code>MessageName[f, "usage"]</code> は、v2 モードで f の本文を返す (gs は f を無視する: B70)。<code>Skip</code> は gs に合わせた。</li>
 <li><code>Polarization</code> (K64 が NaN: B55)、PHSROT (K64 で動作しない: B38) は v2 モードで実装している (k64 モードは NaN・NotImplementedError)。docs/16 (POL の v2 の動作の節)、docs/10 §9.7。</li>
 <li>要素のキーワード表 (§5) は 2026-11-16 の機械照合による。v2 のキーワード (<code>UND</code> の <code>FBX</code>・<code>FBY</code>、<code>PHSROT</code> の <code>PX PY PZ</code>・<code>Dij</code>・<code>Bij</code>、<code>SOL</code> の <code>DZ</code>・<code>CHI1..3</code>・<code>AUTOPHI</code>、<code>CAVI</code>・<code>MULT</code> の <code>AUTOPHI</code>、<code>MARK</code> の <code>JDX JDPX JDY JDPY</code> の読み方など) は反映していない (要確認)。</li>

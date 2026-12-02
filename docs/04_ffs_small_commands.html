@@ -54,7 +54,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <strong>前提</strong>: <a href="03_ffs_commands.html">03_ffs_commands.md</a> の FFS の基本 (USE・CALC・FIT・FREE) を読んでいること。
 <strong>読む順</strong>: §1 の表で目的のコマンドを探す。誤差入りのリングを作りたい人は §2。</p>
 <p>用語: <strong>FFS</strong> = SAD の対話コマンド層。<strong>K64</strong> = 翻訳の元にした SAD (Fortran)、<strong>gs</strong> = その実行ファイル。<strong>k64 モード</strong> = <code>PYSAD_COMPAT=k64</code> で K64 と同じ動作、<strong>v2 モード</strong> = pysad の既定 (K64 の誤りを直した動作)。</p>
-<p>小さなコマンドは K64 の tfvars.f・tfattr.f・tfmat.f・tshow.f・tffsa.f の直訳で、実装は <code>pysad/ffsextra.py</code>。表の書式は autofg (<code>'12.9'</code> など) まで gs の出力と同じ (<code>tests/test_ffsextra.py</code>)。</p>
+<p>小さなコマンドは K64 の tfvars.f・tfattr.f・tfmat.f・tshow.f・tffsa.f の直訳で、実装は <code>pysad/ffsextra.py</code>。表の書式は autofg (<code>'12.9'</code> など) まで gs の出力と同じ (<a href="../pysad/tests/script_tests/test_ffsextra.py"><code>test_ffsextra.py</code></a>)。</p>
 <h2 id="1-小さなコマンドの表">1. 小さなコマンドの表</h2>
 <p>下の表は、FFS の小さなコマンドと、その入力・出力を一覧にしたもの。</p>
 <table>

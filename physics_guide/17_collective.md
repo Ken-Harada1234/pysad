@@ -711,7 +711,24 @@ $$
 \tag{17.41}
 $$
 
-(実数の $w$ では $\mathrm{Re}\,\hat w$ は $k$ について偶関数。) バンチ全体が失うエネルギーの時間あたりは $Nc|\langle dE/ds\rangle|$ で、これが放射のパワー (17.40) に等しい。任意の $\lambda$ について成り立つので
+(実数の $w$ では $\mathrm{Re}\,\hat w$ は $k$ について偶関数。)
+
+**(17.41) の途中の計算**。
+
+1. **平均の形**。$\langle dE/ds\rangle = \int\lambda(z)\,\dfrac{dE}{ds}(z)\,dz = -Ne^2\iint\lambda(z)\lambda(z')\,w(z'-z)\,dz\,dz'$。$z' = z + s$ とおいて $s$ の積分を外に出すと $-Ne^2\int ds\,w(s)\int dz\,\lambda(z)\lambda(z+s)$。
+2. **自己相関のフーリエ表示**。$\tilde\lambda(k) = \int\lambda e^{ikz}dz$ の逆変換は $\lambda(z) = \int\dfrac{dk}{2\pi}\tilde\lambda(k)e^{-ikz}$。これを $\lambda(z+s)$ に入れると
+   $$\int dz\,\lambda(z)\lambda(z+s) = \int\frac{dk}{2\pi}\tilde\lambda(k)\,e^{-iks}\int dz\,\lambda(z)e^{-ikz} = \int\frac{dk}{2\pi}\tilde\lambda(k)\,\tilde\lambda(-k)\,e^{-iks} = \int\frac{dk}{2\pi}|\tilde\lambda(k)|^2e^{-iks}.$$
+   ($\lambda$ は実数なので $\tilde\lambda(-k) = \overline{\tilde\lambda(k)}$、したがって $\tilde\lambda(k)\tilde\lambda(-k) = |\tilde\lambda(k)|^2$。)
+3. **$s$ の積分**。$\int_0^\infty w(s)e^{-iks}ds = \hat w(-k) = \overline{\hat w(k)}$ ($w$ は実数)。したがって $\langle dE/ds\rangle = -Ne^2\int_{-\infty}^\infty\dfrac{dk}{2\pi}|\tilde\lambda(k)|^2\,\overline{\hat w(k)}$。
+4. **$k > 0$ にまとめる**。$|\tilde\lambda|^2$ と $\mathrm{Re}\,\hat w$ は $k$ の偶関数、$\mathrm{Im}\,\hat w$ は奇関数なので、$-\infty$ から $\infty$ の積分で虚部は消え、実部は $k > 0$ の 2 倍になる: $\int_{-\infty}^\infty\dfrac{dk}{2\pi}\to\int_0^\infty\dfrac{dk}{\pi}$。これが (17.41) の右辺。
+
+**(17.42) の作り方**。バンチ全体が失うエネルギーの時間あたりは $Nc|\langle dE/ds\rangle|$ ($N$ 個の粒子が、それぞれ時間あたり $c$ だけ進む) で、これが放射のパワー (17.40) に等しい。2 つを並べると
+
+$$
+N\,c\cdot Ne^2\int_0^\infty\frac{dk}{\pi}|\tilde\lambda(k)|^2\,\mathrm{Re}\,\hat w(k) = N^2c\int_0^\infty dk\,|\tilde\lambda(k)|^2P_{ck}
+$$
+
+両辺の $N^2c$ を約分すると $\int_0^\infty dk\,|\tilde\lambda|^2\left[\dfrac{e^2}{\pi}\mathrm{Re}\,\hat w - P_{ck}\right] = 0$。これが任意の $\lambda$ について成り立つので、括弧の中が 0 で
 
 $$
 \mathrm{Re}\,\hat w(k) = \frac{\pi}{e^2}P_{ck}\ \Longrightarrow\ \mathrm{Re}\,\hat w(k) = \frac{k^{1/3}}{2\epsilon_0\Gamma(1/3)3^{1/3}R^{2/3}}\quad(\text{(17.39) を入れた})
@@ -797,7 +814,25 @@ $$
 \tag{17.47}
 $$
 
-に従う。$F = -U'(z)$ とする (ポテンシャル $U$)。**定常解**:
+に従う。
+
+**(17.47) の作り方 (Langevin 方程式から Fokker-Planck 方程式へ)**。使う規則は 1 つだけである: 1 周の変化が「決まった変化 (平均) $a\,\Delta n$」と「平均 0 の乱数の変化 (分散 $B\,\Delta n$)」の和のとき、密度 $\psi$ は $\partial_n\psi = -\partial(a\psi) + \tfrac12\partial^2(B\psi)$ に従う。まずこの規則を 1 変数 $x$ で確かめる。なめらかな関数 $g(x)$ の平均 $\langle g\rangle = \int g\,\psi\,dx$ の 1 周の変化を、$x\to x + \Delta x$ ($\langle\Delta x\rangle = a\,\Delta n$、$\langle\Delta x^2\rangle = B\,\Delta n$) のテイラー展開 $g(x + \Delta x) = g + g'\Delta x + \tfrac12g''\Delta x^2$ で書くと
+
+$$
+\frac{d\langle g\rangle}{dn} = \int\left[g'(x)\,a + \tfrac12g''(x)\,B\right]\psi\,dx = \int g(x)\left[-\partial_x(a\psi) + \tfrac12\partial_x^2(B\psi)\right]dx
+$$
+
+(2 つ目の等号は部分積分。$g'$ の項は 1 回、$g''$ の項は 2 回行い、遠方で $\psi\to0$ なので境界の項は消える。) 左辺は $\int g\,\partial_n\psi\,dx$ で、これが任意の $g$ で成り立つので、$\partial_n\psi = -\partial_x(a\psi) + \tfrac12\partial_x^2(B\psi)$。
+
+これを 2 変数 $(z, \delta)$ に使う。Langevin 方程式から、1 周あたりの決まった変化は $a_z = r_{56}\delta$、$a_\delta = F(z) - 2d\,\delta$、乱数の変化は $\delta$ にだけあって分散は $B = b_d^2\simeq4d\,\sigma_E^2$。各項を書く。
+
+- $z$ の決まった変化: $-\partial_z(r_{56}\delta\,\psi) = -r_{56}\,\delta\,\partial_z\psi$ ($r_{56}\delta$ は $z$ を含まないので微分の外に出る)。(17.47) の第 1 項。
+- $\delta$ の決まった変化: $-\partial_\delta\bigl[(F - 2d\,\delta)\psi\bigr] = -F\,\partial_\delta\psi + 2d\,\partial_\delta(\delta\,\psi)$ ($F(z)$ は $\delta$ を含まない)。第 2 項 (RF とウェイクの力) と第 3 項 (放射減衰)。
+- 乱数の変化: $\tfrac12\partial_\delta^2(4d\,\sigma_E^2\,\psi) = 2d\,\sigma_E^2\,\partial_\delta^2\psi$。第 4 項 (量子励起)。
+
+4 つを足すと (17.47) になる。
+
+$F = -U'(z)$ とする (ポテンシャル $U$)。**定常解**:
 
 $$
 \psi_\infty(z,\delta) \propto \exp\!\left[-\frac{\delta^2}{2\sigma_E^2}-\frac{U(z)}{r_{56}\,\sigma_E^2}\right]

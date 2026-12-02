@@ -266,7 +266,7 @@ $$
 
 **入口・出口**: 外側 ($A = 0$) の運動量は正準運動量に等しい。入口では外の $p_x p_n$ を正準運動量として持ち込み、内側の力学的運動量は $p - A(0)$ になる。出口では最後の正準運動量 $/p_n$ を外の運動量として返す ($A(L) = 0$ でないとその分が蹴りになる)。**確認** (b): 入口の $A_y = -1.88\times10^{-4}$、出口も同じ値 (位相 $\varphi = 0.3$) のとき、DOP853 の積分も同じ約束 (入口で正準運動量 = 外の運動量) で行って、上の誤差になる。
 
-**K64 の疑い (B78、ソースの読み)**: `fgx = dpds*(ff*fx + gg*gx)` と、すでに `dpds` を掛けた `fx, gx` にもう 1 回 `dpds` を掛ける (`undulator.f:92-93`。ソースで確認した)。(16.5) の右辺の $\widehat{fg}$ が $ds/p_n$ 倍に弱まる。$\widehat{fg}$ は力 $-\frac1{p_n}(A_x\partial_xA_x + A_y\partial_xA_y)$ (ワイグラー運動の収束の項、$A\,\partial A$) に当たるので、**収束の項が刻み幅に比例して小さくなる** ($ds\to0$ で消える)。v2 は 1 回だけ掛ける (本章の確認は v2 の式)。**根拠の程度**: ソースの読みと、刻み数を変えた数値実験 (docs/30)。gs では UND の磁場が設定できず (B37)、K64 で再現して確認できていない。K64 では UND に磁場が無いので、現状では結果に効かない。
+**K64 の癖 (B78、ソースの読み)**: `fgx = dpds*(ff*fx + gg*gx)` と、すでに `dpds` を掛けた `fx, gx` にもう 1 回 `dpds` を掛ける (`undulator.f:92-93`。ソースで確認した)。(16.5) の右辺の $\widehat{fg}$ が $ds/p_n$ 倍に弱まる。$\widehat{fg}$ は力 $-\frac1{p_n}(A_x\partial_xA_x + A_y\partial_xA_y)$ (ワイグラー運動の収束の項、$A\,\partial A$) に当たるので、**収束の項が刻み幅に比例して小さくなる** ($ds\to0$ で消える)。v2 は 1 回だけ掛ける (本章の確認は v2 の式)。**根拠の程度**: ソースの読みと、刻み数を変えた数値実験 (docs/30)。gs では UND の磁場が設定できず (B37)、K64 で再現して確認できていない。K64 では UND に磁場が無いので、現状では結果に効かない。
 
 ### 3.4 刻み数
 
@@ -532,6 +532,19 @@ N_\gamma = \mathtt{cnbs}\,\rho_i\,dsz = a_{\rm nrad}\,\gamma\,\theta,\qquad
 $$
 
 ($\rho_i\,dsz = \theta$ なので $\mathtt{cnbs}\,\rho_i\,dsz = a_{\rm nrad}\gamma\theta$。$u_c/E_0 = \tfrac32\bar\lambda_C\,mc^2\gamma^3\rho_i/(\gamma mc^2) = \tfrac32\bar\lambda_C\gamma^2\rho_i$。$5\sqrt3/6 = 5/(2\sqrt3)$ なので $\mathtt{cnbs} = a_{\rm nrad}\gamma$、$c_{\rm uc} = \tfrac32\bar\lambda_C$。**確認** (c): 比 $1.000000000$ と $0.99999997$。) 光子を出すかは乱数 $x_r\in(0,1)$ で $x_r < N_\gamma$ (`rnbs`)。$N_\gamma > 0.5$ は K64 が停止する ("Nbs is too large")。出すなら、$x_r/N_\gamma$ ($(0,1)$ に一様、乱数の再利用) を、光子数のスペクトル $dN/d\xi \propto S(\xi) = \int_\xi^\infty K_{5/3}(x)dx$ ($\xi = u/u_c$) の累積分布の逆引き表 (`besseltab`: $\xi_i = 1.1^{40}/1.02^i$、累積 `SwI`) で $\xi_i$ に直し、$\delta \mathrel{-}= \mathtt{cubs}\,\rho_i\,\xi$。この分布の平均と 2 次のモーメントは $\langle\xi\rangle = c_{\rm ave}$、$\langle\xi^2\rangle = c_{\rm uu}$ に等しいはず。値は次のように Bessel 関数の積分から出る。$S(\xi)$ の部分積分 $\int_0^\infty\xi^\mu S(\xi)d\xi = \dfrac1{\mu+1}\int_0^\infty x^{\mu+1}K_{5/3}(x)dx$ と、積分公式 $\int_0^\infty x^\nu K_{5/3}(x)dx = 2^{\nu-1}\Gamma\!\left(\frac{\nu+8/3}2\right)\Gamma\!\left(\frac{\nu-2/3}2\right)$ から、$\langle\xi\rangle = \dfrac{\tfrac12M_2}{M_1}$、$\langle\xi^2\rangle = \dfrac{\tfrac13M_3}{M_1}$ ($M_\nu$ は上の積分) $= 8/(15\sqrt3) = 0.30792$、$11/27 = 0.40741$ (mpmath で $10^{-12}$ まで確認: [bb_03_kick_derivations.out.txt](outputs/bb_03_kick_derivations.out.txt) (g))。
+
+**この 2 つの値の出し方 (途中の計算)**。
+
+1. **部分積分**。$S(\xi) = \int_\xi^\infty K_{5/3}(x)dx$ の微分は $S'(\xi) = -K_{5/3}(\xi)$ (積分の下端で微分するので符号が負)。$\xi^\mu = \dfrac{d}{d\xi}\dfrac{\xi^{\mu+1}}{\mu+1}$ と見て部分積分すると
+   $$\int_0^\infty\xi^\mu S(\xi)\,d\xi = \left[\frac{\xi^{\mu+1}}{\mu+1}S(\xi)\right]_0^\infty + \frac1{\mu+1}\int_0^\infty\xi^{\mu+1}K_{5/3}(\xi)\,d\xi.$$
+   境界の項は 0 である ($\xi\to\infty$ では $S$ が指数関数的に小さくなり、$\xi\to0$ では $S\propto\xi^{-2/3}$ なので $\xi^{\mu+1}S\propto\xi^{\mu+1/3}\to0$)。残った項が本文の式で、$\mu = 0, 1, 2$ に対して $M_1$、$\tfrac12M_2$、$\tfrac13M_3$。
+2. **平均の定義**。$\xi$ の分布が $S(\xi)$ に比例するので、$\langle\xi^n\rangle = \int\xi^nS\,d\xi\big/\int S\,d\xi$。分母が $\mu = 0$ の $M_1$、分子が $\mu = n$ の積分。
+3. **ガンマ関数の値を入れる**。積分公式から $M_1 = \Gamma(\tfrac{11}6)\Gamma(\tfrac16)$、$M_2 = 2\,\Gamma(\tfrac73)\Gamma(\tfrac23)$、$M_3 = 4\,\Gamma(\tfrac{17}6)\Gamma(\tfrac76)$ ($\nu = 1$ で $(\nu + 8/3)/2 = 11/6$、$(\nu - 2/3)/2 = 1/6$ など)。$\Gamma(z+1) = z\,\Gamma(z)$ と、相反公式 $\Gamma(z)\Gamma(1-z) = \pi/\sin\pi z$ を使う。
+   - $M_1$: $\Gamma(\tfrac{11}6) = \tfrac56\Gamma(\tfrac56)$、$\Gamma(\tfrac56)\Gamma(\tfrac16) = \pi/\sin(\pi/6) = 2\pi$ なので $M_1 = \tfrac56\cdot2\pi = \tfrac{5\pi}3$。
+   - $\tfrac12M_2 = \Gamma(\tfrac73)\Gamma(\tfrac23)$: $\Gamma(\tfrac73) = \tfrac43\cdot\tfrac13\,\Gamma(\tfrac13) = \tfrac49\Gamma(\tfrac13)$、$\Gamma(\tfrac13)\Gamma(\tfrac23) = \pi/\sin(\pi/3) = 2\pi/\sqrt3$ なので $\tfrac12M_2 = \tfrac49\cdot\tfrac{2\pi}{\sqrt3} = \tfrac{8\pi}{9\sqrt3}$。
+   - したがって $\langle\xi\rangle = \dfrac{8\pi}{9\sqrt3}\cdot\dfrac{3}{5\pi} = \dfrac{8}{15\sqrt3}$ ($= c_{\rm ave}$)。
+   - $\tfrac13M_3 = \tfrac43\Gamma(\tfrac{17}6)\Gamma(\tfrac76)$: $\Gamma(\tfrac{17}6) = \tfrac{11}6\Gamma(\tfrac{11}6)$、$\Gamma(\tfrac76) = \tfrac16\Gamma(\tfrac16)$ なので $\tfrac13M_3 = \tfrac43\cdot\tfrac{11}6\cdot\tfrac16\,\Gamma(\tfrac{11}6)\Gamma(\tfrac16) = \tfrac{11}{27}M_1$。
+   - したがって $\langle\xi^2\rangle = \dfrac{11}{27}$ ($= c_{\rm uu}$)。
 
 **平均の損失**: $N_\gamma\,c_{\rm ave}\,u_c/E_0 = a_{\rm nrad}c_{\rm ave}c_{\rm uc}\gamma^3\theta^2/dsz = \tfrac23r_e\gamma^3\theta^2/dsz$。係数は $a_{\rm nrad}c_{\rm ave}c_{\rm uc} = \tfrac{5\alpha}{2\sqrt3}\cdot\tfrac{8}{15\sqrt3}\cdot\tfrac32\bar\lambda_C = \tfrac{5\cdot8\cdot3}{2\sqrt3\cdot15\sqrt3\cdot2}\alpha\bar\lambda_C = \tfrac{120}{180}\alpha\bar\lambda_C = \tfrac23r_e$ ($\alpha\bar\lambda_C = r_e$。数値 $0.666666666667$、(g))。古典の $\tfrac23r_e\gamma^3L/\rho^2$ ($\theta = L/\rho$、$L = dsz$ として $\theta^2/dsz = L/\rho^2$) と一致 (`cpbs` = $\tfrac23r_e\gamma^3$ は定義されているが、平均の損失としては使わない)。
 

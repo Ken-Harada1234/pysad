@@ -6,7 +6,7 @@
 
 用語: **FFS** = SAD の対話コマンド層。**K64** = 翻訳の元にした SAD (Fortran)、**gs** = その実行ファイル。**k64 モード** = `PYSAD_COMPAT=k64` で K64 と同じ動作、**v2 モード** = pysad の既定 (K64 の誤りを直した動作)。
 
-小さなコマンドは K64 の tfvars.f・tfattr.f・tfmat.f・tshow.f・tffsa.f の直訳で、実装は `pysad/ffsextra.py`。表の書式は autofg (`'12.9'` など) まで gs の出力と同じ (`tests/test_ffsextra.py`)。
+小さなコマンドは K64 の tfvars.f・tfattr.f・tfmat.f・tshow.f・tffsa.f の直訳で、実装は `pysad/ffsextra.py`。表の書式は autofg (`'12.9'` など) まで gs の出力と同じ ([`test_ffsextra.py`](../pysad/tests/script_tests/test_ffsextra.py))。
 
 ## 1. 小さなコマンドの表
 

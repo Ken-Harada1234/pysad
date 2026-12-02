@@ -1,17 +1,18 @@
 # 23. K64 の計算の式 (SAD 物理計算ガイド)
 
-最終更新: 2026-11-23 (現状のスナップショット)
+最終更新: 2026-12-02 (現状のスナップショット)
 
 式中心。SAD = K64 版 (github KatsOide/SAD)、ソースは `<SAD>/src`、ヘルプは CERN SADHelp。
 詳細・ベンチ結果は docs/07 (CALC)、08 (マッチング)、09 (emit)、10 (追跡)、11 (DA)、29 (癖)、work_*.md を参照。行番号は 2026-10 時点の src/ 以下。
 POL・SOL・WAKE・BEAM-BEAM・CSR・RADLIGHT の式 (物理) は、機能別の文書 (docs/16・17・13・14・15・18) の「物理」の章にある。24 節はその場所の案内。
+式の導出 (ハミルトニアンから転送行列・追跡の写像までの途中式) は、この文書には無い。導出を追いたいときは [`physics_guide/`](../physics_guide/README.md) の対応する章を読む (ドリフト・四極・偏向磁石・フリンジは 02〜07、放射は 13、エミッタンスは 14、スピンは 15)。この文書は「K64 のソースがどの式で計算しているか」の一覧で、記号はソースの変数名のまま。
 凡例: [確認]=ソースを読んだ / [転記]=式は分かるが導出していない / [解釈]=コードからの推論。pysad の欄は 直訳=行単位の移植 / 独自=別実装 / 未=未実装。
 
 ## 1. 座標・単位・キーワード
 
 - 1.1 座標 (x, px, y, py, z, δ)。px, py は p0 で規格化した**正準運動量** (tquade.f:39 のコメント)。ドリフト pzi = sqrt((1+δ)^2 - px^2 - py^2)。追跡の内部だけは px/(1+δ) (tconvm.f、§13)。
 - 1.2 K1, K2... は**積分強度** (K1*L)。tsolque.f:390 `akk=ak/al`、tbend.f:60、tffs.f:1316。L=0 の QUAD は K1 が薄レンズ強度 (tquad.f:22)。SEXT 等は tthine.f:31 `aki=ak/kord!` (§7)。
-- 1.3 BEND の **E1/E2 は ANGLE との比**: `psi1 = E1*ANGLE + AE1` (tffs.f:1261)、tbende.f:448、INTGRL.f:91。逆向き要素では E1<->E2, AE1<->AE2, FB1<->FB2 を入れ替える。
+- 1.3 BEND の **E1/E2 は ANGLE との比**: `psi1 = E1*ANGLE + AE1` (tffs.f:1261)、tbende.f:448、INTGRL.f:91。逆向き要素では E1<->E2, AE1<->AE2, FB1<->FB2 を入れ替える (tpara。QUAD・MULT の FRINGE の 1<->2、F1K1F<->F1K1B・F2K1F<->F2K1B も。pysad は parser が入れ替える)。
 - 1.4 `phib = ANGLE + K0` (磁場の曲げ)、`phi0 = ANGLE` (基準座標)。`rhob = al/phib`, `rho0 = al/phi0`, `drhob = rhob - rho0` (tbende.f:430)。K1≠0 の駆動項 `drhop = 1/rho0 - 1/rhoe` (rhoe = rhob*p)、p=1 なら -K0/L。
 - 1.5 キーワード: DISFRIN (内部 FRIN, fringe=(DISFRIN==0))、FRINGE (mfring=nint)、DISRAD (0 で放射)、DISKIN (追跡のドリフトを近軸に)。
 - 1.6 速度項 [転記] tturne.f:847-867:
@@ -79,7 +80,7 @@ x+=px ale; y+=py ale; z += dpz ale - dvemit L
 
 - tthine (CALC/6D, tthine.f:1-93) [確認]: `kord=nord/2-1; aki=ak/kord!`。L≠0: `drift(L/6) -> kick(aki/2) -> drift(2L/3) -> kick(aki/2) -> drift(L/6)`。kick: `cx=(x-iy)^kord; px -= aki Re cx; py -= aki Im cx`。行列は閉軌道上の微分 (feed-down)。enarad=.false.。
 - 追跡 tthin (tquad.f:118-322): 4 次積分 `alpha=1/sqrt12, beta=1/6-alpha/2, gamma=1/40-1/(24 sqrt3), alpha1=1/2-alpha`: drift(alpha1 L) -> 半キック -> drift(alpha L) -> 補正キック(beta,gamma) -> drift(alpha L) -> 半キック -> drift。入口出口で ttfrin、放射は最後に tradk(L) 1 回。キックは `aki=K/kord!/(1+d)`。
-- MULT: CALC は qmult1 -> tmulte (ANGLE=0)、追跡 tmulti: tsolrot -> ttfrins(n=0..2, dofr) -> [tsolqu/tsolqum + n>=2 キック]xndiv -> tsolqu -> ttfrins -> 戻し。放射は各 tsolqu の後。追跡の MULT にはフリンジ ttfrin が入り、emit の tmulte には入らない (A16)。ANGLE≠0 は tmulta (追跡) / tmultae (Twiss・Emittance[]): 曲がり (tbend の分割スライス) と曲率つきの多極キック (gkn の表) を ndiv 回繰り返す。pysad は `multa.py` / `multae.py` (docs/19。BZ・RF・F1・SK0 は未対応)。
+- MULT: CALC は qmult1 -> tmulte (ANGLE=0)、追跡 tmulti: tsolrot -> ttfrins(n=0..2, dofr) -> [tsolqu/tsolqum + n>=2 キック]xndiv -> tsolqu -> ttfrins -> 戻し。放射は各 tsolqu の後。追跡の MULT にはフリンジ ttfrin が入り、emit の tmulte には入らない (A16)。ANGLE≠0 は tmulta (追跡) / tmultae (Twiss・Emittance[]): 曲がり (tbend の分割スライス) と曲率つきの多極キック (gkn の表) を ndiv 回繰り返す。pysad は `multa.py` / `multae.py` (docs/19。BZ・TAPER・SK0・L=0 は未対応。F1・VOLT は K64 と同じく無視する)。ANGLE=0 の MULT の CHI1・CHI2・DZ (傾き) は tsolrot (bz=0 でも呼ばれる。alg = L/2) で、追跡・CALC・Emittance[] に入る。
 
 ## 8. 空洞
 
@@ -98,14 +99,14 @@ r <= conv: 収束。Newton: (T-I) cod0_new = T cod0 - cod_end を tsolvg (SVD, 1
 悪化 (r>r0): fact(初期 .5) >= 1e-3 なら cod0=(1-fact) cod00 + fact cod0, fact=|fact|/2; fact<1e-3 なら fact*=16, cod0=(1+fact) cod00 - fact cod0
 改善: fact=min(.5, 2 fact)
 ```
-閉じるのは (x,px,y,py) のみ、d 固定、z は閉じない。**返す行列は最後に一周させた出発点 cod0 の行列で収束後に評価し直さない**。ゆえに off-momentum の β は初期値で相対 1e-6 揺らぐ (A13)。初期値は twmov で復元した前回安定解 (先頭 MARK に保存、tffscalc.f:93,118)。Emittance[] の tcod (6D) は z を閉じる d を選ぶ (周長変化で d≠0; 3C で -4.85e-8、A12)。RFSW ON: 先に RF なし 4D 解 -> `z=asin((U0-vcacc)/Vc)/w - trf0` -> 6D Newton、収束 1e-4 (重み codw=(1e-6,1e-7,1e-7,1e-8,1e-5,1e-6))。pysad は割線法/Newton で独自 (物理量は一致)。
+閉じるのは (x,px,y,py) のみ、d 固定、z は閉じない。**返す行列は最後に一周させた出発点 cod0 の行列で収束後に評価し直さない**。ゆえに off-momentum の β は初期値で相対 1e-6 揺らぐ (A13)。初期値は twmov で復元した前回安定解 (先頭 MARK に保存、tffscalc.f:93,118)。Emittance[] の tcod (6D) は z を閉じる d を選ぶ (周長変化で d≠0; 3C で -4.85e-8、A12)。RFSW ON: 先に RF なし 4D 解 -> `z=asin((U0-vcacc)/Vc)/w - trf0` -> 6D Newton、収束 1e-4 (重み codw=(1e-6,1e-7,1e-7,1e-8,1e-5,1e-6))。pysad は `lattice._qcod_periodic` (qcod の直訳) と、RF のあるリングの `emit6d._tcod_radcod` (tcod の直訳)。空洞のないリング・RFSW OFF は、z が閉じる δ を割線法で探す独自の解法 (docs/29 A12・A32)。
 
 ## 10. 周期解・Twiss・分散・結合
 
-- qmdiag [転記] (qmdiag.f:7-75): `M=S^-1 Md S, S=(c I, J R^T J; R, c I)`。`trpq=T11+T22-T33-T44; trab2=4[(T31+T24)(T42+T13)+(T14-T32)(T41-T23)] + trpq^2`、`c^2 = (1+|trpq|/sqrt(trab2))/2`、`aa=∓1/(c sqrt trab2)`、`r1=aa(T31+T24), r2=aa(T32-T14), r3=aa(T41-T23), r4=aa(T42+T13)`。trab2<0 は "Sum resonance"。pysad は numpy 固有値。
+- qmdiag [転記] (qmdiag.f:7-75): `M=S^-1 Md S, S=(c I, J R^T J; R, c I)`。`trpq=T11+T22-T33-T44; trab2=4[(T31+T24)(T42+T13)+(T14-T32)(T41-T23)] + trpq^2`、`c^2 = (1+|trpq|/sqrt(trab2))/2`、`aa=∓1/(c sqrt trab2)`、`r1=aa(T31+T24), r2=aa(T32-T14), r3=aa(T41-T23), r4=aa(T42+T13)`。trab2<0 は "Sum resonance"。pysad は `lattice._qmdiag` (直訳)。
 - |cos mu|>1: 常に 1/cos mu に置き換えて続行。INTRES(>1)/HALFRES(<-1) が立っているときだけ stabx=.false. (qcell.f:209-248; A14、pysad は `lattice._qmdiag`/`_qcell_periodic_sad` で直訳)。`sin mu = sign(sqrt(1-cos^2), a12); alpha=(a11-cos)/sin; beta=a12/sin`。
 - **分散は周期解** (qcell.f:267-279): `(a13,a23)=S T(:,5)`, `dcosmu=2 sin^2(mu/2)`, `EX = .5(a13 + a12 a23 - a22 a13)/dcosmu`, `EPX = .5(a23 + a21 a13 - a11 a23)/dcosmu` (x_cod/d の差分ではない; A10)。モード分散で、物理分散 PEX は tgetphysdispu (tgfun.f:239): `PEX=cc EX + r4 EY - r2 EPY, cc=sqrt(1-(r1 r4-r2 r3))` (未)。
-- 伝搬 qmat2twiss (qtwiss.f:705): `aa=bx0 T11-ax0 T12; cc=(T12-ax0 aa)/bx0; BX=T11 aa+T12 cc; AX=-(T21 aa+T22 cc); dNX=atan2(T12,aa)`、`EX = T11 ex0 + T12 epx0 + sqrdet T15 - r4 T35 + r2 T45`。pysad の `_transport_twiss` は非結合の標準式 (途中位相は結合なし)。結合素子 (qtwiss.f:541-691、DETR の 1+xyth-detR フラグ) は未。
+- 伝搬 qmat2twiss (qtwiss.f:705): `aa=bx0 T11-ax0 T12; cc=(T12-ax0 aa)/bx0; BX=T11 aa+T12 cc; AX=-(T21 aa+T22 cc); dNX=atan2(T12,aa)`、`EX = T11 ex0 + T12 epx0 + sqrdet T15 - r4 T35 + r2 T45`。pysad の `_transport_twiss` は qmat2twiss の直訳 (結合 R と分散を含む。結合素子 qtwiss.f:541-691 の式も入る)。DETR ≥ 1 (モードが入れ替わる) の INS・MEASURE は未確認 (docs/07)。
 - Twiss 配列 `twiss(nlat,-1:1,28)` (tffs.f:101): 1-6 AX..NY、7-10 EX..EPY、11-15 R1-R4 DETR、16-21 DX..DDP (閉軌道)、22-28 AZ BZ NZ ZX ZPX ZY ZPY。`twiss(l)` は要素 l の入口。位相は rad、tune=NX/2pi。
 
 ## 11. 放射積分 RADINT (INTGRL.f)
@@ -144,7 +145,7 @@ dv = -g(1+pr)/h2/(h2+p2) + dvfs  (tgetdv の h2+pr h0 とは違うが SAD のま
   基準点 pxr0, pyr0, zr0 は要素入口と各 tradk の後で更新。tradke (emit) は別式 (dg=-cave anp uc)。
 - tdusrn (drndsr.f:71): `p=tran()` を**必ず 1 回**引き (光子 0 個でも)、`p<=pn` になるまで光子を加える (ポアソン累積、打ち切り pn>0.9999 または 10000 個)。光子ごとに drndsr (横谷の逆関数近似) と位置用 `tran()` を 1 回ずつ。NaN の粒子では両条件が偽になり 10000 回ループし約 20001 個の乱数を消費する (gfortran の MAX/MIN は NaN を無視; D2)。損失周の乱数のずれの原因候補 (B6、未解決)。
 - 乱数 (random_plugin_sad.c): `seed <- 48828125 seed` (int32 折り返し)、`Random[]=(seed+2^31)/2^32`、GaussRandom は Box-Muller (`rho=sqrt(-2 log(seed/2^32+.5))`, rho sin を次回へ)、`SeedRandom[n]: seed=|n/2| 2+1`、初期 17。FLUC は要素外側・粒子内側、放射ありの BEND/QUAD/MULT はスライスごとに全粒子の本体 -> 全粒子の tradk (B4)。NPARA の既定は 4 (init.n)、9 粒子以上で fork し乱数列が分かれるので比較は NPARA=1。
-- RADTAPER [未]。PHOTONS の光子リストは BEAMBEAM の光子だけ実装 (docs/14)、他の要素の光子 (tphrec) は [未]。pysad: track6.py/track6n.py (numba)、Level 6-12・16 で ≤5e-11、乱数状態まで一致。
+- RADTAPER は実装済み (`radtaper.py`。docs/10)。PHOTONS の光子リストは BEAMBEAM (docs/14) と BEND・QUAD・MULT の光子 (tphrec。`track6.py`) を実装。pysad: track6.py/track6n.py (numba)、Level 6-12・16 で ≤5e-11、乱数状態まで一致。
 
 ## 14. マッチング (tffsmatch.f, tffscalc.f, qdcell.f) — 詳細は docs/08
 
@@ -159,14 +160,14 @@ dv = -g(1+pr)/h2/(h2+p2) + dvfs  (tgetdv の h2+pr h0 とは違うが SAD のま
 - 軸: `Axes` の 1 文字目 ivar1=値リスト (最大 200 点)、2 文字目 ivar2=51 点で走査、残り ivar3 (同じ j で同時に動く)。`a2step=(max-min)/50`。起動順 i=1..n1p, j=51->1 (RAD+FLUC の乱数順に効く)。
 - 初期座標 (tinip1): `xa=(x,px,y,py,z,d) x (emx,emx,emx,emx,emz,emz)` -> `r` (temw, 正規->物理) -> `+codin` -> tconv。`emx=sqrt(|EMITX|+|EMITY|)`, `emz=sqrt|EMITZ| (RFSW) / |SIGE|`。PhaseZ=-pi/2 で z=0, d=a。
 - 損失窓: 幅 ncons=max(1,nint(DAPWIDTH)) (既定 7) の窓を下へ動かし `nxm(i)` を下げる。Score=sum nsc (nsc は最初に損失した j-1)。判定は tapert (§13)、alost=LOSSAMPL(1)、zlost=LOSSDZ(100)。損失周は `ntloss=完了周数`。trackd は TRPT を .false. にして戻さない。
-- Damping: 毎周 `exp(-T0/taurd)` を正規座標で掛ける (tpdamp)、DampEnough は早期に生存扱い [未]。
+- Damping: 毎周 `exp(-T0/taurd)` を正規座標で掛ける (tpdamp)、DampEnough は早期に生存扱い (pysad は両方とも実装済み。docs/11)。
 - pysad: dapert.py (trackd の順序を再現) + track6n.k_apert。NORAD の地図 153 文字一致。
 
 ## 16. 要素値と誤差の展開
 
 - 値は 3 層: 要素定義 idval、代表位置 klp (Element[key,"QD"])、各位置 LINE[key,"QD.n"]。`LINE["DX","QD.1"]=v` は CALC 時に tffsadjust (tfsetv.f:95-148) が klp の値を全 QD に複写する。`LINE["DX","QD.5"]` は上書きされる (C1)。1 台だけの誤差は `DELX sigma QD.1`。
 - 誤差: DK=K1 相対、DDK=K0 絶対 (errk を CALC で掛ける)、DELX/DELY/DTHETA (QUAD: ROTATE, BEND: DROTATE)。ガウス値は GCUT で棄却、同じコマンドは値を置き換える。
-- **部分要素 qfraccomp** (qtwiss.f, Twiss[key,{"Q1",0.3}] や LINE[.,200.5]): `r=rx2-rx1`, `L r, ANGLE r, K0 r, K1 r, VOLT r`、**E1 は rx1=0 のときだけ E1/r、E2 は rx2=1 のときだけ**残り他は 0 (E1 は ANGLE 比なので部分角では 1/r 倍)、FRMD=-f1-2 f2 で端の側だけフリンジ。BEND: FRINGE=0 なら F1=0。pysad は ffscmd.row_frac が線形近似 (未対応: K1 のスケール等)、geo.py の部分要素は qfraccomp どおり。
+- **部分要素 qfraccomp** (qtwiss.f, Twiss[key,{"Q1",0.3}] や LINE[.,200.5]): `r=rx2-rx1`, `L r, ANGLE r, K0 r, K1 r, VOLT r`、**E1 は rx1=0 のときだけ E1/r、E2 は rx2=1 のときだけ**残り他は 0 (E1 は ANGLE 比なので部分角では 1/r 倍)、FRMD=-f1-2 f2 で端の側だけフリンジ。BEND: FRINGE=0 なら F1=0。pysad は `ffscmd.row_frac` (qtwissfrac の直訳。qfraccomp で部分要素を作る)、geo.py の部分要素も qfraccomp どおり。
 - IDEAL [未]、expnln の統計誤差チェーン (expln.f:57) [転記・未]。
 
 ## 17. 解析微分 (qdcell.f tffsqu, qdtwis.f, qdquad.f, qdbend.f, qdmdia.f) [確認、pysad match6d.py = 直訳]
@@ -198,12 +199,12 @@ INTRA ON の emit は一周追跡の各要素で `tintrb` を呼び、(a) IBS �
 
 `geo(3,4,k)`: 要素 k 入口のビーム x,y,z 軸の実験室系方向余弦と位置。初期値 geoini: x軸=(0,-1,0), y軸=(0,0,-1), z軸=(1,0,0) (正の ANGLE で GY 増)。角度 (tfchi): `CHI1=atan2(zy,zx), CHI2=asinz(zz), CHI3=atan2(xz,-yz)`。FFS からは `LINE["GX"|"GCHI1"|"GEO"|"OGX"..., loc]` (Twiss["GX"] は K64 ではエラー)。
 BEND/MULT (ANGLE=phi≠0): ROTATE=theta (≠0 なら x'=cos x - sin y, y'=sin x + cos y)、`rho=Lgeo/phi, (sp,.,cp,dc)=xsincos(phi), r1=rho sp, r2=-rho dc`、`pos' = pos + r1 z - r2 x'`、`x'' = cp x' + sp z`、`z' = -sp x' + cp z`。ANGLE=0 は直進 (ROTATE=-90 の VD でも)。COORD は回転・並進、MARK の OFFSET は後処理で geo をコピー (整数) か部分要素 (小数)。
-`Lgeo = L - ((phi fb1)^2+(phi fb2)^2)/L/48 sin(.5(phi(1-E1-E2)-AE1-AE2))/sin(.5 phi)` (FRINGE≠0 のみ; §5 の alcorr)、これが `pos(i+1)=pos(i)+Lgeo` (LINE["S"]) にも使われる。部分要素は §16 の qfraccomp (E1 は E1/r)。loc が nlat を超えると k-nlat に周回。ORG コマンド: `geo(:,4,:) -= dgo; geo(:,1:4,k) = geo2 geo(:,1:4,k)`、chi は度。getvad は負数を式と読む (`1.5 -2.5` は -1.0)。GEOCAL/GEOFIX フラグ。SOL (tsgeo) は `sgeo.py` に翻訳済み (docs/17。領域内の BEND・MULT・CAVI は k64 モードで未、v2 モードは対応)。未: MAP の GEO (tgmap)、SORG、逆向き要素の部分要素。照合 19A 4.8e-13、19B/19C 1e-13。
+`Lgeo = L - ((phi fb1)^2+(phi fb2)^2)/L/48 sin(.5(phi(1-E1-E2)-AE1-AE2))/sin(.5 phi)` (FRINGE≠0 のみ; §5 の alcorr)、これが `pos(i+1)=pos(i)+Lgeo` (LINE["S"]) にも使われる。部分要素は §16 の qfraccomp (E1 は E1/r)。loc が nlat を超えると k-nlat に周回。ORG コマンド: `geo(:,4,:) -= dgo; geo(:,1:4,k) = geo2 geo(:,1:4,k)`、chi は度。getvad は負数を式と読む (`1.5 -2.5` は -1.0)。GEOCAL/GEOFIX フラグ。SOL (tsgeo) は `sgeo.py` に翻訳済み (docs/17。領域内の BEND・MULT (ANGLE=0)・CAVI も両モードで対応)。未: MAP の GEO (tgmap)、SORG、逆向き要素の部分要素。照合 19A 4.8e-13、19B/19C 1e-13。
 
 ## 21. MULT と SOL 領域の追跡 (tmulti.f, tsol.f, tsolqu.f; pysad track6n_ext.py)
 
-- MULT: §7。ANGLE≠0 は tmulta (`multa.py`、§7)。F1 は未。VOLT≠0 は TRPT か RFSW のとき `mult_full` (tmultiacc、13_wake.md 3.3 節)。`akr[n] = K_n cr1^(n+1)` (cr1=theta2 の回転)、ndiv0 は tpara が ampmaxm=0.05 から決め `ndiv=max(ndiv0, ndivrad(|K0|,K1))` (<=1000)。ak=0 で K0 のみの MULT は厳密ドリフトのキック (tdrift_kick)。多極キックは Horner `cx` 複素で n>=2。
-- SOL 領域 (tsol.f:510-): BOUND=1 の SOL から次の BOUND=1 の SOL まで。`bzs = charge (BZ+DBZ)/(p0/c)` (tfbzs)。入口 trots -> `tradks`(F1≠0) -> `tsfrin(bzs)` (DISFRIN=0)、出口 `tsfrin(-bzs)`。領域内: DRIFT `tdrift_solenoid` (`px += bzp y/2` で回転)、QUAD `tquad(bz)` -> ttfrin の bz 分岐 + tsolqu/tsolqur の bz≠0 分岐 (tzsetparams; §4 の bzp の癖)、CAVI `tmultiacc`。tapert の la カウンタは領域内で tsol のループ (tsol.f:604) と主ループの両方で数える (損失周の番号付けのみに影響)。
+- MULT: §7。ANGLE≠0 は tmulta (`multa.py`、§7)。F1・F2・FRINGE (ttfrins)・FB1・FB2 (tblfri)・AE1・AE2・CHI1・CHI2・DZ (tsolrot) は対応 (wake つきの F1・FRINGE だけ未: docs/13)。VOLT≠0 は TRPT か RFSW のとき `mult_full` (tmultiacc、13_wake.md 3.3 節)。`akr[n] = K_n cr1^(n+1)` (cr1=theta2 の回転)、ndiv0 は tpara が ampmaxm=0.05 から決め `ndiv=max(ndiv0, ndivrad(|K0|,K1))` (<=1000)。ak=0 で K0 のみの MULT は厳密ドリフトのキック (tdrift_kick)。多極キックは Horner `cx` 複素で n>=2。
+- SOL 領域 (tsol.f:510-): BOUND=1 の SOL から次の BOUND=1 の SOL まで。`bzs = charge (BZ+DBZ)/(p0/c)` (tfbzs)。入口 trots -> `tradks`(F1≠0) -> `tsfrin(bzs)` (DISFRIN=0)、出口 `tsfrin(-bzs)`。領域内: DRIFT `tdrift_solenoid` (`px += bzp y/2` で回転)、QUAD `tquad(bz)` -> ttfrin の bz 分岐 + tsolqu/tsolqur の bz≠0 分岐 (tzsetparams; §4 の bzp の癖。現在の gs は RAD ON で本体が恒等になる: docs/17 §5.4)、BEND `tdrift(al, bzs, phiy, phix)` (ソレノイドの軸の座標のままの双極)、MULT `tmulti1` -> tmulti (bz つき。tsolrot がずれ・傾き、ttfrins の四極だけ bz に依存)、CAVI `tmultiacc` (K64 は vc=0・w=0・vnominal=1 で呼ぶ)。BEND・K0 つきの MULT・ずれた四極の曲がりは設計軌道 (tsgeo) に入り、出口の SOL の DX DY DZ CHI1..3 に書かれて、出口の座標変換 trots が吸収する。tapert の la カウンタは領域内で tsol のループ (tsol.f:604) と主ループの両方で数える (損失周の番号付けのみに影響)。
 - track6n_ext: track6.py の直訳を numba 化 (演算順序・括弧も同じ)、track6 と 3e-17、FFS 乱数 seed 一致。ソレノイド内四極は EPS を使わない (eps0=0、EPS≠1 で SAD と分割数が違い得る)。
 
 ## 22. 未解析・未検証リスト
@@ -224,31 +225,32 @@ BEND/MULT (ANGLE=phi≠0): ROTATE=theta (≠0 なら x'=cos x - sin y, y'=sin x 
 | SEXT 等 | tthine | lattice `_tthine_cod`, `_thin_offset_map` | 直訳 |
 | MULT (CALC/6D) | tmulte, tmulke, tbfrme, tsoldz | lattice `_mult_sequence`, `_mult_cod_map`, `_tsolconv`, `_tsoldz_cod`; emit6d `_tmulte` | 直訳 (ANGLE=0) |
 | 閉軌道 | qcod | lattice `_qcod_periodic`, `_one_turn_cod_matrix` | 直訳 |
-| Twiss・分散・結合 | qcell1, qmdiag, qmat2twiss | Lattice.twiss, `_transport_twiss` | 周期解は直訳、伝搬は独自 (非結合)、qmdiag は numpy |
-| 6D エミッタンス | temit, tturne, tradke, tecalc, tsolva | emit6d `tturne`, `_State.tradke`, `tecalc`, `_tsolva`, `emittance6d`, `_normal_form`, `_tcave` | 直訳 (閉軌道 tcod は独自) |
+| Twiss・分散・結合 | qcell1, qmdiag, qmat2twiss | Lattice.twiss, `_transport_twiss` | 直訳 (周期解 `_qcell_periodic_sad`・伝搬 `_transport_twiss`・`_qmdiag`) |
+| 6D エミッタンス | temit, tturne, tradke, tecalc, tsolva | emit6d `tturne`, `_State.tradke`, `tecalc`, `_tsolva`, `emittance6d`, `_normal_form`, `_tcave` | 直訳 (閉軌道は `closed_orbit6d`・`_tcod_radcod`) |
 | Emittance[] の戻り規則 | emit.n | emit_extra `emittance_rules`, `beam_size_at`, `rules_to_sad_list` | 直訳 |
-| CALC6D | qcell6d, tfetwiss, etwiss2ri, tsetetwiss | calc6d `calc6d`, `tfetwiss`, `etwiss2ri`, `twiss_frac` | 直訳 (tcod は独自) |
+| CALC6D | qcell6d, tfetwiss, etwiss2ri, tsetetwiss | calc6d `calc6d`, `tfetwiss`, `etwiss2ri`, `twiss_frac` | 直訳 (閉軌道は `emit6d.closed_orbit6d`) |
 | Touschek/IBS | tintrb, bint, touckf, spline | touschek `touschek_table`, `touschek_lifetime`, `_tintrb`, `bint`, `touschek_f`, `SadSpline` | 直訳 (固有値のみ Jacobi) |
 | 幾何 | tfgeo1, tgrot, tfchi | geo `compute_geo`, `GeoResult`, `tfchi`, `tforbitgeo` | 直訳 |
 | マッチング | tffsmatch, tffscalc, tfsolv, tgrad | match6 `Matcher.go`, `_tffscalc`, `_tfsolv`, `_tgrad`, `_fmincube`, `_fuzz` | 直訳 (微分は数値) |
 | 解析微分 | tffsqu, qdcell, qdtwis, qdquad, qdbend, qdmdia | match6d `tffsqu`, `qdcell`, `qdtwis`, `qdquad`, `qdbend`, `qdmdia`, `AnalyticMatcher` | 直訳 (qdthin 等は未) |
 | 追跡の要素 | tdrift_free, tquad/tsolqu, tthin/ttfrin, tbend*, tcav, tmulti | track6 `_tdrift_free`, `_tquad_ens`, `_tsolqu`, `_tthin_gen`, `_ttfrin_n`, `_tbend_ens`, `_tbendi`, `_tcav`, `_tmulti_ens` / track6n `k_drift`..`k_cav` | 直訳 |
-| 追跡の SOL/MULT (numba) | tsol, tmulti | track6n_ext `k_mult`, `k_sol_frin`, `k_sol_drift`, `k_sol_quad`, `ProgExt`, `track_particles_ext` | 直訳 (track6n 本体へ未統合) |
+| 追跡の SOL/MULT (numba) | tsol, tmulti | track6n_ext `k_mult`, `k_sol_frin`, `k_sol_drift`, `k_sol_quad`, `ProgExt`, `track_particles_ext` | 直訳 (領域内の DRIFT・QUAD・BEND・MULT (ANGLE=0)・CAVI・APERT。docs/17) |
 | 追跡の SOL (純 Python) | tsol, tsolqur | track6 `_tsol_region`, `_tsolqu_bz_ens`, `_tsolqu_bz_final`, `_tquad_sol` | 直訳 |
 | 放射・乱数 | tradk, tradkn, tradkfn, drndsr, tdusrn | track6 `_tradk`, `_tradk_core`; track6n `tradk_core1`, `tdusrn`; sadrandom `SadRandom` | 直訳 |
-| DA | trackd, tapert | dapert `dynamic_aperture`, `rad62`; track6n `k_apert`; ffscmd `fn_dasurvey` | 直訳 (Damping 等は未) |
+| DA | trackd, tapert | dapert `dynamic_aperture`, `rad62`; track6n `k_apert`; ffscmd `fn_dasurvey` | 直訳 (Damping・DampEnough も。docs/11) |
 | RADINT | INTGRL | `radint.compute/report` (FFS `RADINT`) | 直訳 (BEND/QUAD/SEXT、結合、エッジ、SAD の癖込み)。`lattice._radiation_integrals_bend` は BEND のみ・非結合の別実装 |
 | 要素値・誤差 | tffsadjust, terror | Lattice.set_element/set_error, ffscmd `set_family`, `_error_cmd` | 独自 |
-| MULT ANGLE≠0 | tmulta, tmultae | multa.py `k_multa`、multae.py | 直訳 (BZ・RF・F1・SK0 は未対応。docs/19) |
+| MULT ANGLE≠0 | tmulta, tmultae | multa.py `k_multa`、multae.py | 直訳 (BZ・TAPER・SK0・L=0 は未対応。F1・VOLT は K64 と同じく無視。docs/19) |
 | COORD / TCAVI / UND / MAP | tcoord(e)、ttcav(e)、undulator、temap | coord.py、tcav.py、und.py、`elements.Map` + `ffscmd._map_*` | 直訳 (docs/19・04。TCAVI の Emittance[] は L=0 のみ、UND は磁場なし) |
-| SOL 領域 (Twiss・Emittance[]・追跡・幾何) | tsole1、tsolqu(r)、tsgeo | solmap.py、solemit.py、track6n_ext.py、sgeo.py | 直訳 (行列は追跡カーネルの数値微分。領域内の BEND・MULT・CAVI は k64 モードで未、v2 モードは対応。docs/17) |
+| SOL 領域 (Twiss・Emittance[]・追跡・幾何) | tsole1、tsolqu(r)、tsgeo | solmap.py、solemit.py、track6n_ext.py、sgeo.py | 直訳 (行列は追跡カーネルの数値微分。領域内の BEND・MULT (ANGLE=0)・CAVI も両モードで対応: k64 の CALC・設計軌道は K64 の tmulte の式、v2 は追跡と同じカーネル。docs/17) |
 | POL | tradke のスピン部、spnorm、srequpol、spdepol、sprot | spin.py、track6.py `sprot` | 直訳 (`Polarization` は K64 が NaN。docs/16) |
 | WAKE | txwake、tffswake | wake.py、wakeopt.py | 直訳 (docs/13) |
 | BEAMBEAM | bbstrhl、bbinit、bbtool | beambeam.py | 直訳 (光学は恒等。docs/14) |
 | CSR | csrtrack、csroy、csrtest | csr.py | 直訳 (CSROYMatrix は未照合。docs/15) |
 | RADLIGHT・RadiationField | tlinit、tlfield、tlcalc | `ffscmd._RadLight`、radfield.py | 直訳 (docs/18) |
 | SynchroBetaEmittance | temits 一式 | synchrobeta.py | 直訳 (4 点だけ照合) |
-| 物理分散 PEX, 逆向き要素の mfring | tgetphysdispu 等 | — | 未 |
+| 逆向き要素の端の入れ替え (FB1<->FB2、FRINGE の 1<->2、E1<->E2、AE1<->AE2) | tpara | parser | 直訳 (gs と 1e-16。docs/31) |
+| 物理分散 PEX | tgetphysdispu 等 | — | 未 |
 | matching.py (非推奨の旧 API; Nelder-Mead 等) | — | matching `Match`, `DynamicApertureSurvey` | 独自 (SAD 非準拠) |
 
 

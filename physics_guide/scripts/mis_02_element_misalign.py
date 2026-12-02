@@ -5,8 +5,9 @@
     回す向きの符号 (sigma = +1 か -1) を数値で決める。
 (b) 正準性: 4x4 の回転 diag(R, R) は x-px、y-py の対を保つ。シンプレクティックな行列の確認。
 (c) BEND の DROTATE・CHI2 (tbrot): 剛体回転 (軸 = 弦の方向のロールと x 軸まわりの CHI2) を、弦の中点を支点に独立に作り、tbrot と比べる。
-(d) 直線の MULT に CHI1・CHI2・DZ を指定した追跡が、指定なしの追跡と同じ (差 0) であること (pysad の追跡は CHI1・CHI2・DZ を使わない)。
-    tsolrot の Bz = 0 の枝の剛体運動との比較は sol_04_rotation_branches.py (09 章 §8)。
+(d) 直線の MULT の CHI1・CHI2・DZ: pysad の追跡が、「tsolrot の入口 (K64 の Bz = 0 の枝の書き写し) → 傾きなしの MULT → tsolrot の出口」の合成と一致すること。
+    支点は要素の中心 (alg = L/2)。MULT が tsolrot に渡す CHI の符号 (-CHI1、-CHI2) と DZ の符号 (+DZ) を、4 通りから数値で決める。
+    tsolrot の Bz = 0 の枝の剛体運動との比較は sol_04_rotation_branches.py (09 章 §8)、出口の 3 行の式との比較は mult_06_gaps.py (d)。
 (e) MARK・APERT・MAP は力学ではない: MARK は恒等、APERT は座標を変えず失う粒子を決めるだけ。
 """
 import io
@@ -148,10 +149,64 @@ except Exception as ex:      # pysad の内部の型が合わないとき
     print('(c) 実行できず:', repr(ex))
 
 print('\n== (d) CHI1・CHI2・DZ (直線の MULT の tsolrot) ==')
-ff = mk('MULT EL=(L=1 K1=0.3 DISFRIN=1 CHI1=0.01 CHI2=0.02 DZ=0.02);')
+
+
+def ts_ent(vec, alg, dx, dy, dz, chi1, chi2):
+    """K64 の tsolrot の入口 (Bz = 0 の枝) の書き写し (mult_06_gaps.py の ent と同じ)。vec = (x, px, y, py, z)、δ = 0"""
+    X_, px_, Y_, py_, zc_ = vec
+    s0_ = -alg
+    C1, S1, C2, S2 = math.cos(chi1), math.sin(chi1), math.cos(chi2), math.sin(chi2)
+    X_ -= dx
+    Y_ -= dy
+    p0 = math.sqrt(1 - px_ * px_ - py_ * py_)
+    q1 = S1 * px_ + C1 * p0
+    px_ = C1 * px_ - S1 * p0
+    py_ = C2 * py_ - S2 * q1
+    d1 = S1 * X_ + (C1 - 1) * s0_ - C1 * dz
+    X_ = C1 * X_ - S1 * (s0_ - dz)
+    d2 = S2 * Y_ + C2 * d1 + (C2 - 1) * s0_
+    Y_ = C2 * Y_ - S2 * (d1 + s0_)
+    q2 = math.sqrt(1 - px_ * px_ - py_ * py_)
+    aa = d2 / q2
+    return [X_ - aa * px_, px_, Y_ - aa * py_, py_, zc_ + aa]
+
+
+def ts_ext(vec, alg, dx, dy, dz, chi1, chi2):
+    """K64 の tsolrot の出口の書き写し (mult_06_gaps.py の ext と同じ。alg には alg - al を渡す)"""
+    X_, px_, Y_, py_, zc_ = vec
+    s0_ = alg
+    C1, S1, C2, S2 = math.cos(chi1), math.sin(chi1), math.cos(chi2), math.sin(chi2)
+    p0 = math.sqrt(1 - px_ * px_ - py_ * py_)
+    q1 = -S2 * py_ + C2 * p0
+    pyi = C2 * py_ + S2 * p0
+    q2 = -S1 * px_ + C1 * q1
+    pxi = C1 * px_ + S1 * q1
+    y1 = C2 * Y_ - S2 * s0_
+    d1 = -S2 * Y_ - (C2 - 1) * s0_
+    d2 = -S1 * X_ + C1 * d1 - (C1 - 1) * s0_ + dz
+    x1 = C1 * X_ + S1 * (d1 - s0_)
+    aa = d2 / q2
+    return [x1 - aa * pxi + dx, pxi, y1 - aa * pyi + dy, pyi, zc_ + aa]
+
+
+Lm = 1.0
 f0 = mk('MULT EL=(L=1 K1=0.3 DISFRIN=1);')
-c = np.array([1e-3, 2e-4, -1e-3, 1e-4, 0.01, 2e-3])
-print('CHI1・CHI2・DZ を指定した MULT と指定なしの MULT の追跡の差 = %.1e (0 なら pysad の追跡は CHI1・CHI2・DZ を使っていない)' % np.abs(C.track_one(ff, c) - C.track_one(f0, c)).max())
+c = np.array([1e-3, 2e-4, -1e-3, 1e-4, 0.0, 0.0])       # δ = 0 (書き写しの式は p = 1 の形)
+t0 = C.track_one(f0, c)
+print('合成 = tsolrot の出口 ∘ 傾きなしの MULT (L = 1 m、K1 = 0.3) ∘ tsolrot の入口。支点 alg = L/2。差は x, px, y, py と z の最大')
+for (dx, dy, dz, c1, c2) in ((0, 0, 0, 0.01, 0), (0, 0, 0, 0, 0.02), (0, 0, 0.02, 0, 0), (1e-3, -5e-4, 0.02, 0.01, 0.02)):
+    ff = mk('MULT EL=(L=1 K1=0.3 DISFRIN=1 DX=%g DY=%g DZ=%g CHI1=%g CHI2=%g);' % (dx, dy, dz, c1, c2))
+    t = C.track_one(ff, c)
+    res = {}
+    for sg in (-1, 1):
+        for sz in (-1, 1):
+            a = ts_ent(list(c[:5]), Lm / 2, dx, dy, sz * dz, sg * c1, sg * c2)
+            m = C.track_one(f0, np.array(a + [0.0]))
+            b = ts_ext(list(m[:5]), -Lm / 2, dx, dy, sz * dz, sg * c1, sg * c2)
+            res[(sg, sz)] = np.abs(np.array(b) - t[:5]).max()
+    print('DX=%g DY=%g DZ=%g CHI1=%g CHI2=%g: 傾きなしとの差 %.2e。合成との差: (-CHI, +DZ) %.1e、(-CHI, -DZ) %.1e、(+CHI, +DZ) %.1e、(+CHI, -DZ) %.1e'
+          % (dx, dy, dz, c1, c2, np.abs(t - t0).max(), res[(-1, 1)], res[(-1, -1)], res[(1, 1)], res[(1, -1)]))
+print('→ pysad の追跡は CHI1・CHI2・DZ を使う。tsolrot に渡るのは (-CHI1, -CHI2, +DZ) (DZ = 0 や CHI = 0 の行は、その符号で差が変わらない)')
 
 print('\n== (e) MARK・APERT・MAP ==')
 f = mk('MARK EL=();')

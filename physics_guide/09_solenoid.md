@@ -56,7 +56,7 @@ $$
 4. $\Delta H = p - p_z - P^2/(2p)$ の解は**ラーモア回転**: 運動学的運動量 $P$ が角 $w\ell$ ($w = b_z(p - p_z)/(pp_z)$) だけ回り、位置はその間の速度 $P(1/p_z - 1/p)$ で動く。ヘルプの $\Delta x$、$\Delta y$ の式には $1/B_z$ の因子が要る (ヘルプの式のままでは ODE と $1.6 \times 10^{-6}$ ずれ、$1/B_z$ をつけると $3.6 \times 10^{-17}$。付録 A)。
 5. K64 の本体は $\Delta H$ の半ステップ + ($H_2$ の厳密解、$\Delta H$) × $n$ の **Strang 分割 (2 次)**。SOL + QUAD + SOL (3 GeV、$b_z = 1.3$ /m、$K = 0.9$ /m²) の追跡は、独立な基準 (端の厳密な流れ + 全 $H$ の ODE) と $10^{-11}$ で一致 (分割の誤差)。DISFRIN = 1 でフリンジの効果 ($10^{-9}$) が消える ([sol_02_chain.out.txt](outputs/sol_02_chain.out.txt))。
 6. `tztafs` の係数 (`aw1`、`ca1`、`cr2` など) は、(9.8) の積分を 4 つのモードで閉じた形にしたものと、10 個の単項式のすべてで、手で導いた閉じた形と一致する (§5.3。10 個とも手で導出し、sympy・数値積分で検算)。領域と座標の切替は、`trots` (領域の端) と `tsolrot` ($B_z = 0$ の枝) が剛体回転 + 面への戻しと一致することを確認した (§8)。確認できなかったこと: `tsgeo` の幾何の式、放射 (`tsolqur`)・スピンの扱い。§14。
-7. **K64 の誤り** (付録 B): (a) `tsolqu` の $\Delta H$ の運動量の回転が、更新後の `pxi` を使うため、行列式が $\cos^2 w\ell$ になりシンプレクティックでない (gs のヤコビアンで確認、v2 は修正 = B333)。(b) `tsolrot` の傾いた枝 ($B_z \ne 0$、CHI1・CHI2・DZ ≠ 0) の更新の `dcosphi` の符号が、面の条件の式と逆 (gs で確認。pysad にはこの枝が無い = B337)。
+7. **K64 の誤り** (付録 B): (a) `tsolqu` の $\Delta H$ の運動量の回転が、更新後の `pxi` を使うため、行列式が $\cos^2 w\ell$ になりシンプレクティックでない (gs のヤコビアンで確認、v2 は修正 = B333)。(b) `tsolrot` の傾いた枝 ($B_z \ne 0$、CHI1・CHI2・DZ ≠ 0) の更新の `dcosphi` の符号が、面の条件の式と逆 (gs で確認 = B337。pysad の k64 は K64 のまま、v2 は符号を直してある)。
 
 ## 2. 記号と単位
 
@@ -103,7 +103,7 @@ $H_2$ は線形で厳密に解ける。$\Delta H$ は (§6) ラーモア回転�
 $$
 \begin{aligned}
 P_x^2 &= p_x^2 + b_z\,y\,p_x + \tfrac{b_z^2}4y^2,\qquad
-P_y^2 = p_y^2 - b_z\,x\,p_y + \tfrac{b_z^2}4x^2,\
+P_y^2 = p_y^2 - b_z\,x\,p_y + \tfrac{b_z^2}4x^2,\\
 P_x^2 + P_y^2 &= p_x^2 + p_y^2 - b_z\,(x\,p_y - y\,p_x) + \tfrac{b_z^2}4(x^2 + y^2)
 \end{aligned}
 $$
@@ -134,8 +134,8 @@ $$
 
 $$
 \begin{aligned}
-x' &= \frac{P_x}p,\qquad y' = \frac{P_y}p,\
-p_x' &= -\frac{\partial H_2}{\partial x} = -\frac{P_y}{p}\Bigl(-\frac{b_z}2\Bigr) - Kx = \frac{b_z}2\frac{P_y}p - Kx,\
+x' &= \frac{P_x}p,\qquad y' = \frac{P_y}p,\\
+p_x' &= -\frac{\partial H_2}{\partial x} = -\frac{P_y}{p}\Bigl(-\frac{b_z}2\Bigr) - Kx = \frac{b_z}2\frac{P_y}p - Kx,\\
 p_y' &= -\frac{\partial H_2}{\partial y} = -\frac{P_x}p\cdot\frac{b_z}2 + Ky
 \end{aligned}
 $$
@@ -187,7 +187,7 @@ $$
 
 $$
 \begin{aligned}
-x &= \bigl[A\cos\phi_1 + B\sin\phi_1\bigr] + \bigl[C\cosh\phi_2 + D\sinh\phi_2\bigr],\
+x &= \bigl[A\cos\phi_1 + B\sin\phi_1\bigr] + \bigl[C\cosh\phi_2 + D\sinh\phi_2\bigr],\\
 y &= w_d\bigl[-A\sin\phi_1 + B\cos\phi_1\bigr] + \frac1{w_d}\bigl[C\sinh\phi_2 + D\cosh\phi_2\bigr]
 \end{aligned}
 \tag{9.6}
@@ -294,8 +294,8 @@ $$
 
 $$
 \begin{aligned}
-x'^2 + y'^2 ={}& w_1^2\bigl[(-A\sin\phi_1 + B\cos\phi_1)^2 + w_d^2(A\cos\phi_1 + B\sin\phi_1)^2\bigr]\
-&+ w_2^2\bigl[(C\sinh\phi_2 + D\cosh\phi_2)^2 + w_d^{-2}(C\cosh\phi_2 + D\sinh\phi_2)^2\bigr]\
+x'^2 + y'^2 ={}& w_1^2\bigl[(-A\sin\phi_1 + B\cos\phi_1)^2 + w_d^2(A\cos\phi_1 + B\sin\phi_1)^2\bigr]\\
+&+ w_2^2\bigl[(C\sinh\phi_2 + D\cosh\phi_2)^2 + w_d^{-2}(C\cosh\phi_2 + D\sinh\phi_2)^2\bigr]\\
 &+ 2w_1w_2\bigl[(-A\sin\phi_1 + B\cos\phi_1)(C\sinh\phi_2 + D\cosh\phi_2) - (A\cos\phi_1 + B\sin\phi_1)(C\cosh\phi_2 + D\sinh\phi_2)\bigr]
 \end{aligned}
 $$
@@ -690,7 +690,7 @@ $$
 \text{第 3 行} = -s_2(0, 1, 0) + c_2(-s_1, 0, c_1) = (-s_1c_2,\ -s_2,\ c_1c_2)
 $$
 
-($R_1'(-\chi_1) = \begin{pmatrix}c_1&0&s_1\\0&1&0\\-s_1&0&c_1\end{pmatrix}$ の第 1・2・3 行 $= (c_1, 0, s_1)$、$(0, 1, 0)$、$(-s_1, 0, c_1)$。) これは 11 章 §4.1 で展開した $R_2R_1$ と同じ行列である (sympy: [sol_05_gaps.out.txt](outputs/sol_05_gaps.out.txt) (E))。つまり MULT の CHI1・CHI2 は、COORD の $R_3R_2R_1$ ($R_3$ は `chi3` の回転で、コードでは最後に掛ける) と同じ符号の回転になっている。**ヘルプの MULT の式の $R_1^{(-)}$ (11 章 付録 A) との符号の関係は確認していない** (ヘルプの誤記か、`chi1` の符号の取り扱いを含めた読み方の違いか)。
+($R_1'(-\chi_1) = \begin{pmatrix}c_1&0&s_1\\0&1&0\\-s_1&0&c_1\end{pmatrix}$ の第 1・2・3 行 $= (c_1, 0, s_1)$、$(0, 1, 0)$、$(-s_1, 0, c_1)$。) これは 11 章 §4.1 で展開した $R_2R_1$ と同じ行列である (sympy: [sol_05_gaps.out.txt](outputs/sol_05_gaps.out.txt) (E))。つまり MULT の CHI1・CHI2 は、COORD の $R_3R_2R_1$ ($R_3$ は `chi3` の回転で、コードでは最後に掛ける) と同じ符号の回転になっている。ヘルプの MULT の式の $R_1^{(-)}$・$R_2^{(-)}$ (11 章 付録 A) とは、文字どおりに読むと CHI1・CHI2 の符号が逆になる。gs で MULT の実際の向きを確かめた結果、コードの回転は COORD の DIR = 0 と同じで、ヘルプの式の $R$ を「要素の向きを与える行列」と読めば一致する (読み方の違いで、K64 の誤りではない。11 章 §7、08 章 §5)。
 
 **出口**: `s0s` $=$ (呼び出しの `alg`) $= -\mathtt{alg}_{\rm elem}$ (支点から見た出口の面は前方 $+\mathtt{alg}_{\rm elem}$ にあるので、位置ベクトルの $z$ 成分は $-s_{0s}$)。入口の $R_2'R_1'$ の**逆回転** $(R_2'R_1')^\top = R_1'^\top R_2'^\top$ を、位置 $\vec v = (x,\ y,\ -s_{0s})$ と向き $\vec q$ に施す ($R_2'^\top$ を先に、$R_1'^\top$ を後に)。入口と同様に成分で書くと、$R_2'^\top = \begin{pmatrix}1&0&0\\0&c_2&s_2\\0&-s_2&c_2\end{pmatrix}$、$R_1'^\top = \begin{pmatrix}c_1&0&s_1\\0&1&0\\-s_1&0&c_1\end{pmatrix}$ なので:
 
@@ -730,11 +730,13 @@ $$
 
 (左辺は $u_{lz}\theta + u_{tz}\sin\theta + u_{bz}(1 - \cos\theta)$ で、$u_{lz}\theta + u_{tz}\sin\theta = u_{lz}(\theta - \sin\theta) + u_z\sin\theta$ と書き換えた。コードの `s=plz*xsinphi+pz0*sinphi-pbz*dcosphi`。) をニュートン法で $\theta$ について解く (`itmax = 10`)。その後 $\vec r$、$\vec u$ の式で更新し、$z \mathrel{-}= \theta/b_p$、最後に正準運動量に戻す (`px -= bzp*y/2`、`bzp = bzs/pr`)。
 
-**確認 (K64 の誤り。gs で確認 = B337)** ([sol_04_rotation_branches.out.txt](outputs/sol_04_rotation_branches.out.txt) (c)): Fortran の式を numpy に写し ($b_z = 1.3$ /m、$\chi_1 = 0.03$、$\chi_2 = -0.02$、DZ = 1 cm、半長 0.5 m)、一様磁場中のらせん軌道の ODE (DOP853) が面 $z = s_{0s}$ に着く点と比べた。面の条件を解いた経路長 $l$ は ODE と $2 \times 10^{-17}$ で一致する。一方、位置・運動量の更新は、`xsincos` の戻り値 `dcosphi` $= \cos\theta - 1$ をそのまま使うと ODE と $3 \times 10^{-7} \sim 1.4 \times 10^{-6}$ ずれる ($x$: $-3.2 \times 10^{-7}$、$y$: $+1.1 \times 10^{-6}$、$p_x$: $+1.4 \times 10^{-6}$)。更新だけ `dcosphi` の符号を反転して $1 - \cos\theta$ にすると $10^{-9}$ に下がる (ただし面の条件は合わなくなる)。つまり、面の条件の式と更新の式で `dcosphi` の符号の想定が逆になっている。`tsolrot` のコメントアウトされた古い式 (`dcosphi = 2.d0*sin(.5d0*phi)**2` $= 1 - \cos\theta$) が `xsincos` ($\mathtt{dc} = \cos - 1$) に置き換えられたときの符号の取り違えの可能性がある。**K64 の誤り (確定。gs で確認 = B337)**: 独立な基準 (長さ 0 の傾いた要素は恒等写像でなければならない) で、入口 (`ent`) と出口の写像を numpy に写して合成すると、更新を Fortran のまま ($\cos\theta - 1$) にしたものは恒等から $2.2\times10^{-7}$・$3.9\times10^{-7}$・$1.4\times10^{-6}$・$6.5\times10^{-6}$ (px 最大 0.05 の 4 粒子) ずれ、更新の符号を反転したものは $10^{-17}$ で恒等になる。**gs で確認**: 3 GeV/c、SOL (BZ = 13 T、$b_z$ = 1.3 /m、BOUND = 1) → MULT ($L$ = 0、K2 = $10^{-9}$、CHI1 = 0.03、CHI2 = $-0.02$、DZ = 0.01) → SOL (BZ = 0) の `TrackParticles` は入力に戻らず、同じ $2.2\times10^{-7}$・$3.9\times10^{-7}$・$1.4\times10^{-6}$・$6.5\times10^{-6}$ ずれる (numpy の「Fortran のまま」と 3% 以内。傾きなしは $5\times10^{-16}$〜$6\times10^{-15}$ で戻る)。ずれの大きさは $\theta^2 p_t$ の程度で、$\theta = b_pl$ が小さい通常の設定では $10^{-6}$ 以下。K64 自身の誤りで、pysad の翻訳の誤りではない。**pysad には `tsolrot` の傾いたソレノイド ($B_z \ne 0$) の枝 (SOL 領域内の MULT・QUAD の CHI1・CHI2・DZ) は未実装** (NotImplementedError。k64・v2 とも)。実装するときは、k64 は K64 のまま、v2 は更新の符号を反転する。限界: 1 つの傾き (CHI1 = 0.03、CHI2 = $-0.02$、DZ = 0.01、領域の長さ 0) と $b_z$ = 1.3 /m。傾いた領域の中の MULT ($L \ne 0$) の本体は見ていない。試験 `test_v250_tsolrot_tilt.py`、記録 `docs/history/B337_tsolrot_tilt.md`。
+**確認 (K64 の誤り。gs で確認 = B337)** ([sol_04_rotation_branches.out.txt](outputs/sol_04_rotation_branches.out.txt) (c)): Fortran の式を numpy に写し ($b_z = 1.3$ /m、$\chi_1 = 0.03$、$\chi_2 = -0.02$、DZ = 1 cm、半長 0.5 m)、一様磁場中のらせん軌道の ODE (DOP853) が面 $z = s_{0s}$ に着く点と比べた。面の条件を解いた経路長 $l$ は ODE と $2 \times 10^{-17}$ で一致する。一方、位置・運動量の更新は、`xsincos` の戻り値 `dcosphi` $= \cos\theta - 1$ をそのまま使うと ODE と $3 \times 10^{-7} \sim 1.4 \times 10^{-6}$ ずれる ($x$: $-3.2 \times 10^{-7}$、$y$: $+1.1 \times 10^{-6}$、$p_x$: $+1.4 \times 10^{-6}$)。更新だけ `dcosphi` の符号を反転して $1 - \cos\theta$ にすると $10^{-9}$ に下がる (ただし面の条件は合わなくなる)。つまり、面の条件の式と更新の式で `dcosphi` の符号の想定が逆になっている。`tsolrot` のコメントアウトされた古い式 (`dcosphi = 2.d0*sin(.5d0*phi)**2` $= 1 - \cos\theta$) が `xsincos` ($\mathtt{dc} = \cos - 1$) に置き換えられたときの符号の取り違えの可能性がある。**K64 の誤り (確定。gs で確認 = B337)**: 独立な基準 (長さ 0 の傾いた要素は恒等写像でなければならない) で、入口 (`ent`) と出口の写像を numpy に写して合成すると、更新を Fortran のまま ($\cos\theta - 1$) にしたものは恒等から $2.2\times10^{-7}$・$3.9\times10^{-7}$・$1.4\times10^{-6}$・$6.5\times10^{-6}$ (px 最大 0.05 の 4 粒子) ずれ、更新の符号を反転したものは $10^{-17}$ で恒等になる。**gs で確認**: 3 GeV/c、SOL (BZ = 13 T、$b_z$ = 1.3 /m、BOUND = 1) → MULT ($L$ = 0、K2 = $10^{-9}$、CHI1 = 0.03、CHI2 = $-0.02$、DZ = 0.01) → SOL (BZ = 0) の `TrackParticles` は入力に戻らず、同じ $2.2\times10^{-7}$・$3.9\times10^{-7}$・$1.4\times10^{-6}$・$6.5\times10^{-6}$ ずれる (numpy の「Fortran のまま」と 3% 以内。傾きなしは $5\times10^{-16}$〜$6\times10^{-15}$ で戻る)。ずれの大きさは $\theta^2 p_t$ の程度で、$\theta = b_pl$ が小さい通常の設定では $10^{-6}$ 以下。K64 自身の誤りで、pysad の翻訳の誤りではない。**pysad の扱い**: SOL 領域内の MULT の CHI1・CHI2・DZ (`tsolrot` の傾いた枝) は実装してある (`track6n_ext.py` の `sol_mult_full`)。k64 は K64 の式のまま (領域内の傾いた MULT の追跡が gs と $10^{-9}$)、v2 は入口の更新の `dcosphi` の符号を直したもの (入口 + 出口が $L = 0$ で $10^{-17}$ の恒等)。領域内の QUAD の CHI1・CHI2 は実装していない (書いても結果が変わらない。§12)。限界: 1 つの傾き (CHI1 = 0.03、CHI2 = $-0.02$、DZ = 0.01、領域の長さ 0) と $b_z$ = 1.3 /m。傾いた領域の中の MULT ($L \ne 0$) の本体は見ていない。試験 `test_v250_tsolrot_tilt.py`、記録 `docs/history/B337_tsolrot_tilt.md`。
 
 ### 8.4 GEO・CHI3 の決まり方 (未導出)
 
-`tsgeo` (K64。pysad `sgeo.py`) が、GEO = 1 の SOL を基準に、領域の中の設計軌道を追い、各 SOL の CHI1・CHI2・CHI3・DX・DY・DZ を決める。この幾何は、軌道の追跡 (ドリフト・四極・SOL の写像) と座標の取り替えの繰り返しで、解析式の導出は行っていない (`docs/17_sol.md`)。**未導出**: 領域の出口の CHI3 を決める条件 (出口の後の最初の GEO = 1 の MARK で CHI3 = 0 になる) の式。
+`tsgeo` (K64。pysad `sgeo.py`) が、GEO = 1 の SOL を基準に、領域の中の設計軌道を追い、各 SOL の CHI1・CHI2・CHI3・DX・DY・DZ を決める。この幾何は、軌道の追跡 (ドリフト・四極・MULT・BEND・空洞・SOL の写像) と座標の取り替えの繰り返しで、解析式の導出は行っていない (`docs/17_sol.md`)。
+
+**設計軌道を曲げる要素が領域の中にあるとき**。領域の中の BEND (ANGLE・K0)、K0・SK0 つきの MULT、ずれた四極 (DX・DY)、傾いた MULT は、設計軌道 (軸上で入った粒子の軌道) を蹴る。`tsgeo` はこの曲がった軌道を領域の出口まで追い、出口の SOL の DX・DY・DZ・CHI1..3 に、その軌道の位置と向きを書く。追跡の出口の座標の取り替え (`trots`、§8.1) はこの値を使うので、**出口の後の座標は、曲がった設計軌道を基準にしたものになる**。つまり領域の中の双極の蹴りは、設計軌道の粒子については出口で打ち消され、ほかの粒子には、設計軌道からの差に働く分 (集束・結合・高次) だけが残る。gs で、$B_z$ = 0.5 T の領域の中の BEND (ANGLE = 0.1) を通した粒子の出口の位置・角度が $10^{-5}$ しか変わらないのは、このためである (K64 の誤りではない。`docs/17_sol.md` §5.4)。領域を直進として近道をすると、この打ち消しが入らず、K0 の大きさだけ結果がずれる。pysad は、領域内に設計軌道を曲げる要素があれば近道をしない (`sgeo.region_bends_orbit`)。出口の SOL の DX・DY・DZ・CHI1..3 は、領域内に MULT だけがあるとき K64 と $10^{-16}$ で一致する (k64)。**未導出**: 領域の出口の CHI3 を決める条件 (出口の後の最初の GEO = 1 の MARK で CHI3 = 0 になる) の式。
 
 ## 9. 端部 (DISFRIN)
 
@@ -796,7 +798,8 @@ SOL の境界で $b_z$ が $\mathrm{dbz}$ だけ変わるとき、`tsfrin` ($\ex
 | ソレノイドの端 | `track6._tsfrin`、`track6n_ext.tsfrin1`、`sgeo._tsfrin` | `tsfrin` | |
 | 領域の端の座標の取り替え | `track6._trots`、`track6n_ext.trots1` | `trots` | v2 は入口にも $dv\cdot\mathrm{DZ}$ を入れる。K64 は出口だけ (docs/17_sol.md) |
 | 領域の幾何 (GEO) | `sgeo.py` (`tsgeo`、`region_frames`) | `tsgeo` | docs/17_sol.md |
-| 要素の取り付け誤差 (`tsolrot`) | CHI3・DX・DY のみ (`tsolrote` 相当。`lattice.py`、`emit6d.py`) | `tsolrot`、`tsolrote` | **CHI1・CHI2・DZ は実装なし** (11 章 §7) |
+| 領域内の MULT (ANGLE = 0)・BEND・空洞 | `track6n_ext.sol_mult_full` (MULT。入口から出口まで)、`compile_sol_region` (領域の表)。CALC は `solmap.py`、Emittance[] は `solemit.py` | `tmulti`・`tmulte` ($B_z$ つき)、`tdrift(al, bzs, phiy, phix)` (BEND)、`tmultiacc` (空洞) | 両モードで対応。k64 は K64 の式と癖 (放射つきの領域内の四極の本体が恒等、空洞の電圧が効かない) まで gs に合わせてある (docs/17_sol.md §5.4)。式の導出はこの章では行っていない |
+| 要素の取り付け誤差 (`tsolrot`) | QUAD は CHI3・DX・DY (`tsolrote` 相当。`lattice.py`、`emit6d.py`、`track6n_ext.k_sol_quad`)。MULT は下の注意 | `tsolrot`、`tsolrote` | MULT は CHI1・CHI2・DZ も実装 (`track6n_ext.py` の `sol_mult_full`。k64 は K64 の符号のまま、v2 は B337 を直した符号。11 章 §7)。領域内の QUAD の CHI1・CHI2 は実装なし (書いても変わらない) |
 
 ## 13. 確認スクリプトと出力
 
@@ -814,7 +817,7 @@ SOL の境界で $b_z$ が $\mathrm{dbz}$ だけ変わるとき、`tsfrin` ($\ex
 
 - **使った条件**: $p_0$ = 3 GeV の電子 ($B\rho = 10.007$ T m)。$b_z = 0.3 \sim 2.5$ /m、$K = 0.9 \sim 4$ /m²、$\ell = 0.4$ m、振幅 mm、角 mrad。$\delta = \pm0.02$。$H_2$ の確認は 4×4 の行列指数 (正準変数)、$z$・$\Delta H$ は DOP853。
 - **SAD (gs) との比較**: `tsolqu` の $\Delta H$ の回転の更新順序 (B333) と `tsolrot` の傾いた枝の `dcosphi` の符号 (B337) だけ、gs の `TrackParticles` と比べた (付録 B)。ほかの式は、行列指数・ODE との比較で、gs とは比べていない。ヘルプの式は、K64 版同梱の原文 `Documents/SADHelp.html` の `solution-H2`・`solution-dH`・SOL の `DISFRIN` を直接読んで照合した (付録 A)。
-- **確認できなかった**: (i) `tztafs` の係数の `cr2`・`cr3`・`dcw1`・`dcw2` を単独の積分に対応づけること (K64 の桁落ち回避の書き方で、1 対 1 には対応しない。展開した結果は 10 個の単項式すべてで確認した: §5.3)。(ii) `tsgeo` の幾何 (領域の出口の CHI3 を決める条件など) の式 (§8.4)。`tsolrot` の傾いたソレノイドの枝の `dcosphi` の符号 (§8.3。K64 の誤りと確定 = B337。傾いた領域の中の MULT の本体は未確認)。(iii) 放射あり (`tsolqur`)・スピン・CALC (`tsolque` の解析微分)。(iv) 四極自身のフリンジ (`ttfrin` の $B_z$ つきの枝) と SOL の端の合成。(v) $\Delta H$ の $K \ne 0$ との相互作用は分割の誤差 (Strang の 2 次) に任せている。分割数 $n$ の式の係数 ($\varepsilon = 0.2$) の根拠は、ソースに無く導けない (§7)。(vi) `tsolqu` の $\Delta H$ の回転の更新順序 (付録 B) は gs で確認済み (B333)。SOL 領域内の QUAD の $(x, \delta)$・$(y, \delta)$ のヤコビアンの欠陥 (下) の原因は未調査。
+- **確認できなかった**: (i) `tztafs` の係数の `cr2`・`cr3`・`dcw1`・`dcw2` を単独の積分に対応づけること (K64 の桁落ち回避の書き方で、1 対 1 には対応しない。展開した結果は 10 個の単項式すべてで確認した: §5.3)。(ii) `tsgeo` の幾何 (領域の出口の CHI3 を決める条件など) の式 (§8.4)。`tsolrot` の傾いたソレノイドの枝の `dcosphi` の符号 (§8.3。K64 の誤りと確定 = B337。傾いた領域の中の MULT の本体の式は導出していない。翻訳は gs の追跡と k64 で $10^{-9}$)。(iii) 放射あり (`tsolqur`)・スピン・CALC (`tsolque` の解析微分)。放射ありの領域内の四極は、現在の gs (2026-10-19 以降のビルド) で本体が恒等になり ($K_1$ によらない。理由は未特定。`docs/17_sol.md` §5.4)、この枝は gs を基準にした式の確認ができていない。(iv) 四極自身のフリンジ (`ttfrin` の $B_z$ つきの枝) と SOL の端の合成。(v) $\Delta H$ の $K \ne 0$ との相互作用は分割の誤差 (Strang の 2 次) に任せている。分割数 $n$ の式の係数 ($\varepsilon = 0.2$) の根拠は、ソースに無く導けない (§7)。(vi) `tsolqu` の $\Delta H$ の回転の更新順序 (付録 B) は gs で確認済み (B333)。SOL 領域内の QUAD の $(x, \delta)$・$(y, \delta)$ のヤコビアンの欠陥 (下) の原因は未調査。
 - **範囲**: 曲率 $1/\rho = 0$ の領域。$b_z$ は一様。軸上の場と、軸対称の端の場の 3 次までを扱う。
 
 ## 15. この章で使う Fortran の変数名
@@ -864,6 +867,6 @@ SOL の境界で $b_z$ が $\mathrm{dbz}$ だけ変わるとき、`tsfrin` ($\ex
 
    **gs で確認** (B333): 3 GeV/c、SOL (BZ = 13 T、$b_z$ = 1.3 /m、BOUND = 1) + QUAD ($L$ = 0.4 m、K1 = 0.36 /m²) + SOL の `TrackParticles` の 13 点 ($\pm10^{-6}$) の中心差分ヤコビアンの 4×4 ブロック $(x, p_x, y, p_y)$ の $\|J^\top SJ - S\|$ は、点 $(10^{-3}, 0.05, -5\times10^{-4}, 0.02)$ で $1.54\times10^{-7}$、$(10^{-3}, 0.1, -5\times10^{-4}, 0.05)$ で $3.39\times10^{-6}$、$\det J - 1$ は $-1.50\times10^{-7}$、$-3.23\times10^{-6}$ (回転の角 $\theta = w\ell$ の $\theta^2$ の和 $3.0\times10^{-6}$ の見積りと同じ大きさ)。pysad の k64 の追跡は gs と全桁一致。v2 は 4×4 の欠陥が $4\times10^{-10}$ 以下 (丸め)、$\det J - 1$ が $-6\times10^{-11}$・$-5\times10^{-10}$ に下がる。**限界**: 1 構成 (SOL + QUAD + SOL) ・2 点。$(y, \delta)$・$(x, \delta)$ のヤコビアンの欠陥 ($p_x$ = 0.1 で $7.7\times10^{-6}$・$1.7\times10^{-6}$。gs の点 $\delta = 0.01$) は v2 でも残る (別の原因。$z$ の更新の近似などと思われる。未調査。K64 の疑いは強いが厳密解との比較ができず、**未決**。この章の (e) の点 ($\delta = 0$) では v2 は上のとおり $10^{-11}$)。小さな傾き ($p_x \sim 3\times10^{-3}$) では $\theta^2 \sim 10^{-11}$ で見えない。試験 `test_v250_sol_quad_rotation.py`、記録 `docs/history/B333_sol_quad_rotation.md`。
 
-2. **`tsolrot` の傾いたソレノイドの枝 ($B_z \ne 0$、CHI1・CHI2・DZ ≠ 0) の `dcosphi` の符号の想定が、面の条件の式と更新の式で逆 (確定。gs で確認。docs/30 の B337。pysad は未実装)** (§8.3)。差は $\theta^2p_t$ の程度 (px = 0.05・$b_z$ = 1.3 /m で最大 $6.5\times10^{-6}$)。
+2. **`tsolrot` の傾いたソレノイドの枝 ($B_z \ne 0$、CHI1・CHI2・DZ ≠ 0) の `dcosphi` の符号の想定が、面の条件の式と更新の式で逆 (確定。gs で確認。docs/30 の B337。pysad の v2 は、入口の更新の符号を直してある。k64 は K64 のまま)** (§8.3)。差は $\theta^2p_t$ の程度 (px = 0.05・$b_z$ = 1.3 /m で最大 $6.5\times10^{-6}$)。
 
-3. **SOL 領域内の QUAD の $(x, \delta)$・$(y, \delta)$ のヤコビアンの欠陥 (疑い。未決)**: 上の 1 を直した v2 でも、gs の点 ($\delta = 0.01$、$p_x$ = 0.1) で $7.7\times10^{-6}$・$1.7\times10^{-6}$ 残る。K64 の疑いは強いが、厳密解との比較ができず確定できない。
+3. **SOL 領域内の QUAD の $(x, \delta)$・$(y, \delta)$ のヤコビアンの欠陥 (疑い。未決)**: 上の 1 を直した v2 でも、gs の点 ($\delta = 0.01$、$p_x$ = 0.1) で $1.7\times10^{-6}$ ($(x, \delta)$)・$7.7\times10^{-6}$ ($(y, \delta)$) 残る (上の 1 の「限界」と同じ数字)。K64 の疑いは強いが、厳密解との比較ができず確定できない。

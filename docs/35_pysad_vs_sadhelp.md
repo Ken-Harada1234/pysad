@@ -4,13 +4,13 @@
 **前提**: 項目の説明は docs/34_sad_help_index.md。表中の「実装」は名前が登録されているという意味で、挙動が K64 と一致するかは各要素の文書 (docs/13〜21 など) を見る。
 **読む順**: まず §1 (FFS コマンド) と §2 (関数) で自分の使うものを引く。限界は §7。
 
-最終更新: 2026-11-29 (`DRAW` の行だけ直した。ほかの pysad の列は 2026-11-16 の照合のまま。現状のスナップショット。SADHelp は 1.4.4.2k64 Updated: 10/19/2026。pysad 側の列は 2026-11-16 の Interp.builtins と FFS の表から照合した)
+最終更新: 2026-12-03 (注記の旧い行を直した: §6。ほかの pysad の列は 2026-11-16 の照合のまま。現状のスナップショット。SADHelp は 1.4.4.2k64 Updated: 10/19/2026。pysad 側の列は 2026-11-16 の Interp.builtins と FFS の表から照合した)
 
 機械照合 (`perf_work/pysad_vs_sadhelp.py`)。「SAD 側」は名前が登録・定義されているソース: Fortran (src/*.f)、C (src/*.c の REGn)、.n (Packages/*.n の定義)。`?` 付きは登録の形が見つからず文字列として出現するだけのもの。「pysad」は名前の登録の有無 (実装の深さは docs/03・04・12 を参照): コマンドは FFS._COMMANDS/_abbrev、関数は Interp.builtins、変数はソース中の参照、フラグは _FLAGS_DEFAULT/_SINO、要素は parser/sadkw。
 
 **読み方 (2026-11-16)**: 「実装」は名前の登録があるという意味で、gs (K64 の SAD) との一致の度合いは各要素の文書 (docs/13〜21) にある。
 中身が簡単な代用にとどまるものは、行に「(限定: …)」と書いた。`Packages/*.n` の関数 (Plot・OptimizeOptics・CorrectOrbit など) は、組み込みの登録ではなく
-SAD 自身の .n を pysad のインタプリタで動かす (環境変数 `PYSAD_SAD_PACKAGES` が要る。docs/06)。機械照合が見るのは組み込みの登録名と FFS の表だけなので、
+SAD 自身の .n を pysad のインタプリタで動かす (同梱の SAD のコピーを使う。別の SAD の `Packages` は環境変数 `PYSAD_SAD_PACKAGES`。docs/06)。機械照合が見るのは組み込みの登録名と FFS の表だけなので、
 そうした行とユーザー定義フックの行は手で直してある。この表を `perf_work/pysad_vs_sadhelp.py` で作り直すと、手で直した行は消える。§6 を見て戻すこと。
 
 ## 1. FFS コマンド (56): 実装 55、未対応 1
@@ -44,7 +44,7 @@ SAD 自身の .n を pysad のインタプリタで動かす (環境変数 `PYSA
 | `IF` | Fortran tfif.f | 実装 |
 | `INPUT(IN)` | Fortran tffile.f | 実装 |
 | `MATRIX(MAT)` | Fortran tffsa.f | 実装 (pysad/ffsextra.py、docs/04。表の書式は gs と同じ) |
-| `MEASURE(MEA)` | Fortran tffsa.f | v2 モードで実装 ([`pysad/measure.py`](../pysad/measure.py)。K64 のソースの読み。gs は無出力なので gs との比較は無い: B42。docs/03)。k64 モードは無視 (読み飛ばし、[pysad] FFS command … は未対応 と表示) |
+| `MEASURE(MEA)` | Fortran tffsa.f | v2 モードで実装 ([`pysad/measure.py`](../pysad/measure.py)。K64 のソースの読み。gs は無出力なので gs との比較は無い: B42。docs/03)。k64 モードは、先頭の MARK の位置の MEASURE だけ実装 (gs と統計が 4 桁一致。それ以外の位置は警告して無視。docs/31 §1a) |
 | `ORG` | Fortran tffsa.f | 実装 |
 | `OUTPUT(OUT)` | Fortran phdrw.f,pstati.f,tffile.f | 実装 |
 | `PRINT(PRI)` | Fortran tffsa.f | 実装 |
@@ -54,7 +54,7 @@ SAD 自身の .n を pysad のインタプリタで動かす (環境変数 `PYSA
 | `RECOVER(REC)` | Fortran tffsa.f | 実装 (pysad/ffsextra.py、docs/04。表の書式は gs と同じ) |
 | `REFERENCE(REF)` | Fortran tfdisp.f,tffsa.f | 実装 |
 | `REJECT(REJ)` | Fortran tffsa.f | 実装 |
-| `RENUMBER(RENUM)` | Fortran tffsa.f | 実装 (tffsrenumber の直訳。gs と一致。INDX 属性の初期値は未対応) |
+| `RENUMBER(RENUM)` | Fortran tffsa.f | 実装 (tffsrenumber の直訳。INDEX 属性を含め gs と一致。docs/31 §6) |
 | `REPEAT(REP)` | Fortran tffsa.f | 実装 |
 | `RESET` | Fortran tffsa.f | 実装 |
 | `RESUME(RES)` | Fortran tffile.f | 実装 |
@@ -130,12 +130,12 @@ SAD 自身の .n を pysad のインタプリタで動かす (環境変数 `PYSA
 | `LINE` | Fortran tfinitn.f; .n OpticsPlot.n,OpticsPlot_230724a.n,correction.n,… | 実装 |
 | `OptimizeOptics` | .n optimize.n | 実装 (SAD の optimize.n を pysad のインタプリタで動かす。K1・チューンは gs と 1e-10。docs/06) |
 | `OrbitGeo` | .n Optics.n | 実装 |
-| `RadiationField` | Fortran tfinitn.f | 実装 (pysad/radfield.py。BEND の中を記録しない K64 の仕様のまま。gs の RadiationField は SIGSEGV (docs/30 B49) なので値の照合は等速運動の場との比較だけ。docs/16) |
-| `RadiationSpectrum` | Fortran tfinitn.f | 実装 (pysad/radfield.py。docs/16) |
+| `RadiationField` | Fortran tfinitn.f | 実装 (pysad/radfield.py。k64 は BEND の中を記録しない K64 の仕様のまま、v2 は BEND の中も記録する (B65)。gs の RadiationField は SIGSEGV (docs/30 B49) なので、値の照合は等速運動の場・Liénard-Wiechert の数値との比較と、`tlcalc` の 1 行を直した gs との 1 例 (1e-6)。docs/18) |
+| `RadiationSpectrum` | Fortran tfinitn.f | 実装 (pysad/radfield.py。docs/18) |
 | `SetElement` | .n element.n | 実装 |
 | `SurvivedParticles` | Fortran tfinitn.f | 実装 |
 | `SymplecticJ` | .n emit.n | 実装 |
-| `SynchroBetaEmittance` | .n emit.n | 実装 (pysad/synchrobeta.py。gs と相対 1e-5、24 セルの平面リング + CAVI で emitx が 1.4e-7〜1.4e-6。24 セル FODO + skew 四極の結合のあるリングは gs と 7 桁一致。大きなリング A では使えない (B128)。組み込みの登録ではなく emit.n の呼び出しを置き換える) |
+| `SynchroBetaEmittance` | .n emit.n | 実装 (pysad/synchrobeta.py。gs と相対 1e-5、24 セルの平面リング + CAVI で emitx が 1.4e-7〜1.4e-6。24 セル FODO + skew 四極の結合のあるリングは gs と 7 桁一致。大きなリング A で Emittance[] と 40 倍違うのは K64 の式の誤り (B128)。v2 は直してあり、k64 は K64 のまま。組み込みの登録ではなく emit.n の呼び出しを置き換える) |
 | `TouschekLifetime` | .n emit.n | 実装 |
 | `TrackParticles` | Fortran tfinitn.f | 実装 (POL かつ RAD ON でスピン追跡、RADLIGHT で `{結果, 軌道{t,x,y,z}}` を返す。docs/16) |
 | `TransferMatrix` | .n Optics.n | 実装 (Optics.n の TransferMatrix・BeamMatrix・NormalCoordinates・OrbitGeo が gs と表示桁で一致。gs は 1e-16 の雑音の要素を出し pysad は 0。11-16) |
@@ -232,7 +232,7 @@ SAD 自身の .n を pysad のインタプリタで動かす (環境変数 `PYSA
 |---|---|---|
 | `DownhillSimplex` | .n optimize.n | 実装 |
 
-## 3. 特別変数 (48、pysad 参照あり 44)
+## 3. 特別変数 (48、pysad 参照あり 45)
 
 | 変数 | SAD 側 | pysad |
 |---|---|---|
@@ -281,19 +281,21 @@ SAD 自身の .n を pysad のインタプリタで動かす (環境変数 `PYSA
 | `SIGE` | Fortran initb1.f,temit.f,tffs.f,… | 参照あり (ffscmd.py, ffsextra.py, maintrack.py…) |
 | `SIGZ` | Fortran initb1.f,temit.f,tffs.f,… | 参照あり (beambeam.py, ffscmd.py, ffsextra.py…) |
 | `SpeedOfLight` | Fortran tfinitn.f | 参照あり (__init__.py, parser.py, sadscript.py) |
-| `TITLE` | Fortran tffsa.f,twsdrw.f | 未対応 (参照なし) |
+| `TITLE` | Fortran tffsa.f,twsdrw.f | 参照あり (draw_mpl.py。`DRAW` の図の題に使う。docs/21 §5) |
 | `Track$Excitation` | Fortran tffs.f | 未対応 (参照なし) |
 | `UnstableLevel` | Fortran tffscalc.f | 参照あり (ffscmd.py) |
 
 ## 4. フラグ (60、pysad 登録 59)
 
+「値を保持するだけ」は機械照合の表示で、pysad のコードがその名前で値を読む所が見つからなかった、という意味である。対の名前 (`INS` ↔ `CELL`、`RING` ↔ `TRPT`、`CALC4D` ↔ `CALC6D`、`UNIFORM` ↔ `GAUSS`、`REAL` ↔ `IDEAL`、`MOVESEED` ↔ `FIXSEED`、`QUIET` ↔ `JITTER`、`UNSTABLE` ↔ `STABLE` など) は同じフラグの反対の値なので、対の側が計算に効くなら、この名前で切り替えても効く (`INS`・`RING`・`CALC4D` など)。`IDEAL`・`REAL` は pysad の計算を変えない (docs/31 §2)。
+
 | フラグ | SAD 側 | pysad |
 |---|---|---|
-| `ABSW` | Fortran tffs.f (fname/sino) | 実装 (値を保持するだけ) |
-| `BIPOL` | Fortran tffs.f (fname/sino) | 実装 (値を保持するだけ) |
+| `ABSW` | Fortran tffs.f (fname/sino) | 実装 (FIT の重みに効く。反対の `RELW` で結果が変わり、gs と全桁一致。docs/29 A54) |
+| `BIPOL` | Fortran tffs.f (fname/sino) | 実装 (FIT の変数の符号の扱いに効く。反対の `UNIPOL` で結果が変わり、gs と全桁一致。docs/29 A54) |
 | `CALC4D` | Fortran tffs.f (fname/sino) | 実装 (値を保持するだけ) |
 | `CALC6D` | Fortran tffs.f (fname/sino) | 実装 (参照 ffscmd.py, ffsextra.py, optics_fn.py) |
-| `CALEXP` | Fortran tffs.f (fname/sino) | 実装 (値を保持するだけ) |
+| `CALEXP` | Fortran tffs.f (fname/sino) | 実装 (CALC・GO で成分ごとの値を代表の値に揃えるかを決める。`ffscmd.py` が使う) |
 | `CELL` | Fortran tffs.f (fname/sino) | 実装 (参照 ffscmd.py) |
 | `CMPLOT` | Fortran tffs.f (fname/sino) | 未対応 |
 | `COD` | Fortran tffs.f (fname/sino) | 実装 (値を保持するだけ) |
@@ -306,7 +308,7 @@ SAD 自身の .n を pysad のインタプリタで動かす (環境変数 `PYSA
 | `ECHO` | Fortran tffs.f (fname/sino) | 実装 (値を保持するだけ) |
 | `EMIOUT` | Fortran tffs.f (fname/sino) | 実装 (参照 ffscmd.py) |
 | `FFSPRMPT` | Fortran tffs.f (fname/sino) | 実装 (値を保持するだけ) |
-| `FIXSEED` | Fortran tffs.f (fname/sino) | 実装 (値を保持するだけ) |
+| `FIXSEED` | Fortran tffs.f (fname/sino) | 実装 (MEASURE のあと乱数の種を戻す。`measure.py` が使う。v2) |
 | `FLUC` | Fortran tffs.f (fname/sino) | 実装 (参照 ffscmd.py) |
 | `GAUSS` | Fortran tffs.f (fname/sino) | 実装 (参照 ffscmd.py, optics_fn.py) |
 | `GEOCAL` | Fortran tffs.f (fname/sino) | 実装 (参照 ffscmd.py) |
@@ -317,7 +319,7 @@ SAD 自身の .n を pysad のインタプリタで動かす (環境変数 `PYSA
 | `INTRA` | Fortran tffs.f (fname/sino) | 実装 (参照 ffscmd.py) |
 | `INTRES` | Fortran tffs.f (fname/sino) | 実装 (参照 ffscmd.py) |
 | `JITTER` | Fortran tffs.f (fname/sino) | 実装 (値を保持するだけ) |
-| `KEEPEXP` | Fortran tffs.f (fname/sino) | 実装 (値を保持するだけ) |
+| `KEEPEXP` | Fortran tffs.f (fname/sino) | 実装 (CALC・GO のあと CALEXP を保つかを決める。`ffscmd.py` が使う) |
 | `LOG` | Fortran tffs.f (fname/sino) | 実装 (値を保持するだけ) |
 | `LOSSMAP` | Fortran tffs.f (fname/sino) | 実装 (`TrackParticles` の戻りに落ちた要素・落ちた周の 2 行を足す。両モード。docs/10 §9.7) |
 | `LWAKE` | Fortran tffs.f (fname/sino) | 実装 (参照 ffscmd.py) |
@@ -333,7 +335,7 @@ SAD 自身の .n を pysad のインタプリタで動かす (環境変数 `PYSA
 | `RADPOL` | Fortran tffs.f (fname/sino) | 実装 (参照 ffscmd.py) |
 | `RADTAPER` | Fortran tffs.f (fname/sino) | 実装 (Emittance[]・EMIT・追跡に入る。両モード。docs/10 §9.7) |
 | `REAL` | Fortran tffs.f (fname/sino) | 実装 (値を保持するだけ) |
-| `RELW` | Fortran tffs.f (fname/sino) | 実装 (値を保持するだけ) |
+| `RELW` | Fortran tffs.f (fname/sino) | 実装 (FIT の重みを変える。gs と全桁一致。docs/29 A54) |
 | `RFSW` | Fortran tffs.f (fname/sino) | 実装 (参照 ffscmd.py, maintrack.py) |
 | `RING` | Fortran tffs.f (fname/sino) | 実装 (値を保持するだけ) |
 | `SELFCOD` | Fortran tffs.f (fname/sino) | 実装 (v2 モード: WSPAC の力の中心を粒子の重心にする。k64 モードは値を保持するだけ) |
@@ -345,7 +347,7 @@ SAD 自身の .n を pysad のインタプリタで動かす (環境変数 `PYSA
 | `TRPT` | Fortran tffs.f (fname/sino) | 実装 (参照 ffscmd.py) |
 | `TWAKE` | Fortran tffs.f (fname/sino) | 実装 (参照 ffscmd.py) |
 | `UNIFORM` | Fortran tffs.f (fname/sino) | 実装 (値を保持するだけ) |
-| `UNIPOL` | Fortran tffs.f (fname/sino) | 実装 (値を保持するだけ) |
+| `UNIPOL` | Fortran tffs.f (fname/sino) | 実装 (FIT で変数の符号を変えない。gs と全桁一致。docs/29 A54) |
 | `UNSTABLE` | Fortran tffs.f (fname/sino) | 実装 (値を保持するだけ) |
 | `WAKEOPT` | Fortran tffs.f (fname/sino) | 実装 (参照 ffscmd.py) |
 | `WSPAC` | Fortran tffs.f (fname/sino) | 実装 (v2 モード: ビーム行列のガウス分布の力が `TrackParticles` に入る。Emittance[]・EMIT・CALC6D・CALC (RFSW ON) へも対応 (Emittance[]・EMIT は k64 も gs と全桁)。k64 モードの追跡は値を保持するだけ) |
@@ -376,12 +378,12 @@ SAD 側はいずれも Fortran (src/initb1.f の sethtb/kytbl、kyparam)。pysad
 - §2: SynchroBetaEmittance・OptimizeOptics・PolynomialFit (.n を動かすもの)、ExternalMap・VariableRange・VariableWeight・WakeFunction (ユーザー定義のフック)、
   Graphics の行 (Plots.n などを動かす)、ListRandom・MemoryCheck・TracePrint (限定の代用)、Fork・OpenShared・Shared・SharedSize・System、LOSSMAP・PSPAC・RADTAPER・SELFCOD・SPAC・WSPAC、
   Read・StandardForm・Fit・GaussianCoulomb・RadiationField・RadiationSpectrum・TrackParticles の注。
-- §3・§4: MOMENTUM の注、POL・RADLIGHT の注。
+- §3・§4: MOMENTUM・TITLE の注、POL・RADLIGHT・ABSW・BIPOL の注。
 
 ## 7. 未確認・限界
 
 - 「実装」は名前が登録されているという意味で、挙動が K64 と一致するかは要素ごとの文書による。Interp.builtins の登録名は 2026-11-16 に実行時に集めた (462 個)。
-- 特別変数 (§3) は「ソース中に名前の文字列があるか」だけの照合。`CASE`・`TITLE`・`Track$Excitation` は参照が無く未対応。`ElementValues` は機械照合では参照なしに見えるが、Couple.n 経由で実装済み (§3 の行。VISIT/BYE の退避・復元は未対応)。
+- 特別変数 (§3) は「ソース中に名前の文字列があるか」だけの照合。`CASE`・`Track$Excitation` は参照が無く未対応 (`TITLE` は `DRAW` の図の題に使う)。`ElementValues` は機械照合では参照なしに見えるが、Couple.n 経由で実装済み (§3 の行。VISIT の退避・BYE の復元も実装)。
 - `MessageName` の関数形 `MessageName[f, "usage"]` は、v2 モードで f の本文を返す (gs は f を無視する: B70)。`Skip` は gs に合わせた。
 - `Polarization` (K64 が NaN: B55)、PHSROT (K64 で動作しない: B38) は v2 モードで実装している (k64 モードは NaN・NotImplementedError)。docs/16 (POL の v2 の動作の節)、docs/10 §9.7。
 - 要素のキーワード表 (§5) は 2026-11-16 の機械照合による。v2 のキーワード (`UND` の `FBX`・`FBY`、`PHSROT` の `PX PY PZ`・`Dij`・`Bij`、`SOL` の `DZ`・`CHI1..3`・`AUTOPHI`、`CAVI`・`MULT` の `AUTOPHI`、`MARK` の `JDX JDPX JDY JDPY` の読み方など) は反映していない (要確認)。

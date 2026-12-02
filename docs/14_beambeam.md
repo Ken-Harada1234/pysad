@@ -1,6 +1,6 @@
 # 14. BEAM-BEAM (BEAMBEAM、BSTRL、PHOTONS、LuminosityMonitor、BBBrem、tlum)
 
-最終更新: 2026-11-23
+最終更新: 2026-12-02
 
 **この文書で分かること**: 衝突型加速器のビーム・ビーム相互作用 (強ビームが弱ビームに与えるキック) を pysad で扱う方法、物理と式、光子 (ビームストラールング) とルミノシティ、制動放射の事象生成、K64 との違い、限界。
 **前提**: SAD の台本の書き方と `TrackParticles` の基本 ([`docs/10_tracking.md`](10_tracking.md))。
@@ -12,7 +12,7 @@
 
 - pysad が持つのは **弱-強 (weak-strong) モデルだけ**。BEAMBEAM は「強ビーム (固定した 6 次元ガウス分布、z スライスに分ける) が、追跡する粒子 (弱ビーム) に与えるキック」である。K64 の `bbstrhl.f` の直訳。**強-強 (両ビームが互いに変形し合う自己無撞着な計算) は pysad にも、根拠にした `bbstrhl.f` の BEAMBEAM にも無い**。コードで裏を取れたのは弱-強だけで、強-強の別経路が K64 の他の部分にあるかは調べていない (未確認)。
 - キックは **追跡 (TrackParticles、高速追跡 `track6n`) だけ**に効く。光学 (Twiss、CALC、Emittance、EMIT) では恒等 (4.3)。
-- 使った制約: 検証台本の運動量は MOMENTUM=1.7GEV の電子 (γ は電子質量から決める)、リングは小さな四極と BEAMBEAM だけの人工の並び ([`pysad/tests/script_tests/test_beambeam.py`](../pysad/tests/script_tests/test_beambeam.py))。実機の衝突点 (SuperKEKB 級の β*、交差角、数百万粒子) との比較はしていない。
+- 使った制約: 検証台本の運動量は MOMENTUM=1.7GEV の電子 (γ は電子質量から決める)、リングは小さな四極と BEAMBEAM だけの人工の並び ([`pysad/tests/script_tests/test_beambeam.py`](../pysad/tests/script_tests/test_beambeam.py))。実機の衝突点 (β* が mm 以下の大きな衝突型リング、交差角、数百万粒子) との比較はしていない。
 - SADHelp に BEAMBEAM の記述はない。根拠は K64 のソース (`bbstrhl.f`、`bbtool.f`、`matrix.f`) と gs の出力だけ。
 
 ## 2. 使い方 (動く SAD スクリプト)
@@ -73,7 +73,7 @@ Do[Print[k, " ", Plus@@res[[k]], " ", res[[k, 1]], " ", res[[k, 77]], " ", res[[
 
 #### ビームストラールング (試験 bs1)
 
-7.1 の BEAMBEAM を `NP=3e11 BSTRL=1` に変え、`SeedRandom[7];` を `n = 200;` の前に置く。それ以外は同じ。粒子ごとの結果が gs と一致する (6)。
+上 (2.2) の台本の BEAMBEAM を `NP=3e11 BSTRL=1` に変え、`SeedRandom[7];` を `n = 200;` の前に置く。それ以外は同じ。粒子ごとの結果が gs と一致する (6)。
 
 出力の見方: `Print` の行は、成分 k (1〜6 = x、px、y、py、z、dp) ごとに「全粒子の総和、粒子 1・77・200 の値」。BEAMBEAM は強ビームの電荷による非線形キックで、粒子の px・py (ビーム・ビームのキックそのもの) と、BSTRL ON では dp (光子放射によるエネルギー損失) に現れる。BEAMBEAM が無い (SLICE=0) ときとの差が相互作用の効果。
 
@@ -93,7 +93,7 @@ USE BL;
 TRPT; INS; RAD; FLUC; PHOTONS;
 SeedRandom[7];
 n = 20;
-(x0 ... fl0 は 7.1 と同じ Table)
+(x0 ... fl0 は 2.2 と同じ Table)
 r = TrackParticles[{1, {x0, px0, y0, py0, z0, dp0, fl0}}, 7, 1];
 Print["NPH ", Length[PhotonList]];
 Do[Print["PA ", PhotonList[[k, 1]], " ", PhotonList[[k, 2]], " ", PhotonList[[k, 3]], " ", PhotonList[[k, 4]], " ", PhotonList[[k, 5]], " ", PhotonList[[k, 6]]], {k, Length[PhotonList]}];
@@ -145,10 +145,9 @@ Print["BU ", Random[]];
 
 ## 3. 物理と式 (弱-強: bbstrhl.f)
 
-`beambeam.setup` = bbinit、`beambeam.bb_kick` = beambeam。
+`beambeam.setup` = bbinit、`beambeam.bb_kick` = beambeam。式の導出は [物理ガイド 16 章](../physics_guide/16_undulator_beambeam.md) §5〜§9。
 
-
-`beambeam.setup` = bbinit、`beambeam.bb_kick` = beambeam。
+### 3.1 包絡・スライス・キック
 
 1. **包絡**: Σ6 = HRB·E·(HRB)ᵀ (Twiss の経路。B は β・α、R は結合、H は分散、E = diag(EMIX, EMIX, EMIY, EMIY, DP·SIGZ, DP·SIGZ))。R11..R66 が全部正ならそれを使う。XANGLE ≠ 0 なら交差角の変換 C·Σ·Cᵀ を掛ける。
 2. **スライスの条件付き包絡**: Σ⁻¹ の (x px y py pz) 部分を A、z との結合を b として、5 次元包絡 Σ5 = A⁻¹、z を固定したときの重心 v = −Σ5·b (z に比例)。固有値が 0 以下ならエラー。x-y 結合を消す傾き角で回す。
@@ -166,7 +165,7 @@ BSTRL ≥ 1 のとき、各スライスのキック (fx0, fy0) から曲率 ρ =
 
 ![ビーム・ビームの振幅依存チューンシフト](figures/14_beambeam_tune_vs_amplitude.svg)
 
-図の読み方: FODO リング (3 GeV。`example/00_lattice/bb_ring.sad` の `RINGB`: ORIGIN の直後に BEAMBEAM を 1 個。強ビームは IP で BX = BY = 1 m、EMIX = EMIY = 1e-8 m (σ = 0.1 mm)、NP = 1e9、SLICE = 1) で、弱ビームの 1 粒子 (y = 0) の水平振幅を変えて追跡し、3 周の座標から求めた νx の小数部 (縦軸) を振幅 [σ] (横軸) に対して描いた。灰色の破線は BEAMBEAM なしの値 0.6963 (光学計算の `CALC` には BEAMBEAM は効かない)。小振幅 (0.05σ) では 0.7151 (Δν = +0.019) だが、振幅が大きいほど強ビームの力が弱まるので Δν が小さくなり、5σ で 0.6968 になる。
+図の読み方: FODO リング (3 GeV。`example/00_lattice/bb_ring.sad` の `RINGB`: ORIGIN の直後に BEAMBEAM を 1 個。強ビームは IP で BX = BY = 1 m、EMIX = EMIY = 1e-8 m (σ = 0.1 mm)、NP = 1e9、SLICE = 1) で、弱ビームの 1 粒子 (y = 0) の水平振幅を変えて追跡し、3 周の座標から求めた νx の小数部 (縦軸) を振幅 [σ] (横軸) に対して描いた。灰色の破線は BEAMBEAM なしの値 0.6963 (光学計算の `CALC` には BEAMBEAM は効かない)。小振幅 (0.05σ) では 0.7151 (Δν = +0.019) だが、振幅が大きいほど強ビームの力が弱まるので Δν が小さくなり、5σ で 0.6968 になる。小振幅の値は一次の式で見積もれる: 丸い強ビームの小振幅のキックは Δp = −k x、k = N r_e/(γσ²) = 1e9 × 2.818e-15/(5871 × 1e-8) = 0.048 1/m で、チューンシフトは Δν = β k/(4π)。ここで β は**弱ビームの**その位置の β (ORIGIN で 5.03 m。強ビームの BX = 1 m は強ビームの大きさ σ を決めるだけ) なので、Δν = 5.03 × 0.048/(4π) = 0.019 となり、追跡の値と合う。
 
 ## 4. 機能ごとの対応
 
@@ -175,7 +174,7 @@ BSTRL ≥ 1 のとき、各スライスのキック (fx0, fy0) から曲率 ρ =
 
 `PHOTONS` を ON にすると、BSTRL の光子が `PhotonList` に入る。PHOTONS は RAD と FLUC が必要 (無いと gs と同じメッセージ `Track::photons: PHTONS requires RAD & FULC in TrackParticles`)。光子の放射角は BEAMBEAM では曲率半径 0 (直線) なので、角度の広がりなし・偏光 (0, 0, 1) を幾何の傾き chi で回した値になる。乱数は 1 光子ごとに `tgauss` を 2 回。K64 は光子ごとに `x px y py delg` を標準出力に書き、pysad も同じ形式で出す。
 
-**限界**: 他の要素 (四極、BEND、MULT) の光子 (K64 の `tphrec`) は含まない。BEND や ANGLE≠0 の MULT を含む並びは SADError (「BEND の光子は未対応」)。四極が光子を出す台本では、PhotonList の個数も、あとの乱数列も gs とずれる (3 周の台本で gs 43 個、pysad 12 個)。
+**他の要素の光子**: BEND・QUAD・MULT・SEXT・OCT・磁場つきドリフトの光子 (K64 の `tphrec`) も `PhotonList` に入り、BEAMBEAM と BEND を同じラティスに置ける (k64 モードは gs と全列一致。光子 71 個: BEAMBEAM + BEND + TRPT と、追跡後の乱数の状態。[10_tracking.md](10_tracking.md) §9.7 (b) の「光子」)。このときは Python の追跡 (`track6`) になり遅い。**限界**: SOL 領域内の要素と磁場なしのドリフトの光子は記録しない。COORD・TCAVI・MAP があるラティス、POL の追跡との併用は未対応・未確認 (同じ節)。
 
 ### 4.2 LuminosityMonitor
 
@@ -191,7 +190,7 @@ TrackParticles が BEAMBEAM を通るたびに (BSTRL の有無によらない�
 - BEAMBEAM は `Marker` の子で、Twiss・CALC の転送は恒等。K64 の qtwiss に BEAMBEAM の分岐がなく、gs も MARK と同じに扱うことを確認した。pysad の Twiss は gs と 10 桁一致 (BEND を含む 9 行の BX BY NX EX DX)。
 - したがって**ビーム・ビームのチューンシフト・ダイナミックβ・ルミノシティ劣化は光学の計算に入らない**。追跡の結果 (チューンの FFT など) から利用者が見る。
 - Emittance・EMIT でも BEAMBEAM は Marker 扱い (emit6d に BeamBeam の分岐は無い)。BEAMBEAM を含むリングの CALC・Emittance は gs と一致 (2026-11-16 確認: Twiss のチューン 1e-14、運動量収縮 4e-12)。
-- `track6` (低速の追跡) は BEAMBEAM を扱わず NotImplementedError。SOL 領域内の BEAMBEAM も NotImplementedError (4.5)。
+- `track6` (低速の Python の追跡) も BEAMBEAM を通す (`track6._step_beambeam` が高速追跡と同じ `beambeam.apply` を呼ぶ。PHOTONS で BEAMBEAM と BEND を同じラティスに置くため)。SOL 領域内の BEAMBEAM は NotImplementedError (5 節)。
 
 ### 4.4 BBBrem (ビーム-ビームの制動放射)
 
@@ -216,7 +215,7 @@ K64 `tlum.f` の直訳。ルミノシティの推定 (二つのビームの粒�
 - `tluma(x, y, xm, ym, sigx, sigy0, nmesh)`: x[j, i], y[j, i] (j = 0, 1 が二つのビーム、i が粒子)。粒子を (σx, σy) で規格化した格子 (中心 xm, ym、±3σ、nmesh 分割) に線形配分し、Σ bin₁·bin₂ から実効面積 `np²/Σ · σxσy·(6/nmesh)²/(4π)` を返す。σy が大きすぎるときは範囲を狭めて繰り返す。bin は real*4 (単精度の足し込みを写した)。
 - `tlum(x, y, xm, ym, sigx, sigy)`: nmesh = max(int(√np), 6)。戻り値は (tlum, nmesh)。
 - 検証: 同じガウス分布 2 つ (40000 粒子、σx=1e-3、σy=2e-4) で nmesh=200、`tlum/(σxσy)` が 1 から 10% 以内 (解析値との比較。[`test_measure.py`](../pysad/tests/script_tests/test_measure.py))。**gs との比較は無い**: FFS の MEASURE は gs で何も出力せず、TRCOD は SIGSEGV で落ちる (docs/30 B42) ため、参照が取れない。
-- FFS のコマンドとしての MEASURE・TRCOD (`tracke`、`ttinit`、`ttstat`、`trcoda`、`trackb`) は翻訳していない。tlum は pysad の Python から直接呼ぶ関数で、SAD スクリプトからは呼べない (SAD 側の入口は無い)。
+- FFS のコマンドとしての MEASURE・TRCOD (`tracke`、`ttinit`、`ttstat`、`trcoda`、`trackb`) は、v2 モードだけ実装してある (k64 モードは未対応。[03_ffs_commands.md](03_ffs_commands.md) §8 の「v2 モードの MEASURE・TRCOD」)。K64 の MEASURE は tlum を呼ばないので、tlum は pysad の Python から直接呼ぶ関数である (`measure.ttstat_lines(…, lum=True)` で MEASURE の統計と一緒に出せる。SAD スクリプトからの入口は無い)。
 
 ## 5. v2 と k64 の違い・K64 の癖
 
@@ -245,7 +244,7 @@ K64 `tlum.f` の直訳。ルミノシティの推定 (二つのビームの粒�
 
 
 - **強-強は無い** (1)。両ビームの相互変形、ビーム-ビームの寿命の自己無撞着計算はできない。
-- PHOTONS は BEAMBEAM の光子だけ (4.1)。他要素の光子、BEND を含む並びは未対応。`tgauss` の Box–Muller のキャッシュが残っている場合 (利用者が GaussRandom を奇数回呼んだ後) は未対応 (2 回引く前提)。
+- PHOTONS で記録しないのは、SOL 領域内の要素と磁場なしのドリフトの光子 (4.1。BEND・QUAD・MULT・SEXT・OCT の光子は入る)。`tgauss` の Box–Muller のキャッシュが残っている場合 (利用者が GaussRandom を奇数回呼んだ後) は未対応 (2 回引く前提)。
 - 340 粒子以上の BSTRL は個々の粒子が gs と一致しない。原因は未調査 (粒子が多いと gs が分けて処理し別の乱数列になる、という推測を確認していない)。
 - BBCUT (旧 `bb.f` の分岐のみ。bbstrhl.f は使わない) は未実装。
 - 加速のある CAVI の後で MOMENTUM が変わる場合: K64 の bbinit は更新時の MOMENTUM を使う。pysad は Prog 作成時の運動量を使う (差の大きさは未確認)。
@@ -255,13 +254,13 @@ K64 `tlum.f` の直訳。ルミノシティの推定 (二つのビームの粒�
 - Emittance の BEAMBEAM は Marker 扱いのみ (4.3。この扱いは gs と一致を確認)。
 - キーワード STURN・COUPLE (BEAMBEAM): K64 のソースでキーワードの登録 (`initb1.f`) 以外に参照がなく、使われない (ソースの確認。gs での動作は試していない)。
 - K64 は光子ごとに `write(*,*) x,px,y,py,delg` を標準出力に出す。pysad も同じ形式で出す。
-- 検証の対象は 1.7 GeV の小さな人工リング (周長は数 m の並び) だけ。SuperKEKB 級の β*、交差角、数百万粒子の追跡との比較はしていない。
+- 検証の対象は 1.7 GeV の小さな人工リング (周長は数 m の並び) だけ。β* が mm 以下の大きな衝突型リングの条件 (交差角、数百万粒子の追跡) との比較はしていない。
 
 ## 8. 開発者向け: 実装の構成
 
 - 弱-強: [`pysad/beambeam.py`](../pysad/beambeam.py) (K64 の `bbstrhl.f` の beambeam・bbinit、`bbtool.f` の cerrf・gauinv、`matrix.f` の包絡行列の直訳)。キーワードは `_KEYS` (K64 `initb1.f` の ky_*_BEAM の順)、parser が数値だけを `BeamBeam.params` (`elements.py`、Marker の子) に入れる。
 - 高速追跡は [`pysad/track6n.py`](../pysad/track6n.py) の `K_BB`。PHOTONS・LuminosityMonitor は [`pysad/ffscmd.py`](../pysad/ffscmd.py)。`beambeam.apply` が毎回ルミノシティを計算する。`beambeam._photon_rows` が PhotonList の行を作る。
-- BBBrem: [`pysad/bbbrem.py`](../pysad/bbbrem.py)。tlum: [`pysad/measure.py`](../pysad/measure.py)。`track6` (低速) は BEAMBEAM を扱わない。
+- BBBrem: [`pysad/bbbrem.py`](../pysad/bbbrem.py)。tlum: [`pysad/measure.py`](../pysad/measure.py)。`track6` (低速) は `_step_beambeam` で同じ `beambeam.apply` を呼ぶ。
 - 試験: [`pysad/tests/script_tests/test_beambeam.py`](../pysad/tests/script_tests/test_beambeam.py)、[`test_bbbrem.py`](../pysad/tests/script_tests/test_bbbrem.py)、[`test_measure.py`](../pysad/tests/script_tests/test_measure.py)、[`test_v2_C_beambeam.py`](../pysad/tests/script_tests/test_v2_C_beambeam.py) (v2 の傾き回転 2 件)。
 - 根拠のソース: K64 の `bbstrhl.f`、`bbtool.f`、`matrix.f`、`tbbbrem.f`、`tlum.f`、`photons.f`。SADHelp に BEAMBEAM の記述はない。
 

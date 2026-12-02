@@ -21,7 +21,7 @@ K64 にない pysad の追加機能。1 つの位置の初期条件の格子か�
 | FLUC (量子励起) つきの LMA | 対応 (`TrackSetup.fluc = True`・`seed`。複数の種の平均・分散で使う。2 周期では効果は二分の幅以下、§4.5 (f))。周波数マップは §10.3 | `lma.momentum_acceptance` |
 | 誤差つきのリング (位置のずれ・ロール、全周の追跡) | 周波数マップは走る (ASTRID2、§9.4)。LMA も走る (ASTRID2 level 1・3 種。level 5 = 結合の見積もり |c−| 0.107 が差の共鳴までの距離 0.04 を超える強い結合・閉軌道 4.8 mm でも走る。大きなリング A は `docs/history/v24_A.md` §A4)。補正つき (COD 補正後) は閉軌道を Newton 法で求めるので補正の状態をそのまま使えるが、台本から取り込む経路は未検証 | `fmapres.apply_alignment_errors` |
 | δ を含む周波数マップ (x–δ、y–δ) | 対応 (既存の `frequency_map` の dp の格子。ASTRID2・KEK-LS で確認、§9.3) | `freqmap.frequency_map` |
-| 共鳴駆動項 (RDT)・ADTS からの共鳴の領域の予想 | 対応 (1 次の RDT が駆動する共鳴だけ。§3.5・§9.1) | `fmapres.ResonancePredictor` |
+| 共鳴駆動項 (RDT)・ADTS からの共鳴の領域の予想 | 対応 (既定は 1 次の RDT が駆動する共鳴だけ: §3.5・§9.1。4 次の h (6 極の 2 次ほか) を入れた予想は `model='s3'`: §3.5 の後半・docs/25 §12) | `fmapres.ResonancePredictor`・`fmappred.py` |
 
 ## 2. 共通の部分 (`pysad/trksetup.py`)
 
@@ -138,14 +138,14 @@ st2, cnt = apply_alignment_errors(st, seed=1, quad_dxy=5e-5, quad_rot=2e-4, sext
 式 (docs/25 の RDT h_jklm と ADTS の行列 A = ∂νi/∂Jj): 調和 a = (j−k, l−m) = g(m0, n0) の 1 次の項 V = 2|F|cos(a·φ + arg F)、F = Σ h_q (2Jx)^((j+k)/2) (2Jy)^((l+m)/2)。
 共鳴 m0 νx + n0 νy = p/g の方向の作用 I を取ると、Δ0 = m0 νx(J) + n0 νy(J) − p/g は I の一次式 (傾き G0 = (m0,n0)·A·(m0,n0)ᵀ) で、振り子の式から
 島の幅 W = √(2|G0|V/π) (チューン平面)、捕らえられる条件 πΔ0²/|G0| < V(1 − sgn(G0) cos θ)。V は初期条件の J で評価する。ν(J) は線形の ADTS ν0 + A·J か、追跡のチューン。
-normal 6 極では調和は 3νx、νx、νx ± 2νy の 4 つだけ。**νx − νy などの 2 次の共鳴 (6 極の 2 次の項)、4 次以上の共鳴の強さの解析式はない**ので、予想できない (§9.1)。
+normal 6 極では調和は 3νx、νx、νx ± 2νy の 4 つだけ。**この既定の予想 (1 次の項だけ) は、νx − νy などの 2 次の共鳴 (6 極の 2 次の項) を予想できない** (§9.1)。6 極の 2 次の項 (4 次の h) を入れた予想は次の段落 (`order2=True` または `model='s3'`)。5 次以上の共鳴の強さの解析式はない。
 共鳴線の判定 (`lines_distance`・`other_mn`)、図 (`plot_with_prediction`) も同じファイル。
 
 **共鳴線の予想 ([`pysad/fmappred.py`](../pysad/fmappred.py)、`ResonancePredictor.from_lattice(..., model='s3')`、導出・限界は docs/25 §12)**: 駆動項に 4 次の h (6 極の 2 次ほか、`rdt2nd.rdt4`) と非共鳴の 3 次の補正 (`rdt4_normal_form` の F4')、
 ν(J) は解析の線形の ADTS、幅は上の振り子の式 (J ごとの G0)。点ごとに連続のスコア log10(W/|Δ0|)、包絡に入る調和の数、信頼度 (0/1/2) と全体の警告を返す。**追跡に合わせた当てはめの項は足していない。**
 結果 (D > −5 を正例、保存済みの 41×31): FODO の 3νx は AUC 0.94 (振幅だけ 0.42)、ASTRID2 MPW は 0.79 (0.73)、**ASTRID2 は 0.68・KEK-LS は 0.60 (振幅だけ 0.79・0.77 より低い) で判別力がない**。
 予想した 2νx−2νy の島の中は測ったチューンが線に固着している (ASTRID2 0.93、外側の輪 0.21) が、島の中は規則的で D は小さく、D の大きい点は島の縁・重なり・次数 5 以上の共鳴にある。
-予想できる条件は小振幅・孤立した低次 (3・4 次) の共鳴。できない条件は 5 次以上、共鳴の重なり (島の幅が線の間隔と同程度)、大振幅 (J² の項が未実装)、δ ≠ 0。詳細は [`example/14_nonlinear_dynamics/frequency_map/FMAP_summary.md`](../example/14_nonlinear_dynamics/frequency_map/FMAP_summary.md) §13。
+予想できる条件は小振幅・孤立した低次 (3・4 次) の共鳴。できない条件は 5 次以上、共鳴の重なり (島の幅が線の間隔と同程度)、大振幅 (予想の ν(J) は線形の ADTS だけ。J² の項は docs/25 §13 の `ampnf` にあるが、ν(J) を直しても判別力は上がらない: docs/25 §12.7)、δ ≠ 0。詳細は [`example/14_nonlinear_dynamics/frequency_map/FMAP_summary.md`](../example/14_nonlinear_dynamics/frequency_map/FMAP_summary.md) §13。
 
 ![周波数マップと、RDT・ADTS から予想した共鳴の領域](figures/26_frequency_map_kekls_rdt_regions.png)
 
@@ -313,7 +313,7 @@ elegant の ISR あり (6 種) は ISR なしと 9e-5 以内。13120 周 (20 周
 | 線形の限界 | ASTRID2 ±10 mm の分散の大きい位置 (10 位置): δ+ = 0.829%、δ− = −0.856%。水平の線形の見積もり (§4 の `linear_momentum_limit`) 0.865% | δ+ / δ_lin = 0.96 (check_every = 1)、1.21 (check_every = 0、SAD の既定の判定)。δ+ ≤ min(δ_rf, δ_lin) × 1.00 (ε の最大 −0.012) |
 | Touschek | INTRA ON、PBUNCH = 1e9 粒子/バンチ。ASTRID2: 局所の δ±(s) (1 セル、周期的に延ばす)、一様な δ = δ_rf、一様な δ = LMA の最小値 | 寿命 9502 s、19850 s、2918 s。大きなリング A: 26876 s、26045 s、26473 s (SIGE = 7.53e-4)。一様な受容の値は `TouschekLifetime[INF, INF, nz]` と同じ表。一様な a を渡すと表の損失率と 1e-10 で一致 (試験) |
 | 台本の関数 | `FrequencyMap[]`・`MomentumAcceptance[]`・`TouschekLifetimeLMA[]` ([`example/14_nonlinear_dynamics/frequency_map/fn_FrequencyMap_MomentumAcceptance.sad`](../example/14_nonlinear_dynamics/frequency_map/fn_FrequencyMap_MomentumAcceptance.sad)) | Python の API と同じ値 (試験 `test_script_commands`)。ASTRID2 の最初のセルの 6 位置: δ+ = 1.598%・0.829%、寿命 9926 s |
-| elegant との比較 | ASTRID2 (全周 199 位置の elegant `momentum_aperture`、pysad は 1 セル 25 位置、check_every = 1、±10 mm、1312 周)、kek-ls_v03_12.lat (elegant 14 位置・1500 周、pysad 52 位置・491 周)。RF・放射つき (ISR なし)、同じアパーチャ・同じ周回数 (ASTRID2)。Touschek は elegant の `touschekLifetime` (Piwinski の式) に pysad の IBS 込みのビームを渡す | **LMA: δ± の相対差 0.5% 以内** (ASTRID2: アパーチャが限界の δ = 0.83% も RF バケットで決まる 1.60% も、最大の差 7e-5。kek-ls: 全位置が RF バケット、0.35% 以内)。**Touschek (一様な δ、表の点): elegant / pysad = −4.3〜+2.4% (ASTRID2)、−3.4〜+1.2% (kek-ls)**。局所の LMA の寿命: ASTRID2 pysad 9502 s・elegant 9069 s (−4.6%)、kek-ls 26876 s・27117 s (+0.9%)。差は LMA でなく寿命の式 (pysad は SAD の `touschek_f` の当てはめと等方な運動量分散の近似) による。elegant の `momentum_aperture` はバケットから出ただけでは損失にしないので、周回数が足りないと δ+ が見つからない (kek-ls は 1500 周)。[`example/15_lma_touschek/touschek_elegant/elegant_comparison.md`](../example/15_lma_touschek/touschek_elegant/elegant_comparison.md)、[`docs/history/v23_T1.md`](history/v23_T1.md)。**独立な式 (Piwinski 型、3 次元積分・厳密な運動学のモンテカルロで確認) では elegant (標本化を細かくしたとき) と −1.3〜+0.1%、K64 の式が不正確 (B162)。局所の LMA の寿命 (Piwinski 型): ASTRID2 9327 s、大きなリング A 26862 s** |
+| elegant との比較 | ASTRID2 (全周 199 位置の elegant `momentum_aperture`、pysad は 1 セル 25 位置、check_every = 1、±10 mm、1312 周)、kek-ls_v03_12.lat (elegant 14 位置・1500 周、pysad 52 位置・491 周)。RF・放射つき (ISR なし)、同じアパーチャ・同じ周回数 (ASTRID2)。Touschek は elegant の `touschekLifetime` (Piwinski の式) に pysad の IBS 込みのビームを渡す | **LMA: δ± の相対差 0.5% 以内** (ASTRID2: アパーチャが限界の δ = 0.83% も、RF バケットの高さに近い 1.60% (限界の種類はこれもアパーチャ: §4.5 (b)) も、最大の差 7e-5。kek-ls: 全位置が RF バケット、0.35% 以内)。**Touschek (一様な δ、表の点): elegant / pysad = −4.3〜+2.4% (ASTRID2)、−3.4〜+1.2% (kek-ls)**。局所の LMA の寿命: ASTRID2 pysad 9502 s・elegant 9069 s (−4.6%)、kek-ls 26876 s・27117 s (+0.9%)。差は LMA でなく寿命の式 (pysad は SAD の `touschek_f` の当てはめと等方な運動量分散の近似) による。elegant の `momentum_aperture` はバケットから出ただけでは損失にしないので、周回数が足りないと δ+ が見つからない (kek-ls は 1500 周)。[`example/15_lma_touschek/touschek_elegant/elegant_comparison.md`](../example/15_lma_touschek/touschek_elegant/elegant_comparison.md)、[`docs/history/v23_T1.md`](history/v23_T1.md)。**独立な式 (Piwinski 型、3 次元積分・厳密な運動学のモンテカルロで確認) では elegant (標本化を細かくしたとき) と −1.3〜+0.1%、K64 の式が不正確 (B162)。局所の LMA の寿命 (Piwinski 型): ASTRID2 9327 s、大きなリング A 26862 s** |
 
 計算時間 (2 並列 + 周波数マップ 1 本を同時に走らせた状態。CPU を使い切らない): ASTRID2 の LMA 25 位置 364 s (追跡した粒子 1075、1312 周)、大きなリング A の LMA 43 位置 580 s (1849 粒子、491 周、
 check_every = 5)、周波数マップ 1271 点 × 1024 周は 305〜315 s (1 プロセス)。追跡の速さは 1 粒子・1 周あたり ASTRID2 (200 要素) で 0.25 ms (放射なし)〜0.5 ms (放射あり)、大きなリング A (3563 要素) で 0.6 ms (放射あり)。
@@ -347,7 +347,7 @@ check_every = 5)、周波数マップ 1271 点 × 1024 周は 305〜315 s (1 プ
 - 線形の見積もり `lma.linear_momentum_limit` は水平の分散・ベータ関数だけを使う (垂直の分散・結合・非線形を入れない)。
 - 損失の判定の位置は要素の境界。要素の中の損失は見ない。
 - 互換モードは v2 で確かめた。**k64 の周波数マップは確かめた** (ASTRID2・KEK-LS で v2 との差は小さい。チューンの差の中央値 9e-5・3e-5、§9.6)。**LMA の k64 は確かめた** (ASTRID2 の 8 位置で v2 と δ± が 6e-8 以内。check_every = 1。k64 の最初の tapert の扱い (B33) の違いは check_every = 0 のときだけで、見ていない)。
-- 周波数マップの D の絶対値の閾値 (D > −5 など) は周回数・窓で動く (周回数 2 倍で約 −1、§9.2)。1024 周への換算 `D_norm` がある (§3.6、§10.5。512〜4096 周)。RDT・ADTS の予想は 1 次の共鳴だけで、ASTRID2 の D の大きい領域 (νx − νy = 3 など 2 次の共鳴) は予想できない (§9.1)。
+- 周波数マップの D の絶対値の閾値 (D > −5 など) は周回数・窓で動く (周回数 2 倍で約 −1、§9.2)。1024 周への換算 `D_norm` がある (§3.6、§10.5。512〜4096 周)。RDT・ADTS の既定の予想は 1 次の共鳴だけで、ASTRID2 の D の大きい領域 (νx − νy = 3 など 2 次の共鳴) は予想できない (§9.1)。4 次の h を入れた予想 (`model='s3'`) は島の位置・幅を当てるが、D の大きい点の判別力は ASTRID2・KEK-LS で無い (§3.5、docs/25 §12.6)。
 - 並列 (`workers` ≥ 2) は子プロセス (Windows の spawn) を使うので、Python のスクリプトは `if __name__ == '__main__':` の中から呼ぶ。台本の関数 `MomentumAcceptance[]` の `Workers` も同じ。
 - numba のカーネル (`track6n.py` など) は編集していない。最初の呼び出しはコンパイルのキャッシュで数秒かかる。
 
@@ -383,7 +383,7 @@ check_every = 5)、周波数マップ 1271 点 × 1024 周は 305〜315 s (1 プ
 - FODO では共鳴の中心 x(Δ0 = 0) の予想が D の尾根の x と平均 0.52 ± 0.28 mm (線形の ADTS、追跡を使わない)、0.02 ± 0.19 mm (追跡のチューン) で一致する。予想の「捕らえられる」領域は D の大きい範囲の約 2 倍の太さ (島の中は規則的、D の大きい層は島の縁)。
 - 振り子の式 (位相つき) は、同じ生成関数の 1 周の写像の追跡と、捕らえられる J0 の範囲の端が 0.15 J_res 以内で一致する (試験)。
 - **限界**: ADTS が大きい (KEK-LS: xx = 5.1 万) と、線形の ADTS の ν(J) は大振幅で外れ (全点の中央値 0.068)、領域が格子の大部分を覆って判別力が小さい。ASTRID2 の D の大きい点は νx − νy = 3 (2 次の共鳴)・5νy などで、1 次の RDT の共鳴は格子のチューンの動く範囲に入らない。
-  原因は、6 極の強さを λ 倍した周波数マップ (D > −5 の点: λ = 0、0.5 で 0 点、1 で 10 点、1.5 で 37 点) の通り、2 次以上の共鳴。**6 極の 2 次の共鳴駆動項の解析式が `resdrive.py` に無い**。
+  原因は、6 極の強さを λ 倍した周波数マップ (D > −5 の点: λ = 0、0.5 で 0 点、1 で 10 点、1.5 で 37 点) の通り、2 次以上の共鳴。**この節の予想 (1 次の項だけ) は、6 極の 2 次の共鳴駆動項を使っていない** (4 次の h の解析式は `rdt2nd.py` にあり、それを使う予想とその結果は docs/25 §10.7・§12)。
 
 ### 9.2 周回数・窓・格子
 
@@ -393,7 +393,7 @@ Hann p = 1 (既定) と p = 2、3 の D の差は小さい (中央値 0.1〜0.3)
 ### 9.3 δ を含む周波数マップ
 
 x–δ・y–δ の格子は `frequency_map` で動く (RFSW OFF は δ の閉軌道を 4 次元の Newton 法で、x・y は δ の軌道からのずれ)。新しい実装は不要。ASTRID2 x–δ・y–δ (δ = ±2%、31 点) と KEK-LS x–δ で確認。
-最小振幅の点の追跡のチューンと、δ ごとの線形のチューン + ADTS (その点の J) の差は 0.0007〜0.0019 以内 (ASTRID2)。D > −4 の点の 70〜75% が、予想した作動点が次数 4 以下の線の 0.003 以内の領域 (面積 7〜10%) に入る (ASTRID2、対照 0.06〜0.11)。KEK-LS は ADTS が大きく予想が外れる (0.013 の中央値)。δ ≠ 0 では偏向磁石の 3 次の項を入れていない。
+最小振幅の点の追跡のチューンと、δ ごとの線形のチューン + ADTS (その点の J) の差は 0.0007〜0.0019 以内 (ASTRID2)。D > −4 の点の 70〜75% が、予想した作動点が次数 4 以下の線の 0.003 以内の領域 (面積 7〜10%) に入る (ASTRID2、対照 0.06〜0.11)。KEK-LS は ADTS が大きく予想が外れる (0.013 の中央値)。この確認のときの ADTS は、δ ≠ 0 では偏向磁石の 3 次の項を入れていなかった (現在の `adts(delta=)` は入れる: docs/25 §11.4。この節の数値は取り直していない)。
 
 ![ASTRID2 の x–δ の周波数マップ](figures/26_frequency_map_astrid2_x_vs_dp.png)
 
@@ -406,7 +406,7 @@ x–δ・y–δ の格子は `frequency_map` で動く (RFSW OFF は δ の閉�
 
 ### 9.5 挿入光源つき
 
-`ASTRID2_v01_02_id.sad` の `RINGMPW` (223 要素) の周波数マップが走る。νy = 2.1402 → 2.2492 (4νy = 9 の 0.0008 以内)、1271 点のうち 950 点が失われる (y の大きい列で 83〜100%)。MPW の内部 (K0 ≠ 0 の偏向磁石) の RDT・ADTS は `resdrive` の対象外。
+`ASTRID2_v01_02_id.sad` の `RINGMPW` (223 要素) の周波数マップが走る。νy = 2.1402 → 2.2492 (4νy = 9 の 0.0008 以内)、1271 点のうち 950 点が失われる (y の大きい列で 83〜100%)。この確認のときは、MPW の内部 (K0 ≠ 0 の偏向磁石) の RDT・ADTS は `resdrive` の対象外だった (現在は入る: docs/25 §11.2)。
 
 ### 9.6 k64 モード
 
@@ -418,7 +418,7 @@ KEK-LS (3563 要素、NORFSW・NORAD、512 周、位置 3、8 点) の規則的�
 
 ### 9.8 未確認 (§9)
 
-誤差つきは ASTRID2 の 1 つの種だけ (KEK-LS・補正つきは未確認)。RFSW ON・FLUC つきの周波数マップ、PF リング。2 次以上の共鳴の強さの予想。δ ≠ 0 の偏向磁石の 3 次の項。MPW の RDT。
+この節 (2026-11-20 の確認) では、誤差つきは ASTRID2 の 1 つの種だけだった。その後に確かめたもの: 複数の種・KEK-LS の誤差つき・RFSW ON・FLUC つきの周波数マップ (§10)、2 次の共鳴の強さの予想・δ ≠ 0 の偏向磁石の 3 次の項・MPW の RDT (docs/25 §10〜§12)。残る未確認: PF リング、補正つきのリングの周波数マップ (§10.7)、§9.2〜§9.5 の数値の四極 4 次の追跡での取り直し。
 
 ## 10. 周波数マップを信頼して使うための検証 (2026-11-21)
 

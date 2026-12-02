@@ -122,7 +122,7 @@ pysad は SAD の `NPARA` (fork による並列) を実際には並列にしな�
 - 落ちた粒子: `kptbl(i,4)=l_track` (= APERT 自身の要素番号)、`kptbl(i,5)=kturn` を記録して §2.3 と同じ入れ替え。TrackParticles の戻りの flag は 0、座標は落ちた時点の値 (`limittrack` の頭打ちを含む)。MAIN の TRACK の報告 `P. id lost in n-th turn at l(APERT名), amplitudes: x y z` は、TRPT でなければ出し、TRPT のときは l_track が APERT のときだけ出す (tapert.f:182-187)。
 - pysad: parser が APERT を `Drift(L=0)` に `_apert=True` と各キーワードの属性を付けて作る。`track6n.k_apert_gen` (numba、tapert.f 全体の直訳。LOSSAMPL の判定 `k_apert` も同じ関数)、`k_apert_el` (APERT 要素)、`Prog._compile` の `K_APERT`、`turn`。Python の追跡 (track6) は `_apert_pass` で同じ判定をし、落ちた粒子を末尾へ寄せる (`track_particles(alive=…, zlost=…)`)。track6 には LOSSAMPL の判定 (最初の要素・15 要素ごと) はない。
 - gs との一致: 楕円・矩形・楕円+矩形・DX DY・ROTATE・全部 0・APERT 2 個・3 周・JDPX JDPY DP の flag と落ちた時点の座標 (`tests/test_apert.py`、3 GeV の FODO リング、RFSW/RAD なし、粒子 16 個)。
-- 未確認・限界: ソレノイド領域内の APERT (tsol.f:789 は tapert1 を呼ぶ) は、k64 モードでは未対応で NotImplementedError、v2 モードでは領域内の APERT で粒子が落ちる (9.7。スピン追跡の経路だけは未対応)。RAD・FLUC つき、TRPT、MAIN の TRACK の報告は gs と比べていない。JDPX/JDPY の乱数は粒子が 11 個以下なら gs と一致、12 個以上では gs が別の乱数列を使うように見え一致しない (原因は未調査)。`DAPERT` (動的口径) の追跡は APERT 要素を通すが、gs と比べていない。
+- 未確認・限界: ソレノイド領域内の APERT (tsol.f:789 は tapert1 を呼ぶ) は、両モードで対応し、領域内の APERT で粒子が落ちる (スピン追跡の経路だけは未対応で NotImplementedError)。RAD・FLUC つき、TRPT、MAIN の TRACK の報告は gs と比べていない。JDPX/JDPY の乱数は粒子が 11 個以下なら gs と一致、12 個以上では gs が別の乱数列を使うように見え一致しない (原因は未調査)。`DAPERT` (動的口径) の追跡は APERT 要素を通すが、gs と比べていない。
 
 ---
 
@@ -171,7 +171,7 @@ TENT (DX/DY/ROT の入口変換) → `ttfrin(nord)` (DISFRIN=0; 6 極 nord=6 は
 
 ### 3.6 多極 `tmulti` (tmulti.f:37-)
 
-ANGLE ≠ 0 → `tmulta` (pysad 未対応)。それ以外: `tsolrot` → `ttfrins(2n+2, akr[n])` (dofr(n): n ≤ 2 は非零で常に真) → [`tsolqu` / `tsolqum` (放射なし) / `tsolqur` (放射あり) の半幅 → n ≥ 2 のキック]×ndiv → 半幅 → `ttfrins(−)` → `tradk` → 戻し。`akr[n] = K_n·cr1^(n+1)` (cr1 は theta2 の回転)。`ndiv0` は tpara が `ampmaxm = 0.05` から決める。**`tsolqum` の z の dv 項は `−0.25(ap − dv)·aln0` で `tsolqu` の `−dv·aln0` と違う** (SAD の不整合、pysad は `_tsolqu(qum=True)` で再現)。
+ANGLE ≠ 0 → `tmulta` (pysad は numba 版の `K_MULTA` で対応: §2.2 の表、docs/19。純 Python の track6 は ANGLE = 0 だけ)。それ以外: `tsolrot` → `ttfrins(2n+2, akr[n])` (dofr(n): n ≤ 2 は非零で常に真) → [`tsolqu` / `tsolqum` (放射なし) / `tsolqur` (放射あり) の半幅 → n ≥ 2 のキック]×ndiv → 半幅 → `ttfrins(−)` → `tradk` → 戻し。`akr[n] = K_n·cr1^(n+1)` (cr1 は theta2 の回転)。`ndiv0` は tpara が `ampmaxm = 0.05` から決める。**`tsolqum` の z の dv 項は `−0.25(ap − dv)·aln0` で `tsolqu` の `−dv·aln0` と違う** (SAD の不整合、pysad は `_tsolqu(qum=True)` で再現)。
 
 ### 3.7 ソレノイド領域 `tsol` (tsol.f:510-)
 
@@ -260,12 +260,12 @@ tradk(np, …, al, phi0):  al ≠ 0 なら  rfluct ? tradkfn : tradkn
 
 ## 7. 検証と限界
 
-**検証**: gs (K64) との比較は、小リング・実ラティスの 5〜500 粒子の 1〜100 周 (NORAD・RAD・RAD+FLUC、SeedRandom 付き) で座標が相対 5e-11 程度以内 (ベンチ Level 6〜12、16、25、29e)、RAD+FLUC は追跡後の乱数の状態まで一致する。ソレノイド領域 (Level 9) の RAD の行は保存済みの参照との比較で、現在の gs とは食い違う (SOL 領域内の四極 + RAD は gs 側の誤りの疑いが強く、原因は未特定: 9.8)。DynamicApertureSurvey の地図は 153 文字が一致 (docs/11)。ベンチごとの比較表は [`history/10_tracking_validation.md`](history/10_tracking_validation.md)。
+**検証**: gs (K64) との比較は、小リング・実ラティスの 5〜500 粒子の 1〜100 周 (NORAD・RAD・RAD+FLUC、SeedRandom 付き) で座標が相対 5e-11 程度以内 (ベンチ Level 6〜12、16、25、29e)、RAD+FLUC は追跡後の乱数の状態まで一致する。ソレノイド領域 (Level 9) の基準は現在の gs (2026-12-01 のビルド) の出力で、RAD ON は領域内の四極の K64 の癖 (本体が恒等になる。docs/17 §5.4) まで合わせてある (9.8)。DynamicApertureSurvey の地図は 153 文字が一致 (docs/11)。ベンチごとの比較表は [`history/10_tracking_validation.md`](history/10_tracking_validation.md)。
 `PYSAD_COMPAT=k64` で K64 と同じ結果が出る (v2 の既定は K64 のバグを直した結果。9.7)。
 
 **落ちる粒子の乱数消費**: 粒子が落ちる周は、発散した粒子が tapert で除かれるまで光子の乱数を引き続ける (θ=π/2, anp≈94 なら約 100 個、NaN なら 1 個; §4) ので、その間の消費数を SAD と揃える必要がある。pysad は、`sqrt1`/`pxy2dpz`/`asinz`/`norm2`/`xsincos` の inf/NaN の出方 (§6.2)、`tapert` の la の数え方 (§2.3)、`rot1` が th2=0 のとき回さないこと (§3.2)、tradkfn の `max(gmin, g+dg)` が NaN で gmin を返すこと (`gfloor`, §4) を合わせている。判定は SAD のデバッグ版との**再同期テスト** (各要素の全粒子の状態と seed を比べる。30 周・93 030 記録で seed 全一致) で行う。自由に走らせた最終 seed は、丸め誤差 (1e-11) の増幅で落ちる粒子の分かれ目が逆になるため一致しない (SAD 自身も初期座標の相対 1e-16 の摂動で変わる。詳細は上の検証ファイルと `docs/history/work_loss_rng.md`、`work_loss_rng2.md`)。
 
-**未対応** (両モード): SOL 領域内・COORD・TCAVI・MAP のあるラティスの光子 (PHOTONS の PhotonList は BEND・QUAD・MULT・SEXT・OCT・磁場つきドリフト・BEAMBEAM + BEND で対応: 9.7 (b))、BOUND=0 の SOL、wake のうち MULT の F1・FRINGE (docs/13)、BEAM/WIG 要素。k64 モードではさらに、SOL の DX/DY/DZ/CHI と F1、SOL 領域内の BEND・MULT・CAVI (§9)、空間電荷 (v2 モードは SPAC・PSPAC・WSPAC を入れる。9.7)。
+**未対応** (両モード): SOL 領域内・COORD・TCAVI・MAP のあるラティスの光子 (PHOTONS の PhotonList は BEND・QUAD・MULT・SEXT・OCT・磁場つきドリフト・BEAMBEAM + BEND で対応: 9.7 (b))、BOUND=0 の SOL、wake のうち MULT の F1・FRINGE (docs/13)、BEAM/WIG 要素。k64 モードではさらに、空間電荷 (v2 モードは SPAC・PSPAC・WSPAC を入れる。9.7)。SOL の DX/DY/DZ/CHI と F1、SOL 領域内の BEND・MULT (ANGLE=0)・CAVI・APERT は両モードで対応 (docs/17)。
 (POL のスピン追跡、tmulta、COORD・TCAVI・UND・MAP、WAKE、BEAMBEAM は §9 で対応している。LOSSMAP は両モードで対応。)
 
 ---
@@ -311,7 +311,7 @@ POL ON・RAD ON の `fn_track` は高速追跡 (`TrackRun`) を使わず Python 
 入力は 9〜11 列 `{x,px,y,py,z,dp, 角度, sy/|s|, flag}`、戻りの 7・8 列は `atan(sz, sx)` と `sy/|s|` (スピン = (st·cos 角度, sy, st·sin 角度)、st=√(1−sy²))。
 `bsi` (磁場の縦成分の積分) は四極 (tsolqur の各スライスの両端)、BEND (tbendcore の入口・出口、K1 のある BEND は tbendi の各スライス)、MULT (tmulti)、tdrift の ak0 付き、SOL 内のドリフトと四極 (bz·al) に入る。四極の ROTATE は tsolrot の chi3 のスピン回転。
 gs と 4e-12 以下 (NOFLUC・FLUC): 平面リング、ずれ・回転のあるリング、MULT (K1 K2 K3)、K1 の BEND、SEXT、薄い MULT、SOL 領域内のドリフト ([`test_spin_track.py`](../pysad/tests/script_tests/test_spin_track.py))。
-未確認: SOL (bz≠0) 内の四極のスピン (下の差 ③ のため)、空洞・MAP のスピン。v2 モードでは SOL 領域内 (BEND・MULT・CAVI・ずれ・F1)、UND、PHSROT のスピン追跡が通る (9.7)。
+未確認: 空洞・MAP のスピン。SOL 領域内 (QUAD・BEND・MULT・CAVI・ずれ・F1) のスピン追跡は両モードで通る (k64 は gs と 1e-10〜1e-13: docs/17 §5.4)。v2 モードでは UND、PHSROT のスピン追跡も通る (9.7)。
 
 ### 9.3 RADLIGHT の軌道 (`ffscmd._RadLight`、docs/18)
 
@@ -322,9 +322,10 @@ K64 の `tlinit`・`tlstore`・`tlresult` の直訳で、gs と差 0 (2 粒子�
 
 ### 9.4 SOL 領域の追跡の限界
 
-**k64 モード**: 領域内に置ける要素は DRIFT、QUAD (K1≠0)、L=0 の要素、SOL。BEND・MULT・CAVI は未対応 (NotImplementedError)。領域内の直線 BEND は K64 の `tsol.f` どおりに `tdrift(al, bzs, phiy, phix, …)` を呼ぶ直訳を試したが、
-gs は偏向をほぼ無視し (BZ=0.5 T で ANGLE=0.1 でも位置・角度の変化が 1e-5)、pysad の直訳 (ANGLE·距離だけ曲がる) と合わないので取り下げた。原因は未確認 (K64 側の癖かもしれない)。
-**v2 モード**: 領域内の BEND・MULT・CAVI・APERT と、ずれて傾いたソレノイド (`DX DY DZ CHI1..3`・`F1`) に対応した。解析式 (ローレンツ力の数値積分) で確かめたもので、gs との比較ではない (9.7、docs/17)。
+領域内に置ける要素は両モードで同じ: DRIFT・QUAD・BEND・MULT (ANGLE=0)・CAVI・APERT・SOL・L=0 の要素。ずれて傾いたソレノイド (`DX DY DZ CHI1..3`・`F1`) も両モードで使える ([17_sol.md](17_sol.md) §1・§3・§5)。違うのは中身である。
+**k64 モード**: K64 の式と癖のまま (BEND は `tdrift` で、曲がりは設計軌道に入り出口の SOL の座標変換が吸収する。CAVI は電圧が効かない。RAD ON の四極は本体が恒等) で、gs と合う (docs/17 §5.4)。
+**v2 モード**: 領域内の BEND (直線の座標のままの一様な双極磁場)・CAVI (電圧が効く)・放射つきの四極などを物理的な動作にしてある。解析式 (ローレンツ力の数値積分) で確かめたもので、gs との比較は領域内の MULT だけ (9.7、docs/17 §5.3)。
+両モードで使えない: 領域内の SEXT・OCT・COORD・BEAMBEAM、ANGLE≠0 の MULT、領域内の BEND の `K1`・`DX`・`DY`、BOUND=0 で BZ≠0 の SOL (docs/17 §3・§7)。
 
 ### 9.5 損失の処理
 
@@ -347,15 +348,15 @@ gs は偏向をほぼ無視し (BZ=0.5 T で ANGLE=0.1 でも位置・角度の�
 | B37 UND の磁場 | 磁場なしのドリフト | `FBX`・`FBY` の磁場 (docs/19) | 平面アンジュレータの解析式 |
 | B38 PHSROT | 行列がすべて 0 で粒子の座標が 0 | 意図された写像 M = N·Rot(2πPX, 2πPY, 2πPZ)·(1−D)·N⁻¹ + 拡散 (docs/16 の PHSROT) | M0 のシンプレクティック性 1e-13、固有値 = exp(±2πi P) |
 | B35 SOL 領域内の未対応の要素 | SIGSEGV (pysad は NotImplementedError) | `SolRegionError` (K64 の tsol.f が出すはずの文 `Only DRIFT, BEND, … are supported within SOL`。長さ 0 の SEXT なども黙って通さない) | tsol.f の select case の case default |
-| B69 SOL 領域内の BEND・MULT・CAVI・APERT | gs が領域内の BEND の偏向をほぼ無視。pysad は未対応 | docs/17 | ローレンツ力の数値積分と 1e-14〜1e-10 |
-| SOL のずれ・回転・F1 | 未対応 | docs/17 | 実験室系の合成と 2e-12〜1e-8 |
+| SOL 領域内の BEND・CAVI・放射つきの四極 | K64 の式と癖のまま (BEND は tdrift、CAVI は電圧が効かない、放射つきの四極は本体が恒等。gs と合う: docs/17 §5.4) | BEND はソレノイドの軸の座標のままの一様な双極磁場、CAVI は電圧が効く、四極は効く (docs/17 §5.3) | ローレンツ力の数値積分と 1e-14〜1e-10 |
+| SOL のずれ・回転・F1 | 対応 (K64 の式。入口の座標変換の z は K64 のまま。gs と全桁: docs/17 §5.1・§5.4) | 対応 (入口の z にも −dv·DZ を入れる。docs/17 §5.3) | 実験室系の合成と 2e-12〜1e-8 |
 | B81〜B83 スピン追跡 (sprot の縦磁場 bsi、tsolqur、刻みの角) | K64 の式 | SOL 領域・UND の中は縦磁場を運動量の向きに置く (N6)。領域内の四極の bsi と放射の基準 (N7)。歳差の角を厳密な θ に (N8。**すべての要素の追跡のスピンに効く**) | Thomas-BMT の積分と 1e-7〜1e-5 (K64 の式は 6e-4〜4e-3)、平面リングの 1 周の回転角 = 2π aγ |
 | B84 wake の重み | 空洞が 2 つ以上に分割されると wake の蹴りの合計が (1.5n − 0.5)/n 倍 | 台形の重み (合計 1) | docs/13 |
 | B85 AUTOPHI | TRPT でないとき位相の差が消える | 「位相の基準 = 設計軌道の到着時刻」 (docs/17) | gs (TRPT) と全桁。リングの追跡の AUTOPHI は K64 と違う |
 | B14 tsolqum (放射なしの MULT の追跡) の z の dv 項 | z の dv の項が −0.25·(ap−dv)·aln0 で、tsolqu (四極) と式が違う (docs/17 §5.2 項目 6) | tsolqu と同じ −dv·aln0 | 同じ K1・L の QUAD と MULT の z が 1e-12 (K64 は 1.25·dv·L ずれる。docs/09 §4b の「v2 モードで変わった放射・エミッタンス」(c) の表) |
 | B08 tsolqur (SOL 領域内の四極、RAD ON) の最後の半ステップ | 最後の粒子の bzp を全粒子に使う。結果が粒子の並びに依る (docs/17 §5.2 項目 3) | 粒子ごとの BZ/(1+δ) | 1 粒子の結果が一緒に追う粒子に依らない (K64 は 2.6e-6。docs/09 の同じ表) |
 | B39 tradke (SOL 内、Emittance[]) の dbeam(8) | B12 − B44 + b·B13 (docs/17 §5.2 項目 4) | B12 − B34 + b·B13 | 力学的運動量 (px + b y, py − b x) の共分散 (docs/09 の同じ表。bzh=0 では効かない) |
-| B111 tradke の反作用の角度の符号・RADTAPER の追跡の重み | tradke (Emittance[]・閉軌道) と tradkn (追跡) で符号が逆。Emittance[] の閉軌道から追跡すると 1 周で閉じない (x 4e-7 m) | 符号を反転。RADTAPER の追跡の BEND の重みを (3δ_l + δ_l+1)/4 に | 閉軌道の追跡の 1 周が 1e-9 m。v2 の Emittance[] (RADCOD) は gs と 1e-4〜1e-3 違う |
+| B111 tradke の反作用の角度の符号・RADTAPER の追跡の重み | tradke (Emittance[]・閉軌道) と tradkn (追跡) で符号が逆。Emittance[] の閉軌道から追跡すると 1 周で閉じない (x 4e-7 m) | 符号を反転。RADTAPER の BEND の重みは、Emittance[]・EMIT・追跡とも (δ_l + δ_l+1)/2 にそろえる (K64 は Emittance[] が (3δ_l + δ_l+1)/4、追跡が (δ_l + δ_l+1)/2) | 閉軌道の追跡の 1 周が 1e-9 m。v2 の Emittance[] (RADCOD) は gs と 1e-4〜1e-3 違う |
 | B112 放射の古典半径 | `re0 = elradi` (電子の値。質量によらない) | `re0 = elradi·elmass/amass` | 30 GeV/c の陽子の U0 = 6.88e-4 eV (古典式) と 1e-6。電子は両モードで同じ |
 | B117 K1≠0 の BEND の端 (tbendi) | 薄い写像 | `DISFRIN=0` かつ端の角 ≠ 0 で CALC と同じ厳密な tbedge | 厳密な写像 (ローレンツ力の積分) と 1e-10 |
 | B123・B132 光子の偏光 ξ1・エネルギー列 | ξ1 が pp で 2 回割られ ±1 を超える。E 列に βγ を掛ける | pp で割らない。γ を掛ける | \|ξ1\| ≤ 1、k64 は gs と全列一致 (9.7 (b)) |
@@ -371,7 +372,7 @@ gs は偏向をほぼ無視し (BZ=0.5 T で ANGLE=0.1 でも位置・角度の�
 
 - **LOSSMAP**: `LOSSMAP;` で `TrackParticles` の戻りの flag の後に 2 行 (落ちた要素の番号、落ちた周) が付く (POL のときは 10・11 行目)。落ちた要素は判定 (tapert) のときの l_track なので、15 要素ごとの判定点か APERT の番号。gs の例 (`example/05_tracking/flag_LOSSMAP`) で要素 {0,0,242,242,242}、周 {31,31,4,1,1} と一致 (`test_lossmap_rows_match_gs`)。k64 モードでも足す。v2 は l_track = 0 で落ちた粒子にも落ちた周を返す。使えない: MAP 要素 (ExternalMap) が落とした粒子の要素番号 (0 になる)、空間電荷 (spch) が落とした粒子の要素番号。POL なしで高速追跡に乗らない要素の並びは `LOSSMAP: … 記録できない` の SADError。
 - **スピン追跡の損失**: POL + RAD の TrackParticles も tapert で落ちる (最初の要素・15 要素ごと・区間の終わり。LOSSMAP の 2 行も付く)。gs: 落ちた粒子の要素 74・周 1・座標 .022037636775、生存粒子のスピンが一致 (k64 で 1e-12)。k64 モードの最初の呼び出しの B33 の癖 (復活) は近似 (gs は要素 60、pysad は 15)。
-- **RADTAPER**: `RFSW; RAD; RADCOD; RADTAPER;` がすべて ON のとき、Emittance[]・EMIT が磁石の強さ (BEND の K0+ANGLE・K1、QUAD、SEXT〜DODECA、MULT) を閉軌道の局所の運動量に合わせる。続く TrackParticles も同じ係数 (直前の Emittance[] の結果) を使う。`Twiss["DDP"]` に閉軌道の δ。実装は K64 の tcod の反復の直訳ではなく、同じ不動点 (δ(1) = DP0、一様な係数 dptaper を未知数にして 6 次元で閉じる) を外側の反復で求める (`radtaper.py`)。gs と比べるときは gs 側で `CODCONV = 1e-4;` を入れる (既定の判定では軌道の残りが 1% 違う)。gs (CODCONV=1e-4): x −2.173197e-7 (pysad −2.17319317e-7、6 桁)、U0 10 桁、DDP 9 桁、チューン全桁、追跡 2 周 (FLUC) x 4.808978e-5 (pysad 4.808984e-5)。閉軌道の z は 0 になり位相の基準は `EquilibriumPosition` (trf0) に入る。`CELL; CALC6D; RFSW; RAD; RADCOD; RADTAPER; CALC;` でも効く。使えない: 4 次元の CALC のテーパー (K64 の qtwiss に式が無く、RFSW・RAD・RADCOD・RADTAPER ON の CELL CALC (4D) は RADTAPER なしの CALC と全桁同じ: gs で確認。実装しない。テーパーの光学は CALC6D で出る。k64 も CALC6D にテーパーを入れる: gs と 8e-8)、SOL 領域内の要素、RFSW OFF。見つからないときは `???-RADTAPER-closed orbit with taper not found` を出してテーパーなしで続ける。追跡 (RAD、NOFLUC) を Emittance[] の閉軌道から始めたとき、**k64 モードは 1 周で x が 4e-7 m、z が 2e-6 m 動く (K64 の tradke と tradkn で反作用の角度の符号が逆: B111。RADTAPER ありで x 2e-6 m、z 1e-5 m)。v2 は符号を直し、RADTAPER の追跡の BEND の重みも tturne と同じ (3δ_l + δ_l+1)/4 にして、x・px が 1e-9 m、z が 1e-8 m で閉じる** (3 GeV、周長 100〜600 m の電子リング、U0/E ~ 1e-4〜5e-4。小リング x 1.4e-9 m、大きなリング A (RADCOD) −4.5e-11 m、PF 2.7e-11 m、ASTRID2 (MPW 入り) −5.4e-9 m。20 周の追跡も閉軌道の周りに止まる)。v2 の Emittance[] (RADCOD) は gs と相対 1e-4〜1e-3 ずれる (k64 は全桁一致)。未確認: U0/E が大きいリング (8 GeV、周長 1.4 km)、SOL 領域内の tradke (bzh ≠ 0) と追跡 (`tsolqur` など) の整合、RADTAPER の重みのどちらが物理的か (「閉じる」を根拠にした選択)。試験 `test_radtaper_matches_gs`・[`test_v2_C2_optics.py`](../pysad/tests/script_tests/test_v2_C2_optics.py)。例 [`example/05_tracking/flag_LOSSMAP_RADTAPER.sad`](../example/05_tracking/flag_LOSSMAP_RADTAPER.sad)・`flag_RADTAPER_optics.sad`。
+- **RADTAPER**: `RFSW; RAD; RADCOD; RADTAPER;` がすべて ON のとき、Emittance[]・EMIT が磁石の強さ (BEND の K0+ANGLE・K1、QUAD、SEXT〜DODECA、MULT) を閉軌道の局所の運動量に合わせる。続く TrackParticles も同じ係数 (直前の Emittance[] の結果) を使う。`Twiss["DDP"]` に閉軌道の δ。実装は K64 の tcod の反復の直訳ではなく、同じ不動点 (δ(1) = DP0、一様な係数 dptaper を未知数にして 6 次元で閉じる) を外側の反復で求める (`radtaper.py`)。gs と比べるときは gs 側で `CODCONV = 1e-4;` を入れる (既定の判定では軌道の残りが 1% 違う)。gs (CODCONV=1e-4): x −2.173197e-7 (pysad −2.17319317e-7、6 桁)、U0 10 桁、DDP 9 桁、チューン全桁、追跡 2 周 (FLUC) x 4.808978e-5 (pysad 4.808984e-5)。閉軌道の z は 0 になり位相の基準は `EquilibriumPosition` (trf0) に入る。`CELL; CALC6D; RFSW; RAD; RADCOD; RADTAPER; CALC;` でも効く。使えない: 4 次元の CALC のテーパー (K64 の qtwiss に式が無く、RFSW・RAD・RADCOD・RADTAPER ON の CELL CALC (4D) は RADTAPER なしの CALC と全桁同じ: gs で確認。実装しない。テーパーの光学は CALC6D で出る。k64 も CALC6D にテーパーを入れる: gs と 8e-8)、SOL 領域内の要素、RFSW OFF。見つからないときは `???-RADTAPER-closed orbit with taper not found` を出してテーパーなしで続ける。追跡 (RAD、NOFLUC) を Emittance[] の閉軌道から始めたとき、**k64 モードは 1 周で x が 4e-7 m、z が 2e-6 m 動く (K64 の tradke と tradkn で反作用の角度の符号が逆: B111。RADTAPER ありで x 2e-6 m、z 1e-5 m)。v2 は符号を直し、RADTAPER の BEND の重みを Emittance[]・EMIT・追跡とも (δ_l + δ_l+1)/2 にそろえて (K64 は Emittance[] だけ (3δ_l + δ_l+1)/4)、x・px が 1e-9 m、z が 1e-8 m で閉じる** (3 GeV、周長 100〜600 m の電子リング、U0/E ~ 1e-4〜5e-4。小リング x 1.4e-9 m、大きなリング A (RADCOD) −4.5e-11 m、PF 2.7e-11 m、ASTRID2 (MPW 入り) −5.4e-9 m。20 周の追跡も閉軌道の周りに止まる)。v2 の Emittance[] (RADCOD) は gs と相対 1e-4〜1e-3 ずれる (k64 は全桁一致)。U0/E が大きいリング (8 GeV、周長 1.4 km、U0/E = 1.2e-3) でも 1 周の追跡が x −2e-9 m で閉じる (`docs/history/v2next_P2.md` §4.2)。未確認: SOL 領域内の tradke (bzh ≠ 0) と追跡 (`tsolqur` など) の整合。試験 `test_radtaper_matches_gs`・[`test_v2_C2_optics.py`](../pysad/tests/script_tests/test_v2_C2_optics.py)。例 [`example/05_tracking/flag_LOSSMAP_RADTAPER.sad`](../example/05_tracking/flag_LOSSMAP_RADTAPER.sad)・`flag_RADTAPER_optics.sad`。
 - **MULT のスキュー成分** (SK0 SK1 SK2 …、ANGLE = 0): `lattice._mult_params` が `KsL` を読み、`akr(n) = cmplx(K_n, SK_n)·cr1^(n+1)` で CALC・Emittance[]・追跡のすべてに入る。gs: 追跡 4 成分が 2e-13、Twiss (BX BY R1 R2 DX DY) が 1e-9 (`test_mult_skew_components_match_gs`)。
 - **ResponseMatrix の TRPT**: 応答に sqrt(gammab(stt+1)/gammab(mon)) を掛ける。gs と全桁 (`test_response_matrix_trpt_matches_gs`)。`CalculateOptics` の TRPT の加速、加速区間の分散の gr の向きの修正は docs/07。
 - **`MASS`・`CHARGE`** (両モード): `TrackParticles`・Emittance[]・CALC6D に渡る。FFS の中で与える (`CHARGE` は FFS に入るたびに 1 に戻る: gs と同じ)。運動学 (ドリフトの z = L (β1/β0 − 1)、1e-12)、ソレノイドのラーモア回転 (電荷 1・−1・2、5e-12 m)、Qs (30 GeV/c の陽子、1e-4) が解析式と合い、k64 は gs と全桁一致 (陽子の小リング、大きなリング A の 3 GeV/c の陽子)。放射の古典半径は v2 だけ質量に比例 (B112)。使えない・未確認: 放射の β の因子 (β < 0.99 の粒子の放射は U0 の 1/β² 倍)、TouschekLifetime・Intrabeam・RADINT の古典半径 (電子の値のまま)、陽子での確認は 3 GeV/c・30 GeV/c のリングだけ。例 [`example/04_emittance_radiation/var_MASS_CHARGE_proton_ring.sad`](../example/04_emittance_radiation/var_MASS_CHARGE_proton_ring.sad)。
@@ -406,4 +407,4 @@ k64 モードは空間電荷を追跡に入れない (`test_spac_k64_mode_unchan
 
 ### 9.8 既知の差 (gs と合わない。スピンなしでも出る・未調査。経過は `docs/history/work_unimpl.md`)
 
-1. **SOL (BZ≠0) 領域内の四極 + RAD の追跡**: 保存済みの参照 `bench_level9.sad` と pysad は一致するが、現在の gs は同じ入力で別の値を返す (`S R T1 P1` の x が −.0027867898 から −.0014539780)。NORAD は一致する。単一粒子の 1 周追跡 (2.5 GeV、RAD NOFLUC) の切り分けでは、gs は RAD ON かつ BZ≠0 の領域内で四極の収束・発散力を入れていないように振る舞い (BZ=0.01 と 0.2 で x がほぼ同じ)、BZ に連続でない。pysad は物理と保存済みの参照に合う。**どちらが正しいかは断定できないが、現在の gs の誤りの疑いが強い。K64 ソースのどこが原因かは未特定**。切り分けの数値の詳細は [`history/10_tracking_validation.md`](history/10_tracking_validation.md)。
+1. **SOL (BZ≠0) 領域内の四極 + RAD の追跡**: 現在の gs (2026-10-19 以降のビルド) は、RAD ON かつ BZ≠0 の領域内で四極の本体が恒等になる (K1 によらない。理由は未特定)。2026-10-12 のビルドの gs の出力は、四極が効く動作だった。k64 モードは現在の gs に合わせてあり (回帰の `bench_level9` の基準も現在の gs)、v2 は四極が効く。NORAD・Emittance[]・CALC では、どのビルドでも四極が効く。詳しくは [`docs/17_sol.md`](17_sol.md) の 5.4 と 7 の 1。

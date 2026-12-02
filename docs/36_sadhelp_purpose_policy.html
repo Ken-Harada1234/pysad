@@ -62,7 +62,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <p><strong>この文書で分かること</strong>: SADHelp の各項目を目的別 (物理計算、マッチング、ファイル・入出力、GUI・描画など) に分類し、pysad での扱い方針 (直接翻訳、Python で書き直し、Python のライブラリで代替) を示す。
 <strong>前提</strong>: 項目の一覧は docs/34_sad_help_index.md、実装状況は docs/35_pysad_vs_sadhelp.md。
 <strong>読む順</strong>: 先頭の方針の一覧 → 自分の関心のある分類の表 → 末尾の補足。</p>
-<p>最終更新: 2026-11-29 (<code>DRAW</code> の行だけ直した。ほかの pysad の列は 2026-11-16 の照合のまま。現状のスナップショット。pysad の列は docs/35_pysad_vs_sadhelp.md の 2026-11-16 の照合による。RENUMBER・ElementValues の 2 行は手で直してある。MEASURE・Fork・OpenShared・Shared・SharedSize・System の行と「現状の補足」は v2 の実装に合わせている)</p>
+<p>最終更新: 2026-12-03 (pysad の列の旧い注記を docs/35 と同じに直した。ほかの pysad の列は 2026-11-16 の照合のまま。現状のスナップショット。pysad の列は docs/35_pysad_vs_sadhelp.md の 2026-11-16 の照合による。RENUMBER・ElementValues の 2 行は手で直してある。MEASURE・Fork・OpenShared・Shared・SharedSize・System の行と「現状の補足」は v2 の実装に合わせている)</p>
 <p>ユーザー方針 (2026-11-06): <strong>直接翻訳するのは、ソースが Fortran/C で内容が物理計算のもの</strong>。<strong>ソースが .n のものは Python で書き直す</strong> (直訳ではない)。<strong>ファイル操作・リスト操作・GUI・描画は Python のライブラリ (open, list/numpy, matplotlib 等) に置き換える</strong>ので翻訳対象外 (必要なら Python で書き直す)。</p>
 <p>分類と SAD 側・pysad の列は docs/35_pysad_vs_sadhelp.md と同じ機械照合 (生成: <code>perf_work/sadhelp_purpose.py</code>、分類は手で割り当て)。</p>
 <h2 id="方針の一覧">方針の一覧</h2>
@@ -248,7 +248,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <td>コマンド</td>
 <td><code>MEASURE(MEA)</code></td>
 <td>Fortran tffsa.f</td>
-<td>v2 モードで実装 (<a href="../pysad/measure.py"><code>pysad/measure.py</code></a>。K64 のソースの読み。gs は無出力なので gs との比較は無い: B42。docs/03)。k64 モードは無視 (読み飛ばし、[pysad] FFS command … は未対応 と表示)</td>
+<td>v2 モードで実装 (<a href="../pysad/measure.py"><code>pysad/measure.py</code></a>。K64 のソースの読み。gs は無出力なので gs との比較は無い: B42。docs/03)。k64 モードは、先頭の MARK の位置の MEASURE だけ実装 (gs と統計が 4 桁一致。それ以外の位置は警告して無視。docs/31 §1a)</td>
 <td>直接翻訳</td>
 </tr>
 <tr>
@@ -332,14 +332,14 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <td>関数</td>
 <td><code>RadiationField</code></td>
 <td>Fortran tfinitn.f</td>
-<td>実装 (pysad/radfield.py。BEND の中を記録しない K64 の仕様のまま。gs の RadiationField は SIGSEGV (docs/30 B49) なので値の照合は等速運動の場との比較だけ。docs/16)</td>
+<td>実装 (pysad/radfield.py。k64 は BEND の中を記録しない K64 の仕様のまま、v2 は BEND の中も記録する (B65)。gs の RadiationField は SIGSEGV (docs/30 B49) なので、値の照合は等速運動の場・Liénard-Wiechert の数値との比較と、<code>tlcalc</code> の 1 行を直した gs との 1 例 (1e-6)。docs/18)</td>
 <td>直接翻訳</td>
 </tr>
 <tr>
 <td>関数</td>
 <td><code>RadiationSpectrum</code></td>
 <td>Fortran tfinitn.f</td>
-<td>実装 (pysad/radfield.py。docs/16)</td>
+<td>実装 (pysad/radfield.py。docs/18)</td>
 <td>直接翻訳</td>
 </tr>
 <tr>
@@ -360,7 +360,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <td>関数</td>
 <td><code>SynchroBetaEmittance</code></td>
 <td>.n emit.n</td>
-<td>実装 (pysad/synchrobeta.py。gs と相対 1e-5、24 セルの平面リング + CAVI で emitx が 1.4e-7〜1.4e-6。24 セル FODO + skew 四極の結合のあるリングは gs と 7 桁一致。大きなリング A では使えない (B128)。組み込みの登録ではなく emit.n の呼び出しを置き換える)</td>
+<td>実装 (pysad/synchrobeta.py。gs と相対 1e-5、24 セルの平面リング + CAVI で emitx が 1.4e-7〜1.4e-6。24 セル FODO + skew 四極の結合のあるリングは gs と 7 桁一致。大きなリング A で Emittance[] と 40 倍違うのは K64 の式の誤り (B128)。v2 は直してあり、k64 は K64 のまま。組み込みの登録ではなく emit.n の呼び出しを置き換える)</td>
 <td>Python で書き直し (.n)</td>
 </tr>
 <tr>
@@ -1949,7 +1949,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <td>変数</td>
 <td><code>TITLE</code></td>
 <td>Fortran tffsa.f,twsdrw.f</td>
-<td>未対応 (参照なし)</td>
+<td>参照あり (draw_mpl.py。<code>DRAW</code> の図の題に使う。docs/21 §5)</td>
 <td>Python で書き直し</td>
 </tr>
 </tbody>

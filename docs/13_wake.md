@@ -1,12 +1,12 @@
 # 13. ウェイク場 (WAKE): 追跡と光学
 
-最終更新: 2026-11-23
+最終更新: 2026-12-02
 
 **この文書で分かること**: バンチ内の粒子が互いに受ける縦・横のウェイクのキックを、粒子追跡 (`TrackParticles`) と光学計算 (`CALC` / `GO`) に入れる方法、そのときの物理と式、K64 との違い、限界。
 **前提**: SAD の台本 (FFS) の書き方 ([`docs/03_ffs_commands.md`](03_ffs_commands.md))、`TrackParticles` の基本 ([`docs/10_tracking.md`](10_tracking.md))。
 **読む順**: 1 (何ができるか) → 2 (動く台本) → 3 (物理と式) → 5・7 (K64 との違い・限界)。実装の詳細は 8 (開発者向け)。
 
-用語: **ウェイク関数** W(z) = 先行する電荷が距離 z だけ後ろの粒子に与えるエネルギー (縦、単位 V/C) や横キック (横、単位 V/C/m) の表。**切片 (スライス)** = z 方向にバンチを分けた小片。**TRPT** = 粒子運動の座標系 (SAD のスイッチ)。
+用語: **ウェイク関数** W(z) = 先行する電荷が距離 z だけ後ろの粒子に与えるエネルギー (縦、単位 V/C) や横キック (横、単位 V/C/m) の表。**切片 (スライス)** = z 方向にバンチを分けた小片。**TRPT** = 輸送路モード (リングを周回させず 1 回通す。SAD のスイッチ。反対は RING)。
 
 ## 1. 何ができるか
 
@@ -17,7 +17,7 @@ SAD の「ウェイク場」は、要素ごとに与えた縦・横のウェイ�
 | 粒子追跡 | `TRPT; LWAKE (縦); TWAKE (横)` | `TrackParticles` だけ (tftrack.f:120 で `(TWAKE or LWAKE) and TRPT`) |
 | 光学 | 上に `WAKEOPT` と `InitialOrbits` | `CALC` / `GO` (INS のみ。tffsa.f:1186 `wake = (TWAKE|LWAKE) & TRPT & WAKEOPT`) |
 
-どちらも TRPT (粒子運動の座標系) が前提。`LWAKE`・`TWAKE`・`TRPT`・`WAKEOPT` はスイッチで、`NO…` で OFF。
+どちらも TRPT (輸送路モード) が前提。`LWAKE`・`TWAKE`・`TRPT`・`WAKEOPT` はスイッチで、`NO…` で OFF。
 
 使った条件: 追跡の検証はエネルギー 1.7 GeV 前後の小さなライン (INS、NORAD NOFLUC)、粒子 200〜400 個、PBUNCH=1E10〜1E12。実際のリングのウェイク関数・エネルギーでの検証はしていない (表は人工的なもの)。
 
@@ -171,7 +171,7 @@ WAKEOPT が OFF、または LWAKE・TWAKE が OFF、またはウェイクのあ�
 | CAVI | tcav.f が中で分割 (`ndiv`) ごとに呼ぶ。入口フリンジ → wake 前半 → ドリフトと電圧キック (分割ごとに wake) → wake 後半 → 出口フリンジ。dx、dy、theta は 0 を渡す | `k_cav_in` / `k_cav_mid` / `k_cav_out`、`cav_full`。`_wake_table` は dx=dy=theta=0 |
 | MULT で VOLT+DVOLT≠0 (TRPT か RFSW のとき) | `tmultiacc` が CAVI と同じ形で分割ごとに wake | `track6n_ext.mult_full` (ANGLE=0、F1・FRINGE なしの MULT)。AUTOPHI は v2 モードだけ対応 |
 | MULT で VOLT=0 | 普通の要素 | 普通の要素と同じ (gs と一致を確認) |
-| SOL の領域内 (BOUND≠0 の SOL から次の BOUND≠0 の SOL まで) と終端の SOL | tsol.f が要素ごとに前後へ wake (dx=DX、dy=DY、theta=ROTATE)。領域内の CAVI・VOLT≠0 の MULT は tmultiacc の中で分割ごとに wake (ewak) | `_wake_table` が `in_sol` で判別して同じ形にする。**領域内の CAVI・RF つき MULT の wake は v2 モードだけ** (k64 モードは領域内の CAVI・MULT が未対応) |
+| SOL の領域内 (BOUND≠0 の SOL から次の BOUND≠0 の SOL まで) と終端の SOL | tsol.f が要素ごとに前後へ wake (dx=DX、dy=DY、theta=ROTATE)。領域内の CAVI・VOLT≠0 の MULT は tmultiacc の中で分割ごとに wake (ewak) | `_wake_table` が `in_sol` で判別して同じ形にする。**領域内の CAVI・RF つき MULT の wake を確かめたのは v2 モードだけ** (k64 モードの領域内の CAVI は K64 のとおり電圧の効かない動作で、wake との併用は確かめていない: 7 節、docs/17 §5.4) |
 | SOL 領域の始点の SOL | 元の K64 は SIGSEGV (5.4 節) | 直した SAD と同じ動作 (普通の要素と同じ前後のキック) |
 | BEAMBEAM | 要素にウェイクを付けられる | 縦・横・5 周で gs と一致 ([`docs/14_beambeam.md`](14_beambeam.md)) |
 
@@ -201,7 +201,7 @@ K64 の `tcav.f`・`tmulti.f` は `fw=fw0*(wsn+ws(n-1)*.5d0)` で、空洞が 2 
 ### 5.2 v2 モードだけで使える機能
 
 
-- **領域内の CAVI・RF つき MULT の wake** (v2 モード): SOL 領域内の CAVI と VOLT≠0 の MULT で、tsol.f の ewak どおり tmultiacc の中で分割ごとに txwake を呼ぶ。縦の wake によるエネルギーの変化の合計が、領域の外の同じ空洞と同じ (bz → 0 で 1e-6、BZ = 1 T でも同じ)。横の蹴りの合計は 2% 以内 (分割して入るので位置の変化は少し違う)。wake が働くのは TRPT のとき (従来どおり)。横の蹴りを gs と比べてはいない。k64 モードは領域内の CAVI・MULT が未対応。
+- **領域内の CAVI・RF つき MULT の wake** (v2 モード): SOL 領域内の CAVI と VOLT≠0 の MULT で、tsol.f の ewak どおり tmultiacc の中で分割ごとに txwake を呼ぶ。縦の wake によるエネルギーの変化の合計が、領域の外の同じ空洞と同じ (bz → 0 で 1e-6、BZ = 1 T でも同じ)。横の蹴りの合計は 2% 以内 (分割して入るので位置の変化は少し違う)。wake が働くのは TRPT のとき。横の蹴りを gs と比べてはいない。k64 モードの領域内の CAVI・MULT は K64 の式で動くが (docs/17 §5.4)、wake との併用は確かめていない。
 - **AUTOPHI** (v2 モード): CAVI・RF つき MULT の `AUTOPHI=1` は、空洞の位相 PHI + DPHI を設計軌道がその空洞に着く時刻 (Twiss の DZ) を基準に測る (docs/17)。k64 モードは NotImplementedError。
 
 ### 5.3 K64 の癖 (そのまま写したもの)
@@ -257,7 +257,7 @@ pysad はこの 2 つを、直した SAD の動作として実装している (�
 - `txwdefslice` で、バンチの間隔が NBUNCH を超えて空くときは Fortran が配列の外へ書く。pysad は読める値として扱うので結果が不定で、比較できない。
 - 並列追跡 (NPARA) は wake があると 1 本になる (tftrack.f:133)。pysad は元から 1 本。
 - 旧 WAKE コマンド (`tfwake.f`) は k64 モードでは移植していない (v2 モードは 5 節)。
-- SOL 領域内の CAVI・RF つき MULT の wake は v2 モードで実装した (縦の wake によるエネルギー変化の合計が領域の外の同じ空洞と bz → 0 で 1e-6 で一致、横の蹴りの合計は 2% 以内)。**横の蹴りを gs と比べてはいない**。k64 モードでは領域内の CAVI・MULT そのものが未対応。TCAVI と wake の併用は未確認 ([`docs/19_other_elements.md`](19_other_elements.md))。
+- SOL 領域内の CAVI・RF つき MULT の wake は v2 モードで実装した (縦の wake によるエネルギー変化の合計が領域の外の同じ空洞と bz → 0 で 1e-6 で一致、横の蹴りの合計は 2% 以内)。**横の蹴りを gs と比べてはいない**。k64 モードの領域内の CAVI は、K64 のとおり電圧の効かない動作 (docs/17 §5.4) で、wake との併用は確かめていない。TCAVI と wake の併用は未確認 ([`docs/19_other_elements.md`](19_other_elements.md))。
 - `track6n.py` の `segment` には SOL 領域を含む区間で `NotImplementedError('wake: SOL 領域を含む区間')` を出す分岐が残るが、**当たらない防御**と確認した (2026-11-16)。Prog は SOL 領域でも 1 要素 1 kind (`compile_sol_region` が要素ごとに足す) なので、kinds の数と b-a は常に等しい。
 - wake と COORD・UND・MAP の併用は確認していない。`mult_full` (RF のある MULT の wake 付き経路) は ANGLE=0 だけで、ANGLE≠0 の MULT そのものの追跡は [`docs/19_other_elements.md`](19_other_elements.md) (`multa.py`) にあるが、wake・RF との併用は未確認。
 - 実際のリングのウェイク関数・エネルギーでの妥当性は未確認 (試験の表は人工的)。

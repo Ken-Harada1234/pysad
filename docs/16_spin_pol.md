@@ -1,6 +1,6 @@
 # 16. スピンと偏極 (POL)
 
-最終更新: 2026-11-23
+最終更新: 2026-12-02
 
 **この文書で分かること**: 電子リングの偏極 (Sokolov-Ternov 偏極時間、スピンチューン、偏極ベクトル、スピン歳差行列、平衡偏極度) を `POL` フラグと `Emittance[]`・`EMIT` で計算する方法と、`TrackParticles` でスピンを追跡する方法。物理と式、K64 との違い、限界。
 **前提**: `Emittance[]` の基本 ([`docs/09_emittance.md`](09_emittance.md))、`TrackParticles` の基本 ([`docs/10_tracking.md`](10_tracking.md))。スピンの基礎 (Thomas-BMT 方程式、スピンチューン aγ) は既知とする。
@@ -52,7 +52,17 @@ EMIOUT; EMIT;
 Exit;
 ```
 
-結果 (K64 と同じ値。`test_planar_ring_matches_gs`): `PolarizationTime` = 123.8154010596169 s、`SpinTune` = 0.40407272052341、`NominalSpinTune` = 6.80814822478217、`PolarizationVector` = {0, 1, 0}、`Polarization` = NaN (5.2)。
+結果は互換モードで少し違う (2026-12-02 に両モードで実行した値):
+
+| 量 | v2 モード (既定) | k64 モード (K64 と同じ値。`test_planar_ring_matches_gs`) |
+|---|---|---|
+| `PolarizationTime` [s] | 123.8153127751173 | 123.8154010596169 |
+| `SpinTune` | 0.40407411239109 | 0.40407272052341 |
+| `NominalSpinTune` | 6.80814822478217 | 6.80814822478217 |
+| `Polarization` | 0.92376043070340 | NaN (5.2) |
+| `PolarizationVector` | {0, 1, 0} | {0, 1, 0} |
+
+(v2 と k64 の `SpinTune` の差 1.4e-6 は、v2 が歳差の刻みの角を弦でなく厳密な角にする (B83) ことなどによる。5.3。)
 `EMIT` を `EMIOUT` の後に書くと、スピン歳差行列 (`sx sy sz` の 3×3) と、1 周の脱偏極ベクトル (`gx gy gz` の行、(x,px,y,py,z,pz) の 6 成分) が表に出る (書式は Fortran の `1p g15.7` まで一致、`test_emit_report_and_spin_precession_matrix_match_gs`)。
 `SpinPrecessionMatrix/.em` は同じ 3×3 の行列。
 
@@ -106,7 +116,7 @@ Print["S ",r[[2]]];
 - Sokolov-Ternov の傾き `gintd` に `(srot·ĝ)[:3]·sflc·anp·(bt·γ·p/al1)²` を足す (`sflc = 0.75·(ELRADI/FINEST)²`)。
 - 最後に偏向角 `phi0` の分だけ `srot` を回す (`srot(1,:) = cp·srot(1,:) + sp·srot(3,:)`、`srot(3,:) = (-sp·srot(1,:) + srot(3,:))/cp`。2 つめは更新後の 1 行目を使う: B56)。
 
-bt の z 成分の微分 `dbtz` は K64 のソースで `pr**2` ではなく `pr` で割っている。pysad はそのまま写している (`spin.py` の注記)。
+bt の z 成分の微分 `dbtz` は K64 のソースで `pr**2` ではなく `pr` で割っている (K64 の誤り。B336)。k64 モードはそのまま写し、v2 モードは `pr**2` で割る (`spin.py` の `DBTZ_PR2`。δ ≠ 0 の軌道のスピン軌道結合の z の行に効く。[物理ガイド 15 章](../physics_guide/15_spin.md) 付録 B)。
 
 ### 3.2 座標回転と bsir0
 
@@ -156,7 +166,7 @@ RADPOL が ON で、そのステップに放射エネルギー `ucde > 0` があ
 - **K64 は SOL (BOUND≠0) の長さを周長に入れない** (`emit6d._emit_circ`。PLANAR リングに L=0.3・L=0.6・BZ=0 の SOL を足しても、周長 45.6 のときと偏極時間が 15 桁一致)。周回周波数・`MomentumCompaction`・偏極時間に効く。pysad も同じにしてあり、追跡の `circ` も `_emit_circ` を使う。
 - SOL に GEO がないと、K64 の S 座標が途切れて周長がさらに狂う (偏極時間が約半分)。pysad は再現しない (未対応)。
 - TrackParticles: SOL 領域内のドリフトは gs と一致 (`pt8`、BZ=0.05、MOMENTUM 3 GeV)。
-- **領域内の MULT・BEND・CAVI は k64 モードでは未対応** (Emittance・追跡とも)。v2 モードは追跡のスピンが通る (5.3。Emittance[] の POL の量は領域内だけ K64 の式のまま)。**領域内の四極のスピン追跡は gs の参照が食い違い、未照合** (7)。
+- **領域内の MULT・BEND・CAVI・QUAD のスピンは、両モードで通る** (Emittance[]・追跡とも。k64 は gs とスピンチューン 1e-7、追跡のスピン 1e-10〜1e-13。v2 は 5.3)。**領域内 (bz≠0) の放射つきの四極は、k64 では K64 の癖のとおり本体が恒等になる** (現在の gs と同じ。docs/17 §5.4)。
 
 ### 4.3 MULT
 
@@ -304,7 +314,7 @@ B55 を参照。gs で再現し、**k64 モードの** pysad も同じ式で NaN
 
 - 領域の外の要素: 上の B83 (刻みの角)、B58、B56 が入る。K1=0 の BEND の追跡のスピン (tbend + tradk) は Emittance[]・tbendi (v2) と 2.2e-5 rad 違う (放射の分割が粗く、スライスの前のエネルギーで歳差を計算する。K64 の精度の範囲で、そのままにしている)。
 - **損失**: POL + RAD の TrackParticles も tapert で落ちる (最初の要素・15 要素ごと・区間の終わり。LOSSMAP の 2 行も付く。発散は例外にせず落とす)。gs: 落ちた粒子の要素 74・周 1・座標 .022037636775、生存粒子のスピンが一致 (k64 モードで 1e-12。この項目は k64 モードにもある)。MAP 要素や空間電荷が落とした粒子の要素番号は 0。
-- **SOL 領域** (v2 モード): 領域内の DRIFT・QUAD・BEND・MULT・CAVI・SOL (ずれ・回転・F1 つき) で通る。Thomas-BMT の積分 dS/dl = S × [(1+aγ)B⊥ + (1+a)B∥]/|p| と 1 GeV・0.4 m (軸上と軸外、δ = ±5e-3、3 つの向き) で比べた: DRIFT 5e-7、BEND 3e-6、BEND + bz 1e-5、QUAD + bz 3e-6、MULT (K0+K1) + bz 5e-5。スピンと運動量の角 = aγ × 偏向角 (2e-4)。座標は高速追跡と 1e-10。SOL の端の回転はスピンも回す (s ← R s)。歳差は放射の刻みごとに 1 回の回転にまとめるので、一様磁場の刻みは厳密、四極・多極の中は刻みの粗さの誤差 (`EPS` を小さくすると細かくなる)。k64 モードでは領域内は DRIFT・QUAD だけ。**領域内の APERT のスピン追跡は NotImplementedError。領域内の MULT・CAVI の POL は未確認。**
+- **SOL 領域** (v2 モード): 領域内の DRIFT・QUAD・BEND・MULT・CAVI・SOL (ずれ・回転・F1 つき) で通る。Thomas-BMT の積分 dS/dl = S × [(1+aγ)B⊥ + (1+a)B∥]/|p| と 1 GeV・0.4 m (軸上と軸外、δ = ±5e-3、3 つの向き) で比べた: DRIFT 5e-7、BEND 3e-6、BEND + bz 1e-5、QUAD + bz 3e-6、MULT (K0+K1) + bz 5e-5。スピンと運動量の角 = aγ × 偏向角 (2e-4)。座標は高速追跡と 1e-10。SOL の端の回転はスピンも回す (s ← R s)。歳差は放射の刻みごとに 1 回の回転にまとめるので、一様磁場の刻みは厳密、四極・多極の中は刻みの粗さの誤差 (`EPS` を小さくすると細かくなる)。k64 モードも領域内の DRIFT・QUAD・BEND・MULT・CAVI を通すが、中身は K64 の式と癖のまま (gs とスピンチューン 1e-7、追跡のスピン 1e-10〜1e-13: 4.2、docs/17 §5.4)。**領域内の APERT のスピン追跡は、両モードで NotImplementedError。**
 - **UND** (磁場つき): 刻みごとに [写像 → 放射とスピンの歳差]。縦磁場 Bs (軸外) と、周期の途中で終わる端のポテンシャルの飛び (薄い蹴り) の歳差も入る。B = rot A の中の Thomas-BMT の積分と 2e-6 (POLE = 0.25、5、5.25、中点面の外 2〜3 mm)。k64 モードは NotImplementedError。
 - **PHSROT**: 位相空間の写像 (減衰・拡散) だけで、スピンは動かさない (磁場を持たないので歳差が決まらない)。リング全体を PHSROT 1 個で表すとスピンチューンは 0 になるので、偏極の計算には使えない。
 - **Emittance[]・EMIT の POL の量 (SpinTune・Polarization など) の SOL 領域の中**: k64 は K64 の式 (B81 の bsi・B130) のまま (軸上のソレノイドでは追跡と 2e-5 で合うが、ずれて傾いたソレノイドではスピンチューンで 1.5e-4〜1.1e-3、n0 の向きで 2.5e-3〜1.5e-2 rad 違う)。**v2 は修正してある** (上の「傾いてずれたソレノイドの POL の量」)。領域の外の Emittance[] のスピンチューンは k64 では B83 の分だけ追跡 (v2) と違う (平面リングで 2.8e-5。v2 は向きの変化の大きさを θ にするので 2.6e-5 変わって追跡と合う)。
@@ -321,14 +331,14 @@ B55 を参照。gs で再現し、**k64 モードの** pysad も同じ式で NaN
 
 
 - **SOL 領域内の MULT・BEND・CAVI・QUAD のスピン (POL。Emittance[] のスピンチューン・偏極時間、RAD + POL の追跡) は k64 モードでも gs と合う** (docs/17 §5.4。スピンチューン 1e-7、追跡のスピン 1e-10〜1e-13)。K64 の `tmulti` の `bsi`、F1 の `tradk` (長さは F1 そのもの。`tsetfringepe`)、放射つきの領域内の四極の癖まで再現する。BEND の曲がりは設計軌道に入り、出口の SOL の座標変換が吸収する (以前「gs が偏向をほぼ無視する」と記録したのはこのため)。
-- **SOL (BZ≠0) 領域内の四極のスピン追跡は gs の参照が食い違い、未照合**。SOL + 四極 + RAD の追跡そのものが、保存済みの参照 (`bench_level9.sad`、2026-10-14) と現在の gs (2026-10-19 ビルド) で別の値になる (x が −0.0027867898 と −0.0014539780)。NORAD は両方で一致する。どちらが正しいかは断定できないが、2026-11-16 の切り分けでは現在の gs 側が SOL 領域内の四極 + RAD を誤って扱う疑いが強い ([`docs/17_sol.md`](17_sol.md) 7 の限界 1)。
+- **SOL (BZ≠0) 領域内の四極 + RAD の追跡は、gs のビルドで結果が違う**。現在の gs (2026-10-19 以降のビルド) は放射つきの四極の本体が恒等になり、k64 モードはこれに合わせてある (座標 2e-12・スピン 7e-12)。2026-10-12 のビルドの gs は四極が効く動作だった (v2 は四極が効く)。[`docs/17_sol.md`](17_sol.md) の 5.4 と 7 の 1。
 - BEND の `F1=0.1 FRINGE=3` を RAD ON で追跡すると gs と合わない (相対 0.7)。L≠0 の CAVI に DX・DY を付けると 1e-3 ずれる。どちらもスピンなしでも出る差で、未調査。スピン追跡の一致の範囲はこの 2 つを含まない。
 - K3 が強くずれの大きい MULT リング (K3=300、ずれ 1e-4) は、pysad の `CALC` の閉軌道が gs と別の解 (y = −0.033) になり、`Emittance[]` が NaN になる。gs は小さい軌道で通る。`qcod` の初期値・後退の違いの可能性があるが未解決。
 - `Polarization` は k64 モードでは NaN (5.2)。v2 モードの有限値の限界は 5.3。`Polarization2/4/6` は実装していない。
 - ROTATE 付き空洞の `Emittance[]` のスピン回転は照合していない (4.4)。
 - 追跡は (k64 モードでは) 損失の処理なし。numba の高速追跡 (`TrackRun`) を使わないので遅い (Python の追跡)。
-- `tbrote` の更新は DX・DY・DZ・ROTATE・DROTATE・CHI2 のある偏向磁石 (24 セルの FODO リング、3 GeV) の 1 周のスピン行列で gs と一致 (k64。ROTATE・DX・DY・DZ・DROTATE は 7 桁、CHI2 は修正後)。MULT (ANGLE = 0) の CHI1・CHI2・DZ (`tsolrot`) と MULT (ANGLE≠0) のスピンは未対応のまま。
-- `Emittance[]` が SOL を含むときの偏極の量は上記の SOL の例 (四極 1 つ + ドリフト) だけ照合している。SOL の中の BEND・MULT・CAVI がないリングに限る。
+- `tbrote` の更新は DX・DY・DZ・ROTATE・DROTATE・CHI2 のある偏向磁石 (24 セルの FODO リング、3 GeV) の 1 周のスピン行列で gs と一致 (k64。ROTATE・DX・DY・DZ・DROTATE は 7 桁、CHI2 は修正後)。MULT (ANGLE = 0) の CHI1・CHI2・DZ (`tsolrot`) は座標の追跡に入った (スピン追跡の経路も通る。docs/17 §5.4) が、傾いた MULT のスピンの値は gs と比べていない。MULT (ANGLE≠0) は、Emittance[]・EMIT の POL の量は gs と一致する (4.3) が、スピン**追跡** (POL + RAD の TrackParticles) は未対応 (スピン追跡が使う Python の追跡 `track6` の MULT が ANGLE = 0 だけのため。`track6: MULT の曲げ・RF は未対応` の NotImplementedError)。
+- `Emittance[]` が SOL を含むときの偏極の量の照合は、SOL の例 (四極 1 つ + ドリフト。`test_solenoid_ring_matches_gs`) と、領域内に MULT・BEND・CAVI・QUAD を置いた例 (k64 モードで gs とスピンチューン 1e-7。docs/17 §5.4) まで。
 - スロー経路 (`PYSAD_NO_ELKERN=1` 相当) の `_tquade` は、ずれだけで回転のない四極のヤコビアンを、ずらした後の座標で評価する (ずらす前だと POL は numba の速い経路を使えないので εy に 7e-5 の誤差が出る)。
 - `MAP` のスピンは未対応 (SOL の領域内の要素は 4.2・5.3)。
 - `tbrote` の微小回転も写したが、gs と未照合の部分がある (B56 の行を参照)。

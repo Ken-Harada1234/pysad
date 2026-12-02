@@ -1,12 +1,12 @@
 # 05. SADScript 言語と pysad のインタプリタ
 
-最終更新: 2026-11-23 (現状のスナップショット)
+最終更新: 2026-12-02 (現状のスナップショット)
 
 **この文書で分かること**: SADScript (SAD に内蔵された式言語) の文法と評価の規則、pysad のインタプリタ (`sadscript.py`) がどこまで対応しているか、対応していない構文、SAD の `Fork`・文脈 (`BeginPackage`) などの特殊な機能の扱い。
 **前提**: Mathematica 風の式言語を読める。FFS (SAD の対話コマンド部) の基本は [03_ffs_commands.md](03_ffs_commands.md) §1 を先に見ると、MAIN 部・FFS 部の区別が分かる。
 **読む順**: §1 (全体と使い方) → §2・§3 (文法と意味) → §4 (入出力・書式) → §5 (SAD 独自の関数) → §6 (対応していないもの・特殊な機能)。特殊関数・Fit・SAD の Packages は [06_sadscript_library.md](06_sadscript_library.md)。
 
-対象のコード: [`pysad/sadscript.py`](../pysad/sadscript.py) (字句解析・Pratt 構文解析・評価器、約 4800 行)、[`pysad/sadlist.py`](../pysad/sadlist.py) (リスト・文字列・行列の関数)、
+対象のコード: [`pysad/sadscript.py`](../pysad/sadscript.py) (字句解析・Pratt 構文解析・評価器、約 5700 行)、[`pysad/sadlist.py`](../pysad/sadlist.py) (リスト・文字列・行列の関数)、
 [`pysad/sadelem.py`](../pysad/sadelem.py) (FFS 専用関数)、[`pysad/teigen.py`](../pysad/teigen.py) (Eigensystem)、[`pysad/sadclass.py`](../pysad/sadclass.py) (Class)、[`pysad/pkgload.py`](../pysad/pkgload.py) (Packages/*.n の読み込み)、[`pysad/specfn.py`](../pysad/specfn.py)・`fitroot.py`・`miscfn.py`・`fileops.py` (特殊関数・Fit・ファイル関数など)。SAD 側の根拠は
 `src/tfetok.f` (字句)、`src/tfstk.f` (演算子表 `opcode`/`iprior`)、`src/autofg.f` (数値書式)、
 `Packages/Fit.n` (PolynomialFit)、`src/tffsa.f` (FFS コマンドの振り分け)、`src/teigen.f`、`src/tmatch.f`。
@@ -132,7 +132,7 @@ print(o.getvalue())      # → 3 2 1 ab
   相対パスは `Interp.cwd` (run_sad では最後に渡したスクリプトのディレクトリ)。
   **OpenRead の失敗** (SAD と同じ): 開けなければメッセージを出して入力行を打ち切り、戻りの値に対する `Read[h,…]`・`Close[h]` は wrongtype になる ([`test_evalfixes.py`](../pysad/tests/script_tests/test_evalfixes.py)。入力ファイルが無い場合がこれに当たる)。
 - `Read[unit, item, opts]` は SAD の `tfreadstringf` と同じ規則 (記録 = 1 行の中の位置を持つ)。`Word` は `WordSeparators` (既定は空白・`,`・タブ・改行) で区切り、語が記録の終わりなら次の記録へ (`ReadNewRecord->False` ならそのまま)、`NullWords->True` で隣り合う区切りの間に `""`。`Real` は語を読んで評価、`String` と `ReadString` は記録の残り、`Character` は 1 文字、`Expression` は現在位置から 1 つの式 (隣り合う項 `x+y  3*4` で切り、括弧が閉じなければ次の行も使う) を評価して返す。`{item,…}` はリスト、`n*item` は頭が Null のリスト (Print で連結される)。EOF は `EndOfFile`。`ReadList`・`Get` は上の §1 のとおり別。
-- `DateString[t]` は t (1900-01-01 0:0:0 からの秒、または `{Y,m,d[,H[,M[,S]]]}`) を `mm/dd/yyyy HH:MM:SS` にする (7 番目の offset は無視、未確認)。`System[cmd]` は、既定では実行しない (下の §6。EPICS の `Ca*` も動かさない)。`ToString[x, form]`, `StringJoin`, `StringForm` あり。
+- `DateString[t]` は t (1900-01-01 0:0:0 からの秒、または `{Y,m,d[,H[,M[,S]]]}`) を `mm/dd/yyyy HH:MM:SS` にする (7 番目の offset は無視、未確認)。`System[cmd]` は、既定では実行しない (下の §6)。EPICS の `CaGet`・`CaPut` なども既定では動かない (pyepics で動かす `pysad.epicssad` は [38_sad_and_python.md](38_sad_and_python.md) §6.1)。`ToString[x, form]`, `StringJoin`, `StringForm` あり。
 - リストの文字列化は `{1,2,3}` のように `,` だけで区切る (空白なし)。文字列はリストの中では `"..."` 付き。
   `PageWidth` を超えると SAD と同じく `,` の後で折り返し、続きの行は 1 空白から始める (`wrap`)。
   入れ子の長いリストの折り返しは SAD (要素の境界で改行、行の上限は pw-1) と pysad (区切りのカンマ、上限 pw) で異なる (PageWidth が十分大きければ一致)。
@@ -141,7 +141,7 @@ print(o.getvalue())      # → 3 2 1 ab
 
 ### 4.1 数値の書式: `$FORM` と `fmt_real`
 
-`$FORM` (数の出力書式を決める SAD の変数) が `""` または `"S"` のときは最短の往復可能表現 (`_autos`: `0.5`, `5.07590922e-16`)。
+`$FORM` (数の出力書式を決める SAD の変数) が `""` または `"S"` のときは最短の往復可能表現 (`_autos`: `.5`, `5.07590922e-16`。整数部の 0 は書かない)。
 `"15.10"` のような `幅.小数桁` を指定すると `autofg.f` を直訳した `fmt_real` が使われる。
 特徴は、整数部が 0 のとき `0.` を書かず ` .0000000000` とすること、小数桁に収まらない小さな数は
 `E` 形式にすること、先頭に 1 文字の符号桁を取ること。`S`/`M`/`C` 前置 (`"S15.10"`) は末尾の 0 と
@@ -152,7 +152,7 @@ print(o.getvalue())      # → 3 2 1 ab
 | 7.4210230634 | `   7.4210230634` | `7.4210230634` | `7.4210230634` |
 | 0 | `    .0000000000` | `0` | `0` |
 | 5.07590922e-16 | ` 5.07590922E-16` | `5.07590922E-16` | `5.07590922e-16` |
-| -0.0012345678901 | `   -.0012345679` | `-.0012345679` | `-0.0012345678901` |
+| -0.0012345678901 | `   -.0012345679` | `-.0012345679` | `-.0012345678901` |
 
 内部では `_strfromd` (18 桁の数字列と 10 の指数)、`_roundnumstr` (指定桁で四捨五入、桁上がりで
 指数を 1 増やしてやり直し) を autofg.f と同じ手順で行う。`FFS` 側のマッチング表示 (tffsmatch の
@@ -233,7 +233,7 @@ parse はできるが未実装、または parse できないもの:
   `SetAttributes`/`Protect` (無視)、関数に対する `Options[f]` (常に `{}`。Class のインスタンスの `Options` は sadclass が扱う)、`DefineOptions`
 - `Class`・`^=` による UpValue・`//.` の反復・`ReplaceAll` の構造パターン・`Module` と `Block` の区別は対応済み (§3、§5.4、[20_tcltk_gui.md](20_tcltk_gui.md))。ただし `Unevaluated` の扱いは `Unevaluated$[…]` の形の一部 ([20_tcltk_gui.md](20_tcltk_gui.md) §4)、`^:=` のパターン付き UpValue の一般形、`Hold` 系の厳密な保持は確かめていない (未確認)。
 - 表示系 `Format`, `TableForm` (SAD の tableform.n は Packages で動く: [06_sadscript_library.md](06_sadscript_library.md) §5)。`TkWait`・`Update`・`Pause` は sadscript の組み込みでは no-op (tclbridge が有効なときの挙動は未確認)
-- `System[]`: **既定では実行しない** (任意のシェルコマンドを実行できるため)。v2 モードは 1 行の案内を出して `$Failed` を返し、`[ -e path ]`・`[ -d path ]`・`[ -f path ]`・`[ -r path ]`・`[ -s path ]`・`test …` の形だけはシェルを使わずに判定して 0 (真)・1 (偽) を返す (KBFrame などの `System["[ -d dir ]"]==0` のため)。k64 モードは「実行しません」を出して 0。許可: 環境変数 `PYSAD_ALLOW_SYSTEM=1` (pysad を起動する前に設定)、または Python から `pysad.miscfn.allow_system(True)` (SADScript の中からは変えられない)。許可があるとき: シェルで実行し (作業ディレクトリ `Directory[]`、標準入力は空。Windows は cmd.exe、ほかは /bin/sh、`PYSAD_SYSTEM_SHELL` に sh・bash を書けば `<shell> -c cmd`)、戻り値は v2 が終了コード (成功 0)、k64 が 1 (K64 は起動できれば常に 1)。確かめた範囲は Windows (cmd.exe) と WSL (sh) の `echo … > file`・`exit 3`・標準出力で、SAD の Packages が呼ぶ個々のコマンドは未確認 (`test_system_is_disabled_by_default`、`test_system_runs_only_with_permission`)。EPICS (`CaGet` など) は未対応。ソース確認: `CSR.n` の `TrackAnimate` は `System["import -silent -window …"]` (ImageMagick) と `System["mkdir …"]` を呼ぶので Windows の pysad では画像が作れない。`Wait[mem]` は `FreeMem[]` (top) と `Sleep` を使い、K64 (gs) はこの環境で top が無く `FreeMem` が OpenRead エラーになる。pysad の `FreeMem` は psutil で代替して 1.0 を返す。並列を増やしても速くなるかは未確認 (`Fork` は §6.3。`Parallelize` は §6.2 の項)
+- `System[]`: **既定では実行しない** (任意のシェルコマンドを実行できるため)。v2 モードは 1 行の案内を出して `$Failed` を返し、`[ -e path ]`・`[ -d path ]`・`[ -f path ]`・`[ -r path ]`・`[ -s path ]`・`test …` の形だけはシェルを使わずに判定して 0 (真)・1 (偽) を返す (KBFrame などの `System["[ -d dir ]"]==0` のため)。k64 モードは「実行しません」を出して 0。許可: 環境変数 `PYSAD_ALLOW_SYSTEM=1` (pysad を起動する前に設定)、または Python から `pysad.miscfn.allow_system(True)` (SADScript の中からは変えられない)。許可があるとき: シェルで実行し (作業ディレクトリ `Directory[]`、標準入力は空。Windows は cmd.exe、ほかは /bin/sh、`PYSAD_SYSTEM_SHELL` に sh・bash を書けば `<shell> -c cmd`)、戻り値は v2 が終了コード (成功 0)、k64 が 1 (K64 は起動できれば常に 1)。確かめた範囲は Windows (cmd.exe) と WSL (sh) の `echo … > file`・`exit 3`・標準出力で、SAD の Packages が呼ぶ個々のコマンドは未確認 (`test_system_is_disabled_by_default`、`test_system_runs_only_with_permission`)。EPICS (`CaGet` など) は評価器の組み込みには無く、`pysad.epicssad` を読み込んだときだけ pyepics で動く ([38_sad_and_python.md](38_sad_and_python.md) §6.1。書き込みは既定で実行しない)。ソース確認: `CSR.n` の `TrackAnimate` は `System["import -silent -window …"]` (ImageMagick) と `System["mkdir …"]` を呼ぶので Windows の pysad では画像が作れない。`Wait[mem]` は `FreeMem[]` (top) と `Sleep` を使い、K64 (gs) はこの環境で top が無く `FreeMem` が OpenRead エラーになる。pysad の `FreeMem` は psutil で代替して 1.0 を返す。並列を増やしても速くなるかは未確認 (`Fork` は §6.3。`Parallelize` は §6.2 の項)
 - **Tk ウィジェットの値**: `w=Window[]`・`e=Entry[w,…]` の値は SAD と同じ `Widget[…]` (`Head[w]=Widget`) で、`e[Insert]`・`e[Get]`・`e[Delete]` (Entry・ListBox・Scale のメソッド) も働く ([20_tcltk_gui.md](20_tcltk_gui.md))。SAD と違う点は、最初の `Window[]` の親 (SAD は Toplevel、pysad は `.` 自身で、`TextVariable` の名前の番号が違う) と、`OpticsPlot` の text 項目の数 (フォントの測り方、[21_graphics.md](21_graphics.md))。パターン変数への代入 (`f[x_]:=(x=5); f[aa]`) は SAD と同じ。深い再帰では pysad は Python の RecursionError で落ちる (SAD は `General::deep`)。`Insert` の位置に `"End"` (大文字) を渡すと SAD は Tcl エラー 1501 ([20_tcltk_gui.md](20_tcltk_gui.md)・[14_beambeam.md](14_beambeam.md))
 - `Check[Return[1], 2]` は SAD では Return を失敗として捕まえて 2 を返す。pysad は Return を `General::unexpbreak` で文ごと打ち切る (2 を返さない)。`Thread[a==b]` (a が値、b が未定義) は SAD が `3==b` を返すが、pysad は `==` が 0 を返すので Thread の引数にならない。リストと記号の ==・数どうしでない `==` の未評価形は一部だけ (`{1,2}==1` は未評価、記号どうしは 0)。
 - `Out[n]:=` の表示は、最上位 (run_sad_string) の `;` なしの式文だけ。未定義の記号 1 つだけの文での SAD の表示 (前の Out の値を繰り返す) は未対応。`%%` は SAD でも記号のまま。

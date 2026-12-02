@@ -70,7 +70,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <li>翻訳の範囲: Fortran/C の物理計算は直接翻訳する。<code>Packages/*.n</code> は SADScript のまま pysad のインタプリタで実行するか、Python で書き直す。ファイル・リスト・GUI・描画は Python のライブラリで代替し翻訳しない (<a href="36_sadhelp_purpose_policy.html">36_sadhelp_purpose_policy.md</a>)。</li>
 <li>実行環境: Python 3.12 (<code>py -3.12</code>) に numba / scipy / pytest。<code>PYTHONIOENCODING=utf-8</code>。参照値 (gs) は WSL Ubuntu の <code>bin/gs</code> で取る (<code>NPARA=1;</code> を入れる)。長い計算は優先度を下げて 1 本ずつ流す。</li>
 <li>対象外: EPICS (本物の EPICS との接続は未確認。台本の <code>CaGet</code>・<code>CaPut</code> を pyepics に置き換える使い方は <a href="38_sad_and_python.html">38_sad_and_python.md</a>)、SAD 側の Python ブリッジ <code>PySad.c</code> の翻訳 (非コンパイル。代わりに、Python の関数を SAD の関数として登録する <code>sad.register</code> を pysad に足した)。<code>System[]</code> は既定で実行しない (環境変数 <code>PYSAD_ALLOW_SYSTEM=1</code> で許可。<a href="05_sadscript.html">05_sadscript.md</a>)。Tcl/Tk の GUI と描画 (<code>ListPlot</code>・<code>Plot</code>・<code>OpticsPlot</code> など) は、SAD 自身の <code>Packages/*.n</code> を pysad のインタプリタで解釈して tkinter に表示する方式で対応している (<a href="20_tcltk_gui.html">20_tcltk_gui.md</a>、<a href="21_graphics.html">21_graphics.md</a>)。見た目 (色・大きさ・フォント)・操作の動作は SAD と比べておらず、<code>Canvas3D*</code> は未対応。既知の差: 最初の <code>Window[]</code> の親が、gs では Toplevel、pysad ではルート窓。<code>Options[g]</code> は gs が全オプションを返し、pysad は <code>{}</code>。<code>OpticsPlot</code> の text 項目数は Tk のフォントによる <code>RemoveOverlap</code> の差で違う。<code>w=Window[]</code>・<code>e=Entry[w]</code> は <code>Widget[…]</code> 値になり、<code>e[Insert]</code>・<code>e[Get]</code>・<code>e[Delete]</code> は gs と同じく働く。</li>
-<li>扱う要素: DRIFT / BEND / QUAD / SEXT / OCT / DECA / DODECA / MULT (ANGLE≠0 を含む) / SOL / CAVI / TCAVI / UND / COORD / MAP / BEAMBEAM / MARK / MONI / APERT / INS。PHSROT は K64 で動作しない (行列が 0、B38) ため、k64 モードでは追跡が NotImplementedError、v2 モードは意図された写像を実装した (<a href="10_tracking.html">10_tracking.md</a> §9.7)。SPCH は K64 の <code>tturn.f:521</code> の <code>case (icSPCH)</code> が PSPAC フラグのとき <code>tpspac</code> (粒子のメッシュによる空間電荷) を呼ぶ要素で、<strong>v2 モードでは SPAC・PSPAC・WSPAC が <code>TrackParticles</code> に入る</strong> (k64 モードは入らない)。PROF は K64 のソースに現れず、parser が読むだけ。要素別の状況は <a href="19_other_elements.html">19_other_elements.md</a> ほか各文書。</li>
+<li>扱う要素: DRIFT / BEND / QUAD / SEXT / OCT / DECA / DODECA / MULT (ANGLE≠0 を含む) / SOL / CAVI / TCAVI / UND / COORD / MAP / BEAMBEAM / MARK / MONI / APERT / INS。PHSROT は K64 で動作しない (行列が 0、B38) ため、k64 モードでは追跡が NotImplementedError、v2 モードは意図された写像を実装した (<a href="10_tracking.html">10_tracking.md</a> §9.7)。SPCH は K64 の <code>tturn.f:521</code> の <code>case (icSPCH)</code> が PSPAC フラグのとき <code>tpspac</code> (粒子のメッシュによる空間電荷) を呼ぶ要素で、<strong>v2 モードでは SPAC・PSPAC・WSPAC が <code>TrackParticles</code> に入る</strong> (k64 モードは PSPAC だけが入る。K64 の形状関数まで写した <code>spch_k64.py</code>。SPAC・WSPAC は k64 モードの追跡に入らない)。PROF は K64 のソースに現れず、parser が読むだけ。要素別の状況は <a href="19_other_elements.html">19_other_elements.md</a> ほか各文書。</li>
 <li>未対応・未確認の唯一の一覧は <a href="31_unimplemented_and_unverified.html">31_unimplemented_and_unverified.md</a>。</li>
 </ul>
 <h2 id="2-目的別-どの文書を読むか">2. 目的別: どの文書を読むか</h2>
@@ -296,7 +296,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 </table>
 <p>フラグ (RAD, RFSW, FLUC/DAMPONLY, CELL/INS, RADCOD, INTRES…) は tffs.f の <code>type flagset</code> と tflag.f。初期値は initb1.f の defflg と track.f のコピー。</p>
 <h2 id="5-pysad-のモジュール地図">5. pysad のモジュール地図</h2>
-<p>pysad は <code>pysad/</code> の 119 本の Python ファイル (計 86613 行。2026-12-02 に実測) でできている。次の表は、SAD の機能ごとにどのモジュールが受け持つか (内容)、行数、翻訳元の SAD のファイル (直訳元) を並べたものである。表は上から、MAIN 部・光学・エミッタンス・マッチング・追跡・機能別・台本・FFS の順に近い。</p>
+<p>pysad は <code>pysad/</code> の 120 本の Python ファイル (計 87094 行。2026-12-03 に実測) でできている。次の表は、SAD の機能ごとにどのモジュールが受け持つか (内容)、行数、翻訳元の SAD のファイル (直訳元) を並べたものである。表は上から、MAIN 部・光学・エミッタンス・マッチング・追跡・機能別・台本・FFS の順に近い。</p>
 <table>
 <thead>
 <tr>
@@ -375,7 +375,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 </tr>
 <tr>
 <td>multa.py / multae.py</td>
-<td style="text-align: right;">210 / 227</td>
+<td style="text-align: right;">208 / 251</td>
 <td>MULT ANGLE≠0 (追跡 / COD 写像・行列。docs/19)</td>
 <td>tmulta.f (tmulta, tmultae)</td>
 </tr>
@@ -591,14 +591,20 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 </tr>
 <tr>
 <td>pyfunc.py</td>
-<td style="text-align: right;">244</td>
+<td style="text-align: right;">245</td>
 <td>SAD の台本から Python の関数を呼ぶ (<code>sad.register</code>・<code>pysad.register_function</code>・<code>PythonEval["式"]</code>。<code>Do[]</code>・<code>If[]</code> の中でも、SAD の構造のまま。docs/38、docs/12 §11e)</td>
 <td>—</td>
 </tr>
 <tr>
 <td>epicssad.py / epicssad_readonly.py</td>
-<td style="text-align: right;">377 / 315</td>
+<td style="text-align: right;">391 / 329</td>
 <td>SAD の EPICS の関数 (<code>CaGet</code>・<code>CaPut</code>・<code>CaRead</code>・<code>CaWrite</code>・<code>CaOpen</code>・<code>CaClose</code>) を pyepics で動かす (<code>pysad.epicssad</code>。戻り値は gs と同じ <code>{値, 状態, 重大度, 時刻}</code>、書き込みは既定で実行しない)。<code>epicssad_readonly.py</code> は、書き込みの処理を持たない読み取り専用版 (<code>tools/build_epicssad_readonly.py</code> が作る)。docs/38 §6.1</td>
+<td>—</td>
+</tr>
+<tr>
+<td>epicsmon.py</td>
+<td style="text-align: right;">199</td>
+<td>EPICS の監視 (<code>CaMonitor</code>) を pyepics で動かす。SAD の <code>Packages/CaSad2c.n</code> のクラスをそのまま使い、その下の組み込み関数 (<code>EPICS$CaOpen</code>・<code>EPICS$CaAddEvent</code>・<code>EPICS$CaPendIO</code> など) を pyepics で作る。<code>After</code>・<code>TkWait</code> が要るので、画面の接点 (<code>PYSAD_GUI=1</code>) を有効にしたときだけ動く。書き込み (<code>mon@Put</code>) は無い。本物の制御系では未確認 (偽の IOC の試験と gs の出力との照合だけ)。docs/38 §6.1、docs/20 §4.1</td>
 <td>—</td>
 </tr>
 <tr>
@@ -687,7 +693,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 </tr>
 <tr>
 <td>sadscript.py / sadlist.py</td>
-<td style="text-align: right;">5708 / 1469</td>
+<td style="text-align: right;">5712 / 1469</td>
 <td>SADScript インタプリタ (字句・Pratt 構文・評価、Module/Do/Table/純関数/パターン/REPEAT/UNTIL/IF、単位付き数値、<code>?FLAG</code>、fmt_real=autofg) とリスト・文字列関数</td>
 <td>tfetok.f, tfeval.f, tfstk.f iprior, autofg.f, functions.n, Misc.n</td>
 </tr>
@@ -699,13 +705,13 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 </tr>
 <tr>
 <td>tclbridge.py / sadclass.py</td>
-<td style="text-align: right;">396 / 425</td>
+<td style="text-align: right;">396 / 459</td>
 <td>Tcl/Tk の接点 (tkinter) と SAD の Class。SAD 自身の Tkinter.n / KBFrame.n を SADScript として解釈して GUI を動かす (<a href="20_tcltk_gui.html">20_tcltk_gui.md</a>)</td>
 <td>tfTkInter_.c, tfTclArg.f, tfXlib_.c, Tkinter.n, KBFrame.n, KBMainFrame.n, TabFrame.n, SADHelp の Class</td>
 </tr>
 <tr>
 <td>ffscmd.py</td>
-<td style="text-align: right;">5947</td>
+<td style="text-align: right;">6115</td>
 <td>FFS コマンド層 (tffsa の解釈順)、USE/CELL/INS/CALC/CALC6D/GO/EMIT/TYPE/DISP/SAVE/RESET/RADINT/CHROMATICITY/誤差コマンド (DELX…)、Twiss[]/LINE[]/FFS[]/Element[]/Emittance[]/TrackParticles[]/CalculateOptics/SeedRandom[]、EMIT の結果変数、<code>FFS$SHOW</code></td>
 <td>tffsa.f, tftwiss.f, tflag.f, terror.f, tftype.f, tfdisp.f</td>
 </tr>
@@ -860,7 +866,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 </ul>
 <p><code>py -3.12 -m pytest pysad/tests -q --ignore=pysad/tests/script_tests/test_bend_feeddown.py --ignore=pysad/tests/script_tests/test_coord.py --ignore=pysad/tests/script_tests/test_sext_radiation.py
   QUICK=1 py -3.12 -u pysad/tests/regression_tests/run_regression.py</code></p>
-<p><code>--ignore</code> する 3 本 (<a href="../pysad/tests/script_tests/test_bend_feeddown.py"><code>test_bend_feeddown.py</code></a>・<a href="../pysad/tests/script_tests/test_coord.py"><code>test_coord.py</code></a>・<a href="../pysad/tests/script_tests/test_sext_radiation.py"><code>test_sext_radiation.py</code></a>) は sys.exit で終わる旧式のスクリプト。環境変数 <code>PYSAD_SAD_PACKAGES=&lt;SAD の Packages のフォルダ&gt;</code> が無いと GUI 系は skip。<code>PYSAD_SLOW=1</code> で遅い試験 (CSR の MakeZL、約 7 分) も走る。GUI 系 (<code>test_plot</code>・<code>test_tclbridge</code>) は全体実行で数回に 1 回失敗することがある (単独なら通る)。
+<p><code>--ignore</code> する 3 本 (<a href="../pysad/tests/script_tests/test_bend_feeddown.py"><code>test_bend_feeddown.py</code></a>・<a href="../pysad/tests/script_tests/test_coord.py"><code>test_coord.py</code></a>・<a href="../pysad/tests/script_tests/test_sext_radiation.py"><code>test_sext_radiation.py</code></a>) は sys.exit で終わる旧式のスクリプト。GUI 系は、<a href="../pysad/tests/script_tests/conftest.py"><code>conftest.py</code></a> が <code>PYSAD_SAD_PACKAGES</code> の既定を同梱のコピー (<code>pysad/sad_copy/Packages</code>) にするので、環境変数なしでも走る (画面が無く <code>tkinter.Tk()</code> が作れないときは skip)。別の SAD の <code>Packages</code> で試すときだけ <code>PYSAD_SAD_PACKAGES=&lt;SAD の Packages のフォルダ&gt;</code> を指定する。<code>PYSAD_SLOW=1</code> で遅い試験 (CSR の MakeZL、約 7 分) も走る。GUI 系 (<code>test_plot</code>・<code>test_tclbridge</code>) は全体実行で数回に 1 回失敗することがある (単独なら通る)。
 - 回帰 <a href="../pysad/tests/regression_tests/run_regression.py"><code>pysad/tests/regression_tests/run_regression.py</code></a> (k64 モード。説明は <a href="../pysad/tests/regression_tests/README.html"><code>pysad/tests/regression_tests/README.md</code></a>) は 50 ベンチ。<code>QUICK=1</code> は遅い 4 件 (7・12t・13a・16a) を SKIP して 46 件を実行する。2026-11-29 の <code>QUICK=1</code> の通しは <strong>FAIL 0</strong> (247 秒)。QUICK なしの全 50 ベンチ (205 s) の記録は 2026-11-16 夜 (<code>local/wake/verify_log.md</code>)。
 - ベンチ: <code>pysad/tests/regression_tests/bench/</code> (自動判定の対象外は <code>bench_extra/</code>) の <code>bench_level1〜31*.sad/.result</code> (gs の出力) と <code>*_pysad.py/.result</code>。結果の一覧と一致度は <a href="27_benchmarks.html">27_benchmarks.md</a>。
 - 試験が走らせる SAD スクリプトと gs・pysad の画面表示は <a href="../pysad/tests/script_tests/scripts/"><code>pysad/tests/script_tests/scripts/</code></a> (<code>NAME.sad</code>・<code>NAME.gs.txt</code>・<code>NAME.pysad.txt</code>)、試験関数との対応は <a href="../pysad/tests/script_tests/OUTPUTS.html"><code>pysad/tests/script_tests/OUTPUTS.md</code></a>。</p>

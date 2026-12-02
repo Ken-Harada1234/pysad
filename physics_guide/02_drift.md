@@ -148,7 +148,13 @@ $$
 
 ## 6. 厳密解と追跡の式
 
-(2.4) の右辺は $s$ によらない定数 ($p_x, p_y, p$ が一定。$dv$ は $\delta$ の関数なので一定)。長さ $L$ ぶん積分して
+(2.4) の右辺は $s$ によらない定数 ($p_x, p_y, p$ が一定。$dv$ は $\delta$ の関数なので一定)。右辺が定数 $c$ の微分方程式 $x' = c$ の解は、1 次式 $x(s) = x(0) + c\,s$ である ($s$ で微分すると $c$ に戻り、$s = 0$ で $x(0)$ になる)。$x$ では $c = p_x/p_z$、$y$ では $c = p_y/p_z$、$z$ では (2.5) の右辺が $c$。運動量の方程式 $p_x' = p_y' = p' = 0$ は「変わらない」を意味する。入口を $s = 0$、出口を $s = L$ として
+
+- $x(L) = x(0) + \dfrac{p_x}{p_z}L$、$y(L) = y(0) + \dfrac{p_y}{p_z}L$、
+- $z(L) = z(0) - \left[\dfrac{p_x^2 + p_y^2}{(p + p_z)p_z} + dv\right]L$、
+- $p_x(L) = p_x(0)$、$p_y(L) = p_y(0)$、$\delta(L) = \delta(0)$。
+
+入口の値を矢印の左、出口の値を矢印の右に書く書き方 (「$x \to x + \cdots$」。以下の章でも同じ) でまとめると
 
 $$
 \begin{aligned}
@@ -428,7 +434,7 @@ SAD の変数名の注釈の規約は [01_variables_and_conventions.md](01_varia
 | `dv` | $dv = 1 - v/v_0$ | `tgetdv`、`tconvm.f` | `dv` |
 | `dvemit` | Emittance[]・Twiss 側が持つ $dv$。`tesetdv(dp)` が `dvemit = -(p1+p0)/h1emit/(p0*h1emit+p1*h0)*dp + dvfs` ($p_1 = p_0(1+\delta)$、`h1emit` $= h_1$) を作る (`tgetdv` と同じ式)。`qtwiss.f` の COD の $z$ の更新 (`cod(5)+dpz*ale-dvemit*al`)、`tbende.f` も使う | `tturne.f:847-856` (`tesetdv`) | `_Phys.dv()`・`elkern._dv` |
 | `trans1` | 1 つの要素の 6×6 行列 (単位行列から出発) | `toplvl.f:1368` | `t`、`J` |
-| `irad` | `tdrife` の引数。行列 `trans` の、更新する列の数。`qtwiss.f:83` と `INTGRL.f:355` では 6 (T の 6 列)。`photons.f:370` の呼び出しでは `ir0`。6 を超えるとき (放射の微分の列を含むと読める) の列の用途は未確認 | `tdrife.f:6`、`:14`、`:34-35` | 未確認 (pysad の行列は 6×6) |
+| `irad` | `tdrife` の引数。行列 `trans` の、更新する列の数。`qtwiss.f:83` と `INTGRL.f:355` では 6 (T の 6 列)。`photons.f:370` の呼び出しでは `ir0`。Emittance[] では 12 (`temit.f:155`) で、7:12 列に放射による微分 (減衰の行列 $D$) を持つ ([14 章](14_emittance.md) §2) | `tdrife.f:6`、`:14`、`:34-35` | 未確認 (pysad の行列は 6×6) |
 | `kin` | 四極の追跡ルーチン `tquad` の論理引数。偽なら $\Delta H$ ($D$) を落とした近軸の式 (`DISKIN` ≠ 0 に当たる)。`tturn.f:368` が `cmp%value(ky_KIN_QUAD) == 0.d0` を渡す | `tturn.f:368` | 引数を渡す側まで確認 |
 | `ky_KIN_DRFT`、`ky_KIN_QUAD` | DRIFT・QUAD の `DISKIN` の値 (`cmp%value(...)`) を指す要素の属性の識別子。0 なら厳密な式 | `tturn.f:293`、`:368` | 使い方まで確認 |
 | `bz` | $B_z$ (ソレノイドの縦磁場。`tdrife` の引数)。0 でなければ `tsoldz` の分岐 | `tdrife.f:6` | 引数まで確認。分岐は 09 章 |

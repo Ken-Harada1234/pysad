@@ -94,8 +94,8 @@ pysad は `parser.parse_main_commands` (ON/OFF, EMIT, `NAME=値`, TRACK, STOP �
 | BEND (1008-1042) | L, ANGLE, E1, E2, ROTATE, DISRAD, K1, DX, DY, K0, DISFRIN, EPS, RANKICK, F1, FRINGE, COUPLE, DROTATE, AE1, AE2, FB1, FB2, INDEX, AX, AY, LDEV, LRAD, CHI2, DZ | ANGLE [rad] = 基準座標系の偏向角 (phi0)。**K0 [rad] は追加の双極場で、磁場の偏向角は phib = ANGLE+K0** (tbend.f:565, qtwiss.f:281)。**E1/E2 は ANGLE に対する比**: 実エッジ角 psi1 = E1·ANGLE + AE1 (tffs.f:1261)。**K1 は積分値 K1·L [1/m]** (tbend.f:566-573 で tquad に渡す)。ROTATE [rad] = 設計ロール角 (tffs.f:1294 で cos/sin を取る)。DX/DY [m] 据え付けずれ。DISFRIN=0 でフリンジ有効 (tturn.f:342)。FRINGE ≤0 のとき FB1/FB2 を 0 にする (−1 で入口のみ, −2 で出口のみ残す; tffs.f:1271-1278)。F1+FB1/FB2 は有効長補正 `al −= ((φ·fb1)²+(φ·fb2)²)/al/48·sin(w/2)/sin(φ/2)` (tffs.f:1280-1284)。 |
 | QUAD (1044-1073) | L, K1, ROTATE, DX, DY, DISRAD, ACHROMA, DISFRIN, F1, F2, FRINGE, EPS, DISKIN, COUPLE, INDEX, AX, AY, LDEV, LRAD, F1K1F… | **K1 は積分値 K1·L [1/m]**: `akk = K1/al` (tffs.f:1316)、L=0 なら薄レンズ強度 (tquad.f:22-24)。ROTATE [rad] (tffs.f:1312)。 |
 | SEXT/OCT/DECA/DODECA (1076-1106, THIN 共通) | L, K2/K3/K4/K5 (同じスロット `ky_K_THIN`), ROTATE, DX, DY, DISRAD, DISFRIN, COUPLE, INDEX, AX, AY, LDEV, LRAD | K は積分値 (tthine で K/fact(n)/2 のキック; Level 3A で SAD の色収差と一致, docs/history/00_RESUME.md)。 |
-| MULT (1110-) | L, DX, DY, DZ, CHI1, CHI2, CHI3=ROTATE, EPS, DISRAD, DISFRIN, F1, F2, FRINGE, VOLT, DVOLT, HARM, PHI, FREQ, COUPLE, ANGLE(23), K0..K21 (30,32,…), SK0..SK21 (31,33,…) | K_n の単位は未検証 (解釈: 積分値。tffs.f:1440 の分割数推定は K/al を使う)。ANGLE≠0 (曲げつき多極) の追跡・Twiss・Emittance[] は docs/19 のとおり gs と一致 (BZ・RF・F1・SK0・FB1/FB2 を伴う Twiss は未対応)。回転キーワードは `ROTATE` (`ROTATION` は gs で Undefined keyword)、`CHI2`・`TAPER` も読む。 |
-| SOL (1239-1258) | L, BZ, DX, DY, DZ, DPX, DPY, BOUND, CHI1-3, GEO, F1, DBZ, COUPLE, DISFRIN, DISRAD, FLAT | BZ [T]。BOUND≠0 から次の BOUND≠0 までが領域で、領域内は tsole1 の写像 (docs/17)。K64 は BOUND≠0 の SOL の長さを周長に入れない (pysad の `emit6d._emit_circ`、追跡の circ も同じ)。領域内の BEND・MULT・CAVI は未対応。 |
+| MULT (1110-) | L, DX, DY, DZ, CHI1, CHI2, CHI3=ROTATE, EPS, DISRAD, DISFRIN, F1, F2, FRINGE, VOLT, DVOLT, HARM, PHI, FREQ, COUPLE, ANGLE(23), K0..K21 (30,32,…), SK0..SK21 (31,33,…) | K_n の単位は未検証 (解釈: 積分値。tffs.f:1440 の分割数推定は K/al を使う)。ANGLE≠0 (曲げつき多極) の追跡・Twiss・Emittance[] は docs/19 のとおり gs と一致 (BZ・RF・F1・SK0・FB1/FB2 を伴う Twiss は未対応)。回転キーワードは `ROTATE` (`ROTATION` は gs で Undefined keyword)、`CHI1`・`CHI2`・`DZ` (傾き。追跡・CALC・Emittance[] に入る: docs/17 §5.4)・`TAPER` も読む。 |
+| SOL (1239-1258) | L, BZ, DX, DY, DZ, DPX, DPY, BOUND, CHI1-3, GEO, F1, DBZ, COUPLE, DISFRIN, DISRAD, FLAT | BZ [T]。BOUND≠0 から次の BOUND≠0 までが領域で、領域内は tsole1 の写像 (docs/17)。K64 は BOUND≠0 の SOL の長さを周長に入れない (pysad の `emit6d._emit_circ`、追跡の circ も同じ)。領域内の BEND・MULT (ANGLE=0)・CAVI・APERT も両モードで対応 (docs/17)。 |
 | CAVI (1268-1295) | L, VOLT, DVOLT, HARM, PHI, FREQ, RANVOLT, RANPHASE, LWAKE, TWAKE, DX, DY, ROTATE, V1, V20, V11, V02, COUPLE, DPHI, DISFRIN, FRINGE, AX, AY, LDEV, AUTOPHI | VOLT [V], FREQ [Hz], PHI [rad] (**既定 0**: ゼロクリア)。波数 `w = 2π·FREQ/c` (HARM=0) または `ω0·HARM/c`、`ω0 = 2π c p0/h0/C` (tffs.f:1452-1454, tfsetparam.f:124) → FREQ = HARM·βc/C。 |
 | MARK (1512-1556) | AX, BX, PSIX, AY, BY, PSIY, EX, EPX, EY, EPY, R1-R4, DETR, DX, DPX, DY, DPY, DZ, DDP, AZ, BZ, PSIZ, ZX, ZPX, ZY, ZPY, DP(29), OFFSET, SIGZ, SIGE, GEO, JDX…, EMITX(40), EMITY, EMITZ, COUPLE | 先頭 1..28 は FFS の mfit 順と同じ (ky_AX_Mark=1; tffsmatch.f:133 `rlist(latt(1)+mfitddp)`)。`tffsinitparam` (tffs.f:2904-2965): 先頭 MARK の EMITX/EMITY/EMITZ/SIGE/SIGZ が >0 ならグローバルを上書き、DP ≤0 なら `DP` 変数 → それも 0 なら 0.01、BX/BY/BZ ≤0 なら 1。 |
 | MONI (1576-1582) | DX, DY, OFFSET, COUPLE, ROTATE | **L なし** (L を書くとエラー)。 |
@@ -104,7 +104,7 @@ pysad は `parser.parse_main_commands` (ON/OFF, EMIT, `NAME=値`, TRACK, STOP �
 | COORD (docs/19) | DX, DY, DZ, CHI1, CHI2, CHI3, DIR | 座標変換 (ずれと回転)。DIR≠0 は逆変換。長さを持たない。 |
 | MAP (docs/19) | L (K64 は使わない) | `ExternalMap[...]` で写像をユーザーが与える。定義が無ければ恒等で長さ 0。 |
 | BEAMBEAM (docs/14) | AX BX AY BY, R1..R4, EMIX EMIY, DP, SIGZ, XANGLE, SLICE, NP, BSTRL など | 強弱ビームのビーム・ビーム。追跡のみ (光学には効かない)。 |
-| PHSROT | (K64 で動作しない: B38) | 行列が全部 0、PX PY PZ が指定できない。pysad は読むが追跡は NotImplementedError。 |
+| PHSROT | (K64 で動作しない: B38) | 行列が全部 0、PX PY PZ が指定できない。pysad は読む。k64 モードの追跡は NotImplementedError、v2 モードは意図された写像を実装した ([10_tracking.md](10_tracking.md) §9.7)。 |
 | INS | (領域の区切り) | INS を含むリングの `Emittance[]` のチューン (相対 1e-15)・`TrackParticles` (1e-13) は gs と一致を 2026-11-16 に確認 (3 セルのリング、BEND E1・E2 付き)。 |
 
 ---
@@ -145,7 +145,7 @@ pysad は `parser.parse_main_commands` (ON/OFF, EMIT, `NAME=値`, TRACK, STOP �
 ### 3.3 既知の制限・SAD との差 (2026-11-16 に確認)
 
 1. **型が違う再定義**: SAD は "already used as …" エラー (§1.4)、pysad は黙って型を変える (`DRIFT D1=…; QUAD D1=…;` で D1 が QUAD になることを確認)。
-2. MAIN 式の関数 (`SIN( )`, `SQRT( )`, `ATAN2( )` …) は未対応 (四則と `^` のみ。`A=SIN(0.5)+…` が警告になることを `load_sad_string` で確認)。未定義の要素名は SAD が警告するのに対し pysad は黙って飛ばす。
+2. MAIN の式の関数 (`SIN( )`・`SQRT( )`・`ATAN2( )`・`PI` など) は、台本として走らせる経路 (`run_sad.py`・`run_sad_string`) と、要素定義の式 (`L=SQRT(4)`、`ANGLE=PI/8`) では、gs と同じ文法で評価する ([03_ffs_commands.md](03_ffs_commands.md) §8 の表。`A=SIN(0.5)+1;` のあと FFS で `A` = 1.4794…。両モード)。**残る穴**: Python から `load_sad_string`・`load_sad_file` で読んだだけのとき、一般の代入 `A=SIN(0.5)+1;` は `sc.env._vars['A']` に関数名の文字列 `'SIN'` が入り、警告もエラーも出ない (`SQRT`・`ATAN2` も同じ。`A=2^3;` は 8。要素定義の式はこの経路でも評価される。2026-12-02 に確認)。未定義の要素名は SAD が警告するのに対し pysad は黙って飛ばす。
 3. `FFS;` 以降を同じファイルに含めても `USE RING; CELL; CALC;` などは読み飛ばされるが、`Print[…]`, `LINE["…"]`, `FFS["…"]` はその場で評価される。FFS 部は `run_sad.py` / `sadscript.py` + `ffscmd.py` で扱う (docs/history/00_RESUME.md Level 14)。
 
 ---

@@ -61,8 +61,8 @@ pre .o { opacity:.8; }
 </li>
 <li><a href="#6-機能別の-gs-照合-2026-11-1311-16">6. 機能別の gs 照合 (2026-11-13〜11-16)</a><ul>
 <li><a href="#61-限界未確認-上の表の裏側">6.1 限界・未確認 (上の表の裏側)</a></li>
-<li><a href="#62-未解決の差-gs-と-pysad-の食い違い癖か-pysad-の不備か未判定">6.2 未解決の差 (gs と pysad の食い違い。癖か pysad の不備か未判定)</a></li>
-<li><a href="#63-保存済みの参照-bench_level9-と現在の-gs-の食い違い">6.3 保存済みの参照 (bench_level9) と現在の gs の食い違い</a></li>
+<li><a href="#62-2026-11-16-に見つけた-gs-と-pysad-の食い違いとその後-どれも決着">6.2 2026-11-16 に見つけた gs と pysad の食い違いと、その後 (どれも決着)</a></li>
+<li><a href="#63-bench_level9-の基準とgs-のビルドによる違い">6.3 bench_level9 の基準と、gs のビルドによる違い</a></li>
 </ul>
 </li>
 </ul>
@@ -74,7 +74,7 @@ pre .o { opacity:.8; }
 <p><strong>この文書で分かること</strong>: pysad の計算が、SAD の実行系 K64 (<code>gs</code>) と同じ入力でどこまで同じ結果を出すかの一覧 (ベンチマーク) と、回帰・試験の実行方法と最新の通し結果。
 <strong>前提</strong>: pysad は SAD の Fortran を直訳したもので、検証の基準は gs の出力 (参照値) である。この文書は物理の正しさ (解析式との一致) ではなく、gs との一致を主題にする。物理の式と結果の意味は docs/23 と各機能の文書 (docs/07〜11、13〜18) を見る。
 <strong>読む順</strong>: §0 (表の読み方) → §1 方針 → §3 全レベルの一覧 → §5 最新の結果。ベンチの再実行は §2・§4。</p>
-<p>最終更新: 2026-11-17 の表 (§3)。§5.1 の試験件数と回帰は 2026-11-29 の通し。</p>
+<p>最終更新: 2026-12-02。§3 の表は 2026-11-17 (Level 9 の行は 2026-12-01 の gs)、§5.1 の試験件数と回帰は 2026-11-30 の通し (その後の版の通しの件数は、リポジトリ直下の <code>CLAUDE.md</code>)。</p>
 <h2 id="0-この表は何を意味するか">0. この表は何を意味するか</h2>
 <ul>
 <li><strong>ベンチ (Level)</strong> は、同じ入力 (ラティスとスクリプト) を gs と pysad の両方に与え、出力の数字を突き合わせる検査である。1 つの Level が 1 つの機能 (光学、放射・エミッタンス、追跡、マッチング、スクリプト言語など) を受け持つ。</li>
@@ -85,7 +85,7 @@ pre .o { opacity:.8; }
 <li>gs が動かない機能 (K64 の誤りで落ちる、値が NaN になるなど) は、gs との比較ができない。そのときは、解析式や独立な計算との比較を各機能の文書に書いている (K64 の誤りの目録は docs/30、v2 と k64 の違いは docs/28)。</li>
 </ul>
 <p>ベンチは <code>&lt;repo&gt;/pysad/tests/regression_tests/bench/</code> (自動判定の対象外は <code>bench_extra/</code>) の <code>bench_level*.sad</code> (SAD スクリプト) / <code>.result</code> (SAD の出力) / <code>*_pysad.py</code> (pysad の比較スクリプト) / <code>*_run.result</code> (pysad の出力)。
-回帰テストの実行スクリプトは <code>pysad/tests/regression_tests/run_regression.py</code> (§4。説明は <code>pysad/tests/regression_tests/README.md</code>)。レベルの階層 (Mainlevel / FFS の構造) は <code>&lt;work-olddocs&gt;/sad_level_structure.md</code>。</p>
+回帰テストの実行スクリプトは <code>pysad/tests/regression_tests/run_regression.py</code> (§4。説明は <code>pysad/tests/regression_tests/README.md</code>)。(レベルの階層 (Mainlevel / FFS の構造) を説明した旧い文書 <code>sad_level_structure.md</code> は、リポジトリに入れていない。)</p>
 <p>場所: <code>&lt;repo&gt;\</code> (以下「<code>&lt;repo&gt;</code>」)。ベンチ (<code>bench_*</code>)・<code>cmp_*.py</code>・<code>run_regression.py</code> は <code>&lt;repo&gt;/pysad/tests/regression_tests/</code> にあり、以下のコマンドは <code>bench/</code> の中で実行する (<code>bench_extra/</code> の台本も同様)。<code>run_sad.py</code> は <code>&lt;repo&gt;\</code> にある。pysad 本体は <code>&lt;repo&gt;\pysad\</code>。</p>
 <hr />
 <h2 id="1-方針">1. 方針</h2>
@@ -115,8 +115,8 @@ pre .o { opacity:.8; }
 <li>FFS で使う LINE の先頭要素は MARK でなければならない (<code>tffs.f:2989</code>)。<code>LINE RING=(10*(CELL CELL2))</code> のような入れ子の繰り返しは構文エラー
   (<code>LINE CELLP=(CELL CELL2); LINE RING=(10*CELLP);</code> にする)。Do[] などの中で FFS コマンドを使うときは <code>FFS["cell calc;"]</code> で包む
   (出力ユニットを省略すると表示なし)。</li>
-<li>SAD (WSL 版) は FITP&gt;1 の GO (bench_level15a) で <code>*** Run time Environment</code> からスクリプトを再実行してしまい
-  参照値が取れない (NPARA=1 でも同じ)。</li>
+<li>SAD (WSL 版。2026-10 のビルド) は FITP&gt;1 の GO (bench_level15a) で <code>*** Run time Environment</code> からスクリプトを再実行してしまい
+  参照値が取れなかった (NPARA=1 でも同じ)。今の gs は、FITP&gt;1 の別の台本 (<code>FFS_FITPOINTS.sad</code>) を完走する (docs/03 §9)。bench_level15a の参照は取り直していない。</li>
 <li>SAD のクラッシュ (SetElement 周辺の SIGSEGV) に注意: ファイルへのリダイレクトで <code>SetElement[QF,QUAD,K1-&gt;0.3]</code> が落ちる。
   SAD のバグ・未初期化のためベンチから除いてあるもの: <code>Delete[l,0]</code> (SIGABRT)、<code>Level[..,{-1}]</code>、<code>DeleteCases</code> の第 4 引数、
   <code>Insert[l,x,0]</code>、stabz/idim=3 の stab・trace。</li>
@@ -173,7 +173,7 @@ SAD 側の表示桁 (10 桁、追跡は 5e-11) が比較の下限。後ろの 2 
 <td>bench_level2.sad / bench_level2_pysad.py</td>
 <td>Twiss 表示 6 桁で一致 (β 相対 ≤3e-8)、RADINT 一致、Emittance[] 相対 ≤5e-9</td>
 <td>分散は qcell.f の δ 列 (a13, a23) から周期解を出す式。四極のハードエッジフリンジ tqfrie、tsolque の分割 ndiv=1+int(|L·K1L|/0.1)、qcod の直訳 (収束判定・ダンピング・初期値は直前の閉軌道 twmov)。SAD の off-momentum β は初期値で相対 1e-6 動くので SAD と同じ順で呼ぶ</td>
-<td>不安定な dp (RINGK dp=−0.01) で SAD は 1/cosμ の値を返すが pysad は例外 (qcell の intres/halfres 未移植)</td>
+<td>不安定な dp (RINGK dp=−0.01。SAD は 1/cosμ の値を返す) は、このベンチでは比べていない (不安定なときの qcell の経路は 28A・28B で照合)</td>
 </tr>
 <tr>
 <td>3A</td>
@@ -251,9 +251,9 @@ SAD 側の表示桁 (10 桁、追跡は 5e-11) が比較の下限。後ろの 2 
 <td>9</td>
 <td>追跡: ソレノイド領域 SOL BZ=2 T (BOUND=1, GEO=1) に D1, QD を含む。RAD OFF / ON</td>
 <td>bench_level9.sad / bench_level9_pysad.py</td>
-<td>≤1.5e-10 (z, trf0 は SAD 表示値)、他 ≤5e-11</td>
+<td>≤1.5e-10 (z, trf0 は SAD 表示値)、他 ≤5e-11。基準は現在の gs (2026-12-01 のビルド)。RAD ON は 1 周だけ</td>
 <td>tsfrin、tdrift_solenoid、tsolqu/tsolqur の bz 分岐、tfbzs (bzs = charge·BZ/(p0/c))。<strong>SAD の癖: tsolqur (RAD ON, bz≠0) の最後の半ステップが最後に tzsetparams を呼んだ粒子の bzp を全粒子に使う</strong> → 粒子の並びで結果が 1e-6 変わる。pysad は要素外側・粒子内側のループで再現</td>
-<td>SOL の DX/DY/DZ/CHI (trots)、F1、BOUND=0、SOL 内の BEND/MULT/CAVI。<strong>(2026-11-16) 現在の gs (2026-10-19 ビルド) は RAD ON の SOL (BZ≠0) 内の四極で、この保存済み参照 (10-14) と別の値を返す (§6.3)</strong>。emit6d の SOL は docs/17</td>
+<td>このベンチが見ていないもの: SOL の DX/DY/DZ/CHI (trots)、F1、SOL 内の BEND/MULT/CAVI (試験 <code>test_sol_mult_region.py</code>・<code>test_sol_mult_emit.py</code> が見る)、BOUND=0。<strong>現在の gs は、RAD ON の SOL (BZ≠0) 内の四極の本体が恒等になる。k64 はこれを再現する (§6.3)</strong>。emit6d の SOL は docs/17</td>
 </tr>
 <tr>
 <td>10</td>
@@ -307,7 +307,7 @@ SAD 側の表示桁 (10 桁、追跡は 5e-11) が比較の下限。後ろの 2 
 <td>15A</td>
 <td>オフモメンタム条件 (FITP, "NX nx 2") による色収差補正 (実ラティス)</td>
 <td>bench_level15a.sad / <code>run_sad.py bench_level15a.sad</code> (→ bench_level15a_run.result)</td>
-<td><strong>参照値なし</strong>: SAD (WSL) が FITP&gt;1 の GO で再起動する</td>
+<td><strong>参照値なし</strong>: SAD (WSL。2026-10 のビルド) が FITP&gt;1 の GO で再起動した (§2.1。今の gs では取り直していない)</td>
 <td>tffscalc の idp ループ・OffMomentumWeight・INTRES 等の安定判定を直訳 (未照合)</td>
 <td>全部</td>
 </tr>
@@ -542,8 +542,8 @@ SAD 側の表示桁 (10 桁、追跡は 5e-11) が比較の下限。後ろの 2 
 <hr />
 <h2 id="4-回帰テスト-run_regressionpy">4. 回帰テスト <code>run_regression.py</code></h2>
 <pre><code class="language-bash"><span class="b">cd</span> <span class="s">"&lt;repo&gt;"</span>
-<span class="b">PYTHONIOENCODING</span><span class="o">=</span>utf-8 python -u pysad/tests/regression_tests/run_regression.py            <span class="c"># 全部 (目安 約 17 分)
-</span><span class="b">QUICK</span><span class="o">=</span><span class="m">1</span> <span class="b">PYTHONIOENCODING</span><span class="o">=</span>utf-8 python -u pysad/tests/regression_tests/run_regression.py    <span class="c"># Level 7, 12t (純 Python 追跡), 13a, 16a を省略 (目安 約 7 分)
+<span class="b">PYTHONIOENCODING</span><span class="o">=</span>utf-8 python -u pysad/tests/regression_tests/run_regression.py            <span class="c"># 全部 (目安 約 17 分。2026-11-17 の計測)
+</span><span class="b">QUICK</span><span class="o">=</span><span class="m">1</span> <span class="b">PYTHONIOENCODING</span><span class="o">=</span>utf-8 python -u pysad/tests/regression_tests/run_regression.py    <span class="c"># Level 7, 12t (純 Python 追跡), 13a, 16a を省略 (2026-11-30 の通しで 171 秒。numba のキャッシュが無い初回は長い)
 </span>python -u pysad/tests/regression_tests/run_regression.py 3b <span class="m">12</span> 13a                          <span class="c"># 指定したものだけ (key は表の Level 列。24a〜24f, 22e, 26a〜26d, 27a/27b, 28c/28d/28f, 29a〜29e, 30a/30b も key)
 </span></code></pre>
 <ul>
@@ -560,7 +560,7 @@ SAD 側の表示桁 (10 桁、追跡は 5e-11) が比較の下限。後ろの 2 
 </ul>
 <hr />
 <h2 id="5-回帰テストの結果">5. 回帰テストの結果</h2>
-<p>直近の実行結果は <code>&lt;work-regression&gt;/&lt;key&gt;.txt</code> (各ベンチの出力) と <code>run_regression.py</code> の標準出力で確認する。表 (§3) の「現在の結果」はこれらの値。</p>
+<p>直近の実行結果は <code>pysad/tests/regression_tests/regression_out/&lt;key&gt;.txt</code> (各ベンチの出力。追跡しない) と <code>run_regression.py</code> の標準出力で確認する。表 (§3) の「現在の結果」はこれらの値。</p>
 <h3 id="51-最新の通し-回帰と全試験">5.1 最新の通し (回帰と全試験)</h3>
 <ul>
 <li>回帰 (<code>QUICK=1 PYTHONIOENCODING=utf-8 py -3.12 -u pysad/tests/regression_tests/run_regression.py</code>): <strong>50 ベンチで FAIL 0</strong>。<code>run_regression.py</code> の <code>BENCHES</code> は 50 キー (1, 2, 3a〜3d, 4〜11, 12/12t/12f, 13a, 13b, 14a, 16a, 22e, 24a〜24f, 26a〜26d, 27a/27b, 28a〜28d/28f, 29a〜29e/29a2, 30a/30b, 31a/31b)。
@@ -710,25 +710,25 @@ SAD 側の表示桁 (10 桁、追跡は 5e-11) が比較の下限。後ろの 2 
 <p>上の一致はどれも、特定のエネルギー・リング (12 セルのリング、小リング、603 m の 3GLS 型 など。試験のラティスごとに異なる) と、試験に固定した入力での値で、一般の入力での一致ではない。</p>
 </li>
 <li>SynchroBetaEmittance: 2026-11-16 に 24 セルの平面リング + CAVI (AzimuthalModes-&gt;7) の 4 点で emitx が gs と相対 1.4e-7〜1.4e-6 で一致。結合のあるラティスは gs が SIGSEGV で落ちて比較できず、pysad も NaN→整数の ValueError で失敗する。不安定なチューン、<code>emiout</code>、RFSW の組み合わせは未確認。条件数 3e6 の連立方程式の解き方 (K64 の tsvd と numpy の SVD) と閉軌道の収束履歴が差の原因と考えているが、確かめていない。</li>
-<li>POL のスピン追跡は、SOL (BZ≠0) 内の四極のスピンを gs と照合できていない (§6.3)。SOL 領域内の MULT・BEND・CAVI は未対応。<code>Polarization</code> は K64 が NaN を返す (B55)。</li>
+<li>POL のスピン追跡は、SOL 領域内の QUAD・MULT・BEND・CAVI も k64 で gs と合う (1e-10〜1e-13。docs/17 §5.4)。<code>Polarization</code> は K64 が NaN を返す (B55)。</li>
 <li>CSR の ScanTrack・OYStability などの長い流れは未照合。<code>CSR.n</code> の <code>TrackAnimate</code> は <code>System["import …"]</code> (ImageMagick) と <code>System["mkdir …"]</code> を呼ぶため Windows の pysad では画像が作れない (2026-11-16 にソースで確認)。<code>Wait[mem]</code> の <code>FreeMem[]</code> は gs がこの環境で top が無く OpenRead エラー、pysad は psutil で 1.0 を返す。並列を増やすと速くなるかは未確認 (pysad は fork しない)。</li>
 <li>RADLIGHT → RadiationField → FindPeak → RadiationSpectrum の流れ (B を ANGLE=0 K0=0.1 の STEER にして 1 周) は 2026-11-16 に pysad で最後まで通ることを確認 (軌道 8 点 {4,8}、f {10,8}、ピーク位置 3、スペクトル {3,1001}) が、gs は RadiationField で SIGSEGV (B49) するので通しの比較はできない。TrackParticles の戻り (軌道) の部分は gs と一致。<strong>複数区間 (複数周) の軌道は区間の始めの点が重なり (t が同じ点が 2 つ)、pysad の RadiationField は <code>x must be strictly increasing sequence</code> で失敗する</strong> (gs は落ちるので比較不能)。</li>
 </ul>
-<h3 id="62-未解決の差-gs-と-pysad-の食い違い癖か-pysad-の不備か未判定">6.2 未解決の差 (gs と pysad の食い違い。癖か pysad の不備か未判定)</h3>
+<h3 id="62-2026-11-16-に見つけた-gs-と-pysad-の食い違いとその後-どれも決着">6.2 2026-11-16 に見つけた gs と pysad の食い違いと、その後 (どれも決着)</h3>
 <ol>
-<li>BEND の <code>F1=0.1 FRINGE=3</code> を RAD ON で追跡すると gs と合わない (相対 0.7)。DX・DY・ROTATE だけなら 1e-13 で一致。</li>
-<li>L≠0 の CAVI に DX・DY を付けると 1e-3 ずれる。</li>
-<li>K3 が強くずれの大きい MULT リング (K3=300、ずれ 1e-4) で、pysad の CALC (qcod) の閉軌道が gs と違う解 (y=-0.033) になり Emittance が NaN。gs は小さい軌道で通る。qcod の初期値・後退の違いの可能性 (未調査)。</li>
-<li>SOL 領域内の BEND・MULT・CAVI は k64 モードでは未対応 (v2 モードは実装している: docs/17)。K64 の tsol.f どおりの BEND は、gs が偏向をほぼ無視して合わないため k64 モードには入れていない (原因未確認)。</li>
-<li><code>emit6d._tquade</code> (Python 版) の解析ヤコビアンが、x がずれた軌道で δ の微分を落とし、<code>emit_extra</code> の Orbit・Matrix 規則・<code>calc6d</code>・<code>touschek</code> で T の δ 列が 1e-5 (ε_y 1e-4) ずれる。<code>emit6d.tturne</code> (elkern) は gs と 1e-12。</li>
+<li>BEND の <code>F1=0.1 FRINGE=3</code> を RAD ON で追跡すると gs と合わない (相対 0.7)。→ 対応済み (tfgeo の inext・iprev の再現、B113。gs と 1e-6。docs/31 §5)。</li>
+<li>L≠0 の CAVI に DX・DY を付けると 1e-3 ずれる。→ 対応済み (CAVI の TENT・TEXIT と V1 V20 V11 V02 を追跡に入れた。gs と全桁。docs/31 §5)。</li>
+<li>K3 が強くずれの大きい MULT リング (K3=300、ずれ 1e-4) で、pysad の CALC の閉軌道が gs と違う解になり Emittance が NaN。→ 対応済み (原因は <code>Emittance[]</code> の tcod の初期値。docs/31 §4 の <code>pm1.sad</code> の行)。</li>
+<li>SOL 領域内の BEND・MULT (ANGLE=0)・CAVI は両モードで対応している (docs/17 §5.4)。領域内の BEND の曲がりは設計軌道に入り、出口の SOL の座標変換が吸収するので、gs の出口では偏向がほとんど見えない。未対応は、領域内 (bz≠0) の ANGLE≠0 の MULT (K64 も abort する)。</li>
+<li><code>emit6d._tquade</code> (Python 版) の解析ヤコビアンが、x がずれた軌道で δ の微分を落とす疑い。→ 再現しなかった (Python 版・numba 版・数値微分が 1e-12 で一致。docs/29 §E)。</li>
 </ol>
-<h3 id="63-保存済みの参照-bench_level9-と現在の-gs-の食い違い">6.3 保存済みの参照 (bench_level9) と現在の gs の食い違い</h3>
+<h3 id="63-bench_level9-の基準とgs-のビルドによる違い">6.3 bench_level9 の基準と、gs のビルドによる違い</h3>
 <ul>
-<li><code>bench_level9.sad</code> / <code>bench_level9.result</code> (Level 9、SOL BZ=2 T の追跡) は、2026-10-14 に取った gs の出力を保存した参照で、pysad はこれと一致する (回帰 9 は PASS)。</li>
-<li>ところが現在の gs (2026-10-19 ビルド) に同じ入力を通すと、<strong>RAD ON の SOL (BZ≠0) 内の四極</strong>の追跡で別の値を返す (例: <code>S R T1 P1</code> の x が保存済みの -0.0027867898 に対し現在の gs では -0.0014539780)。NORAD は両者で一致する。</li>
-<li><strong>切り分け (2026-11-16)</strong> (単一粒子の 1 周追跡、2.5 GeV、RAD NOFLUC、emit のあとで SOL の BZ を 0 → 0.01 T に変えた。粒子の並びの癖は効かない): (1) 領域内がドリフトだけ: gs = pysad (BZ=0・0.01 とも 9 桁以上)。(2) 領域内が四極: BZ=0 は gs = pysad、BZ=0.01 で gs は x=6.33e-4・y=−5.6e-16 (横の結合なし)、pysad は x=4.04e-4・y=1.1e-8。(3) <code>SB D1 QD SE</code> BZ=0.01 の gs は、四極なしの <code>SB D1 SE</code> と 8 桁で一致する (x=1.194038e-4、px=−5.363477e-4)。つまり <strong>gs は RAD ON かつ BZ≠0 の領域内で四極の収束・発散力を入れていない</strong>ように振る舞い、BZ=0.01 と 0.2 でも x がほぼ同じ (2.95e-5) で BZ に連続でない。(4) 現在の gs の 2 つのビルド (10-19 の Linux6 と、11-14 に -O0 で作った <code>~/sad_dbg</code>) は 10 桁一致 (x=2.954816161E-5) で最適化の違いではない。保存済みの参照 (10-14) を出した 10-15 の古い実行ファイルは symbol lookup error で動かず、同じ版か確認できない。<strong>結論: pysad が壊れているのではなく、現在の gs (K64 のソース) が SOL 領域内の四極 + RAD を物理的に誤って扱う疑いが強い</strong> (pysad は物理と保存済みの参照に合う)。ソースのどこかは未特定。</li>
-<li>上のとおり断定はできない (参照を取った古い実行ファイルが動かず確認できない)。pysad は保存済みの参照 (K64 の tsolqur の癖「最後のステップが最後に tzsetparams を呼んだ粒子の bzp を全粒子に使う」を再現したもの) に合わせている。現在の gs でこの癖が変わったのか、gs 側の別の変更かは調べていない。</li>
-<li>回帰 9 は保存済みの参照と比べているので、現在の gs で参照を取り直すと FAIL する可能性がある (取り直しは未実施)。SOL 内の四極 + RAD の追跡を使う場合は、gs のビルドの版を明記すること。</li>
+<li><code>bench_level9.sad</code> / <code>bench_level9.result</code> (Level 9、SOL BZ=2 T の追跡) の基準は、現在の gs (2026-12-01 のビルド) の出力。pysad の k64 モードはこれと一致する (回帰 9 は PASS)。</li>
+<li><strong>現在の gs (2026-10-19 以降のビルド) は、RAD ON の SOL (BZ≠0) 内の四極の本体が恒等になる</strong> (K1 によらない。K1=0.4 と 0.001 で 16 桁同じ。NORAD・Emittance[]・CALC では四極が効く)。<code>tsolqur</code> の最初の (正準 → 力学) の変換は粒子ごとの bzp、最後の (力学 → 正準) は最後の粒子の bzp を使うので、その差 (bzp_i − bzp_last)·y/2 だけ運動量が残る。理由は特定できていない。k64 モードはこの動作を再現する (座標 2e-12。docs/17 §5.4)。</li>
+<li>このため、RAD ON のリングは不安定になり、100 周で全粒子が落ちる。ベンチの RAD ON は 1 周だけにしてある。</li>
+<li>2026-10-12 のビルドの gs の出力 (四極が効く動作。<code>S R T1 P1</code> の x が −0.0027867898。現在の gs は −0.0014539780) は、<code>bench_level9.result.gs_20261012_old</code>・<code>bench_level9.sad.gs_20261012_old</code> として残してある。<strong>四極が効く古い gs の動作が要るときは、k64 モードは合わない</strong> (v2 は四極が効く)。ビルドによって違う原因 (K64 のソースのどこか) は調べていない。</li>
+<li>SOL 内の四極 + RAD の追跡を使う場合は、gs のビルドの版を明記すること。確かめた条件は 2.5 GeV、RAD NOFLUC、BZ は 0〜2 T。</li>
 </ul>
 </main><script>
 document.querySelectorAll('table').forEach(function (t) {
