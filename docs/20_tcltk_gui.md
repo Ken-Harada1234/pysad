@@ -227,7 +227,6 @@ pysad が合わせた K64 の挙動。
 ## 8. 限界・未確認
 
 - **同梱のコピー**: 同梱の SAD のコピー (`pysad/sad_copy`) を元の SAD と比べたのは、3 つの例 (`fn_CorrectOrbit_Monitor_Steer`・`fn_CorrectLocal`・`fn_CSROYMatrix`) の出力の一致だけ。SAD の最新版との差は確認していない。GUI の接点を同梱のコピーだけ (環境変数なし、`PYSAD_GUI=1`) で動かした確認は、1 つの試験 (Tk のバージョンとフォント系の取得) だけ。
-
 - **見た目 (色、大きさ、フォント) と操作 (ボタンを押す、メニューを開く、拡大) は SAD と比べていない。** 比べたのはウィジェット木とキャンバスの項目の座標。Windows の Tk は X11 の Tk と違う (フォント名、`-scriptfont`、`wm` の挙動、X のウィンドウ木)。表示の違いはここから出る。
 - 木を gs と比べたのは、§7 の表の台本 (Window 系、KBMainFrame、demo-LabelFrame、キャンバス系)。残りのサンプルは「エラー無しで木ができた」までで、gs とは未比較。
 - `Entry`・`ListBox`・`Scale`・`RadioButton`・`TextEditor`・`SpinBox`・`PanedWindow`・`OptionMenu`・`TextMessage`・`ScrollBar` は、単体の台本で gs と木を比べていない (`Entry`・`ListBox`・`Scale`・`RadioButton` の例は、メソッドの結果は gs と一致し、木は root と Toplevel の段が違う。§3.1)。`TextVariable` で結んだ変数への値の反映は確認していない。

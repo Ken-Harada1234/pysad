@@ -143,6 +143,7 @@ v2 モードの実装は、特記がなければ**gs と比べていない** (gs
 
 | 差 | モード | 状況 |
 |---|---|---|
+| `DRAW` (matplotlib) の光学図の注釈 (図をクリックして出す InfoLabel) の R の表示 | 両 | SAD の `OpticsPlot.n` は、R3・R4 を出す行で R4 の代わりに R2 を出す。pysad はこれを誤記と見て R4 を出す (意図した差。docs/21 §5) |
 | K0・SK0 を持つ薄い MULT を千個単位で含む大きなリングの CALC (周長 3016 m、7 GeV。ソレノイドを長さ 0 のドリフトに置き換えた版) | k64 | gs とチューンが 2e-5 (水平)・7e-5 (垂直)、閉軌道が最大 4% (垂直) 違う。1 要素ずつの追跡は gs と 1e-12 で一致 (OFFSET 付き MARK の位置指定を除く) し、K1 のみ・高次の多重極なし・フリンジなしの版は 4e-9 で一致するので、K0・SK0 と他の条件の組み合わせで CALC の線形化か閉軌道のどちらかが違う。**原因は未特定** (小さなリングでの K0・SK0 つきの薄い MULT は gs と 1e-12 で一致) |
 | 実際のソレノイド領域 (BOUND≠0 の SOL) の中の MULT のうち、ANGLE≠0 のもの・分割した要素 (`tmultiseg`)・RADIUS (空間電荷) つき | k64・v2 | 未対応 (ANGLE≠0 は `NotImplementedError`。K64 も bz≠0 で abort する。RADIUS は SPAC のときだけ使うので、SPAC なしでは影響しない)。ANGLE=0 の MULT (K21 まで・F1・F2・FB1・FB2・FRINGE・AE1・AE2・DX DY DZ CHI1 CHI2・RAD・RF) と SOL の F1・ずれ・傾きは両モードで対応した (docs/17 §5.4。衝突点のソレノイドの中に補正の MULT を千個持つ、周長 3016 m の 2 つのリングの台本が CALC・追跡できる) |
 | 逆向きに置いた要素 (`-BEND`・`-MULT`・`-QUAD`) の端のフリンジの向き | 両 | **入れ替える** (K64 の `tpara`): BEND・MULT の FB1↔FB2、MULT・QUAD の FRINGE (FRMD) の 1↔2 (3 と 0 はそのまま)、MULT・QUAD の F1K1F↔F1K1B・F2K1F↔F2K1B。parser が入れ替え、FFS の `LINE["FB1"]` などは定義の側を返す。gs と 1e-16 (k64。試験 `test_reversed_elements.py`)。BEND の E1↔E2・AE1↔AE2、MULT の AE1↔AE2 も入れ替わる (逆向きの BEND の追跡が、E1・E2・AE1・AE2 を手で入れ替えた正向きの BEND と全桁同じ。AE のある逆向きの BEND は gs とも全桁一致: 試験 `test_bend_ae_reversed.py`。AE のある逆向きの MULT は gs と未確認)。FB1≠FB2 の逆向きの BEND (ANGLE=0・K0≠0 のウィグラー) を入れ替えないと、周長 3016 m・4 GeV のリングで追跡が 1e-8、垂直チューンが 1e-5 ずれる。`lattice.py`・`track6.py` の docstring の「逆向き要素は未対応」は古い記述 |

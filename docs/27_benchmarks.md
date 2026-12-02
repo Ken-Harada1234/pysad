@@ -219,7 +219,6 @@ SAD のレベル別ベンチ (§3) とは別に、要素・機能ごとに gs (W
 ### 6.1 限界・未確認 (上の表の裏側)
 
 - 同梱の SAD のコピー (`pysad/sad_copy`) を元の SAD と比べたのは、3 つの例 (`fn_CorrectOrbit_Monitor_Steer`・`fn_CorrectLocal`・`fn_CSROYMatrix`) の出力の一致だけ。SAD の最新版との差は確認していない。GUI の接点を同梱のコピーだけ (環境変数なし、`PYSAD_GUI=1`) で動かした確認は、1 つの試験 (Tk のバージョンとフォント系の取得) だけ。
-
 - 上の一致はどれも、特定のエネルギー・リング (12 セルのリング、小リング、603 m の 3GLS 型 など。試験のラティスごとに異なる) と、試験に固定した入力での値で、一般の入力での一致ではない。
 - SynchroBetaEmittance: 2026-11-16 に 24 セルの平面リング + CAVI (AzimuthalModes->7) の 4 点で emitx が gs と相対 1.4e-7〜1.4e-6 で一致。結合のあるラティスは gs が SIGSEGV で落ちて比較できず、pysad も NaN→整数の ValueError で失敗する。不安定なチューン、`emiout`、RFSW の組み合わせは未確認。条件数 3e6 の連立方程式の解き方 (K64 の tsvd と numpy の SVD) と閉軌道の収束履歴が差の原因と考えているが、確かめていない。
 - POL のスピン追跡は、SOL 領域内の QUAD・MULT・BEND・CAVI も k64 で gs と合う (1e-10〜1e-13。docs/17 §5.4)。`Polarization` は K64 が NaN を返す (B55)。

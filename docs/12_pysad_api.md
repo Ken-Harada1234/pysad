@@ -481,6 +481,25 @@ Do[ v = CaGet["DEMO:BPM:X"][1];
 - 登録の表は、プロセスで 1 つ。notebook のカーネルを再起動すると、登録は消える (最初のセルに登録を書く)。
 - `sad.help('登録した名前')` は、まだ引けない (ヘルプの索引にあるのは、`PythonEval` だけ)。
 
+### 11f. epicssad.py — SAD の EPICS の関数 (`CaGet`・`CaPut` など) を pyepics で動かす
+
+SAD の台本の `CaGet[PV]`・`CaPut[PV, 値]`・`CaRead`・`CaWrite`・`CaOpen`・`CaClose` を、pyepics で実装して `sad.register` (§11e) に登録する。説明と実例は [`38_sad_and_python.md`](38_sad_and_python.md) §6.1。
+
+| 関数 | 内容 |
+|---|---|
+| `epicssad.install(write=None, allow=None, timeout=2.0, interps=())` | Ca* の関数を登録する (ここで pyepics を import)。`write`: 書き込みを許すか (None は環境変数 `PYSAD_EPICS_WRITE`。**既定は書かない**)。`allow`: 書いてよい PV の前置きの並び。`timeout`: 接続・読み書きの待ち時間 [s] |
+| `epicssad.uninstall(interps=())` | 登録を外す |
+| `epicssad.CaGet(pv)`・`CaRead(pv)` | gs と同じ 4 要素のリスト `[値, 状態, 重大度, 時刻]`。値は、要素数 1 なら数値 (string・char・enum は文字列)、2 以上ならリスト (台本の `CaGet[PV][1]` は、配列の PV では配列全体)。状態・重大度はアラーム、時刻は EPICS の基準時 (1990 年) からの秒。PV のリストは、リストのリスト |
+| `epicssad.CaPut(pv, 値)`・`CaWrite` | 書いたあとに読み直した値を返す。書き込みを許していないときは、表示と `epicssad.LOG` への記録だけで、現在の値を返す |
+| `epicssad.LOG` | `(PV, 値, 'written' または 'skipped')` の記録 |
+| `pysad/epicssad_readonly.py` | **読み取り専用版** (書き込みの処理 `put` を持たない。`import pysad.epicssad_readonly as ep`。`install()`・`CaGet` の使い方は `epicssad` と同じ)。`CaPut`・`CaWrite` は、どんな設定でもエラー。`tools/build_epicssad_readonly.py` で `epicssad.py` から作り、試験が元との一致を確かめる。制御系に近い計算機で使うのは、この版 |
+
+`CaGet[PVのリスト]` は、接続を並列に、数値の PV を一括で読む (300 個で 0.4 秒。1 つずつだと 17 秒)。NaN・無限大の書き込みは拒否。書き込みの時間切れ (pyepics は `-1` を返す) はエラー。
+
+確認: 偽の IOC (caproto) と pyepics の試験 24 件 (Python 3.12・3.9.6)。本物の制御系では、読み取り専用版で、実在の PV (double のスカラー・double の配列 (0 でない値)・float の配列 (全部 0)・short・文字列・enum) の読み取りだけ (Python 3.9.6・pyepics 3.5.0)。
+
+限界: 本物で未確認: 0 でない値の float の配列・char の配列・多数の PV の速さ・書き込み (読み取り専用版は持たない)・alarm のある PV。戻り値の形は、サーバの gs の出力に合わせた (存在しない PV のときは、gs は文を中断し、pysad は `$Failed` を返して続ける)。`CaMonitor` は `epicsmon.py` で対応 (画面の接点 `PYSAD_GUI=1` が要る。書き込み `Put` は対応しない。docs/38 §6.1)。文字列の配列の書き込みは未対応。
+
 ## 12. calc6d.py — CALC6D (qcell6d)
 
 対応: `qcell.f qcell6d` → `temit` (tcod, tturne, tecalc) → `tsetetwiss` / `tfetwiss` (`tffs.f`) / `tfadjustn`、分数位置は `qtwiss.f qtwissfrac`。
@@ -571,25 +590,6 @@ print(score)                                               # v2 (既定): 115。
 
 組み込み関数は `Interp.builtins` (名前 → f(引数のリスト)) に登録される。ここでは前節までに無い物を書く。
 各項目の gs との一致の程度と限界は、対応する要素別の文書 (docs/13〜22) と docs/27 にある。ここの関数名と引数の形は `pysad/*.py` のソース (登録箇所とドキュメント文字列) で確認したもので、実行して値を確かめたものではない。
-
-### 11f. epicssad.py — SAD の EPICS の関数 (`CaGet`・`CaPut` など) を pyepics で動かす
-
-SAD の台本の `CaGet[PV]`・`CaPut[PV, 値]`・`CaRead`・`CaWrite`・`CaOpen`・`CaClose` を、pyepics で実装して `sad.register` (§11e) に登録する。説明と実例は [`38_sad_and_python.md`](38_sad_and_python.md) §6.1。
-
-| 関数 | 内容 |
-|---|---|
-| `epicssad.install(write=None, allow=None, timeout=2.0, interps=())` | Ca* の関数を登録する (ここで pyepics を import)。`write`: 書き込みを許すか (None は環境変数 `PYSAD_EPICS_WRITE`。**既定は書かない**)。`allow`: 書いてよい PV の前置きの並び。`timeout`: 接続・読み書きの待ち時間 [s] |
-| `epicssad.uninstall(interps=())` | 登録を外す |
-| `epicssad.CaGet(pv)`・`CaRead(pv)` | gs と同じ 4 要素のリスト `[値, 状態, 重大度, 時刻]`。値は、要素数 1 なら数値 (string・char・enum は文字列)、2 以上ならリスト (台本の `CaGet[PV][1]` は、配列の PV では配列全体)。状態・重大度はアラーム、時刻は EPICS の基準時 (1990 年) からの秒。PV のリストは、リストのリスト |
-| `epicssad.CaPut(pv, 値)`・`CaWrite` | 書いたあとに読み直した値を返す。書き込みを許していないときは、表示と `epicssad.LOG` への記録だけで、現在の値を返す |
-| `epicssad.LOG` | `(PV, 値, 'written' または 'skipped')` の記録 |
-| `pysad/epicssad_readonly.py` | **読み取り専用版** (書き込みの処理 `put` を持たない。`import pysad.epicssad_readonly as ep`。`install()`・`CaGet` の使い方は `epicssad` と同じ)。`CaPut`・`CaWrite` は、どんな設定でもエラー。`tools/build_epicssad_readonly.py` で `epicssad.py` から作り、試験が元との一致を確かめる。制御系に近い計算機で使うのは、この版 |
-
-`CaGet[PVのリスト]` は、接続を並列に、数値の PV を一括で読む (300 個で 0.4 秒。1 つずつだと 17 秒)。NaN・無限大の書き込みは拒否。書き込みの時間切れ (pyepics は `-1` を返す) はエラー。
-
-確認: 偽の IOC (caproto) と pyepics の試験 24 件 (Python 3.12・3.9.6)。本物の制御系では、読み取り専用版で、実在の PV (double のスカラー・double の配列 (0 でない値)・float の配列 (全部 0)・short・文字列・enum) の読み取りだけ (Python 3.9.6・pyepics 3.5.0)。
-
-限界: 本物で未確認: 0 でない値の float の配列・char の配列・多数の PV の速さ・書き込み (読み取り専用版は持たない)・alarm のある PV。戻り値の形は、サーバの gs の出力に合わせた (存在しない PV のときは、gs は文を中断し、pysad は `$Failed` を返して続ける)。`CaMonitor` は `epicsmon.py` で対応 (画面の接点 `PYSAD_GUI=1` が要る。書き込み `Put` は対応しない。docs/38 §6.1)。文字列の配列の書き込みは未対応。
 
 ### 16.1 組み込み関数の登録場所 (一覧)
 

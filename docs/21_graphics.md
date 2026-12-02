@@ -104,17 +104,18 @@ g=BeamPlot["QF.5",{"X","Y"},DisplayFunction->Identity,SizeFunction->"SIG"];
 
 オプションは `ListPlot.n` の定義 (`LP$def`、`Graphics$Options`) のまま pysad が評価する。pysad 側で特別に処理するものはなく、`Override[opt, 既定]` の規則どおりに効く。
 次は `ListPlot.n` の既定値 (読み取った値) と、試験で動作を確認したか。
+表の「gs と文字列として完全に一致」は、戻りの Graphics 式を文字列として比べた結果である (2026-11-16。窓の見た目を比べたものではない)。
 
 | オプション | 既定 (`ListPlot.n`) | 確認 |
 |----|----|----|
 | `PlotJoined` | `False` (折れ線にするとき `True`) | `ListPlot[…, PlotJoined->True]` で gs と全 43 項目一致 |
-| `PlotRange` | `{Automatic,Automatic}` | `OpticsPlot` が `PlotRange :> With[…]` を使って動く。指定値を与えたときの戻りの Graphics 式は gs と文字列として完全に一致 (2026-11-16。窓の見た目ではなく式の比較) |
-| `GridLines` | `{Automatic,Automatic}` | 格子線の位置は gs と一致 (`G$X1`・`G$Y1` のタグ)。`GridLines->None` と `{{1,2},{5,10}}` を与えたときの戻りの Graphics 式は gs と文字列として完全に一致 (2026-11-16。窓の見た目ではなく式の比較) |
-| `AspectRatio` | `Automatic` (`BeamPlot` は `1`) | `AspectRatio->1` の戻りの Graphics 式は gs と文字列として完全に一致 (2026-11-16。窓の見た目ではなく式の比較)。`BeamPlot` は式の生成だけ。窓の見た目は未確認 |
-| `Scale` | `{Linear,Linear}` | `Scale->{Linear,Linear}`以外 (`{Linear,Log}`・`{Log,Log}`) の戻りの Graphics 式は gs と文字列として完全に一致 (2026-11-16。窓の見た目ではなく式の比較)。窓の見た目は未確認 |
-| `Frame`・`FrameLabel`・`FrameTicks`・`TickSize` | `True`・空・`{True,True,Ticks,Ticks}`・`Automatic` | `Frame->False` の戻りの Graphics 式は gs と文字列として完全に一致 (2026-11-16。窓の見た目ではなく式の比較)。他は既定のみ |
+| `PlotRange` | `{Automatic,Automatic}` | `OpticsPlot` が `PlotRange :> With[…]` を使って動く。指定値を与えたときの戻りの Graphics 式は gs と文字列として完全に一致 |
+| `GridLines` | `{Automatic,Automatic}` | 格子線の位置は gs と一致 (`G$X1`・`G$Y1` のタグ)。`GridLines->None` と `{{1,2},{5,10}}` を与えたときの戻りの Graphics 式は gs と文字列として完全に一致 |
+| `AspectRatio` | `Automatic` (`BeamPlot` は `1`) | `AspectRatio->1` の戻りの Graphics 式は gs と文字列として完全に一致。`BeamPlot` は式の生成だけ。窓の見た目は未確認 |
+| `Scale` | `{Linear,Linear}` | `Scale->{Linear,Linear}`以外 (`{Linear,Log}`・`{Log,Log}`) の戻りの Graphics 式は gs と文字列として完全に一致。窓の見た目は未確認 |
+| `Frame`・`FrameLabel`・`FrameTicks`・`TickSize` | `True`・空・`{True,True,Ticks,Ticks}`・`Automatic` | `Frame->False` の戻りの Graphics 式は gs と文字列として完全に一致。他は既定のみ |
 | `PointSymbol`・`PointSize`・`PointColor`・`PlotColor`・`Dashing`・`Thickness` | 既定は表の色・記号・破線の巡回 | ListPlot の 4 個の `oval` (記号 `CI`)。他の記号は `CanvasSymbolDirect` の実装 (○ △ □ ◇ + ×、棒) があるが gs と比べていない |
-| `PlotLabel`・`Legend`・`Prolog`・`Epilog`・`Background`・`FontScale` ほか | 既定 | `PlotLabel`・`Legend`・`Prolog`・`Epilog`・`Background`・`FontScale` を与えたときの戻りの Graphics 式は gs と文字列として完全に一致 (2026-11-16。窓の見た目ではなく式の比較)。窓の見た目は未確認 |
+| `PlotLabel`・`Legend`・`Prolog`・`Epilog`・`Background`・`FontScale` ほか | 既定 | `PlotLabel`・`Legend`・`Prolog`・`Epilog`・`Background`・`FontScale` を与えたときの戻りの Graphics 式は gs と文字列として完全に一致。窓の見た目は未確認 |
 | `DisplayFunction` | `$DisplayFunction` (遅延) | `Identity` と `CanvasDrawer` の両方を試験 |
 | `RemoveOverlap` | `""` | OpticsPlot が名前の重なりを消す。文字の大きさに依存 (§9) |
 | `Plot->False` | (`Plot->True` が既定) | 戻りの Graphics 式が gs と一致 (同上) |
@@ -233,7 +234,6 @@ fig = draw_mpl.draw(ffs, "BX BY & EX LAT", region=(1, 40), save="optics.png")   
 ## 9. 未対応・限界・未確認
 
 - 同梱の SAD のコピー (`pysad/sad_copy`) を元の SAD と比べたのは、3 つの例 (`fn_CorrectOrbit_Monitor_Steer`・`fn_CorrectLocal`・`fn_CSROYMatrix`) の出力の一致だけ。SAD の最新版との差は確認していない。GUI の接点を同梱のコピーだけ (環境変数なし、`PYSAD_GUI=1`) で動かした確認は、1 つの試験 (Tk のバージョンとフォント系の取得) だけ。
-
 - 未対応: `CanvasSymbol` (Tcl 文字列を返す版。`CanvasSymbolDirect` は実装)、`Canvas3DClipTriangle`・`Canvas3DLightTriangle`・`Canvas3DProjection` (`Canvas3D.n`)、
   `UseBG->True` の文字の背景 (描かない)。
 - 未確認: `BeamPlot` の描画 (上記)、`LatticePlot` を単独で呼ぶ使い方 (`OpticsPlot` の 3 枠目として動くことだけ確認)、上記の各オプションを窓に描いたときの見た目 (式は gs と一致するが、描画は未確認)、
@@ -243,9 +243,8 @@ fig = draw_mpl.draw(ffs, "BX BY & EX LAT", region=(1, 40), save="optics.png")   
   (`_?(…)` の検査の中のエラーは不一致として扱う)。`PointSymbol` の名前の文字は、`{"CI","CL"}//""` がリストを `{"CI","CL"}` の形の文字列にする (gs と同じ) ことで一致し、Canvas の項目は gs と同じ 30。
   `OpticsPlot` に自前のデータ (`{{{line1},{line2},…, 選択肢}}`。x は要素番号) を渡せる (定義の順に合わせた規則の優先順位と `MapThread` の非リスト要素の繰り返しを SAD と同じに扱う)。
   `Canvas$Widget = c1` を使う台本の窓は gs と同じ 114 項目 (再描画後 115)。
-- `OpticsPlot` の text 項目の数の差 (FODO 24 セルの例で gs 69、pysad 74) は、文字の大きさ (Tk のフォントの違い) による `RemoveOverlap` の結果。直せないので未対応として残す。
+- `OpticsPlot` の text 項目の数の差 (FODO 24 セルの例で gs 69、pysad 74。ほかの例でも pysad が +5〜14) は、文字の大きさ (Tk のフォントの違い) による `RemoveOverlap` の結果。直せないので未対応として残す。 枠・矩形・線は一致する。
 - `Options[g]` の差: gs は Graphics の全オプションを返し、pysad は `{}` を返す (差が残る)。
-- 文字の数と外接矩形は Tk のフォントで決まるので、`OpticsPlot` の text 項目の数は gs と一致しない (pysad は +5〜14)。枠・矩形・線は一致する。
 - 比較したのは 3 GeV の 12 セルの小さなリング (§3 の例の FODO。BEND は E1 = E2 = 0.1309。E1・E2 は ANGLE との比なので、端の角度は 0.1309 × 0.2618 = 0.0343 rad。12 セルの偏向角の和は π で、幾何としては半周) と、数値の列だけ。実ラティスの `OpticsPlot` は比べていない。
 - 描画の窓は tkinter。Windows のほかは試していない (gs の比較は WSLg の X11)。
 - GUI の試験は全体実行で不安定なことがある (§7)。評価器を変えたら GUI 系の試験も回すこと (環境変数なしでも、同梱のコピーで走る)。

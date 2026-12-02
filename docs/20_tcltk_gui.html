@@ -383,12 +383,8 @@ TclEval[<span class="s">"update"</span>];
 </ul>
 <h2 id="8-限界未確認">8. 限界・未確認</h2>
 <ul>
-<li>
-<p><strong>同梱のコピー</strong>: 同梱の SAD のコピー (<code>pysad/sad_copy</code>) を元の SAD と比べたのは、3 つの例 (<code>fn_CorrectOrbit_Monitor_Steer</code>・<code>fn_CorrectLocal</code>・<code>fn_CSROYMatrix</code>) の出力の一致だけ。SAD の最新版との差は確認していない。GUI の接点を同梱のコピーだけ (環境変数なし、<code>PYSAD_GUI=1</code>) で動かした確認は、1 つの試験 (Tk のバージョンとフォント系の取得) だけ。</p>
-</li>
-<li>
-<p><strong>見た目 (色、大きさ、フォント) と操作 (ボタンを押す、メニューを開く、拡大) は SAD と比べていない。</strong> 比べたのはウィジェット木とキャンバスの項目の座標。Windows の Tk は X11 の Tk と違う (フォント名、<code>-scriptfont</code>、<code>wm</code> の挙動、X のウィンドウ木)。表示の違いはここから出る。</p>
-</li>
+<li><strong>同梱のコピー</strong>: 同梱の SAD のコピー (<code>pysad/sad_copy</code>) を元の SAD と比べたのは、3 つの例 (<code>fn_CorrectOrbit_Monitor_Steer</code>・<code>fn_CorrectLocal</code>・<code>fn_CSROYMatrix</code>) の出力の一致だけ。SAD の最新版との差は確認していない。GUI の接点を同梱のコピーだけ (環境変数なし、<code>PYSAD_GUI=1</code>) で動かした確認は、1 つの試験 (Tk のバージョンとフォント系の取得) だけ。</li>
+<li><strong>見た目 (色、大きさ、フォント) と操作 (ボタンを押す、メニューを開く、拡大) は SAD と比べていない。</strong> 比べたのはウィジェット木とキャンバスの項目の座標。Windows の Tk は X11 の Tk と違う (フォント名、<code>-scriptfont</code>、<code>wm</code> の挙動、X のウィンドウ木)。表示の違いはここから出る。</li>
 <li>木を gs と比べたのは、§7 の表の台本 (Window 系、KBMainFrame、demo-LabelFrame、キャンバス系)。残りのサンプルは「エラー無しで木ができた」までで、gs とは未比較。</li>
 <li><code>Entry</code>・<code>ListBox</code>・<code>Scale</code>・<code>RadioButton</code>・<code>TextEditor</code>・<code>SpinBox</code>・<code>PanedWindow</code>・<code>OptionMenu</code>・<code>TextMessage</code>・<code>ScrollBar</code> は、単体の台本で gs と木を比べていない (<code>Entry</code>・<code>ListBox</code>・<code>Scale</code>・<code>RadioButton</code> の例は、メソッドの結果は gs と一致し、木は root と Toplevel の段が違う。§3.1)。<code>TextVariable</code> で結んだ変数への値の反映は確認していない。</li>
 <li><code>TabFrame.n</code> の描画 (<code>KBFTabFrame</code>、<code>KBFToggleFrame</code>) は未検証。demo-KBFrame1 は入れ子の部品の配置で失敗する (<code>cf[13]</code> が未定義。原因は未解決)。</li>

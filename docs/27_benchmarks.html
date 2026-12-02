@@ -703,12 +703,8 @@ SAD 側の表示桁 (10 桁、追跡は 5e-11) が比較の下限。後ろの 2 
 </table>
 <h3 id="61-限界未確認-上の表の裏側">6.1 限界・未確認 (上の表の裏側)</h3>
 <ul>
-<li>
-<p>同梱の SAD のコピー (<code>pysad/sad_copy</code>) を元の SAD と比べたのは、3 つの例 (<code>fn_CorrectOrbit_Monitor_Steer</code>・<code>fn_CorrectLocal</code>・<code>fn_CSROYMatrix</code>) の出力の一致だけ。SAD の最新版との差は確認していない。GUI の接点を同梱のコピーだけ (環境変数なし、<code>PYSAD_GUI=1</code>) で動かした確認は、1 つの試験 (Tk のバージョンとフォント系の取得) だけ。</p>
-</li>
-<li>
-<p>上の一致はどれも、特定のエネルギー・リング (12 セルのリング、小リング、603 m の 3GLS 型 など。試験のラティスごとに異なる) と、試験に固定した入力での値で、一般の入力での一致ではない。</p>
-</li>
+<li>同梱の SAD のコピー (<code>pysad/sad_copy</code>) を元の SAD と比べたのは、3 つの例 (<code>fn_CorrectOrbit_Monitor_Steer</code>・<code>fn_CorrectLocal</code>・<code>fn_CSROYMatrix</code>) の出力の一致だけ。SAD の最新版との差は確認していない。GUI の接点を同梱のコピーだけ (環境変数なし、<code>PYSAD_GUI=1</code>) で動かした確認は、1 つの試験 (Tk のバージョンとフォント系の取得) だけ。</li>
+<li>上の一致はどれも、特定のエネルギー・リング (12 セルのリング、小リング、603 m の 3GLS 型 など。試験のラティスごとに異なる) と、試験に固定した入力での値で、一般の入力での一致ではない。</li>
 <li>SynchroBetaEmittance: 2026-11-16 に 24 セルの平面リング + CAVI (AzimuthalModes-&gt;7) の 4 点で emitx が gs と相対 1.4e-7〜1.4e-6 で一致。結合のあるラティスは gs が SIGSEGV で落ちて比較できず、pysad も NaN→整数の ValueError で失敗する。不安定なチューン、<code>emiout</code>、RFSW の組み合わせは未確認。条件数 3e6 の連立方程式の解き方 (K64 の tsvd と numpy の SVD) と閉軌道の収束履歴が差の原因と考えているが、確かめていない。</li>
 <li>POL のスピン追跡は、SOL 領域内の QUAD・MULT・BEND・CAVI も k64 で gs と合う (1e-10〜1e-13。docs/17 §5.4)。<code>Polarization</code> は K64 が NaN を返す (B55)。</li>
 <li>CSR の ScanTrack・OYStability などの長い流れは未照合。<code>CSR.n</code> の <code>TrackAnimate</code> は <code>System["import …"]</code> (ImageMagick) と <code>System["mkdir …"]</code> を呼ぶため Windows の pysad では画像が作れない (2026-11-16 にソースで確認)。<code>Wait[mem]</code> の <code>FreeMem[]</code> は gs がこの環境で top が無く OpenRead エラー、pysad は psutil で 1.0 を返す。並列を増やすと速くなるかは未確認 (pysad は fork しない)。</li>

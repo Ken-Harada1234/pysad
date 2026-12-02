@@ -148,7 +148,8 @@ g<span class="o">=</span>BeamPlot[<span class="s">"QF.5"</span>,{<span class="s"
 キャンバスの項目を書き出す方法 (gs と比べるのに使った) は、<a href="../pysad/tests/script_tests/test_plot.py"><code>test_plot.py</code></a> の <code>_DUMP</code>: <code>TclEval</code> で全 Canvas の <code>find all</code>・<code>type</code>・<code>coords</code>・<code>gettags</code> を列挙してファイルに書く。</p>
 <h2 id="4-オプションの対応">4. オプションの対応</h2>
 <p>オプションは <code>ListPlot.n</code> の定義 (<code>LP$def</code>、<code>Graphics$Options</code>) のまま pysad が評価する。pysad 側で特別に処理するものはなく、<code>Override[opt, 既定]</code> の規則どおりに効く。
-次は <code>ListPlot.n</code> の既定値 (読み取った値) と、試験で動作を確認したか。</p>
+次は <code>ListPlot.n</code> の既定値 (読み取った値) と、試験で動作を確認したか。
+表の「gs と文字列として完全に一致」は、戻りの Graphics 式を文字列として比べた結果である (2026-11-16。窓の見た目を比べたものではない)。</p>
 <table>
 <thead>
 <tr>
@@ -166,27 +167,27 @@ g<span class="o">=</span>BeamPlot[<span class="s">"QF.5"</span>,{<span class="s"
 <tr>
 <td><code>PlotRange</code></td>
 <td><code>{Automatic,Automatic}</code></td>
-<td><code>OpticsPlot</code> が <code>PlotRange :&gt; With[…]</code> を使って動く。指定値を与えたときの戻りの Graphics 式は gs と文字列として完全に一致 (2026-11-16。窓の見た目ではなく式の比較)</td>
+<td><code>OpticsPlot</code> が <code>PlotRange :&gt; With[…]</code> を使って動く。指定値を与えたときの戻りの Graphics 式は gs と文字列として完全に一致</td>
 </tr>
 <tr>
 <td><code>GridLines</code></td>
 <td><code>{Automatic,Automatic}</code></td>
-<td>格子線の位置は gs と一致 (<code>G$X1</code>・<code>G$Y1</code> のタグ)。<code>GridLines-&gt;None</code> と <code>{{1,2},{5,10}}</code> を与えたときの戻りの Graphics 式は gs と文字列として完全に一致 (2026-11-16。窓の見た目ではなく式の比較)</td>
+<td>格子線の位置は gs と一致 (<code>G$X1</code>・<code>G$Y1</code> のタグ)。<code>GridLines-&gt;None</code> と <code>{{1,2},{5,10}}</code> を与えたときの戻りの Graphics 式は gs と文字列として完全に一致</td>
 </tr>
 <tr>
 <td><code>AspectRatio</code></td>
 <td><code>Automatic</code> (<code>BeamPlot</code> は <code>1</code>)</td>
-<td><code>AspectRatio-&gt;1</code> の戻りの Graphics 式は gs と文字列として完全に一致 (2026-11-16。窓の見た目ではなく式の比較)。<code>BeamPlot</code> は式の生成だけ。窓の見た目は未確認</td>
+<td><code>AspectRatio-&gt;1</code> の戻りの Graphics 式は gs と文字列として完全に一致。<code>BeamPlot</code> は式の生成だけ。窓の見た目は未確認</td>
 </tr>
 <tr>
 <td><code>Scale</code></td>
 <td><code>{Linear,Linear}</code></td>
-<td><code>Scale-&gt;{Linear,Linear}</code>以外 (<code>{Linear,Log}</code>・<code>{Log,Log}</code>) の戻りの Graphics 式は gs と文字列として完全に一致 (2026-11-16。窓の見た目ではなく式の比較)。窓の見た目は未確認</td>
+<td><code>Scale-&gt;{Linear,Linear}</code>以外 (<code>{Linear,Log}</code>・<code>{Log,Log}</code>) の戻りの Graphics 式は gs と文字列として完全に一致。窓の見た目は未確認</td>
 </tr>
 <tr>
 <td><code>Frame</code>・<code>FrameLabel</code>・<code>FrameTicks</code>・<code>TickSize</code></td>
 <td><code>True</code>・空・<code>{True,True,Ticks,Ticks}</code>・<code>Automatic</code></td>
-<td><code>Frame-&gt;False</code> の戻りの Graphics 式は gs と文字列として完全に一致 (2026-11-16。窓の見た目ではなく式の比較)。他は既定のみ</td>
+<td><code>Frame-&gt;False</code> の戻りの Graphics 式は gs と文字列として完全に一致。他は既定のみ</td>
 </tr>
 <tr>
 <td><code>PointSymbol</code>・<code>PointSize</code>・<code>PointColor</code>・<code>PlotColor</code>・<code>Dashing</code>・<code>Thickness</code></td>
@@ -196,7 +197,7 @@ g<span class="o">=</span>BeamPlot[<span class="s">"QF.5"</span>,{<span class="s"
 <tr>
 <td><code>PlotLabel</code>・<code>Legend</code>・<code>Prolog</code>・<code>Epilog</code>・<code>Background</code>・<code>FontScale</code> ほか</td>
 <td>既定</td>
-<td><code>PlotLabel</code>・<code>Legend</code>・<code>Prolog</code>・<code>Epilog</code>・<code>Background</code>・<code>FontScale</code> を与えたときの戻りの Graphics 式は gs と文字列として完全に一致 (2026-11-16。窓の見た目ではなく式の比較)。窓の見た目は未確認</td>
+<td><code>PlotLabel</code>・<code>Legend</code>・<code>Prolog</code>・<code>Epilog</code>・<code>Background</code>・<code>FontScale</code> を与えたときの戻りの Graphics 式は gs と文字列として完全に一致。窓の見た目は未確認</td>
 </tr>
 <tr>
 <td><code>DisplayFunction</code></td>
@@ -372,13 +373,9 @@ fig <span class="o">=</span> draw_mpl<span class="o">.</span>draw(ffs, <span cla
 </ul>
 <h2 id="9-未対応限界未確認">9. 未対応・限界・未確認</h2>
 <ul>
-<li>
-<p>同梱の SAD のコピー (<code>pysad/sad_copy</code>) を元の SAD と比べたのは、3 つの例 (<code>fn_CorrectOrbit_Monitor_Steer</code>・<code>fn_CorrectLocal</code>・<code>fn_CSROYMatrix</code>) の出力の一致だけ。SAD の最新版との差は確認していない。GUI の接点を同梱のコピーだけ (環境変数なし、<code>PYSAD_GUI=1</code>) で動かした確認は、1 つの試験 (Tk のバージョンとフォント系の取得) だけ。</p>
-</li>
-<li>
-<p>未対応: <code>CanvasSymbol</code> (Tcl 文字列を返す版。<code>CanvasSymbolDirect</code> は実装)、<code>Canvas3DClipTriangle</code>・<code>Canvas3DLightTriangle</code>・<code>Canvas3DProjection</code> (<code>Canvas3D.n</code>)、
-  <code>UseBG-&gt;True</code> の文字の背景 (描かない)。</p>
-</li>
+<li>同梱の SAD のコピー (<code>pysad/sad_copy</code>) を元の SAD と比べたのは、3 つの例 (<code>fn_CorrectOrbit_Monitor_Steer</code>・<code>fn_CorrectLocal</code>・<code>fn_CSROYMatrix</code>) の出力の一致だけ。SAD の最新版との差は確認していない。GUI の接点を同梱のコピーだけ (環境変数なし、<code>PYSAD_GUI=1</code>) で動かした確認は、1 つの試験 (Tk のバージョンとフォント系の取得) だけ。</li>
+<li>未対応: <code>CanvasSymbol</code> (Tcl 文字列を返す版。<code>CanvasSymbolDirect</code> は実装)、<code>Canvas3DClipTriangle</code>・<code>Canvas3DLightTriangle</code>・<code>Canvas3DProjection</code> (<code>Canvas3D.n</code>)、
+  <code>UseBG-&gt;True</code> の文字の背景 (描かない)。</li>
 <li>未確認: <code>BeamPlot</code> の描画 (上記)、<code>LatticePlot</code> を単独で呼ぶ使い方 (<code>OpticsPlot</code> の 3 枠目として動くことだけ確認)、上記の各オプションを窓に描いたときの見た目 (式は gs と一致するが、描画は未確認)、
   <code>CanvasCM.n</code>・<code>CANVASDRAW.n</code>、<code>TabFrame.n</code> の描画、色・フォント・大きさの見た目、マウス操作。</li>
 <li>gs の実動作に合わせた細目 (2026-11-17): <code>ParametricPlot[…,{t,0,2*Pi}]</code> のように範囲に Pi などの定数式を書いても <code>x_Real</code> に照合する (HoldAll の引数の定数式 (Pi・E・Degree と数値関数) は値で照合する)。
@@ -386,9 +383,8 @@ fig <span class="o">=</span> draw_mpl<span class="o">.</span>draw(ffs, <span cla
   (<code>_?(…)</code> の検査の中のエラーは不一致として扱う)。<code>PointSymbol</code> の名前の文字は、<code>{"CI","CL"}//""</code> がリストを <code>{"CI","CL"}</code> の形の文字列にする (gs と同じ) ことで一致し、Canvas の項目は gs と同じ 30。
   <code>OpticsPlot</code> に自前のデータ (<code>{{{line1},{line2},…, 選択肢}}</code>。x は要素番号) を渡せる (定義の順に合わせた規則の優先順位と <code>MapThread</code> の非リスト要素の繰り返しを SAD と同じに扱う)。
   <code>Canvas$Widget = c1</code> を使う台本の窓は gs と同じ 114 項目 (再描画後 115)。</li>
-<li><code>OpticsPlot</code> の text 項目の数の差 (FODO 24 セルの例で gs 69、pysad 74) は、文字の大きさ (Tk のフォントの違い) による <code>RemoveOverlap</code> の結果。直せないので未対応として残す。</li>
+<li><code>OpticsPlot</code> の text 項目の数の差 (FODO 24 セルの例で gs 69、pysad 74。ほかの例でも pysad が +5〜14) は、文字の大きさ (Tk のフォントの違い) による <code>RemoveOverlap</code> の結果。直せないので未対応として残す。 枠・矩形・線は一致する。</li>
 <li><code>Options[g]</code> の差: gs は Graphics の全オプションを返し、pysad は <code>{}</code> を返す (差が残る)。</li>
-<li>文字の数と外接矩形は Tk のフォントで決まるので、<code>OpticsPlot</code> の text 項目の数は gs と一致しない (pysad は +5〜14)。枠・矩形・線は一致する。</li>
 <li>比較したのは 3 GeV の 12 セルの小さなリング (§3 の例の FODO。BEND は E1 = E2 = 0.1309。E1・E2 は ANGLE との比なので、端の角度は 0.1309 × 0.2618 = 0.0343 rad。12 セルの偏向角の和は π で、幾何としては半周) と、数値の列だけ。実ラティスの <code>OpticsPlot</code> は比べていない。</li>
 <li>描画の窓は tkinter。Windows のほかは試していない (gs の比較は WSLg の X11)。</li>
 <li>GUI の試験は全体実行で不安定なことがある (§7)。評価器を変えたら GUI 系の試験も回すこと (環境変数なしでも、同梱のコピーで走る)。</li>

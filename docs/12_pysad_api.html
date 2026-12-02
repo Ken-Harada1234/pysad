@@ -63,6 +63,7 @@ pre .o { opacity:.8; }
 <li><a href="#11c-sadhelppy--pysad-ヘルプ-sad-の関数コマンドの説明">11c. sadhelp.py — pysad ヘルプ (SAD の関数・コマンドの説明)</a></li>
 <li><a href="#11d-latticeiopy--他のコードのラティスの読み書き-mad-xelegantocelotatsad">11d. latticeio.py — 他のコードのラティスの読み書き (MAD-X・elegant・Ocelot・AT・SAD)</a></li>
 <li><a href="#11e-pyfuncpy--sad-の台本から-python-の関数を呼ぶ-sadregisterpythoneval式">11e. pyfunc.py — SAD の台本から Python の関数を呼ぶ (sad.register・PythonEval["式"])</a></li>
+<li><a href="#11f-epicssadpy--sad-の-epics-の関数-cagetcaput-など-を-pyepics-で動かす">11f. epicssad.py — SAD の EPICS の関数 (CaGet・CaPut など) を pyepics で動かす</a></li>
 </ul>
 </li>
 <li><a href="#12-calc6dpy--calc6d-qcell6d">12. calc6d.py — CALC6D (qcell6d)</a></li>
@@ -70,7 +71,6 @@ pre .o { opacity:.8; }
 <li><a href="#14-通しの使用例-python-から直接">14. 通しの使用例 (Python から直接)</a></li>
 <li><a href="#15-旧-api-非推奨">15. 旧 API (非推奨)</a></li>
 <li><a href="#16-その他の-api-115-に無いもの">16. その他の API (§1〜15 に無いもの)</a><ul>
-<li><a href="#11f-epicssadpy--sad-の-epics-の関数-cagetcaput-など-を-pyepics-で動かす">11f. epicssad.py — SAD の EPICS の関数 (CaGet・CaPut など) を pyepics で動かす</a></li>
 <li><a href="#161-組み込み関数の登録場所-一覧">16.1 組み込み関数の登録場所 (一覧)</a></li>
 <li><a href="#162-新しい関数">16.2 新しい関数</a></li>
 <li><a href="#163-既存の関数の拡張">16.3 既存の関数の拡張</a></li>
@@ -1024,6 +1024,45 @@ Do[ v = CaGet[&quot;DEMO:BPM:X&quot;][1];
 <li>登録の表は、プロセスで 1 つ。notebook のカーネルを再起動すると、登録は消える (最初のセルに登録を書く)。</li>
 <li><code>sad.help('登録した名前')</code> は、まだ引けない (ヘルプの索引にあるのは、<code>PythonEval</code> だけ)。</li>
 </ul>
+<h3 id="11f-epicssadpy--sad-の-epics-の関数-cagetcaput-など-を-pyepics-で動かす">11f. epicssad.py — SAD の EPICS の関数 (<code>CaGet</code>・<code>CaPut</code> など) を pyepics で動かす</h3>
+<p>SAD の台本の <code>CaGet[PV]</code>・<code>CaPut[PV, 値]</code>・<code>CaRead</code>・<code>CaWrite</code>・<code>CaOpen</code>・<code>CaClose</code> を、pyepics で実装して <code>sad.register</code> (§11e) に登録する。説明と実例は <a href="38_sad_and_python.html"><code>38_sad_and_python.md</code></a> §6.1。</p>
+<table>
+<thead>
+<tr>
+<th>関数</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>epicssad.install(write=None, allow=None, timeout=2.0, interps=())</code></td>
+<td>Ca* の関数を登録する (ここで pyepics を import)。<code>write</code>: 書き込みを許すか (None は環境変数 <code>PYSAD_EPICS_WRITE</code>。<strong>既定は書かない</strong>)。<code>allow</code>: 書いてよい PV の前置きの並び。<code>timeout</code>: 接続・読み書きの待ち時間 [s]</td>
+</tr>
+<tr>
+<td><code>epicssad.uninstall(interps=())</code></td>
+<td>登録を外す</td>
+</tr>
+<tr>
+<td><code>epicssad.CaGet(pv)</code>・<code>CaRead(pv)</code></td>
+<td>gs と同じ 4 要素のリスト <code>[値, 状態, 重大度, 時刻]</code>。値は、要素数 1 なら数値 (string・char・enum は文字列)、2 以上ならリスト (台本の <code>CaGet[PV][1]</code> は、配列の PV では配列全体)。状態・重大度はアラーム、時刻は EPICS の基準時 (1990 年) からの秒。PV のリストは、リストのリスト</td>
+</tr>
+<tr>
+<td><code>epicssad.CaPut(pv, 値)</code>・<code>CaWrite</code></td>
+<td>書いたあとに読み直した値を返す。書き込みを許していないときは、表示と <code>epicssad.LOG</code> への記録だけで、現在の値を返す</td>
+</tr>
+<tr>
+<td><code>epicssad.LOG</code></td>
+<td><code>(PV, 値, 'written' または 'skipped')</code> の記録</td>
+</tr>
+<tr>
+<td><code>pysad/epicssad_readonly.py</code></td>
+<td><strong>読み取り専用版</strong> (書き込みの処理 <code>put</code> を持たない。<code>import pysad.epicssad_readonly as ep</code>。<code>install()</code>・<code>CaGet</code> の使い方は <code>epicssad</code> と同じ)。<code>CaPut</code>・<code>CaWrite</code> は、どんな設定でもエラー。<code>tools/build_epicssad_readonly.py</code> で <code>epicssad.py</code> から作り、試験が元との一致を確かめる。制御系に近い計算機で使うのは、この版</td>
+</tr>
+</tbody>
+</table>
+<p><code>CaGet[PVのリスト]</code> は、接続を並列に、数値の PV を一括で読む (300 個で 0.4 秒。1 つずつだと 17 秒)。NaN・無限大の書き込みは拒否。書き込みの時間切れ (pyepics は <code>-1</code> を返す) はエラー。</p>
+<p>確認: 偽の IOC (caproto) と pyepics の試験 24 件 (Python 3.12・3.9.6)。本物の制御系では、読み取り専用版で、実在の PV (double のスカラー・double の配列 (0 でない値)・float の配列 (全部 0)・short・文字列・enum) の読み取りだけ (Python 3.9.6・pyepics 3.5.0)。</p>
+<p>限界: 本物で未確認: 0 でない値の float の配列・char の配列・多数の PV の速さ・書き込み (読み取り専用版は持たない)・alarm のある PV。戻り値の形は、サーバの gs の出力に合わせた (存在しない PV のときは、gs は文を中断し、pysad は <code>$Failed</code> を返して続ける)。<code>CaMonitor</code> は <code>epicsmon.py</code> で対応 (画面の接点 <code>PYSAD_GUI=1</code> が要る。書き込み <code>Put</code> は対応しない。docs/38 §6.1)。文字列の配列の書き込みは未対応。</p>
 <h2 id="12-calc6dpy--calc6d-qcell6d">12. calc6d.py — CALC6D (qcell6d)</h2>
 <p>対応: <code>qcell.f qcell6d</code> → <code>temit</code> (tcod, tturne, tecalc) → <code>tsetetwiss</code> / <code>tfetwiss</code> (<code>tffs.f</code>) / <code>tfadjustn</code>、分数位置は <code>qtwiss.f qtwissfrac</code>。</p>
 <table>
@@ -1138,45 +1177,6 @@ score, result <span class="o">=</span> dynamic_aperture(lat<span class="o">.</sp
 <h2 id="16-その他の-api-115-に無いもの">16. その他の API (§1〜15 に無いもの)</h2>
 <p>組み込み関数は <code>Interp.builtins</code> (名前 → f(引数のリスト)) に登録される。ここでは前節までに無い物を書く。
 各項目の gs との一致の程度と限界は、対応する要素別の文書 (docs/13〜22) と docs/27 にある。ここの関数名と引数の形は <code>pysad/*.py</code> のソース (登録箇所とドキュメント文字列) で確認したもので、実行して値を確かめたものではない。</p>
-<h3 id="11f-epicssadpy--sad-の-epics-の関数-cagetcaput-など-を-pyepics-で動かす">11f. epicssad.py — SAD の EPICS の関数 (<code>CaGet</code>・<code>CaPut</code> など) を pyepics で動かす</h3>
-<p>SAD の台本の <code>CaGet[PV]</code>・<code>CaPut[PV, 値]</code>・<code>CaRead</code>・<code>CaWrite</code>・<code>CaOpen</code>・<code>CaClose</code> を、pyepics で実装して <code>sad.register</code> (§11e) に登録する。説明と実例は <a href="38_sad_and_python.html"><code>38_sad_and_python.md</code></a> §6.1。</p>
-<table>
-<thead>
-<tr>
-<th>関数</th>
-<th>内容</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>epicssad.install(write=None, allow=None, timeout=2.0, interps=())</code></td>
-<td>Ca* の関数を登録する (ここで pyepics を import)。<code>write</code>: 書き込みを許すか (None は環境変数 <code>PYSAD_EPICS_WRITE</code>。<strong>既定は書かない</strong>)。<code>allow</code>: 書いてよい PV の前置きの並び。<code>timeout</code>: 接続・読み書きの待ち時間 [s]</td>
-</tr>
-<tr>
-<td><code>epicssad.uninstall(interps=())</code></td>
-<td>登録を外す</td>
-</tr>
-<tr>
-<td><code>epicssad.CaGet(pv)</code>・<code>CaRead(pv)</code></td>
-<td>gs と同じ 4 要素のリスト <code>[値, 状態, 重大度, 時刻]</code>。値は、要素数 1 なら数値 (string・char・enum は文字列)、2 以上ならリスト (台本の <code>CaGet[PV][1]</code> は、配列の PV では配列全体)。状態・重大度はアラーム、時刻は EPICS の基準時 (1990 年) からの秒。PV のリストは、リストのリスト</td>
-</tr>
-<tr>
-<td><code>epicssad.CaPut(pv, 値)</code>・<code>CaWrite</code></td>
-<td>書いたあとに読み直した値を返す。書き込みを許していないときは、表示と <code>epicssad.LOG</code> への記録だけで、現在の値を返す</td>
-</tr>
-<tr>
-<td><code>epicssad.LOG</code></td>
-<td><code>(PV, 値, 'written' または 'skipped')</code> の記録</td>
-</tr>
-<tr>
-<td><code>pysad/epicssad_readonly.py</code></td>
-<td><strong>読み取り専用版</strong> (書き込みの処理 <code>put</code> を持たない。<code>import pysad.epicssad_readonly as ep</code>。<code>install()</code>・<code>CaGet</code> の使い方は <code>epicssad</code> と同じ)。<code>CaPut</code>・<code>CaWrite</code> は、どんな設定でもエラー。<code>tools/build_epicssad_readonly.py</code> で <code>epicssad.py</code> から作り、試験が元との一致を確かめる。制御系に近い計算機で使うのは、この版</td>
-</tr>
-</tbody>
-</table>
-<p><code>CaGet[PVのリスト]</code> は、接続を並列に、数値の PV を一括で読む (300 個で 0.4 秒。1 つずつだと 17 秒)。NaN・無限大の書き込みは拒否。書き込みの時間切れ (pyepics は <code>-1</code> を返す) はエラー。</p>
-<p>確認: 偽の IOC (caproto) と pyepics の試験 24 件 (Python 3.12・3.9.6)。本物の制御系では、読み取り専用版で、実在の PV (double のスカラー・double の配列 (0 でない値)・float の配列 (全部 0)・short・文字列・enum) の読み取りだけ (Python 3.9.6・pyepics 3.5.0)。</p>
-<p>限界: 本物で未確認: 0 でない値の float の配列・char の配列・多数の PV の速さ・書き込み (読み取り専用版は持たない)・alarm のある PV。戻り値の形は、サーバの gs の出力に合わせた (存在しない PV のときは、gs は文を中断し、pysad は <code>$Failed</code> を返して続ける)。<code>CaMonitor</code> は <code>epicsmon.py</code> で対応 (画面の接点 <code>PYSAD_GUI=1</code> が要る。書き込み <code>Put</code> は対応しない。docs/38 §6.1)。文字列の配列の書き込みは未対応。</p>
 <h3 id="161-組み込み関数の登録場所-一覧">16.1 組み込み関数の登録場所 (一覧)</h3>
 <table>
 <thead>

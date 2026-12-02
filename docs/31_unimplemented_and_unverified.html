@@ -725,6 +725,11 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 </thead>
 <tbody>
 <tr>
+<td><code>DRAW</code> (matplotlib) の光学図の注釈 (図をクリックして出す InfoLabel) の R の表示</td>
+<td>両</td>
+<td>SAD の <code>OpticsPlot.n</code> は、R3・R4 を出す行で R4 の代わりに R2 を出す。pysad はこれを誤記と見て R4 を出す (意図した差。docs/21 §5)</td>
+</tr>
+<tr>
 <td>K0・SK0 を持つ薄い MULT を千個単位で含む大きなリングの CALC (周長 3016 m、7 GeV。ソレノイドを長さ 0 のドリフトに置き換えた版)</td>
 <td>k64</td>
 <td>gs とチューンが 2e-5 (水平)・7e-5 (垂直)、閉軌道が最大 4% (垂直) 違う。1 要素ずつの追跡は gs と 1e-12 で一致 (OFFSET 付き MARK の位置指定を除く) し、K1 のみ・高次の多重極なし・フリンジなしの版は 4e-9 で一致するので、K0・SK0 と他の条件の組み合わせで CALC の線形化か閉軌道のどちらかが違う。<strong>原因は未特定</strong> (小さなリングでの K0・SK0 つきの薄い MULT は gs と 1e-12 で一致)</td>
