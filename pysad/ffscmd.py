@@ -114,6 +114,9 @@ _COMMANDS = {'USE', 'VISIT', 'BYE', 'STOP', 'EXIT', 'QUIT', 'END', 'ABORT', 'SAV
              'SYNCHROB', 'INTRA', 'CODPLOT', 'NOCODPLOT', 'ON', 'OFF', 'REF', 'REFE', 'REFER', 'REFERE', 'REFEREN', 'REFERENC', 'REFERENCE', 'PRINT', 'MEASURE', 'TRC', 'TRCOD', 'DELC', 'DELCO', 'DELCOR',
              'ATTR', 'VAR', 'EXEC', 'EXECUTE', 'PRI', 'SPLIT', 'OUTPUT', 'OUT', 'OUTP', 'APPEND', 'APP', 'CLOSE', 'CLO', 'TERMINATE', 'TERM',
              'INPUT', 'IN', 'READ', 'SUSPEND', 'SUSP', 'RESUME', 'RES'}
+# 乱数の種のスタック・DELWAVE・LTRACK (tffsa.f:696-716, 985)。省略形も (abbrev(word, 'PUSHS_EED'...) は PUSHS 以上)
+_COMMANDS |= {full[:k] for full, kmin in (('PUSHSEED', 5), ('POPSEED', 4), ('EXCGSEED', 5), ('PEEKSEED', 5), ('PKSEED', 3), ('DELWAVE', 4), ('LTRACK', 5))
+              for k in range(kmin, len(full) + 1)}
 _ERRCMDS = {'DELX', 'DELY', 'DTHETA', 'DL', 'DK', 'DDK', 'DBEAM', 'DUMP'}
 
 
@@ -3848,6 +3851,27 @@ class FFS:
             r_ = _fx.run(self, W, words, i)
             if r_ is not None:
                 return r_
+        # 乱数の種のスタック (tffsa.f:696-716: NISTACK$OBJ@Push[]・Pop[]・Exchange[]・Peek[n])。省略形は PUSHS・POPS・EXCGS・PEEKS (PKS)
+        for _full, _min, _call in (('PUSHSEED', 5, 'Push[]'), ('POPSEED', 4, 'Pop[]'), ('EXCGSEED', 5, 'Exchange[]')):
+            if len(W) >= _min and _full.startswith(W):
+                self.I.run('NISTACK$OBJ@' + _call + ';', 'script')
+                return 1
+        if (len(W) >= 5 and 'PEEKSEED'.startswith(W)) or (len(W) >= 3 and 'PKSEED'.startswith(W)):
+            n_ = 0
+            used_ = 1
+            if i + 1 < len(words):
+                try:
+                    n_ = int(float(words[i + 1]))
+                    used_ = 2
+                except ValueError:
+                    pass
+            if used_ == 1:
+                self.write(' ?Missing parameter for %s\n' % W)         # tfgeti: 引数なし (gs と同じ表示のあと、Peek[0] を評価する)
+            self.I.run('NISTACK$OBJ@Peek[%d];' % n_, 'script')
+            return used_
+        if W in ('DELWAVE', 'LTRACK') or (len(W) >= 4 and 'DELWAVE'.startswith(W)) or (len(W) >= 5 and 'LTRACK'.startswith(W)):
+            self.write(f'[pysad] FFS command {W} は未対応 (無視): {" ".join(words[i:])}\n')
+            return len(words) - i
         if W == 'DRAW':
             # v2.4.1: matplotlib で描く (pysad/draw_mpl.py。CANVASDRAW.n の構文解析の移植)。$DisplayFunction が Identity で保存先も無ければ K64 と同じく何もしない
             from . import draw_mpl as _dm
