@@ -54,7 +54,7 @@ PowerShell では `$env:QUICK="1"; $env:PYTHONIOENCODING="utf-8"` を設定し�
 | 6 | L6 | 追跡: RAD OFF・RAD ON NOFLUC (5 粒子、1/10/100 周) | (A) | 座標の絶対 1e-9 | 9 s |  |
 | 7 | L7 | 追跡: 誤差入り要素・K1≠0 の BEND | (A) | 1e-9 | 2 min | 飛ばす |
 | 8 | L8 | 追跡: 四極フリンジ・長い空洞・MULT | (A) | 1e-9 | 35 s |  |
-| 9 | L9 | 追跡: ソレノイド (SOL BZ=2 T) | (A) | 1e-9 | 9 s |  |
+| 9 | L9 | 追跡: ソレノイド (SOL BZ=2 T) | (A) | 1e-9 | 9 s | 参照は gs 2026-12-01 のビルド。RAD ON は 1 周だけ (領域内の放射つき四極が恒等になる K64 の癖でリングが不安定。古い参照は `*.gs_20261012_old`) |
 | 10 | L10 | 追跡: RAD+FLUC (SAD の乱数列) | (A) | 1e-9 | 9 s |  |
 | 11 | L11 | 追跡: MULT の K0/K1/K2 とずれ・回転 | (A) | 1e-9 | 17 s |  |
 | 12 | L12 | ESRF 型の実ラティス (3 GeV、20 セル、3564 要素): 読み込み・CELL CALC・emit | (A) | 読み込み・CALC 1e-9、emit 相対 5e-5 (SAD 表示 5〜8 桁) | 10 s |  |

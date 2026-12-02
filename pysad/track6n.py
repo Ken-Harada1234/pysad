@@ -2177,6 +2177,40 @@ def bend_links(elements):
     return {i - 1: (i not in prv, i not in nxt) for i in range(1, n + 1) if isb[i - 1]}
 
 
+def sol_regions(elements):
+    """SOL 領域 (BOUND≠0 の SOL の組。1 つ目と 2 つ目、3 つ目と 4 つ目…) の (始点, 終点) の 0 始まりの添字の列"""
+    idx = [i for i, e in enumerate(elements) if type(e).__name__ == 'Solenoid' and _t6._g(e, 'BOUND') != 0.0]
+    return [(idx[k], idx[k + 1]) for k in range(0, len(idx) - 1, 2)]
+
+
+def segment_window(elements, a, b):
+    """tturn(ls=a, ld=b) で通す要素 a..b-1 (els[a-1:b-1]) が SOL 領域の途中で始まる・終わるとき、領域の全体を含む窓 (s2, e2) (0 始まり、e2 は含まない)"""
+    s, e = a - 1, b - 1
+    s2, e2 = s, e
+    for ri, rk in sol_regions(elements):
+        if ri < e and rk >= s and not (s <= ri and rk < e):
+            s2 = min(s2, ri)
+            e2 = max(e2, rk + 1)
+    return s, e, s2, e2
+
+
+def _prog_segment(elements, a, b, ph, links):
+    """区間 a..b-1 の Prog。区間が SOL 領域の途中で終わる (始まる) ときは、領域全体で compile して、区間の外の項目を捨てる
+    (K64 の gs は TrackParticles を領域の途中の要素まで追跡できる。出口の trots は通らない)"""
+    s, e, s2, e2 = segment_window(elements, a, b)
+    if (s2, e2) == (s, e):
+        return Prog(elements[s:e], ph, l0=s, links=links)
+    prog = Prog(elements[s2:e2], ph, l0=s2, links=links)
+    if len(prog.kinds) != e2 - s2:
+        raise NotImplementedError('track6n: 領域の途中で止める追跡 (要素ごとの項目が 1 つずつでない)')
+    lo, hi = s - s2, len(prog.kinds) - (e2 - e)
+    for name in ('kinds', 'params', 'names', 'la_count', 'sol_mode'):
+        setattr(prog, name, getattr(prog, name)[lo:hi])
+    prog.bfl = {k - lo: v for k, v in prog.bfl.items() if lo <= k < hi}
+    prog.autophi = {k - lo: v for k, v in prog.autophi.items() if lo <= k < hi}
+    return prog
+
+
 class Prog:
     """Per-element list of (kind, parameters); MULT and solenoid-region elements are compiled in track6n_ext.
     要素ごとの (種類, パラメータ) の列。MULT (K_MULT) とソレノイド領域 (K_SOL_*) は track6n_ext で compile する"""
@@ -2207,7 +2241,10 @@ class Prog:
                 continue
             self._idx = i
             if tn == 'Multipole':
-                k, p = _ext().compile_mult(el, ph, dz=autophi_dz(self.l0 + i))
+                if _ext().mult_has_tilt(el):
+                    k, p = _ext().compile_mult_tilt(el, ph, dz=autophi_dz(self.l0 + i))      # CHI1・CHI2・DZ つき (tmulti の tsolrot)
+                else:
+                    k, p = _ext().compile_mult(el, ph, dz=autophi_dz(self.l0 + i))
                 cnt = True
             else:
                 k, p = self._compile(el, ph)
@@ -2675,7 +2712,7 @@ class TrackRun:
         key = (a, b)
         prog = self._progs.get(key)
         if prog is None:
-            prog = self._progs[key] = Prog(self.elements[a - 1:b - 1], self.ph, l0=a - 1, links=self.links)
+            prog = self._progs[key] = _prog_segment(self.elements, a, b, self.ph, self.links)
             prog.l0 = a - 1
         wake = None
         lt0 = getattr(self, 'l_track0', None)        # セッションの最初の追跡では l_track=0 (tmacro の初期値)。tapert の落とす印 kptbl(i,4)=l_track が 0 では落ちない

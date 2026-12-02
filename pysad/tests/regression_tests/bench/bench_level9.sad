@@ -4,7 +4,7 @@
 !     ... B SB D1 QD SE DQS SD ...   SB=(BZ=2 BOUND=1 GEO=1), SE=(BZ=2 BOUND=1)
 !   (SADHelp: 両端の SOL に BOUND=1、片方に GEO=1。中に置けるのは DRIFT, 直線 BEND, QUAD, MULT)
 !   BZ はテスラ。2.5 GeV では Bρ=8.34 Tm なので bz=0.24 /m、領域 1.5 m で回転 0.36 rad。
-!   emit で trf0 を決めてから 5 粒子を 1, 100 周追跡。RAD OFF / RAD ON (NOFLUC)。
+!   emit で trf0 を決めてから 5 粒子を追跡 (RAD OFF は 1・100 周、RAD ON (NOFLUC) は 1・2 周)。
 ! ============================================================
 ON LOG;
 
@@ -65,8 +65,8 @@ RAD;
 NOFLUC;
 b1   = TrackParticles[beam0, 1, 1, 1];
 prtb["S R T1", b1];
-b100 = TrackParticles[beam0, 1, 1, 100];
-prtb["S R T100", b100];
+b2 = TrackParticles[beam0, 1, 1, 2];
+prtb["S R T2", b2];
 NORAD;
 FLUC;
 

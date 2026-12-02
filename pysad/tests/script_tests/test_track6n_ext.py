@@ -91,9 +91,11 @@ def test_track6n_vs_track6(case, mode):
     ph = _e._Phys(P0, sum(el.L for el in els))
     prog = tn.Prog(els, ph)
     assert not any(k == tn.K_NONE for k, el in zip(prog.kinds, els) if type(el).__name__ in ('Multipole', 'Solenoid'))
-    ra = t6.track_particles(els, coords, NT, P0, trf0=1e-4, rad=rad, fluc=fluc, seed=12345)
+    # k64 の領域内の放射つき四極は本体が恒等になる (K64 の癖。docs/17 §5.4) ので、この SOL のリングは RAD で不安定になる (4 周で 0.17、5 周で発散)。3 周で比べる
+    NT_ = 3 if (case == 'sol' and rad) else NT
+    ra = t6.track_particles(els, coords, NT_, P0, trf0=1e-4, rad=rad, fluc=fluc, seed=12345)
     sa = t6.RNG.seed
-    rb = tn.track_particles_fast(els, coords, NT, P0, trf0=1e-4, rad=rad, fluc=fluc, seed=12345)
+    rb = tn.track_particles_fast(els, coords, NT_, P0, trf0=1e-4, rad=rad, fluc=fluc, seed=12345)
     sb = t6.RNG.seed
     d = np.abs(ra - rb).max()
     assert d <= 1e-13, f'{case} {mode}: max|diff| = {d:.2e}'

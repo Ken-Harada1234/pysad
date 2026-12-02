@@ -86,7 +86,7 @@ py -3.12 -m pytest pysad/tests/script_tests/test_wake.py -q  (1 ファイルだ�
 | [`test_thin_mult_fringe_and_rev_offset.py`](test_thin_mult_fringe_and_rev_offset.py) | 3 | 薄い MULT (FRINGE・K3 以上) の追跡が 0 割りで止まらず gs と一致する。反転配置の OFFSET 付き MARK の s が gs と一致する (周長 3 km 級のリングを gs と比べて見つけた不具合) |
 | [`test_t19_thin_mult_dipole_kick.py`](test_t19_thin_mult_dipole_kick.py) | 2 | 薄い MULT (L なし) で K0・SK0 だけが非零のとき、追跡が双極キックを出す (k64・v2。修正した K64 の gs の出力と一致) |
 | [`test_sol_mult_region.py`](test_sol_mult_region.py) | 48 | SOL 領域 (BOUND≠0 の SOL の間) の中の MULT の追跡が gs と 1e-9 以内で一致 (K0..K21・SK・DX DY DZ CHI1 CHI2・F1・F2・FB・FRINGE・AE・BZ=0 と負の領域。k64 は 27 件、v2 は 21 件) |
-| [`test_sol_mult_emit.py`](test_sol_mult_emit.py) | 15 | SOL 領域内の MULT を含む小さなリングの放射込みの EMIT (EMITX・EMITY・SIGE・SIGZ)、RAD 込みの 1 周の追跡・CALC6D・幾何が gs と一致 (k64) |
+| [`test_sol_mult_emit.py`](test_sol_mult_emit.py) | 65 | SOL 領域内の MULT を含む小さなリングの放射込みの EMIT (EMITX・EMITY・SIGE・SIGZ)、RAD 込みの 1 周の追跡・CALC6D・幾何が gs と一致 (k64) |
 | [`test_reversed_elements.py`](test_reversed_elements.py) | 14 | 逆向きに置いた BEND・MULT・QUAD (`-BEND` など) の端のフリンジ (FB1↔FB2・FRINGE の 1↔2) が gs と一致。FFS の `LINE["FB1"]` などは定義の側を返す |
 | [`test_mult_angle.py`](test_mult_angle.py) | 21 | ANGLE≠0 の MULT の追跡・エミッタンス・CALC (SAD 照合) |
 | [`test_v24_A2_mult_angle_twiss.py`](test_v24_A2_mult_angle_twiss.py) | 1 | ANGLE≠0 の MULT の CALC (Twiss) が 10 桁で一致 |

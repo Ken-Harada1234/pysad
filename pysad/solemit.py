@@ -195,6 +195,7 @@ def _tquade(st, pr):
     qdx, qdy = (pr[7], pr[8]) if len(pr) > 8 else (0.0, 0.0)      # v2next B3: 四極のずれ (tsolrot の dx, dy。ゲージの分だけ正準運動量もずらす)
     mfr, f1in, f2in, f1out, f2out = pr[9:14] if len(pr) > 9 else (0, 0.0, 0.0, 0.0, 0.0)      # FRINGE・F1・F2 (tquade: tqfrie・tqlfre・tradke(f1))
     eflav = not _compat.v2()
+    f1in_t, f1out_t = (pr[14], pr[15]) if (eflav and len(pr) > 15) else (f1in, f1out)      # k64: tradke(f1) には F1 の長さそのもの (tsetfringepe)
     bzh = 0.5 * bz
     krad = radok and L != 0.0
     th2 = math.atan2(stt, ct)
@@ -218,8 +219,8 @@ def _tquade(st, pr):
             _piece(st, lambda S, i: _x.tqlfre1(i, S, f1in, f2in, bz))      # k64: tquade の tqlfre (bz をまたぐ)
         else:
             _piece(st, lambda S, i: _n.tqlfr1(i, S, f1in, f2in))
-    if krad and f1in != 0.0:
-        _trk(st, f1in, bzh)                    # tquade: tradke(f1in)
+    if krad and f1in_t != 0.0:
+        _trk(st, f1in_t, bzh)                  # tquade: tradke(f1in)
     else:
         st.setr0(bzh)                          # f1in = 0: tquade の else 側
     if krad:
@@ -249,8 +250,8 @@ def _tquade(st, pr):
             _piece(st, lambda S, i: _n.tqlfr1(i, S, -f1out, f2out))
     if fringe and mfr != 1:
         _piece(st, lambda S, i: _x.ttfrin4_bz1(i, S, -ak, L, bz))
-    if krad and f1out != 0.0:
-        _trk(st, f1out, bzh)                   # tquade: tradke(f1out)
+    if krad and f1out_t != 0.0:
+        _trk(st, f1out_t, bzh)                 # tquade: tradke(f1out)
 
     def rout(S, i):
         _n.rot1(i, S, ct, -stt)
@@ -387,6 +388,10 @@ def emit(st, el):
         ph = st.ph
         rs = np.array([1], dtype=np.int64)
         st.setr0(bzh)
+        if eflav and type(el).__name__ == 'Cavity':
+            # k64: gs の Emittance[] は、領域内の CAVI を電圧・RF の積算 (vc0・vcacc) なしの、ソレノイドの中のドリフトとして通す
+            # (VOLT=0・2e4・ドリフトで EMITX が 16 桁で同じ。実測: docs/17 §5.4)
+            rf = None
         if rf is not None and type(el).__name__ != 'Cavity':
             # C2: RF つき MULT (tmulte の RF 部)。nd 個に分け、[多極つきの本体の半分 → 薄い空洞 (emit6d._tcave) → 本体の半分]。
             # 本体は追跡と同じカーネル (ソレノイド + 多極)、空洞の蹴りは CAVI と同じ式 (電圧は MULT の VOLT・FREQ/HARM・PHI)
@@ -456,21 +461,47 @@ def emit(st, el):
             k1 = abs(akr[1]) if nmmax >= 1 else 0.0
             nd = max(1 + int(abs(bz * al) / 0.02), 1 + int((abs(akr[0]) + k1 * 1e-2) / 0.005))
         F = _mult_fld(prm)
+        ftab = ext[0] if ext else (0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0)
+        f1i, f1o = ftab[3], ftab[5]
+        if eflav and al != 0.0:
+            gq = lambda k: float(getattr(el, k, 0.0) or 0.0)
+            if nmmax >= 1 and akr[1] != 0:
+                f1i, f1o = gq('F1') + gq('F1K1F'), gq('F1') + gq('F1K1B')      # k64: tsetfringepe (tradke(f1) は F1 の長さそのもの)
+        f1_done = False
         if radok and al != 0.0 and fringe:
             _mult_psi(st, F, 1.0, True)                # 入口の端の縦磁場の積分 +ψ (st.setr0 の後。P4: DISFRIN=1 では入れない)
         for k in range(nd):
             sub = (al / nd, nmmax, akr / nd, dofr, ndiv0, dx, dy, ct, stt, fringe, eps0, False, None) + ext
             fi, fo = k == 0, k == nd - 1
+            if fi and radok and f1i != 0.0:
+                # tmulte: [入口の座標変換・フリンジ] → tradke(f1in) → 本体。座標変換とフリンジだけの断片 (phase=1) のあとに tradke を挟む
+                def f_in(S, i, sub=sub):
+                    _x.sol_mult_full(S[i:i + 1], 1, ph, sub, bz, 0.0, False, False, False, False, rs, fr_in=True, fr_out=False, eflav=eflav,
+                                     rot_in=(not tilt), rot_out=(not tilt), al_tot=al, phase=1)
+                _piece(st, f_in)
+                _trk(st, f1i, bzh)
+                fi = False
+                f1_done = True
 
-            def f(S, i, sub=sub, fi=fi, fo=fo):
+            # tmulte: 最後の刻みは [本体 → tradke (tsolque の最後) → 出口のフリンジ → tradke(f1out)]。k64 は本体 (phase=3) と出口 (phase=4) に分ける
+            split_exit = eflav and fo and radok and al != 0.0 and (nmmax >= 1 or akr[0] != 0)
+
+            def f(S, i, sub=sub, fi=fi, fo=fo, rin=(not tilt), sp=split_exit):
                 T = S[i:i + 1]
                 _x.sol_mult_full(T, 1, ph, sub, bz, 0.0, False, False, False, False, rs, fr_in=fi, fr_out=fo, eflav=eflav,
-                                 rot_in=(not tilt), rot_out=(not tilt), al_tot=al)
+                                 rot_in=rin, rot_out=(not tilt), al_tot=al, phase=(3 if sp else 0))
             _piece(st, f)
             if radok and al != 0.0:
                 if k == nd - 1 and fringe:
                     _mult_psi(st, F, -1.0, False)
                 _mult_trk(st, F, al / nd, bzh)
+            if split_exit:
+                def f_out(S, i, sub=sub):
+                    _x.sol_mult_full(S[i:i + 1], 1, ph, sub, bz, 0.0, False, False, False, False, rs, fr_in=False, fr_out=True, eflav=eflav,
+                                     rot_in=(not tilt), rot_out=(not tilt), al_tot=al, phase=4)
+                _piece(st, f_out)
+        if radok and al != 0.0 and f1o != 0.0:
+            _trk(st, f1o, bzh)                         # tmulte: tradke(f1out)
         if tilt:
             alg_, dz_m, chi1_, chi2_ = rotx
             _bxs, _bys, bzs_ = _x.tsolrot_bxyz(bz, dz_m, chi1_, chi2_, ct, stt)

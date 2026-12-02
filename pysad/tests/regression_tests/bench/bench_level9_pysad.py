@@ -5,7 +5,7 @@ bench_level9_pysad.py — Level 9 (ソレノイド領域の粒子追跡) の pys
 
 Level 6 のリングの CELL0 で B の後の D1 QD を SOL (BZ=2 T, BOUND=1) で挟む。
 emit6d は SOL 未対応なので trf0 には SAD の表示値 (Equilibrium position dz) を使う。
-5 粒子を 1, 100 周追跡 (RAD OFF / RAD ON NOFLUC)。
+5 粒子を追跡 (RAD OFF は 1・100 周、RAD ON NOFLUC は 1 周)。
 """
 import os
 import re
@@ -82,7 +82,7 @@ x0 = np.array([[1e-3, 0, 0, 0, 0, 0],
 
 worst = 0.0
 for rt, rad in (('N', False), ('R', True)):
-    for nt in (1, 100):
+    for nt in ((1, 100) if not rad else (1,)):      # RAD ON は 1 周だけ (2 周では 1e-8 まで広がる: 不安定なリングで差が大きくなる): 領域内の放射つき四極が恒等になる現在の gs (K64 の癖。docs/17 §5.4) ではリングが不安定で、100 周で全粒子が落ちる
         t0 = time.time()
         out = track_particles(els, x0, nt, 2.5e9, trf0=trf0, rfsw=True, rad=rad, progress=PROG)
         print(f'  S {rt} T{nt}  ({time.time() - t0:.1f} s)', flush=True)

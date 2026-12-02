@@ -2171,12 +2171,39 @@ def _mult_fb_ae(el, pm):
     return mfr, fb1, fb2, _g(el, 'AE1'), _g(el, 'AE2')
 
 
+def _tmulti_tilt(parts, el, krad):
+    """CHI1・CHI2・DZ のある MULT (領域の外): tmulti の tsolrot (bz=0) の座標変換を、領域内の MULT と同じ track6n_ext.sol_mult_full (bz=0) で行う。
+    放射とスピンの歳差は _RadHook (Python の tradk)"""
+    from . import track6n as _n
+    from . import track6n_ext as _x
+    ph = parts[0].ph
+    kind, pr = _x.compile_mult_tilt(el, ph)
+    if kind == _x.K_SOL_DRIFT:
+        for p in parts:
+            _tdrift_free(p, pr[0])
+        return
+    prm, bz = pr
+    S = _state_of(parts)
+    th = math.atan2(prm[8], prm[7])
+    for p in parts:
+        _spin_rot_z(p, th, True)
+    if _PH is not None and krad and prm[11] and prm[0] != 0.0:
+        _ph_set(prm[5], prm[6], th, 0.0, 0.0, 0.0, prm[0])
+    _x.sol_mult_full(S, len(parts), ph, prm, bz, 0.0, False, False, krad, _FLUC, _kernel_rs(), hook=_RadHook(parts, prm))
+    _state_back(parts, S)
+    for p in parts:
+        _spin_rot_z(p, th, False)
+
+
 def _tmulti_ens(parts, el, krad):
     """tmulti.f tmulti (ANGLE=0, BZ=0, SK なし, RF なし)。K0/K1/K2… とずれ・回転 (tsolrot) に対応。
     F1・F2 (四極の線形フリンジ、f1in 等)・FB1・FB2 (K0 の端の tblfri)・FRINGE = 1, 2, 3・AE1・AE2 (tmulk) に対応 (v2next P3)。
     tpara (tffs.f) の akr[n] = K_n·cr1^(n+1), theta2 = ROT+DROT+akang, ndiv0, dofr。
     各分割: tsolqu(al1, ak1, ak0) (+tradk 全粒子) → 多極キック (n≥2、(1+δ) で割る)。
     フリンジ: ttfrins で n=0 (双極), 1 (四極), 2 (6 極) 等 (dofr)。"""
+    from . import track6n_ext as _x6
+    if _x6.mult_has_tilt(el) and not _g(el, 'VOLT'):
+        return _tmulti_tilt(parts, el, krad)
     pm = _lat._mult_params(el)
     al, nmmax, akr, ndiv = pm['al'], pm['nmmax'], pm['akr'], pm['ndiv']
     if _g(el, 'ANGLE') or _g(el, 'VOLT'):
@@ -2657,9 +2684,17 @@ def _tquad_sol(parts, el, bzs, krad):
     L = el.L
     K1L = _g(el, 'K1') * L
     if L == 0.0 or K1L == 0.0:
-        raise NotImplementedError('track6: ソレノイド内の L=0 / K1=0 の四極')
-    if any(_g(el, k) for k in ('DX', 'DY', 'F1', 'FRINGE')):
-        raise NotImplementedError('track6: ソレノイド内の四極のずれ / F1 / FRINGE')
+        # K1=0 (か L=0) の四極は、ソレノイドの中のドリフト (tquad の ak0=0 の枝。L=0 は恒等)。F1・FRINGE も K1=0 では効かない
+        if L != 0.0:
+            for p in parts:
+                if bzs != 0.0:
+                    _tdrift_solenoid(p, L, bzs, krad)
+                else:
+                    _tdrift_free(p, L)
+        return
+    dx_, dy_ = _g(el, 'DX'), _g(el, 'DY')
+    mfr = int(round(_g(el, 'FRINGE')))
+    f1in, f2in, f1out, f2out = _tsetfringep(el, K1L / L) if (mfr or any(_g(el, k) for k in ('F1', 'F2', 'F1K1F', 'F1K1B', 'F2K1F', 'F2K1B'))) else (0.0, 0.0, 0.0, 0.0)
     ak = abs(K1L)
     th2 = _g(el, 'ROTATION') + (0.5 * math.pi if K1L < 0 else 0.0)
     fringe = _g(el, 'DISFRIN') == 0.0
@@ -2667,12 +2702,27 @@ def _tquad_sol(parts, el, bzs, krad):
     if krad and _PH is not None and _compat.v2():
         _ph_set(0.0, 0.0, th2, 0.0, 0.0, 0.0, L, 0.0)        # tquad.f: tsetpcvt (v2 (P4): 領域内の四極の光子)
     for p in parts:
+        if dx_ != 0.0 or dy_ != 0.0:
+            # tsolrot の (dx, dy): 座標をずらし、ソレノイドの一様磁場のゲージが変わる分だけ正準運動量もずらす (track6n_ext.k_sol_quad と同じ)
+            bzp_ = bzs / (1.0 + p.c[5])
+            p.c[0] -= dx_
+            p.c[2] -= dy_
+            p.c[1] += 0.5 * bzp_ * dy_
+            p.c[3] -= 0.5 * bzp_ * dx_
         _rot(p.c, ct, st)            # tsolrot (dx=dy=0): bzs=bz、回転のみ
         _spin_rot_z(p, th2, True)    # E: スピンも座標と一緒に回す (tsolrot の calpol。領域の外の _tquad_ens と同じ。K1<0 (th2 = ±π/2)・ROTATE≠0 で抜けていた)
         if krad:
             p.setr0()
-        if fringe:
+            if _POL:
+                p.bsi = 0.0                          # tquad.f: krad かつ calpol で bsi = 0
+        if fringe and mfr != 2:
             _ttfrin4_bz(p, ak, L, bzs)
+        if mfr == 1 or mfr == 3:
+            _tqlfr(p, f1in, f2in)                # tquad.f: 線形フリンジ (入口)
+        if krad and f1in != 0.0:
+            _tradk(p, f1in, 0.0)                 # tquad.f: 入口の F1 の放射 (tradk(f1in))
+            if _POL:
+                p.bsi = 0.0                          # photons.f tradk の末尾 (calpol: bsi = 0)
         if krad:
             p.setr0()
             if bzs != 0.0 and _compat.v2():
@@ -2686,13 +2736,36 @@ def _tquad_sol(parts, el, bzs, krad):
         else:
             for p in parts:
                 _tsolqu(p, L, ak)
+    elif krad and not _compat.v2():
+        # k64: 領域内 (bz≠0) の放射つき四極 (tquad → tsolqur) は、gs の実測で本体が恒等 (track6n_ext.k_sol_quad と同じ。最後の粒子の bzp の癖も)
+        bzp_last = bzs / (1.0 + parts[-1].c[5])
+        for p in parts:
+            bzp_ = bzs / (1.0 + p.c[5])
+            p.pxr0 = p.c[1] + bzp_ * p.c[2] * 0.5            # tsolqur の最後の tradk が基準点を (力学的な) 現在の運動量にする
+            p.pyr0 = p.c[3] - bzp_ * p.c[0] * 0.5
+            p.zr0 = p.c[4]
+            p.bsi = 0.0                                      # tsolqur の tradk の末尾 (calpol: bsi = 0)
+            p.c[1] += (bzp_ - bzp_last) * p.c[2] * 0.5
+            p.c[3] -= (bzp_ - bzp_last) * p.c[0] * 0.5
     else:
         _tsolqu_bz_ens(parts, L, ak, bzs, krad, fringe=fringe)
     for p in parts:
-        if fringe:
+        if mfr == 2 or mfr == 3:
+            _tqlfr(p, -f1out, f2out)             # tquad.f: 線形フリンジ (出口)
+        if fringe and mfr != 1:
             _ttfrin4_bz(p, -ak, L, bzs)
+        if krad and f1out != 0.0:
+            _tradk(p, f1out, 0.0)                # tquad.f: 出口の F1 の放射
+            if _POL:
+                p.bsi = 0.0
         _rot(p.c, ct, -st)
         _spin_rot_z(p, th2, False)
+        if dx_ != 0.0 or dy_ != 0.0:
+            bzp_ = bzs / (1.0 + p.c[5])
+            p.c[0] += dx_
+            p.c[2] += dy_
+            p.c[1] -= 0.5 * bzp_ * dy_
+            p.c[3] += 0.5 * bzp_ * dx_
 
 
 # ---------------------------------------------------------------------------
@@ -2810,6 +2883,8 @@ class _RadHook:
         self.akr = None
         self.fringe = bool(prm[9]) if prm is not None else True       # v2 (P4): 端の ψ は端のフリンジ (DISFRIN=0) があるときだけ
         self.al_tot = float(prm[0]) if prm is not None else 0.0
+        self.fringe_psi = True                          # k64: 6 極以上の端の項は常に (calpol のとき tmulti が足す)
+        self.pre_xy = None
         if prm is not None and prm[0] != 0.0:
             self.akr = [a / prm[0] for a in prm[2][:prm[1] + 1]]       # K_n/L (回した系)
 
@@ -2830,9 +2905,27 @@ class _RadHook:
         return f.imag, f.real, g.imag
 
     def setr0(self, S, n, bz):
-        if _POL:
+        if _POL and _compat.v2():
             for p in self.parts:
-                p.bsi = 0.0
+                p.bsi = 0.0                       # k64: K64 の tmulti は bsi を初期化しない (K1=0 の刻みは前の要素の値のまま)
+
+    def pre(self, S, n, ak1, ak01, al1):
+        """k64: 刻みの本体 (tsolqu) の前の座標と ak・ak0 (bsi = akk (x + dx0)(y + dy0) + bz al/(1+δ) のため)"""
+        self.pre_xy = [(float(S[k, 0]), float(S[k, 2]), float(S[k, 5])) for k in range(len(self.parts))]
+        self.pre_ak = (ak1, ak01, al1)
+
+    def post_body(self, S, n):
+        self.body_xy = [(float(S[k, 0]), float(S[k, 2])) for k in range(len(self.parts))]
+
+    def _psi_term(self, x, y, al_tot):
+        """tmulti.f: bsi の ± imag(.5 cx cx1²)/al (6 極以上の端の縦磁場の積分)。cx = Σ_{n≥2} akr(n) cx1^(n-1)/(n+1)!"""
+        if self.akr is None or self.al_tot == 0.0 or len(self.akr) < 3:
+            return 0.0
+        cx1 = complex(x, y)
+        cx = 0j
+        for n in range(len(self.akr) - 1, 1, -1):
+            cx = (cx + self.akr[n] * al_tot) * cx1 / (n + 1)
+        return (0.5 * cx * cx1 ** 2).imag / al_tot
 
     def tradk(self, S, n, al, bz):
         for k, p in enumerate(self.parts):
@@ -2841,16 +2934,49 @@ class _RadHook:
             p.c = c
             p.dv = float(S[k, 6])
             p.pxr0, p.pyr0, p.zr0 = float(S[k, 7]), float(S[k, 8]), float(S[k, 9])
-            bzp = bz / (1.0 + c[5])
-            c[1] += bzp * c[2] * 0.5
-            c[3] -= bzp * c[0] * 0.5
+            kin = _compat.v2()                    # k64: K64 の tmulti は tsolqu の外 (正準運動量) で tradk を呼ぶ。力学的運動量には直さない
+            if kin:
+                bzp = bz / (1.0 + c[5])
+                c[1] += bzp * c[2] * 0.5
+                c[3] -= bzp * c[0] * 0.5
             bx, by, psi = self._field(c[0], c[2]) if _POL else (0.0, 0.0, 0.0)
-            _tradk_sol(p, al, bz, bx, by, ((psi if self.first else 0.0) - (psi if self.last else 0.0)) if self.fringe else 0.0)
+            if _POL and not _compat.v2() and getattr(self, 'pre_xy', None) is not None:
+                # k64: K64 の tmulti の bsi (tsolqu の ibsi=1・0・2 と 6 極以上の端の項)。bpar (v2) は使わない
+                x0, y0, g0 = self.pre_xy[k]
+                ak1_, ak01_, al1_ = self.pre_ak
+                bzp0 = bz / (1.0 + g0)
+                akk = ak1_ / al1_ if (ak1_ != 0.0 and al1_ != 0.0) else 0.0
+                dx0 = ak01_.real / ak1_ if ak1_ != 0.0 else 0.0
+                dy0 = ak01_.imag / ak1_ if ak1_ != 0.0 else 0.0
+                if ak1_ == 0.0:
+                    # tsolqu の ak=0 の枝は tdrift を呼んで bsi に触れない (bsi は前の値 (tradk のあと 0) のまま)。6 極以上の端の項だけ tmulti が足す
+                    if self.last and self.fringe_psi:
+                        p.bsi -= self._psi_term(c[0], c[2], self.al_tot)
+                    elif self.first and self.fringe_psi:
+                        p.bsi += self._psi_term(c[0], c[2], self.al_tot)
+                elif self.last:
+                    xb, yb = self.body_xy[k]
+                    p.bsi = -akk * (xb + dx0) * (yb + dy0) + bzp0 * al1_
+                    if self.fringe_psi:
+                        p.bsi -= self._psi_term(c[0], c[2], self.al_tot)
+                elif self.first:
+                    p.bsi = akk * (x0 + dx0) * (y0 + dy0) + bzp0 * al1_
+                    if self.fringe_psi:
+                        p.bsi += self._psi_term(c[0], c[2], self.al_tot)
+                else:
+                    p.bsi = bzp0 * al1_
+                p.bpar = None
+                _tradk_core(p, al, 0.0)
+                p.bpar = None
+                p.bsi = 0.0                       # photons.f tradk の末尾: calpol なら bsi = 0
+            else:
+                _tradk_sol(p, al, bz, bx, by, ((psi if self.first else 0.0) - (psi if self.last else 0.0)) if self.fringe else 0.0)
             p.setr0()
             S[k, 7], S[k, 8], S[k, 9] = p.pxr0, p.pyr0, p.zr0
-            bzp = bz / (1.0 + c[5])
-            c[1] -= bzp * c[2] * 0.5
-            c[3] += bzp * c[0] * 0.5
+            if kin:
+                bzp = bz / (1.0 + c[5])
+                c[1] -= bzp * c[2] * 0.5
+                c[3] += bzp * c[0] * 0.5
             S[k, 6] = p.dv
             p.c = keep
         self.first = False
@@ -2911,8 +3037,12 @@ def _sol_edge(p: _Particle, pr, rad):
         _trots(p, (r, dx, dy, dz), False)
 
 
-def _tsol_region_v2(parts, elements, i, rad, trf0, rfsw):
-    """v2: SOL 領域を track6n_ext.compile_sol_region の表 (高速追跡と同じ) に沿って進める。戻り値は終点の添字"""
+_FULL_CTX = None        # (全体の要素の並び, 追跡する区間の始点の添字): TrackParticles を領域の途中で始める・止めるとき ffscmd が渡す
+
+
+def _tsol_region_v2(parts, elements, i, rad, trf0, rfsw, lo=0, hi=None):
+    """v2: SOL 領域を track6n_ext.compile_sol_region の表 (高速追跡と同じ) に沿って進める。戻り値は終点の添字。
+    elements は領域全体を含む並び (i が始点)。項目 [lo, hi) だけ進める (領域の途中で始める・止める追跡。K64 の tsol は途中までも追う)"""
     from . import track6n as _n
     from . import track6n_ext as _x
     ph = parts[0].ph
@@ -2926,11 +3056,13 @@ def _tsol_region_v2(parts, elements, i, rad, trf0, rfsw):
     col = _Col()
     ke = _x.compile_sol_region(col, elements, i, ph)
     base_l = _PH['l'] if _PH is not None else 0
-    for j, (kind, pr) in enumerate(col.items):
+    items_ = list(enumerate(col.items))
+    items_ = items_[lo:(len(items_) if hi is None else hi)]
+    for j, (kind, pr) in items_:
         el = elements[i + j]
         ph = parts[0].ph
         pref = getattr(ph, 'p0_ref', None)
-        if _compat.v2() and pref is not None and pref != ph.p0 and kind in (
+        if pref is not None and pref != ph.p0 and kind in (
                 _x.K_SOL_FRIN, _x.K_SOL_EDGE, _x.K_SOL_DRIFT, _x.K_SOL_BEND, _x.K_SOL_MULT, _x.K_SOL_QUAD):
             # v2 (B238): 領域の上流の CAVI が TRPT で基準運動量を変えた。bz はコンパイルのときの基準運動量 p0_ref で規格化してあるので p0_ref/p0 を掛ける
             # (track6n_ext.step_kind と同じ。K64 の tfbzs(l) は要素 l の入口の運動量で規格化)
@@ -2947,8 +3079,8 @@ def _tsol_region_v2(parts, elements, i, rad, trf0, rfsw):
                 pr = (pr[0], pr[1] * sc)
             else:
                 pr = pr[:5] + (pr[5] * sc,) + pr[6:]
-        if _PH is not None:
-            _PH['l'] = base_l + j                        # l_track (v2 (P4): 領域内の要素の光子)
+        if _PH is not None and _compat.v2():
+            _PH['l'] = base_l + j                        # l_track (v2 (P4): 領域内の要素の光子。k64 は領域の始点の位置のまま)
             _PH['ctx'] = None
         if kind == _n.K_NONE:
             continue
@@ -2967,16 +3099,24 @@ def _tsol_region_v2(parts, elements, i, rad, trf0, rfsw):
                 _ph_set(0.0, 0.0, 0.0, 0.0, 0.0, 0.0, al)        # tdrift.f: tsetpcvt (v2 (P4): 領域内の DRIFT の光子)
             for _ in range(nd):
                 for p in parts:
-                    _sol_drift_v2(p, al / nd, bz, rad and radok)
+                    if _compat.v2():
+                        _sol_drift_v2(p, al / nd, bz, rad and radok)
+                    elif bz != 0.0:
+                        _tdrift_solenoid(p, al, bz, rad and radok)       # k64: K64 の tdrift_solenoid のスピン (bsi) のまま
+                    else:
+                        _tdrift_free(p, al)
                 _ph_adv(1.0 / nd)
         elif kind == _x.K_SOL_QUAD:
             _tquad_sol(parts, el, pr[5], rad and pr[6])
         elif kind == _x.K_SOL_BEND:
             al, bz, kx, ky, radok = pr
-            nd = (1 + int(abs(bz * al) / 0.02)) if (rad and radok) else 1        # k_sol_bend と同じ刻み
+            nd = (1 + int(abs(bz * al) / 0.02)) if (rad and radok and _compat.v2()) else 1        # k_sol_bend と同じ刻み (k64 は K64 の tdrift の 1 回)
             for _ in range(nd):
                 for p in parts:
-                    _sol_bend_v2(p, al / nd, bz, kx / nd, ky / nd, rad and radok)
+                    if _compat.v2():
+                        _sol_bend_v2(p, al / nd, bz, kx / nd, ky / nd, rad and radok)
+                    else:
+                        _tdrift_kick(p, al / nd, kx / nd, ky / nd, rad and radok, bz)       # k64: K64 の tdrift (bsi・tradk1 まで)
                 _ph_adv(1.0 / nd)
         elif kind == _x.K_SOL_MULT:
             prm, bz = pr
@@ -3105,8 +3245,17 @@ def _tsol_region(parts, elements, i, rad, trf0=0.0, rfsw=False):
     """tsol.f tsol: elements[i] が BOUND≠0 の SOL (始点)。終点 (次の BOUND≠0 の SOL) まで全粒子を追跡し、
     終点の添字を返す。GEO/CHI/DX/DY/DZ=0 (trots 恒等)、F1=0 (tradks なし) のみ。
     v2 は _tsol_region_v2 (ずれ・回転・F1、領域内の BEND・MULT・CAVI も)"""
-    if _compat.v2():
-        return _tsol_region_v2(parts, elements, i, rad, trf0, rfsw)
+    ctx = _FULL_CTX
+    if ctx is not None and ctx[0] is not elements and (ctx[1] + len(elements) <= len(ctx[0])):
+        full, off = ctx
+        from . import track6n as _n6r
+        ri = i + off
+        rk = next((b for a_, b in _n6r.sol_regions(full) if a_ == ri), None)
+        if rk is not None and rk >= off + len(elements):
+            # 領域の終端が追跡する区間の外 (領域の途中で止める追跡)
+            _tsol_region_v2(parts, full, ri, rad, trf0, rfsw, 0, off + len(elements) - ri)
+            return len(elements) - 1
+    return _tsol_region_v2(parts, elements, i, rad, trf0, rfsw)      # compile_sol_region の表は k64・v2 とも同じ (MULT・BEND・CAVI・ずれ・傾き・F1・FRINGE も)
     ph = parts[0].ph
     sb = elements[i]
     if any(_g(sb, k) for k in ('DX', 'DY', 'DZ', 'CHI1', 'CHI2', 'CHI3')):
@@ -3421,6 +3570,17 @@ def _tturn1(parts, elements, trf0, rfsw, rad, nal=None, zlost=100.0, alost=None,
     full = parts                     # 落ちた粒子は末尾へ寄せる (parts[:nal] が生きている)
     skip_to = -1
     la = 0
+    ctx = _FULL_CTX
+    if ctx is not None and ctx[0] is not elements and ctx[1] > 0:
+        # 区間の始点が SOL 領域の途中: 領域の表の途中の項目から進める (入口の座標変換は通らない)
+        from . import track6n as _n6r
+        full_, off_ = ctx
+        for ri_, rk_ in _n6r.sol_regions(full_):
+            if ri_ < off_ <= rk_:
+                hi_ = min(rk_ + 1, off_ + len(elements)) - ri_
+                _tsol_region_v2(parts, full_, ri_, rad, trf0, rfsw, off_ - ri_, hi_)
+                skip_to = min(rk_ - off_, len(elements) - 1)
+                break
     for i, el in enumerate(elements):
         if i <= skip_to:
             continue

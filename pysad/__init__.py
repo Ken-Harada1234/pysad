@@ -94,7 +94,7 @@ from .ffs import (
     SADList,
 )
 
-__version__ = "2.7.3"
+__version__ = "2.7.4"
 __author__ = "SAD Python translation (KEK-Acc6th)"
 __all__ = [
     # constants

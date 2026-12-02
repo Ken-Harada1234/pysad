@@ -193,7 +193,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 </tr>
 <tr>
 <td>SOL 領域内の BEND・MULT・CAVI・APERT (<code>tsole1</code>・<code>tmulte1</code>)、SOL の <code>DX DY DZ CHI1..3</code>・<code>F1</code>、領域の幾何</td>
-<td>k64: MULT・BEND・CAVI・QUAD の F1・FRINGE・ずれ・傾き・F1 は対応 (docs/17 §5.4)。<strong>未対応</strong>: ANGLE≠0 の MULT (K64 も bz≠0 で abort)、APERT・K1=0 の四極 (k64)</td>
+<td>k64: MULT・BEND・CAVI・QUAD・APERT・K1=0 の四極・F1・FRINGE・ずれ・傾きは、追跡・CALC・Emittance[]・POL (スピン追跡を含む) とも対応 (docs/17 §5.4)。<strong>未対応</strong>: ANGLE≠0 の MULT (K64 も bz≠0 で abort)、TrackParticles を領域の途中で止める使い方</td>
 <td>実装 (ローレンツ力の数値積分との一致。docs/17 §5.3)</td>
 <td>example/07_spin_solenoid_special/elem_SOL_region_elements.sad、elem_SOL_tilt_offset.sad</td>
 </tr>

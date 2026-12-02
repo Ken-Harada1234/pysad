@@ -8,12 +8,20 @@
 - **v1 系: ソースに忠実な翻訳。** SAD (K64 版) のソースの動作を、そのまま Python に写すことを目的とします。K64 のバグや癖も、gs の実動作に合わせて再現します (癖は [`docs/11_sad_quirks.md`](docs/11_sad_quirks.md)、K64 側の不具合の記録は [`docs/21_sad_bug_report.md`](docs/21_sad_bug_report.md))。v1.x のマイナー・パッチは、翻訳の漏れの追加と、翻訳の誤りの修正です。
 - **v2 系: ソースのバグの修正と機能の追加。** K64 のバグを直し、ソースにない機能を加えた版です。gs と同じ結果にならない箇所が出てきます。v1 との違いは、リリースごとにここに書きます。
 
-## 未公開 (次の版)
+## v2.7.4 (2026-12-02)
 
 - **領域内の MULT の放射込みの EMIT・Emittance[] を、k64 で動かした** (2.7.3 では NaN: `???-Emittance[]-closed orbit not found.`)。原因は 2 つ: (1) k64 の領域の入口の座標変換 (trots) を `solemit` (Emittance[] の経路) が飛ばしていた (`rot = 2` を見ていなかった。領域の中で軌道が追跡と合わず、放射込みの閉軌道が見つからなかった)。(2) MULT の追加パラメータ (F1・FRINGE・傾き・AE) が付くと `solemit` の MULT が受け取れなかった。直して、傾き (CHI1 CHI2 DZ) のある MULT は座標変換を最初と最後だけにして間の放射を傾いた座標系で行い、k64 は K64 の `tmulte` の式で通す。3 GeV の小さなリングで gs と EMITX・EMITY・SIGE・SIGZ が 1e-5 以内、RAD 込みの 1 周の追跡・CALC6D・幾何も合う (試験 `test_sol_mult_emit.py` 9 件)。SuperKEKB の 55_0.9 シリーズ (HER・LER 1 本ずつ) の EMIT が、K64 の gs と EMITX 3e-7・U0 3e-9 (EMITY は 4e-4) で合う。v2 の EMIT は、既存の v2 の修正で K64 の gs と数 % 違う。
 - **k64 で領域内の BEND・CAVI・QUAD の F1・FRINGE も動かした**: (1) 領域内の BEND を k64 でも通し、曲がり (ANGLE・K0) を設計軌道に入れる (領域内の K0 つき MULT と同じ。出口の SOL の座標変換が吸収する。これが「gs は領域内の BEND の偏向をほぼ無視する」ように見えた理由だった)。gs と EMITX 2e-10。v2 の領域内の BEND も、設計軌道に入る (出口の座標系が K64 と同じになる)。(2) 領域内の CAVI を k64 でも通す。(3) 領域内の QUAD の F1・F2・FRINGE (線形フリンジ。k64 の CALC・EMIT は K64 の tqlfre)・F1 の放射。gs と EMITX 5e-8 以下。(4) 傾き + RF 付き MULT の EMIT で、RF の枝に傾きの出口の座標変換が抜けていた不具合を直した (gs と 7e-7)。ANGLE≠0 の MULT の bz=0 の領域は、領域の外と同じに通す。
 - **K64 側の確認**: 領域内の ANGLE≠0 の MULT は、K64 の `tmultae` が `MULT with nonzero ANGLE and BZ is not yet supported.` と出して abort する (bz≠0)。要素名 `CC` は K64 の gs が SIGSEGV で落ちる (記号の衝突)。領域内の CAVI は、gs の Emittance[] が電圧を Vc に入れない (gs: 3.0 MV、pysad: 3.02 MV。EMITX 1.5e-4・SIGZ 5e-3 の差)。
-- **未確認**: K0 のある MULT の POL の偏極時間が gs と 6e-4 違う (3 GeV の小さなリング)。MULT の RF・Touschek (INTRA)・領域内の MULT・QUAD のスピン追跡 (k64) は、gs と比べていない。領域内の QUAD の F1・FRINGE の Python の経路 (POL + RAD の追跡) は未対応。
+- **領域内の CAVI を gs に合わせた (k64)**: (1) Emittance[]・CALC は電圧・RF の積算 (Vc) のない、ソレノイドの中のドリフト (gs と EMITX 1e-10、SIGZ 2e-11)。(2) 追跡は、K64 の `tsol.f` が `tmultiacc` を vc=0・w=0・vnominal=1 で呼ぶ癖まで再現 (本体は放射なしの `tdrift`、出口で基準運動量が質量 1 個ぶん上がる。1 周・3 周が gs と 1e-12)。(3) CALC の Twiss が、領域内の CAVI を、ソレノイドを落としたドリフトにしていた不具合 (`lattice._design_matrix`) も直した (VOLT=0 でもチューンが 1e-4 違った)。
+- **領域内の K1=0・L=0 の四極・APERT を k64 でも通した** (gs は K1=0 の四極を F1・FRINGE があってもドリフトにする)。
+- **領域内の MULT・QUAD の POL (スピン) を k64 で gs に合わせた**: (1) Emittance[] の F1 の放射 `tradke(f1)` の長さは K64 の `tsetfringepe` の F1 そのもの (以前は追跡用の −|K1 F1²/L|/24 を渡していたので、スピンチューンが 9.5e-5 違った。いまは 1e-7)。入口の `tradke(f1in)` は入口のフリンジの後・出口の `tradke(f1out)` は出口のフリンジの後の位置 (最後の刻みの `tradke` と出口のフリンジの順も `tmulte` のとおり)。(2) スピンつきの追跡 (POL + RAD。Python の経路) は、k64 でも領域の表 (`compile_sol_region`) に沿って進め、MULT・BEND・CAVI・ずれ・傾き・F1・FRINGE が使える (以前は DRIFT・QUAD だけで、QUAD のずれ・F1・FRINGE は NotImplementedError)。K64 の `tmulti` の `bsi` と、正準運動量のままの `tradk`、`tradk` の末尾の `bsi=0`、領域内の BEND の `tdrift` のスピンまで再現した (gs と 1e-10〜1e-13)。(3) **領域内 (bz≠0) の放射つき四極は、gs で本体が恒等になる** K64 の癖を再現した (gdb で確かめた。K1 によらず、最後の粒子の bzp の癖も。理由は未特定)。
+- **ずれた四極 (DX・DY) は領域の設計軌道を蹴る** (出口の SOL の座標変換が吸収する。gs では領域内の四極のずれの最終的な効果が小さく見えた理由)。
+- **領域の外の MULT の CHI1・CHI2・DZ (傾き) を実装した**: 以前は、追跡・CALC・Emittance[] のどれも、この傾きを無視していた。領域内の MULT と同じ経路 (bz=0、alg = L/2) に載せ、gs と追跡 1e-11・EMITX 3e-8。逆向きに置いた MULT の AE1↔AE2 の入れ替えも入れた。
+- **追跡を領域の途中で始める・止める使い方 (k64・v2)**: `TrackParticles[beam, 領域の途中の位置, …]` を、領域の途中の要素から始める・途中の要素で止める形で使えるようにした (以前は「ソレノイドの終端がない」の ValueError)。領域全体を compile して、区間の外の項目を捨てる (出口の座標変換は通らない。K64 の gs と同じ)。スピン追跡 (POL + RAD。Python の経路) も同じ。gs と 1e-15 (領域の終端まで追う 1 ケースは 1e-12)。
+- **回帰ベンチ 9 (SOL BZ=2 T の追跡) の参照を、現在の gs (2026-12-01 のビルド) で取り直した**: 保存してあった参照 (gs 2026-10-12 のビルド) は、領域内の放射つき四極が効く動作で、現在の gs は領域内 (bz≠0) の放射つき四極の本体が恒等になる (docs/17 §5.4)。k64 モードは現在の gs に合わせたので、RAD ON のリングは不安定になり、100 周で全粒子が落ちる。ベンチは RAD ON を 1 周だけにした。古い参照は `bench_level9.result.gs_20261012_old`・`bench_level9.sad.gs_20261012_old` として残してある。**領域内の放射つき四極が効く古い gs の動作が要るときは、この版の k64 モードは合わない** (v2 は効く)。
+- **直した (k64): 領域内の光子の記録の位置**: スピン追跡の経路を領域の表に統一したとき、k64 でも領域内の要素ごとの位置で光子を記録するようになっていたので、領域の始点の位置に戻した。
+- **未対応・未確認 (残り)**: ANGLE≠0 の MULT の領域内 (K64 も bz≠0 で abort)、`tmultiseg` (`PROF` つきの MULT の分割。`PROF` は pysad のどこにもない別の機能)、MULT の RADIUS (空間電荷 SPAC の一部。k64 では SPAC の追跡が領域の外でも未翻訳)、領域内の放射つき四極が恒等になる K64 の癖の原因。
 
 ## v2.7.3 (2026-12-02)
 

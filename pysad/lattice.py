@@ -2988,7 +2988,7 @@ def _get_turn_pack(elements, delta: float) -> '_TurnPack':
 
 def _design_matrix(el) -> np.ndarray:
     """設計軌道上 (delta=0, cod=0, ずれなし) の要素行列 (_el_cod_step の近道と同じ)"""
-    if type(el).__name__ == 'Cavity' and not RFSW:
+    if type(el).__name__ == 'Cavity' and not RFSW and not hasattr(el, '_solmap'):      # SOL 領域内の CAVI は solmap の行列 (bz つき)
         return _drift_matrix_at_cod(el.L, 0.0, 0.0, 0.0)
     return el.transfer_matrix(0.0)
 

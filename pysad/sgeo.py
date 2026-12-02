@@ -101,6 +101,8 @@ def region_bends_orbit(elements, i, ke):
         tn = type(e).__name__
         if tn == 'Bend' and (float(getattr(e, 'ANGLE', 0.0) or 0.0) != 0.0 or _val(e, 'K0') != 0.0):
             return True               # K64 の tsgeo1 は領域内の BEND (tdrift) の曲がりも設計軌道に入れる (出口の SOL が打ち消す。gs が BEND の偏向を「ほぼ無視する」ように見えた理由)
+        if tn == 'Quadrupole' and float(e.L) != 0.0 and _val(e, 'K1') != 0.0 and (_val(e, 'DX') != 0.0 or _val(e, 'DY') != 0.0):
+            return True               # ずれた四極は設計軌道を蹴る (tsgeo1 の tquad。出口の SOL が吸収する。gs で領域内の四極のずれの効果が小さく見えた理由)
         if tn == 'Multipole':
             ks = getattr(e, 'KsL', None) or {}
             kn = getattr(e, 'KnL', None) or {}
@@ -286,11 +288,9 @@ def _tsgeo1(elements, i, state, geo, pos, idir, dir_, bza, ph):
             xf, pxf, yf, pyf, dl = _quad_step(el, bzs, xi, pxi, yi, pyi, dir_, f, ph)
             dx, dy = xf - xi, yf - yi
             xi, yi = xf, yf
-        elif _compat.v2():
-            # C2: K1=0 の四極はソレノイドの中のドリフト (tquad の ak=0 の枝)、L=0 は恒等
-            xi, pxf, yi, pyf, dl = _kernel_step(_x.K_SOL_DRIFT, (al, bzs * dir_, False), xi, pxi, yi, pyi, dir_, f, ph)
         else:
-            raise NotImplementedError('tsgeo: 領域内の L=0 / K1=0 の四極')
+            # K1=0 の四極はソレノイドの中のドリフト (tquad の ak=0 の枝。K64 の gs も同じ)、L=0 は恒等
+            xi, pxf, yi, pyf, dl = _kernel_step(_x.K_SOL_DRIFT, (al, bzs * dir_, False), xi, pxi, yi, pyi, dir_, f, ph)
     elif tn == 'Solenoid':
         if _val(el, 'BOUND') == 0.0:
             bzs0 = bzs

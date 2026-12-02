@@ -61,6 +61,13 @@ def annotate(els, momentum_eV):
             found = True
             i = ke + 1
             continue
+        if type(el).__name__ == 'Multipole' and _x.mult_has_tilt(el):
+            # 領域の外の傾いた MULT (CHI1・CHI2・DZ): tmulte の tsolrot (bz=0)。領域内の MULT と同じ写像 (bz=0) に載せる
+            k, p = _x.compile_mult_tilt(el, ph)
+            el._solmap = (k, p, momentum_eV)
+            el.transfer_matrix = (lambda delta=0.0, e=el: step(e, np.array([0, 0, 0, 0, 0, delta], dtype=float))[0])
+            el.constant_kick = (lambda delta=0.0, e=el: _kick0(e, delta))
+            found = True
         i += 1
     return found
 

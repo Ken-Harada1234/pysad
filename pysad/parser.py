@@ -412,6 +412,11 @@ class SADEnvironment:
             fb1, fb2 = getattr(el, 'FB1', None), getattr(el, 'FB2', None)
             if fb1 is not None or fb2 is not None:
                 el.FB1, el.FB2 = (fb2 if fb2 is not None else 0.0), (fb1 if fb1 is not None else 0.0)
+        if getattr(el, '_rev', False) and tn == 'Multipole':
+            # MULT の逆向き通過: tmulte1 は入口の AE と出口の AE を入れ替える (apsi1 = AE2、apsi2 = AE1。E1・E2 も同じ)。BEND は E1/E2 に AE を足したあとで入れ替え済み
+            va, vb = getattr(el, 'AE1', None), getattr(el, 'AE2', None)
+            if va is not None or vb is not None:
+                el.AE1, el.AE2 = (vb if vb is not None else 0.0), (va if va is not None else 0.0)
         if getattr(el, '_rev', False) and tn in ('Multipole', 'Quadrupole'):
             # MULT・QUAD の逆向き通過: tpara は FRMD (FRINGE) を 1↔2 に入れ替え (3 と 0 はそのまま)、tsetfringep(ori) は入口と出口の F1・F2 の表を入れ替える
             # (F1K1F↔F1K1B、F2K1F↔F2K1B)。FFS の LINE["FRINGE"] などは定義の側を返す (ffscmd.get_value・set_value)

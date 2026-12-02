@@ -21,7 +21,7 @@
 | CALC6D、RADCOD つきの CALC | **対応 (両モード)**。k64 は gs と 1e-9 | `ffscmd._check_sol_optics`、`calc6d._turn` |
 | Touschek (INTRA) との組み合わせ | **対応 (両モード)**。INTRA + SOL の Emittances は gs と εx・εy 2e-8、εz 9e-8 (相対)。TouschekLifetime は gs・pysad とも NaN (この条件で確認できず) | `touschek._tturne_intra` |
 | 領域内の MULT (ANGLE=0) | **両モードで対応** (k64 は gs と全桁。5.4) | 5.4 |
-| 領域内の BEND・CAVI | **両モードで対応** (k64 の BEND は gs と EMITX 2e-10。CAVI は gs と EMITX 1.5e-4・SIGZ 5e-3: 下の 5.4) | 5.3、5.4 |
+| 領域内の BEND・CAVI | **両モードで対応** (k64 の BEND は gs と EMITX 2e-10、CAVI は EMITX 1e-10。K64 の癖まで再現: 下の 5.4) | 5.3、5.4 |
 | BOUND=0 で BZ≠0 の SOL (領域の外のソレノイド) の Twiss | 未対応 (NotImplementedError) | `solmap.annotate` |
 | ずれ・傾き (DX DY DPX DPY DZ CHI) と F1 のある SOL の追跡・Twiss・Emittance[] | **両モードで対応** (k64 は gs と全桁。5.3.3、5.4) | |
 
@@ -95,7 +95,7 @@ Emittance[] は [`pysad/tests/script_tests/test_sol_emit.py`](../pysad/tests/scr
 | 領域内の SOL (BOUND=0) | 対応 | BZ の段差 (フリンジ `tsfrin`)。ずれ・回転・F1 なし |
 | BEND | **両モードで対応** (5.3、5.4) | K0・ANGLE の曲がりは設計軌道に入り、出口の SOL の座標変換が吸収する (MULT の K0 と同じ)。`K1`・`DX`・`DY` は NotImplementedError |
 | MULT (ANGLE=0) | **両モードで対応** (5.4) | K0..K21・SK0..SK21、`DX DY DZ CHI1 CHI2 ROTATE`、F1・F2・FB1・FB2・FRINGE、AE1・AE2、RAD、RF。ANGLE≠0 は NotImplementedError |
-| CAVI | **両モードで対応** (5.3、5.4) | k64 は gs の Vc の数え方と違う (5.4) |
+| CAVI | **両モードで対応** (5.3、5.4) | k64 は K64 のとおり、Emittance[]・CALC ではドリフト、追跡は vc=0・vnominal=1 (5.4) |
 | APERT | k64 モード: 未対応。v2 モード: 対応 (領域内の APERT で落ちる) | |
 | SEXT・COORD・BEAMBEAM など上記以外 | 両モードで未対応 (v2: `SolRegionError` = K64 の tsol.f が出すはずの文 `Only DRIFT, BEND, … are supported within SOL`。K64 は SIGSEGV。B35) | |
 | BEAMBEAM | 未対応 | K64 の tsol が SIGSEGV で落ちるので比較できない |
@@ -149,7 +149,7 @@ fit の `GX..` の解析微分 (`tdgeo`) は、k64 モードでは K64 と同じ
 | --- | --- | --- |
 | 領域内の BEND | tdrift (K64 の tsol)。曲がりは設計軌道に入る。gs と EMITX 2e-10 | 直線の座標のままの一様な双極磁場 (`ANGLE + K0`、`ROTATE + DROTATE`、RAD)。`K1`・`DX`・`DY` は NotImplementedError |
 | 領域内の MULT (ANGLE=0) | K0..K21・SK0..SK21、`DX DY DZ CHI1 CHI2 ROTATE`、F1・F2・FB1・FB2・FRINGE、AE1・AE2、RAD、`VOLT` (RFSW か TRPT)。CALC・設計軌道は K64 の tmulte (5.4) | 同じ範囲。CALC・設計軌道も追跡と同じカーネル (5.4) |
-| 領域内の CAVI | tmultiacc を bz つきで (v2 と同じカーネル)。gs と EMITX 1.5e-4・SIGZ 5e-3 (Vc の数え方の違い) | `L VOLT PHI DX DY ROTATE`、端のフリンジ。TRPT の加速、wake、`AUTOPHI`。使えない: `V1 V20 V11 V02`、ANGLE≠0 の MULT |
+| 領域内の CAVI | Emittance[]・CALC は電圧のないドリフト、追跡は vc=0・vnominal=1 の tmultiacc (K64 のとおり。5.4)。gs と EMITX 1e-10・追跡 1e-12 | `L VOLT PHI DX DY ROTATE`、端のフリンジ。TRPT の加速、wake、`AUTOPHI`。使えない: `V1 V20 V11 V02`、ANGLE≠0 の MULT |
 | 領域内の APERT | NotImplementedError | 領域の外と同じ判定で落ちる |
 | ずれ・傾き `DX DY DZ CHI1..3`、`F1` | 対応 (入口の trots の z は K64 のまま。出口は両モード同じ) | 対応 (GEO=1 の SOL に `DX DY DPX DPY`、軸はソレノイドの軸、F1 は端の放射の長さ。入口の z にも −dv·DZ を入れる) |
 | 領域内の K1=0 の四極・BEND・CAVI の幾何 | 未対応 | 対応 (幾何は追跡と同じカーネル) |
@@ -282,11 +282,16 @@ EMITY は 4e-4 違う (放射の分割の違いと思われるが未確認)。�
 | BEND (K0) | 2e-10 | gs が領域内の BEND の偏向を「ほぼ無視する」ように見えたのは、曲がりが設計軌道に入って出口の SOL の座標変換が吸収するため (MULT の K0 と同じ)。以前は、k64 の追跡が領域内の BEND を通せなかった |
 | QUAD (F1・F2・FRINGE=1・3、K1<0・ROTATE) | 5e-8 以下 | 線形フリンジ tqlfre (bz をまたぐ。k64 の CALC・EMIT)、F1 の放射 |
 | RF 付き MULT (VOLT)、傾き + RF | 1e-9、7e-7 | 傾きの出口の座標変換は RF の枝にもある |
-| CAVI | 1.5e-4 (SIGZ 5e-3) | gs の Emittance[] は、領域内の CAVI の電圧 (0.02 MV) を実効電圧 Vc に入れない (gs: 3.0 MV、pysad: 3.02 MV。平衡位置 dz も 0.7% 違う)。K64 の数え方の細部は未特定。pysad は電圧を数える |
+| CAVI | 1e-10 (SIGZ 2e-11) | K64 の領域内の CAVI は、Emittance[]・CALC では電圧も RF の積算 (Vc) もない、ソレノイドの中のドリフトとして通る (VOLT=0・2e4・ドリフトで gs の EMITX が 16 桁で同じ)。pysad の k64 も同じにした。追跡は下の「追跡の癖」 |
+| QUAD の K1=0・L=0・APERT | gs と全桁 | K1=0 の四極は、F1・FRINGE があってもソレノイドの中のドリフト、L=0 は恒等。APERT は恒等 |
 
 K64 が落ちる組み合わせ: 領域内の **ANGLE≠0 の MULT** は、K64 の `tmultae` が `MULT with nonzero ANGLE and BZ is not yet supported.` と出して abort する (bz≠0 の領域)。bz=0 の領域では領域の外と同じに通す。要素名 `CC` を使うと K64 の gs が SIGSEGV で落ちる (記号の衝突。pysad は落ちない)。
 
-使えない・未確認: K0 のある MULT の POL の偏極時間は gs と 6e-4 (3 GeV の小さなリング。原因未確認)、ANGLE≠0 の MULT の領域内 (tmulta。NotImplementedError)、`tmultiseg` (分割した要素)、領域内の MULT の RADIUS (空間電荷。SPAC のとき)、RF つき MULT・RAD の領域内の gs との比較 (RAD・FLUC の経路は追跡の値の一致を見ていない。領域端の F1 の放射を含む)、HER の領域内の `DISP G`。傾きのある MULT の CALC の行列は数値微分 (解析行列ではない)。
+**領域内の追跡の癖 (k64。gs と合わせてある)**: (1) 領域内の **CAVI** の追跡は、K64 の `tsol.f` が `tmultiacc` を **vc=0・w=0・vnominal=1** で呼ぶ (gdb で確かめた: `p_*_CAVI` が入っていない)。本体は `tdrift` (放射なし) になり、出口で基準運動量が質量 1 個ぶん (0.511 MeV) 上がって、以降の要素は新しい基準運動量で進む (gs の 1 周・3 周の追跡と 1e-12)。(2) 領域内 (bz≠0) の **放射つき四極** (RAD ON の追跡。`tquad` → `tsolqur`) は、gs で本体が恒等になる: x・px がほとんど動かず、K1 によらない (K1=0.4 と 0.001 で 16 桁同じ。`tsolqur` の最初の (正準 → 力学) は粒子ごとの bzp、最後の (力学 → 正準) は最後の粒子の bzp なので、その差 (bzp_i − bzp_last)·y/2 だけ運動量が残る)。放射のない追跡 (NORAD)・Emittance[]・CALC では四極が効く。MULT の K1 は RAD でも効く。理由は特定できていないが、挙動は 1 粒子・3 粒子、EMIT の有無、POL の有無、F1・F2・FRINGE・K1<0・ROTATE の 11 通りで同じで、pysad の k64 はこれを再現する (座標 2e-12・スピン 7e-12)。v2 は四極が効く物理的な動作 (docs/28)。(3) 領域内の **MULT** の放射・スピンの歳差 (RAD + POL の追跡) は、K64 の `tmulti` の `bsi` (`tsolqu` の ibsi=1・0・2、6 極以上の端の項、K1=0 の刻みは `bsi` に触れない、`tradk` の末尾で `bsi=0`) と、`tsolqu` の外 (正準運動量) で `tradk` を呼ぶ式のとおり (gs と 1e-13)。(4) 領域内の BEND の RAD + POL は K64 の `tdrift` (bsi0・tradk1) のまま (gs と 1e-10)。(5) **ずれた四極** (DX・DY≠0) は設計軌道を蹴る。出口の SOL の座標変換が吸収するので、gs では最終的な軌道への効果がほとんど見えない (K0 のある MULT と同じ。`sgeo.region_bends_orbit`)。
+
+**領域の外の MULT の CHI1・CHI2・DZ**: K64 の `tmulti`・`tmulte` は `tsolrot` (bz=0) で座標を傾ける。pysad は以前この傾きを領域の外では無視していた。領域内の MULT と同じ `K_SOL_MULT` (bz=0) の経路に載せた (`alg = L/2`)。追跡・CALC・Emittance[]・Python の経路 (POL) とも gs と合う (追跡 1e-11、EMITX 3e-8)。逆向きに置いた MULT は AE1↔AE2 も入れ替える (tmulte1)。
+
+使えない・未確認: ANGLE≠0 の MULT の領域内 (bz≠0 は K64 も abort。bz=0 は領域の外と同じに通す)、`tmultiseg` (分割した要素)、領域内の MULT の RADIUS (空間電荷。SPAC のとき)、HER の領域内の `DISP G`、TrackParticles を領域の途中の要素で止める使い方 (gs は途中まで追跡する。pysad は領域の終端の SOL まで要る)、領域内の QUAD の RAD の追跡の癖の原因 (上の (2))。傾きのある MULT の CALC の行列は数値微分 (解析行列ではない)。
 
 ## 6. 検証
 

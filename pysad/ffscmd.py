@@ -821,6 +821,8 @@ class FFS:
         tn = type(el).__name__
         if key in ('FB1', 'FB2') and tn in ('Bend', 'Multipole') and getattr(el, '_rev', False):
             key = 'FB2' if key == 'FB1' else 'FB1'          # 逆向き通過: parser が入れ替えてある (定義の側の値を返す)
+        if key in ('AE1', 'AE2') and tn == 'Multipole' and getattr(el, '_rev', False):
+            key = 'AE2' if key == 'AE1' else 'AE1'          # 逆向き通過の MULT: AE1↔AE2 も入れ替えてある
         if tn in ('Multipole', 'Quadrupole') and getattr(el, '_rev', False):
             if key in ('F1K1F', 'F1K1B', 'F2K1F', 'F2K1B'):
                 key = key[:-1] + ('B' if key[-1] == 'F' else 'F')
@@ -880,6 +882,8 @@ class FFS:
         tn = type(el).__name__
         if key in ('FB1', 'FB2') and tn in ('Bend', 'Multipole') and getattr(el, '_rev', False):
             key = 'FB2' if key == 'FB1' else 'FB1'          # 逆向き通過: parser が入れ替えてある
+        if key in ('AE1', 'AE2') and tn == 'Multipole' and getattr(el, '_rev', False):
+            key = 'AE2' if key == 'AE1' else 'AE1'
         if tn in ('Multipole', 'Quadrupole') and getattr(el, '_rev', False):
             if key in ('F1K1F', 'F1K1B', 'F2K1F', 'F2K1B'):
                 key = key[:-1] + ('B' if key[-1] == 'F' else 'F')
@@ -2885,11 +2889,14 @@ class FFS:
                     raise SADError('POL (スピン追跡) + TRPT + RFSW の加速 (VOLT≠0 の CAVI・MULT・TCAVI) は未対応 '
                                    '(基準運動量が変わる。POL なしの TrackParticles は対応)')
                 from .track6 import track_particles as _tp6
+                import pysad.track6 as _t6ctx
+                _t6ctx._FULL_CTX = (els, a - 1)
                 _res6 = _tp6(els[a - 1:b - 1], x, 1, self.momentum(), spins=spin_in, radpol=bool(self.flags['RADPOL']),
                              alive=alive6, zlost=zlost6, alost=alost6, l0=a - 1, kturn0=kt6[0], lt_prev=lt6[0],
                              lost_info=lost6, nodrop_first=first6[0], links=links6, links_off=a - 1,
                              photons=(_bbm.PHOTON_SINK if photons_py else None),
                              photon_geo=(self.ensure_geo() if photons_py else None), trpt=bool(self.flags['TRPT']), **kw)
+                _t6ctx._FULL_CTX = None
                 lt6[0] = b - 1
                 first6[0] = False
                 self._l_track = lt6[0]
@@ -2901,7 +2908,12 @@ class FFS:
                 return xo
             if any(_is_ap(e) for e in els[a - 1:b - 1]):
                 from .track6 import track_particles as _tp6
-                return _tp6(els[a - 1:b - 1], x, 1, self.momentum(), alive=alive6, zlost=zlost6, links=links6, links_off=a - 1, **kw)
+                import pysad.track6 as _t6ctx
+                _t6ctx._FULL_CTX = (els, a - 1)
+                try:
+                    return _tp6(els[a - 1:b - 1], x, 1, self.momentum(), alive=alive6, zlost=zlost6, links=links6, links_off=a - 1, **kw)
+                finally:
+                    _t6ctx._FULL_CTX = None
             return track_particles(els[a - 1:b - 1], x, 1, self.momentum(), links=links6, links_off=a - 1, **kw)
 
         if mt > 1:
