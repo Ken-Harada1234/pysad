@@ -23,7 +23,7 @@ SAD の `CaSad.n`・C の `CaSearch_.c` (`cagetrealfinish_`・`cagetstringfinish
 - PV のリストは、接続を並列に、数値の PV を一括で読む (300 個で 0.4 秒。1 つずつだと 17 秒)。1 つずつの `CaGet` は、1 回 約 15 ms (手元の Windows)。
 
 限界: SAD の C・Fortran の組み込み (`CaOpen2`・`CaRead2`・`CaWrite2`) は翻訳していない (pyepics で、同じ使い方になるように作った)。戻り値の型は、古い SAD のソース (tfefun2.f) と `CaSad.n` から。
-本物の制御系では確認していない (偽の IOC (caproto) での試験だけ)。監視 (`CaMonitor`)・文字列の配列の書き込み・alarm の重大度は未対応。
+本物の制御系では確認していない (偽の IOC (caproto) での試験だけ)。監視 (`CaMonitor`) は `epicsmon.py` (SAD の `CaSad2c.n` を使う。画面の接点が要る)。文字列の配列の書き込み・alarm の重大度は未対応。
 """
 from __future__ import annotations
 
@@ -366,12 +366,26 @@ def install(write: Optional[bool] = None, allow: Optional[Sequence[str]] = None,
     STATE['timeout'] = float(timeout)
     for name, fn in FUNCTIONS.items():
         pyfunc.register(name, fn, override=True, interps=interps)
+    from . import epicsmon                                       # CaMonitor の下の組み込み関数 (EPICS$CaOpen など。docs/38)
+    interps = list(interps)
+    for name, fn in epicsmon.FUNCTIONS.items():
+        pyfunc.register(name, fn, override=True, interps=interps)
+    for I in interps:
+        for nm in pyfunc.EPICS_UNIMPLEMENTED:                    # 「未実装」の案内を外す (CaMonitor は CaSad2c.n が定義する)
+            I.builtins.pop(nm, None)
+        from . import pkgload
+        pk = pkgload.packages_dir()
+        if pk and 'CaMonitor' not in I.downvalues:
+            I.autoload.setdefault('CaMonitor', pk + 'CaSad2c.n')
 
 
 def uninstall(interps: Iterable = ()) -> None:
     """Unregister the Ca* functions. 登録を外す。"""
     from . import pyfunc
     for name in FUNCTIONS:
+        pyfunc.unregister(name, interps=interps)
+    from . import epicsmon
+    for name in epicsmon.FUNCTIONS:
         pyfunc.unregister(name, interps=interps)
     _PVS.clear()
     del _HANDLES[:]

@@ -21,7 +21,7 @@ _TARGET = 'correction.n'          # この 1 本が bump.n と corutility.n を 
 _DEF = re.compile(r'^([A-Z][A-Za-z0-9$]*)\s*(?:\[[^\n]*\]\s*:=|=)', re.M)
 _UPDEF = re.compile(r'^\(\s*[a-z][A-Za-z0-9$]*_\s*=\s*([A-Z][A-Za-z0-9$]*)\[', re.M)      # (a_=Bump[…])^:= … (UpValue で定義する関数名)
 _SKIP = {'Protect', 'Chop'}
-_ALLOW = ('D.n', 'rational.n', 'tableform.n', 'LDSolve.n', 'Couple.n', 'optimize.n', 'emit.n', 'Optics.n',
+_ALLOW = ('CaSad2c.n', 'D.n', 'rational.n', 'tableform.n', 'LDSolve.n', 'Couple.n', 'optimize.n', 'emit.n', 'Optics.n',
           'ListPlot.n', 'Plots.n', 'OpticsPlot.n', 'GeometryPlot.n', 'CSR.n')
 _INIT = re.compile(r'AutoLoad(?:Set)?\[(.*?)PackagesDirectory//"([^"]+)"\s*\]', re.S)
 

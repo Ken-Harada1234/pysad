@@ -1406,8 +1406,8 @@ def _tbende_core(st: _State, el: Bend, enarad: bool = True):
         return
     # F1・FRINGE (tbende.f: alcorr の長さ補正、tblfre、tbendef1。fb1 = F1+FB1、fb2 = F1+FB2、mfring = FRINGE)
     fb1, fb2, mfring, fringe_fl = _lat._bend_fringe_params(el)
-    if mfring != 0 and al0 != 0.0 and phi0 != 0.0:
-        al = al0 - ((phi0 * fb1)**2 + (phi0 * fb2)**2) / 48.0 / al0             * math.sin(0.5 * (phi0 - pe1 - pe2)) / math.sin(0.5 * phi0)
+    if mfring != 0 and al0 != 0.0 and phi0 != 0.0 and _lat.ALCORR:
+        al = al0 - ((phi0 * fb1)**2 + (phi0 * fb2)**2) / 48.0 / al0            * math.sin(0.5 * (phi0 - pe1 - pe2)) / math.sin(0.5 * phi0)
     else:
         al = al0
     if enarad:

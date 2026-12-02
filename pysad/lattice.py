@@ -639,7 +639,7 @@ def _bend_cod_update(cod: np.ndarray, L: float, phi0: float,
         phib = phi0
     al0 = L
     # alcorr (qbend/tturne とも .true.): F1 フリンジがあるときの長さ補正 (tbende.f:381-386)
-    if mfring != 0 and phi0 != 0.0:
+    if mfring != 0 and phi0 != 0.0 and ALCORR:
         psi1, psi2 = E1 / phi0, E2 / phi0
         al = al0 - ((phi0 * fb1)**2 + (phi0 * fb2)**2) / 48.0 / al0 \
             * math.sin(0.5 * (phi0 * (1.0 - psi1 - psi2))) / math.sin(0.5 * phi0)
@@ -1740,6 +1740,9 @@ def _drift_matrix_at_cod(L: float, delta: float,
 
 # 薄レンズ多極のクラス名 → (強度属性名, kord)。SAD tthine の kord = nord/2-1。
 # RFSW フラグ (SAD の FFS フラグ。既定 OFF)。OFF のとき CALC の空洞はドリフト。ffs 層で切り替える
+ALCORR = True         # BEND の F1 フリンジの長さ補正 (tbende.f の alcorr)。ANGLE≠0 の MULT のスライス (tmultae は alcorr=.false. で tbende を呼ぶ) の間だけ False (multae.py)
+TC_PH = None          # TCAVI の RFSW ON の 4 次元 CALC (qtwiss): emit6d._Phys (運動量・周長・質量・電荷)。None なら RFSW OFF (TCAVI は長さ L のドリフト)。
+                      # CAVI は RFSW に依らずドリフトのまま (RFSW)。TCAVI だけは RFSW に従ってキックする (K64 の gs で確認。ffscmd が CALC のたびに設定する)
 RFSW = False
 
 _THIN_KORD = {'Sextupole': ('K2', 2), 'Octupole': ('K3', 3),
@@ -2715,6 +2718,24 @@ def _mult_is_drift(el) -> bool:
     return not any(float(getattr(el, k, 0.0) or 0.0) for k in ('VOLT', 'ANGLE', 'BZ', 'K0'))
 
 
+def _tcavi_cod_step(el, cod):
+    """TCAVI (RFSW ON) の 4 次元の CALC の 1 要素分: (COD 依存 Jacobian, 出口 COD)。emit6d._ttcave と同じ写像 (ずれ・回転 → 半ドリフト → キック → 半ドリフト → 戻し)。
+    gs の CALC で確かめた (TCAVI の K0 のキックが閉軌道・分散に効く)。放射 (tradke) は 4 次元の CALC では入れない"""
+    from . import emit6d as _e6
+    st = _e6._State(np.asarray(cod, dtype=float).copy(), TC_PH)
+    st.rfsw = True
+    _e6._ttcave(st, el, enarad=False)
+    J = st.T.copy()
+    # 4 次元の CALC では z・δ は動かない媒介変数: COD の写像は 6 次元の写像そのまま (z・δ も動く) だが、行列からは z の行と列・δ の行を落とす
+    # (gs と照合: 落とさないと、水平のチューンが 7e-4 ずれる。落とすと COD は 6e-8、チューンは 4e-8 以内で一致)。δ の列 (分散の源) は残す
+    J[4, :] = 0.0
+    J[:, 4] = 0.0
+    J[4, 4] = 1.0
+    J[5, :] = 0.0
+    J[5, 5] = 1.0
+    return J, st.cod.copy()
+
+
 def _el_cod_step(el, cod, delta):
     """1 要素分の (COD 依存 Jacobian M_el, 出口 COD)。_one_turn_cod_matrix の要素ごとの本体 (キャッシュしない版)"""
     from .elements import Drift as _Drift, Quadrupole as Quad
@@ -2727,8 +2748,8 @@ def _el_cod_step(el, cod, delta):
         return r
     if type(el).__name__ == 'Solenoid' and (float(getattr(el, 'BZ', 0.0) or 0.0) != 0.0 or float(getattr(el, 'BOUND', 0.0) or 0.0) != 0.0):
         raise NotImplementedError('SOL (BZ≠0 か BOUND≠0) を含む Twiss / Emittance[] (tsole / tsolque) は未対応 (追跡 TrackParticles は対応)')
-    if type(el).__name__ == 'TCavity' and RFSW:
-        raise NotImplementedError('TCAVI: RFSW ON の CALC (Twiss) は未対応 (Emittance[] と追跡は対応)')
+    if type(el).__name__ == 'TCavity' and TC_PH is not None:
+        return _tcavi_cod_step(el, cod)          # RFSW ON: ttcave のキック (4 次元の CALC でも効く)
     if type(el).__name__ == 'Coord':
         # COORD: qcoord → tcoorde の COD 写像と解析行列 (設計軌道上でも COD が動く)
         from .coord import coord_map, params as _cprm
@@ -2853,7 +2874,7 @@ def _el_cod_step_cached(el, cod, delta):
     d = el.__dict__
     ent = _EL_CACHE.get(id(el))
     cb = cod.tobytes()
-    if ent is not None and ent[1] == cb and ent[2] == delta and ent[3] == (RFSW, _compat.v2()) and ent[0] is el and ent[4] == d:
+    if ent is not None and ent[1] == cb and ent[2] == delta and ent[3] == (RFSW, _compat.v2(), TC_PH) and ent[0] is el and ent[4] == d:
         return ent[5], ent[6].copy()
     M_el, cod_out = _el_cod_step(el, cod, delta)
     for k, v in d.items():
@@ -2866,7 +2887,7 @@ def _el_cod_step_cached(el, cod, delta):
     M_ro.flags.writeable = False
     c_ro = np.array(cod_out, dtype=float)
     c_ro.flags.writeable = False
-    _EL_CACHE[id(el)] = (el, cb, delta, (RFSW, _compat.v2()), dict(d), M_ro, c_ro)      # モード (v2 のフリンジなど) が変わったら使い回さない
+    _EL_CACHE[id(el)] = (el, cb, delta, (RFSW, _compat.v2(), TC_PH), dict(d), M_ro, c_ro)      # モード (v2 のフリンジなど) が変わったら使い回さない
     return M_ro, c_ro.copy()
 
 
@@ -2914,8 +2935,12 @@ def _pack_el(pk: '_TurnPack', i: int, el, delta: float):
     tn = type(el).__name__
     P = pk.P[i]
     P[:] = 0.0
-    if hasattr(el, '_solmap') or tn == 'Map':
-        pk.kind[i] = _tk.K_PY             # SOL 領域内 (solmap)、MAP (ExternalMap)
+    if tn == 'TCavity':
+        pk.snaps[i] = None                # RFSW (TC_PH) で種別が変わるので、毎回詰め直す
+    if hasattr(el, '_solmap') or tn == 'Map' or (tn == 'TCavity' and TC_PH is not None):
+        pk.kind[i] = _tk.K_PY             # SOL 領域内 (solmap)、MAP (ExternalMap)、TCAVI の RFSW ON (キック。_tcavi_cod_step)
+        if tn == 'TCavity':
+            pk.has_off[i] = True          # 設計軌道上の近道 (線形行列) を使わない: K0 の一定のキックが COD を動かす
     elif isinstance(el, _Drift) or (tn in ('Cavity', 'TCavity') and not RFSW):
         pk.kind[i] = _tk.K_DRIFT
         P[0] = float(el.L)
@@ -2961,7 +2986,7 @@ def _pack_el(pk: '_TurnPack', i: int, el, delta: float):
 def _get_turn_pack(elements, delta: float) -> '_TurnPack':
     """elements の pack を (作って/検証して) 返す。変わった要素 (別のオブジェクト、属性が違う) だけ詰め直す"""
     n = len(elements)
-    key = (n, delta, RFSW)
+    key = (n, delta, RFSW, TC_PH is not None)
     pk = _TURN_PACKS.get(key)
     if pk is None:
         if len(_TURN_PACKS) >= 8:

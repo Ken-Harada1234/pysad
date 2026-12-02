@@ -3200,6 +3200,10 @@ class Interp:
                     return v
                 if h == _SY_Part:
                     base = lhs.args[0]
+                    if isinstance(base, Expr):                                 # x@member[[i]] = v: インスタンスのメンバー (CaSad2c.n の a@cs[[n]] = stat$)
+                        ms_ = I.resolve_member_head(base)
+                        if ms_ is not None:
+                            base = ms_
                     idx = I.eval_args(lhs.args[1:])
                     v = I.eval(rhs)
                     return I.set_part(base.name, idx, _copy(v))

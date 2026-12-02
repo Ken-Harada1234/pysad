@@ -160,3 +160,44 @@ def test_standard_form_ignores_script_form_setting():
     """init.n の StandardForm: 台本が $FORM = "6.2" としていても、StandardForm[...] の中では既定の書式 (Tcl へ送る命令に使う)"""
     I, _ = _run('$FORM = "6.2"; a = "x" // 1001; b = StandardForm["x" // 1001];')
     assert I.get('a') == 'x 1001.' and I.get('b') == 'x1001'
+
+
+def test_class_body_if_on_instance_variable_is_decided_per_instance():
+    """クラスの本体の `If[インスタンス変数を含む条件, 定義, 定義]` は、インスタンスごと・呼ばれたときの値で選ぶ (CaSad2c.n の `If[nrn<0, Stop[] := …, Stop[] := …]`。K64 の動作)"""
+    I, _ = _run('''
+cI = Class[{}, {}, {n=0},
+  Constructor[x_] := (n = x);
+  If[n < 0, Kind[] := "neg", Kind[] := "nonneg"];
+  If[n < 0, Only[] := "A"]];
+a1 = cI[-1]; a2 = cI[5];
+r1 = a1@Kind[]; r2 = a2@Kind[];
+r3 = a1@Only[];
+a1@n = 7;
+r4 = a1@Kind[];
+''')
+    assert (I.get('r1'), I.get('r2'), I.get('r3'), I.get('r4')) == ('neg', 'nonneg', 'A', 'nonneg')
+
+
+def test_member_part_assignment():
+    """`x@member[[i]] = v` (CaSad2c.n の `a@cs[[n]] = stat$`): インスタンス変数の要素への代入"""
+    I, _ = _run('''
+cP = Class[{}, {}, {v={1,2,3}}];
+a = cP[];
+n = 2;
+a@v[[n]] = 20;
+r1 = a@v;
+''')
+    assert I.get('r1') == [1.0, 20.0, 3.0]
+
+
+def test_method_call_on_the_class_uses_class_variables():
+    """`Class@メソッド[]`: クラスに対するメソッドの呼び出し (CaSad2c.n の `CaMonitor@CheckConStat[]`。メソッドが触るのはクラス変数だけ)。インスタンスは作らない"""
+    I, _ = _run('''
+cQ = Class[{}, {reg={}}, {id=0},
+  Constructor[x_] := (id = x; AppendTo[reg, x]);
+  Reg[] := reg];
+a = cQ[3]; b = cQ[4];
+r1 = cQ@Reg[];
+r2 = cQ@Reg[];
+''')
+    assert I.get('r1') == [3.0, 4.0] and I.get('r2') == [3.0, 4.0]

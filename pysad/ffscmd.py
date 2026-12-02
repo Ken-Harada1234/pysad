@@ -1007,6 +1007,13 @@ class FFS:
         finally:
             self._in_ev = False
 
+    def _tc_ph(self):
+        """TCAVI の RFSW ON の 4 次元 CALC に渡す emit6d._Phys (運動量・周長・質量・電荷)。lattice.TC_PH"""
+        if not any(type(el).__name__ == 'TCavity' for el in (self.els or [])):
+            return None                     # TCAVI が無ければ使わない (MOMENTUM 未設定の警告を、CALC で出さない)
+        from .emit6d import _Phys
+        return _Phys(self.momentum(), sum(el.L for el in self.els), **self._mass_charge())
+
     def calc(self, quiet: bool = False, ini: bool = False):
         """Run the CELL/INS optics calculation, storing the entrance Twiss of each element in self.rows.
         CELL/INS の光学計算。self.rows[l-1] = 要素 l の入口 (SAD の twiss(l))。
@@ -1081,6 +1088,7 @@ class FFS:
             return self.rows
         # 4 次元の CALC (qtwiss) では空洞はドリフト (RFSW に依らない: SAD で確認)
         _lat.RFSW = False
+        _lat.TC_PH = self._tc_ph() if self.flags['RFSW'] else None          # TCAVI は RFSW に従ってキックする (CAVI は 4 次元の CALC ではドリフト)
         if ini and not self.flags['CELL']:
             io = self.initial_orbits()             # CALC/GO の後の Twiss は InitialOrbits の中心 (idp=0) の軌道 (wake があればそのキック込み)
             if io is not None:
@@ -1565,6 +1573,140 @@ class FFS:
         part.FRINGE = 1.0 if fr0 in (3.0, 1.0) else 0.0
         return part
 
+    @staticmethod
+    def frac_seg(el, rx1, rx2):
+        """Build the partial element covering the fractions rx1..rx2 of element el (literal translation of SAD qfraccomp, general rx1, rx2).
+        SAD qfraccomp (qtwiss.f) の直訳 (一般の rx1, rx2): 要素 el の割合 rx1〜rx2 の部分要素。f1 = (rx1==0)、f2 = (rx2==1)、r = rx2−rx1。
+        強さ (BEND の ANGLE・K0・K1、QUAD の K1、薄い多極の K、MULT の K・VOLT、CAVI の VOLT、TCAVI の K0) と長さを r 倍する。
+        端の面: pysad の E1・E2 は角度なので、入口を持つ (f1=1) ときだけ E1 を残し、出口を持つ (f2=1) ときだけ E2 を残す。
+        フリンジ: 入口のフリンジは f1=1 のときだけ、出口のフリンジは f2=1 のときだけ (FRINGE=1・2・3 に直す。どちらも無ければ強さを 0 にする)。
+        pysad は反転配置を parse で入れ替え済みなので、ここでは常に向き ori=.true. の式。K64 の FRMD=-4 (どちらも無し) は、強さを 0 にして表す"""
+        import copy
+        r = rx2 - rx1
+        if r == 1.0:
+            return el
+        f1 = 1.0 if rx1 == 0.0 else 0.0
+        f2 = 1.0 if rx2 == 1.0 else 0.0
+        part = copy.copy(el)
+        tn = type(el).__name__
+        g = lambda k: float(getattr(el, k, 0.0) or 0.0)
+
+        def has(k):
+            return hasattr(el, k)
+        if tn in ('Drift', 'Marker'):
+            part.L = el.L * r
+            return part
+        if tn == 'Bend' or (tn == 'Multipole' and g('ANGLE') != 0.0):
+            if tn == 'Bend':
+                if g('FRINGE') == 0.0:
+                    part.F1 = 0.0
+                else:
+                    part.FRINGE = -f1 - 2.0 * f2
+                part.K0 = g('K0') * r                # (K1 は長さあたり: L を縮めれば積分値が r 倍)
+            else:
+                # K64 の qfraccomp (MULT, ANGLE≠0) は FRMD の代わりに ky_FRMD_BEND の添字 (MULT では HARM) に書く誤りがある: FRINGE・FB1・FB2 は変わらない
+                # (gs と照合: 部分要素の両端にも FB1・FB2 のフリンジが付く)。pysad も同じにする
+                part.KnL = {k: v * r for k, v in (getattr(el, 'KnL', None) or {}).items()}
+                part.KsL = {k: v * r for k, v in (getattr(el, 'KsL', None) or {}).items()}
+                for k in ('VOLT', 'DVOLT', 'W1'):
+                    if has(k):
+                        setattr(part, k, g(k) * r)
+            if tn == 'Bend':
+                # pysad の BEND の E1・E2 は角度 (parse が E1·ANGLE + AE1 にしてある)。K64 は E1・E2 (比) だけを f1/r・f2/r 倍し、AE1・AE2 (絶対角) は部分要素にもそのまま付く
+                part.E1 = (g('E1') - g('AE1')) * f1 + g('AE1')
+                part.E2 = (g('E2') - g('AE2')) * f2 + g('AE2')
+            else:
+                # MULT の E1・E2 は ANGLE に対する比 (multae.prep が psi = E·ANGLE + AE にする)。K64 のとおり f/r 倍 (ANGLE も r 倍なので角度は f 倍)
+                part.E1 = g('E1') * f1 / r if r != 0.0 else 0.0
+                part.E2 = g('E2') * f2 / r if r != 0.0 else 0.0
+            part.ANGLE = g('ANGLE') * r
+            part.L = el.L * r
+            return part
+        if tn == 'Quadrupole':
+            pass                       # pysad の QUAD の K1 は長さあたり (L を縮めれば積分値が r 倍)
+        elif tn in ('Sextupole', 'Octupole', 'Decapole', 'Dodecapole'):
+            if el.L == 0.0:
+                k = {'Sextupole': 'K2', 'Octupole': 'K3', 'Decapole': 'K4', 'Dodecapole': 'K5'}[tn]
+                setattr(part, k, g(k) * r)
+            part.L = el.L * r
+            return part
+        elif tn == 'Multipole':
+            part.KnL = {k: v * r for k, v in (getattr(el, 'KnL', None) or {}).items()}
+            part.KsL = {k: v * r for k, v in (getattr(el, 'KsL', None) or {}).items()}
+            for k in ('VOLT', 'DVOLT', 'W1'):
+                if has(k):
+                    setattr(part, k, g(k) * r)
+            dl = (1.0 - r) * el.L * 0.5
+            if g('CHI1') or g('CHI2'):
+                part.DX = g('DX') - dl * math.sin(g('CHI1'))
+                part.DY = g('DY') - dl * math.sin(g('CHI2'))
+                part.DZ = g('DZ') + dl * (2.0 * math.sin(0.5 * g('CHI1'))**2 * math.cos(g('CHI2')))
+        elif tn == 'Cavity':
+            for k in ('VOLT', 'DVOLT', 'RANV', 'V1'):
+                if has(k):
+                    setattr(part, k, g(k) * r)
+        elif tn == 'TCavity':
+            for k in ('K0', 'RANKICK'):
+                if has(k):
+                    setattr(part, k, g(k) * r)
+            part.L = el.L * r
+            return part
+        else:
+            return part
+        # 共通部 (QUAD・MULT (ANGLE=0)・CAVI): 端のフリンジ
+        fr0 = g('FRINGE')
+        if fr0 == 0.0:
+            fr0 = 3.0
+        want_in = f1 != 0.0 and fr0 in (3.0, 1.0)
+        want_out = f2 != 0.0 and fr0 in (3.0, 2.0)
+        # K64 の qfraccomp が FB1・FB2 を 0 にするのは、FB1・FB2 を持つ要素 (MULT) だけ。QUAD の F1・F2 と CAVI は FRINGE (FRMD) の 1・2・3 だけで端を選ぶ
+        fb1, fb2 = ('F1', 'F2') if tn == 'Quadrupole' else ('FB1', 'FB2')
+        if want_in and want_out:
+            part.FRINGE = 3.0
+        elif want_in:
+            part.FRINGE = 1.0
+            if tn == 'Multipole' and has(fb2):
+                setattr(part, fb2, 0.0)
+        elif want_out:
+            part.FRINGE = 2.0
+            if tn == 'Multipole' and has(fb1):
+                setattr(part, fb1, 0.0)
+        else:
+            part.FRINGE = 0.0                      # K64 の FRMD=-4 (どちらも無し): pysad の FRINGE=0 は両端なので、強さを 0 にして表す
+            for k in (fb1, fb2):
+                if has(k):
+                    setattr(part, k, 0.0)
+            for k in ('F1K1F', 'F1K1B', 'F2K1F', 'F2K1B', 'AE1', 'AE2'):
+                if has(k):
+                    setattr(part, k, 0.0)
+        part.L = el.L * r
+        return part
+
+    def _fbound(self, lb, le):
+        """tffs.f tffsbound1: 追跡の始点 lb・終点 le の MARK の OFFSET から、(lb, fb, le, fe) を作る (fb: 要素 lb の中の始点の割合、fe: 要素 le の中の終点の割合)"""
+        nlat = self.nlat
+        off = self._mark_offset(lb)
+        if off != 0.0:
+            o = max(1.0, min(float(nlat), lb + off))
+            flb = int(o)
+            fb = o - flb
+        else:
+            flb, fb = lb, 0.0
+        le1 = le
+        if le == nlat:
+            if type(self.els[nlat - 2]).__name__ == 'Marker':
+                le1 = le - 1
+            else:
+                return flb, fb, le, 0.0
+        off = self._mark_offset(le1)
+        if off != 0.0:
+            o = max(1.0, min(float(nlat), le1 + off))
+            fle = int(o)
+            fe = o - fle
+        else:
+            fle, fe = le1, 0.0
+        return flb, fb, fle, fe
+
     def row_frac(self, k, fr, rows=None):
         """Return the Twiss parameters inside element k at fraction fr of its length (literal translation of SAD qtwissfrac).
         要素 k の中 (入口から fr の割合) の Twiss。SAD qtwissfrac の直訳: qfraccomp で部分要素を作り、
@@ -1581,6 +1723,7 @@ class FFS:
         delta = self.dp0()
         cod_in = np.array([r0.x_cod, r0.px_cod, r0.y_cod, r0.py_cod, r0.z_cod, r0.delta_cod], dtype=float)
         _lat.RFSW = False
+        _lat.TC_PH = self._tc_ph() if self.flags['RFSW'] else None          # TCAVI は RFSW に従ってキックする (CAVI は 4 次元の CALC ではドリフト)
         _, cod_out, el_mats = _lat._one_turn_cod_matrix([part], delta, cod_in)
         M = el_mats[0][0]
         c = cod_out
@@ -2171,6 +2314,7 @@ class FFS:
             if self.flags['INTRA']:
                 e = self.run_emit(quiet=True)          # IBS の反復と TouschekTable (グローバル)
             _lat.RFSW = self.flags['RFSW']
+            _lat.TC_PH = self._tc_ph() if self.flags['RFSW'] else None          # TCAVI は RFSW に従ってキックする (CAVI は 4 次元の CALC ではドリフト)
             self._sync_emitdiv()
             x = emittance_rules(self._radtaper_lattice(), self.momentum(), rfsw=self.flags['RFSW'], radcod=self.flags['RADCOD'],
                                 one_turn=onet, orbit=orbit, matrix=matrix, beam_matrices=False, fshift=self._fshift(),
@@ -2328,6 +2472,7 @@ class FFS:
         if cache is None or cache[0] != key:
             from .emit_extra import emittance_rules
             _lat.RFSW = self.flags['RFSW']
+            _lat.TC_PH = self._tc_ph() if self.flags['RFSW'] else None          # TCAVI は RFSW に従ってキックする (CAVI は 4 次元の CALC ではドリフト)
             self._sync_emitdiv()
             x = emittance_rules(self._radtaper_lattice(), self.momentum(), rfsw=self.flags['RFSW'], radcod=self.flags['RADCOD'],
                                 one_turn=False, orbit=False, matrix=False, beam_matrices=True, fshift=self._fshift(), sc=sc,
@@ -2390,6 +2535,7 @@ class FFS:
         if self.lat is None:
             raise SADError('No beam line')
         _lat.RFSW = self.flags['RFSW']
+        _lat.TC_PH = self._tc_ph() if self.flags['RFSW'] else None          # TCAVI は RFSW に従ってキックする (CAVI は 4 次元の CALC ではドリフト)
         self._sync_emitdiv()
         try:
             gg = self.I.globals
@@ -2746,6 +2892,25 @@ class FFS:
         radlight = bool(self.flags['RADLIGHT'])
         kw = dict(trf0=self.trf0, rfsw=self.flags['RFSW'], rad=self.flags['RAD'] or radlight, fluc=self.flags['FLUC'],
                   fshift=self._fshift(), circ=circ)
+        ld_ret = ld
+        if mt == 1 and ld > ls:
+            # MARK の OFFSET (tturn.f: tffsbound1 + qfracseg): 始点・終点が OFFSET 付きの MARK なら、要素の途中 (分数位置) から・までを追う。
+            # 1 回の区間 (mt = 1) だけ。周回 (mt > 1) の始点・終点の OFFSET は従来どおり (MARK の位置の要素の前まで)
+            lb_, fb_, le_, fe_ = self._fbound(ls, ld)
+            if (fb_ != 0.0 or fe_ != 0.0 or lb_ != ls or le_ != ld) and (lb_ < le_ or (lb_ == le_ and fb_ <= fe_)):
+                els = list(els)
+                if lb_ == le_:
+                    els[lb_ - 1] = self.frac_seg(els[lb_ - 1], fb_, fe_)
+                    ls, ld = lb_, lb_ + 1
+                else:
+                    if fb_ != 0.0:
+                        els[lb_ - 1] = self.frac_seg(els[lb_ - 1], fb_, 1.0)
+                    ls = lb_
+                    if fe_ != 0.0:
+                        els[le_ - 1] = self.frac_seg(els[le_ - 1], 0.0, fe_)
+                        ld = le_ + 1
+                    else:
+                        ld = le_
         links6 = _n6.bend_links(els) if any(_n6._bend_type(e) for e in els) else None      # tfgeo の iprev・inext (F1 の分割)
         kw.update(self._mass_charge())          # tfsetparam: charge = CHARGE, amass = MASS (電子以外も追える)
         g = self.I.globals
@@ -2956,13 +3121,13 @@ class FFS:
                 raise SADError('LOSSMAP: この要素の並び・フラグは高速追跡 (TrackRun) で扱えず、損失の位置を記録できない')
             res = res + lm_rows
         if rl is not None:
-            return [[float(ld if normal else ls), res], rl.result()]
+            return [[float(ld_ret if normal else ls), res], rl.result()]
         if spin_in is not None:
             # ktfresetparticles: 7 列目 = atan(sz, sx)、8 列目 = sy/|s|、9 列目 = flag
             ang = [math.atan2(sv[2], sv[0]) for sv in spin_in]
             syn = [sv[1] / math.sqrt(sv[0]**2 + sv[1]**2 + sv[2]**2) for sv in spin_in]
             res = res[:6] + [ang, syn, list(alive)] + (lm_rows or [])
-        return [float(ld if normal else ls), res]
+        return [float(ld_ret if normal else ls), res]
 
     def _track_workers(self, npart, els, pol, radlight, photons_on):
         """Return the number of threads for TrackParticles: `NWORKERS` (FFS variable) or the environment variable `PYSAD_WORKERS`, 1 if unused.
@@ -3984,6 +4149,7 @@ class FFS:
         if self.lat is None:
             return None
         _lat.RFSW = False
+        _lat.TC_PH = self._tc_ph() if self.flags['RFSW'] else None          # TCAVI は RFSW に従ってキックする (CAVI は 4 次元の CALC ではドリフト)
         m = self.matcher
         if self.flags['CELL']:
             return Matcher._calc_optics_fixed_default(m, delta, cod0)
@@ -4019,6 +4185,7 @@ class FFS:
         self._check_sol_optics(calc_only=True)       # SOL 領域の要素に写像を付ける (付けないと _pack_el が拒否して qcod の誤報が出る)
         d = self.dp0() if delta is None else delta
         _lat.RFSW = False
+        _lat.TC_PH = self._tc_ph() if self.flags['RFSW'] else None          # TCAVI は RFSW に従ってキックする (CAVI は 4 次元の CALC ではドリフト)
         m = self.matcher
         if self.flags['CELL']:
             # CELL: Matcher._calc_optics (不安定でも SAD の qcell1 と同じく続行し、stabx/staby/over/codfnd を返す)
@@ -5655,6 +5822,7 @@ class FFS:
         q0 = getattr(self.lat, '_qstat', None)
         rf0 = _lat.RFSW
         _lat.RFSW = False
+        _lat.TC_PH = self._tc_ph() if self.flags['RFSW'] else None          # TCAVI は RFSW に従ってキックする (CAVI は 4 次元の CALC ではドリフト)
         try:
             nu = []
             for sgn in (1.0, -1.0):

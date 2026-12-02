@@ -45,10 +45,8 @@ def compile_multa(el, ph=None):
     g = lambda k: float(getattr(el, k, 0.0) or 0.0)
     if g('BZ') != 0.0:
         raise NotImplementedError('track6n: MULT の ANGLE≠0 と BZ≠0 は K64 も未対応 (abort)')
-    if g('VOLT') + g('DVOLT') != 0.0:
-        raise NotImplementedError('track6n: ANGLE≠0 の MULT の RF (VOLT) は未対応')
-    if g('F1') != 0.0:
-        raise NotImplementedError('track6n: ANGLE≠0 の MULT の F1 は未対応')
+    # VOLT: K64 は ANGLE≠0 の MULT の RF を使わない (tmulta は加速を持たない。gs で、VOLT=3e5 と 0 の追跡が全桁一致)。pysad も無視する
+    # F1: K64 は ANGLE≠0 の MULT の F1 を使わない (tmulta は F1 を受け取らない。gs で、F1=0.1 と 0 の追跡が全桁一致)。pysad も無視する
     if g('TAPER') != 0.0:
         raise NotImplementedError('track6n: MULT の TAPER は未対応')
     al = float(el.L)

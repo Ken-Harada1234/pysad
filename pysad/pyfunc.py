@@ -159,8 +159,9 @@ EPICS_UNIMPLEMENTED = ('CaMonitor', 'CaOpenMonitor')                            
 def _make_epics_unimplemented(interp, name: str) -> Callable:
     """EPICS の監視の関数が呼ばれたとき、未実装であることと、代わりの方法を表示して `$Failed` を返す (何も言わずに、式がそのまま返るのを防ぐ)"""
     def call(args):
-        interp.out.write('???EPICS::notimplemented: %s[...]: pysad では、EPICS の監視 (CaMonitor・CaOpenMonitor) は未実装です。'
-                         '値の読み出しは `CaGet[PV][1]` を使えます (pysad.epicssad_readonly。docs/38 §6.1)\n' % name)
+        interp.out.write('???EPICS::notimplemented: %s[...]: EPICS の監視 (CaMonitor) は、`import pysad.epicssad_readonly as ep; ep.install()` のあとで、'
+                         '画面の接点 (環境変数 PYSAD_GUI=1) があるときに使えます (CaOpenMonitor は未実装)。'
+                         '値の読み出しだけなら `CaGet[PV][1]` (docs/38 §6.1)\n' % name)
         return _failed()
     return call
 
@@ -183,7 +184,7 @@ def attach(interp) -> None:
         if name not in REGISTRY:
             interp.builtins[name] = _make_epics_hint(interp, name)
     for name in EPICS_UNIMPLEMENTED:
-        if name not in REGISTRY:
+        if name not in REGISTRY and 'EPICS$CaOpen' not in REGISTRY:       # 監視の組み込み (epicsmon) が登録されていれば、CaMonitor は CaSad2c.n が定義する
             interp.builtins[name] = _make_epics_unimplemented(interp, name)
     interp.builtins['PythonEval'] = _make_python_eval(interp)
     interp._pyfunc_names = set(REGISTRY) | _RESERVED | set(EPICS_NAMES) | set(EPICS_UNIMPLEMENTED)

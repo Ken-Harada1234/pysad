@@ -30,8 +30,10 @@ def prep(el):
     g = lambda k: float(getattr(el, k, 0.0) or 0.0)
     if g('BZ') != 0.0:
         raise NotImplementedError('MULT の ANGLE≠0 と BZ≠0 は K64 も未対応 (abort)')
-    if g('VOLT') + g('DVOLT') != 0.0 or g('F1') != 0.0 or g('TAPER') != 0.0:
-        raise NotImplementedError('ANGLE≠0 の MULT の RF (VOLT)・F1・TAPER は未対応')
+    # F1: K64 の tmultae は F1 を受け取らず、ANGLE≠0 の MULT の F1 は光学・追跡とも効かない (gs で確認)。pysad も無視する
+    # VOLT: K64 の tmultae は RF を持たない (gs の Twiss・Emittance[] で、VOLT=1e5 と 0 が全桁一致)。pysad も無視する
+    if g('TAPER') != 0.0:
+        raise NotImplementedError('ANGLE≠0 の MULT の TAPER は未対応')
     al = float(el.L)
     phi = g('ANGLE')
     if al == 0.0:
@@ -44,8 +46,6 @@ def prep(el):
         fb1 = 0.0
     if mfring != 3 and mfring != 2:
         fb2 = 0.0
-    if fb1 != 0.0 or fb2 != 0.0:
-        raise NotImplementedError('ANGLE≠0 の MULT のフリンジ FB1/FB2 は Twiss / Emittance[] では未対応 (tblfre)')
     ak = np.zeros(_NM1, dtype=np.complex128)
     for n, v in (getattr(el, 'KnL', {}) or {}).items():
         ak[int(n)] += float(v)
@@ -72,6 +72,11 @@ def prep(el):
         ndiv = max(ndiv, int(math.sqrt(AMPMAX**(m - 1) / 6.0 / _FACT[m - 1] / eps * abs(ak[m] * al))) + 1)
     ndiv = min(NDIVMAX, ndiv)
     aln = al / ndiv
+    # FB1/FB2 (tmultae.f): フリンジの断片 (tbende の tblfre) の分だけ、スライスの長さを縮める (全スライスに同じだけ)
+    if fb1 != 0.0:
+        aln -= (phi * fb1)**2 / al / 48.0 * math.sin(0.5 * (phi * (1.0 - psi1r - psi2r) - apsi1 - apsi2)) / math.sin(0.5 * phi) / ndiv
+    if fb2 != 0.0:
+        aln -= (phi * fb2)**2 / al / 48.0 * math.sin(0.5 * (phi * (1.0 - psi1r - psi2r) - apsi1 - apsi2)) / math.sin(0.5 * phi) / ndiv
     phib = phi + ak0r
     phin = phi / ndiv
     phibn = phib / ndiv
@@ -88,7 +93,7 @@ def prep(el):
     dtheta = g('DROTATE')
     P = dict(al=al, phi=phi, ndiv=ndiv, aln=aln, phin=phin, phibn=phibn, ak1n=ak1n, rho0=aln / phin, akn=akn,
              nmmin=nmmin, nmmax=nmmax, psi1=psi1, psi2=psi2, fringe=fringe, mf1=mf1, mf2=mf2,
-             dx=g('DX'), dy=g('DY'), theta=theta, dtheta=dtheta, dchi2=g('CHI2'),
+             fb1=fb1, fb2=fb2, dx=g('DX'), dy=g('DY'), theta=theta, dtheta=dtheta, dchi2=g('CHI2'),
              alg=0.5 * float(el.L), phig=0.5 * phi)
     if dtheta != 0.0:
         P['dphix'] = phi * math.sin(0.5 * dtheta)**2
@@ -96,6 +101,17 @@ def prep(el):
     else:
         P['dphix'] = P['dphiy'] = 0.0
     return P
+
+
+class _NoAlcorr:
+    """tmultae は tbende を alcorr=.false. で呼ぶ (長さの補正は tmultae 自身が aln に入れ済み)。スライスの BEND を計算する間だけ lattice.ALCORR を False にする"""
+    def __enter__(self):
+        from . import lattice as _lat
+        self._lat, self._old = _lat, _lat.ALCORR
+        _lat.ALCORR = False
+
+    def __exit__(self, *a):
+        self._lat.ALCORR = self._old
 
 
 def _bend(P, kind):
@@ -109,6 +125,10 @@ def _bend(P, kind):
     b = Bend(name='_multa', L=L, ANGLE=phi, K1=(ak / L), E1=e1, E2=e2)
     b.K0 = phib - phi
     b.DISFRIN = 0.0 if (P['fringe'] and kind != 'mid') else 1.0
+    if kind == 'first' and (P['fb1'] != 0.0 or P['fb2'] != 0.0):          # tbende(..., fb1, fb2, mfr=-1): 入口の断片だけ
+        b.FB1, b.FB2, b.FRINGE = P['fb1'], P['fb2'], float(P['mf1'])
+    elif kind == 'last' and (P['fb1'] != 0.0 or P['fb2'] != 0.0):         # tbende(..., fb1, fb2, mfr=-2): 出口の断片だけ
+        b.FB1, b.FB2, b.FRINGE = P['fb1'], P['fb2'], float(P['mf2'])
     return b
 
 
@@ -192,11 +212,13 @@ def lattice_step(el, cod, delta):
     if P['dtheta'] != 0.0:
         apply(np.eye(6), _shift(c, P))
     for n in range(1, P['ndiv'] + 1):
-        c2, Mb = _lat._bend_core_cod_matrix(_bend(P, 'first' if n == 1 else 'mid'), c)
+        with _NoAlcorr():
+            c2, Mb = _lat._bend_core_cod_matrix(_bend(P, 'first' if n == 1 else 'mid'), c)
         apply(Mb, c2)
         c2, Jk = kick(c, P)
         apply(Jk, c2)
-    c2, Mb = _lat._bend_core_cod_matrix(_bend(P, 'last'), c)
+    with _NoAlcorr():
+        c2, Mb = _lat._bend_core_cod_matrix(_bend(P, 'last'), c)
     apply(Mb, c2)
     if P['dtheta'] != 0.0:
         apply(np.eye(6), _shift(c, P))
@@ -215,12 +237,14 @@ def emit(st, el, enarad=True):
     if P['dtheta'] != 0.0:
         st.piece(lambda c: _shift(c, P))
     for n in range(1, P['ndiv'] + 1):
-        _e._tbende_core(st, _bend(P, 'first' if n == 1 else 'mid'), enarad)
+        with _NoAlcorr():
+            _e._tbende_core(st, _bend(P, 'first' if n == 1 else 'mid'), enarad)
         st.piece(lambda c: kick(c, P)[0], jac=lambda c: kick(c, P)[1])
         if enarad:
             for _ in range(TRADKE_CALLS):          # K64: tradke は m ループの中 (22 回/スライス)
                 st.tradke(P['aln'], 0.0)
-    _e._tbende_core(st, _bend(P, 'last'), enarad)
+    with _NoAlcorr():
+        _e._tbende_core(st, _bend(P, 'last'), enarad)
     if P['dtheta'] != 0.0:
         st.piece(lambda c: _shift(c, P))
     f, j = _chg_in(P, False)

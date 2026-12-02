@@ -161,6 +161,34 @@ def install(I):
                 finally:
                     I.frames.pop()
                 return
+            if h == S('If') and len(node.args) >= 2 and _mentions_member(node.args[0], cls):
+                # If[インスタンス変数を含む条件, 定義, 定義] (CaSad2c.n の `If[nrn<0, Stop[] := …, Stop[] := …]`): 条件の値はインスタンスごとに違い、
+                # しかも Constructor が値を決めるあとで分かる。クラスの定義時には決められないので、両方の枝を、同じ形の定義ごとに
+                # `If[条件, 本体 1, 本体 2]` にまとめて、呼ばれたときにインスタンスの値で選ぶ
+                cond = node.args[0]
+                subs = []
+                for br in (node.args[1], node.args[2] if len(node.args) >= 3 else None):
+                    tmp = SadClass(cls.cid, cls.supers)
+                    tmp.cmap, tmp.ivars = cls.cmap, cls.ivars
+                    tmp.methods = list(cls.methods)
+                    _collect(br, tmp, None)
+                    subs.append(tmp.methods[len(cls.methods):])
+                tl, fl = subs
+                used = set()
+                for (nm, pats, body, dl) in tl:
+                    other = None
+                    for k, (nm2, pats2, body2, dl2) in enumerate(fl):
+                        if k not in used and nm2 == nm and ((pats is None and pats2 is None) or
+                                                            (pats is not None and pats2 is not None and _same_pats(pats, pats2))):
+                            other = (k, body2)
+                            break
+                    if other is not None:
+                        used.add(other[0])
+                    cls.methods.append((nm, pats, Expr(S('If'), [cond, body, other[1] if other else Null]), True))
+                for k, (nm2, pats2, body2, dl2) in enumerate(fl):
+                    if k not in used:
+                        cls.methods.append((nm2, pats2, Expr(S('If'), [cond, Null, body2]), True))
+                return
             if h == S('If') and len(node.args) >= 2:
                 c = I.eval(node.args[0])
                 from .sadscript import truthy
@@ -281,7 +309,7 @@ def install(I):
         out.append(cls)
         return out
 
-    def _make_instance(cls, args):
+    def _make_instance(cls, args, run_ctor=True):
         state['iid'] += 1
         iid = state['iid']
         inst = SadInstance(cls, iid)
@@ -362,7 +390,7 @@ def install(I):
             I.frames = saved
         # Constructor
         ctor = mp.get('Constructor')
-        if ctor and I.downvalues.get(ctor):
+        if run_ctor and ctor and I.downvalues.get(ctor):
             r = I.apply_downvalues(ctor, I.downvalues[ctor], [a for a in rest if not isinstance(a, Rule)])
         return inst
 
@@ -380,6 +408,12 @@ def install(I):
             sym = obj.map.get(name)
         else:
             sym = obj.cmap.get(name)
+            if sym is None and any(m[0] == name for c in _mro(obj) for m in c.methods):
+                # `CaMonitor@CheckConStat[]` (CaSad2c.n): クラスに対するメソッドの呼び出し。メソッドが触るのはクラス変数だけという使い方で、
+                # K64 は動く。インスタンス変数・Constructor なしの、クラスのための 1 つの代理のインスタンスのメソッドを使う
+                if getattr(obj, 'pseudo', None) is None:
+                    obj.pseudo = _make_instance(obj, [], False)
+                sym = obj.pseudo.map.get(name)
         if sym is None:
             # クラス本体の中の `Class@メンバー` は、メンバー名が先に本体の改名 (x$c2) を受けている (Canvas.n の CanvasGraphics@$DefaultWindowOrigin)。
             # 接尾辞 $c<数> / $i<数> を落として引き直す
