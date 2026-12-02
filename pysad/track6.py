@@ -2858,7 +2858,7 @@ class _RadHook:
             _ph_adv(al / self.al_tot)             # tmulti.f: pcvt%fr0 += al1/al (全粒子の tradk の後に 1 回)
 
 
-def _trots(p: _Particle, fr, ent):
+def _trots(p: _Particle, fr, ent, dvent=True):
     """tsol.f trots (track6n_ext.trots1 と同じ式) + スピンの回転 (rad かつ calpol: s ← R s)"""
     r, dx, dy, dz = fr
     c = p.c
@@ -2878,7 +2878,7 @@ def _trots(p: _Particle, fr, ent):
     else:
         c[0] = xf - pxf / pzf * zf
         c[2] = yf - pyf / pzf * zf
-    c[4] = c[4] + zf / pzf + dz - p.dv * dz
+    c[4] = c[4] + zf / pzf + dz - (0.0 if (ent and not dvent) else p.dv * dz)
     if _POL:
         p.s = r @ p.s
 
@@ -2888,8 +2888,8 @@ def _sol_edge(p: _Particle, pr, rad):
     rot, r, dx, dy, dz, dbz, bz0, bz1, f1, radok = pr
     c = p.c
     krad = rad and radok
-    if rot == 1:
-        _trots(p, (r, dx, dy, dz), True)
+    if rot == 1 or rot == 2:                  # rot = 2: k64 (入口の z は dz だけ)
+        _trots(p, (r, dx, dy, dz), True, rot == 1)
     if krad:
         bzp = 0.5 * bz0 / (1.0 + c[5])
         p.pxr0 = c[1] + bzp * c[2]

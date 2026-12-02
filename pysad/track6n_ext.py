@@ -753,7 +753,8 @@ def sol_tradk_all(S, n, al, bz, fluc, rs, p0, anrad, cuc):
         S[i, 3] += bzp * S[i, 0] * 0.5
 
 
-def sol_mult_full(S, n, ph, pr, bz, trf0, trpt, rfsw, rad, fluc, rs, fr_in=True, fr_out=True, hook=None, kick=None, wk=None, eflav=False):
+def sol_mult_full(S, n, ph, pr, bz, trf0, trpt, rfsw, rad, fluc, rs, fr_in=True, fr_out=True, hook=None, kick=None, wk=None, eflav=False,
+                  rot_in=True, rot_out=True, al_tot=None):
     """v2: MULT and CAVI inside a solenoid region (bz nonzero), as tsol.f icMULT -> `tmulti1` and icCAVI -> `tmultiacc` with bz.
     v2: ソレノイド領域 (bz≠0) の中の MULT と CAVI (tsol.f の icMULT → tmulti1、icCAVI → tmultiacc を bz つきで)。
     K64 の tmulti の骨組み (半分の本体、[多極の蹴り、RF の蹴り、本体] × ndiv、端のフリンジ) はそのままで、本体を
@@ -787,7 +788,8 @@ def sol_mult_full(S, n, ph, pr, bz, trf0, trpt, rfsw, rad, fluc, rs, fr_in=True,
     bxs, bys, bz = tsolrot_bxyz(bz_in, dz_m, chi1_, chi2_, ct, st)
     v2f = rs.shape[0] > 1 and rs[1] == 1                         # v2 の印 (make_rs)
     fixb = v2f                                                   # v2: tsolrot の符号の修正 (B337)
-    tsolrot_ent_all(S, n, alg_, bz_in, dx, dy, dz_m, chi1_, chi2_, ct, st, fixb)
+    if rot_in:
+        tsolrot_ent_all(S, n, alg_, bz_in, dx, dy, dz_m, chi1_, chi2_, ct, st, fixb)      # Emittance[] は MULT を分けて通すので、入口・出口の座標変換は最初と最後だけ (rot_in・rot_out)
     if bxs != 0.0 or bys != 0.0:
         akr = akr.copy()
         akr[0] = akr[0] + complex(bys * al, bxs * al)
@@ -806,7 +808,8 @@ def sol_mult_full(S, n, ph, pr, bz, trf0, trpt, rfsw, rad, fluc, rs, fr_in=True,
                 hook.tradk(S, n, al, bz)
             else:
                 sol_tradk_all(S, n, al, bz, fluc, rs, p0, ph.anrad, ph.cuc)
-        tsolrot_ext_all(S, n, alg_ - al, bz_in, bz, dx, dy, dz_m, chi1_, chi2_, ct, st)
+        if rot_out:
+            tsolrot_ext_all(S, n, alg_ - (al if al_tot is None else al_tot), bz_in, bz, dx, dy, dz_m, chi1_, chi2_, ct, st)
         return None
     akr1 = akr[1].real if nmmax >= 1 else 0.0
     if akr1 < 0.0:
@@ -879,7 +882,7 @@ def sol_mult_full(S, n, ph, pr, bz, trf0, trpt, rfsw, rad, fluc, rs, fr_in=True,
             mult_blfri_all(S, n, al, akr0.real, akr0.imag, fb1)                  # tmulti.f: tblfri (入口。F1+FB1 ではなく FB1 = pm['fb1'])
         if f1in != 0.0 or f2in != 0.0:
             mult_qlfr_all(S, n, f1in, f2in)
-    if nz and psi1 != 0.0:
+    if nz and psi1 != 0.0 and fr_in:
         mult_tmulk_all(S, n, al, akr, psi1, nmmax)                                # tmulti.f: tmulk (入口の端の角)
     fw0 = 2.0 * kick.fw if kick is not None else 0.0          # kick_factor は 1/2 込み
     fw_save = kick.fw if kick is not None else 0.0
@@ -925,7 +928,7 @@ def sol_mult_full(S, n, ph, pr, bz, trf0, trpt, rfsw, rad, fluc, rs, fr_in=True,
         kick.fw = fw_save
     if nz:
         sol_body_all(S, n, al1, ak1, bz, ak01.real, ak01.imag, rs, eps0, not krad)
-        if psi2 != 0.0:
+        if psi2 != 0.0 and fr_out:
             mult_tmulk_all(S, n, al, akr, psi2, nmmax)                            # tmulti.f: tmulk (出口の端の角)
         if eflav:
             if fr_out and (mfr == 2 or mfr == 3) and (f1out != 0.0 or f2out != 0.0):
@@ -951,7 +954,8 @@ def sol_mult_full(S, n, ph, pr, bz, trf0, trpt, rfsw, rad, fluc, rs, fr_in=True,
                 hook.tradk(S, n, al1, bz)
             else:
                 sol_tradk_all(S, n, al1, bz, fluc, rs, p0, ph.anrad, ph.cuc)
-    tsolrot_ext_all(S, n, alg_ - al, bz_in, bz, dx, dy, dz_m, chi1_, chi2_, ct, st)
+    if rot_out:
+        tsolrot_ext_all(S, n, alg_ - (al if al_tot is None else al_tot), bz_in, bz, dx, dy, dz_m, chi1_, chi2_, ct, st)
     if vnominal != 0.0:
         h2 = h0 + vnominal
         p2 = _n._h2p(h2)

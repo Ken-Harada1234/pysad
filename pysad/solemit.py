@@ -85,7 +85,7 @@ def _mult_fld(prm):
     ずらして theta2 だけ回した座標。track6._RadHook._field と同じ式)、ψ = Im Σ k_n z^(n+1)/(n+1)! (端の縦磁場の積分。∂ψ/∂x = Bx、∂ψ/∂y = By)。
     磁場のベクトルは実験室系に回し戻す"""
     al, nmmax, akr, _dofr, _nd, dx, dy, ct, stt = prm[:9]
-    k = [a / al for a in akr[:nmmax + 1]]
+    k = [a / al for a in akr[:nmmax + 1]] if al != 0.0 else [0j] * (nmmax + 1)     # L=0 の MULT は端の積分・放射に使わない
 
     def F(x, y):
         xl, yl = x - dx, y - dy
@@ -298,8 +298,8 @@ def emit(st, el):
         # v2 (C2): SOL の端のずれ・回転 (tsconv = trots) と F1 の放射 (tsole1 の icSOL)。
         # 入口: 回転 → tsfrie → tradke(F1, bz/2)。出口: tsfrie → tradke(F1, 0) → 回転。領域内の SOL: tsfrie → tradke(F1, bz1/2)
         rot, r, dx, dy, dz, dbz, bz0, bz1, f1, radok = pr
-        if rot == 1:
-            _piece(st, lambda S, i: _x.trots1(i, S, r, dx, dy, dz, True))
+        if rot == 1 or rot == 2:                 # rot = 2: k64 (入口の z は dz だけ)
+            _piece(st, lambda S, i: _x.trots1(i, S, r, dx, dy, dz, True, rot == 1))
             if st.calpol:
                 st.srot = r @ st.srot              # tsole1: srot = matmul(rr, srot) (calpol)
         if radok:
@@ -354,8 +354,19 @@ def emit(st, el):
     if kind == _x.K_SOL_MULT:
         # v2: 領域内の MULT・CAVI。nd 個に分け (端のフリンジは最初と最後だけ)、分けた要素ごとに写像 → tradke
         prm, bz = pr
-        (al, nmmax, akr, dofr, ndiv0, dx, dy, ct, stt, fringe, eps0, radok, rf) = prm
+        (al, nmmax, akr, dofr, ndiv0, dx, dy, ct, stt, fringe, eps0, radok, rf) = prm[:13]
+        ext = tuple(prm[13:])                     # (フリンジの表、傾き (alg, dz, chi1, chi2)、端の角 (AE1・AE2)・K0FR)。無ければ空
+        rotx = ext[1] if len(ext) > 1 else (0.0, 0.0, 0.0, 0.0)
+        tilt = any(rotx[1:])                      # 傾き (CHI1・CHI2・DZ) があるときは、座標変換を最初と最後だけにして、間の放射は傾いた座標系で行う
+        eflav = not _compat.v2()                  # k64: gs の Emittance[] (tsole1) は tmulte の式
         bzh = 0.5 * bz
+        if tilt:
+            # 傾きの入口の座標変換は、放射の基準点 (setr0) の前に別に行う (入口の回転の角度変化を放射に数えないため。K64 は tsolrote の後に tsetr0)。
+            # 間の本体は傾いた座標系の bz (bzs) で通す
+            alg_, dz_m, chi1_, chi2_ = rotx
+            _bxs, _bys, bzs_ = _x.tsolrot_bxyz(bz, dz_m, chi1_, chi2_, ct, stt)
+            _piece(st, lambda S, i: _x.tsolrot_ent1(i, S, alg_, bz, dx, dy, dz_m, chi1_, chi2_, ct, stt, _compat.v2()))
+            bzh = 0.5 * bzs_
         ph = st.ph
         rs = np.array([1], dtype=np.int64)
         st.setr0(bzh)
@@ -376,12 +387,13 @@ def emit(st, el):
                 _mult_psi(st, F, 1.0, True)
             for k in range(nd):
                 for half in (0, 1):
-                    sub = (hl, nmmax, akr / (2 * nd), dofr, ndiv0, dx, dy, ct, stt, fringe, eps0, False, None)
+                    sub = (hl, nmmax, akr / (2 * nd), dofr, ndiv0, dx, dy, ct, stt, fringe, eps0, False, None) + ext
                     fi, fo = (k == 0 and half == 0), (k == nd - 1 and half == 1)
 
                     def f(S, i, sub=sub, fi=fi, fo=fo):
                         T = S[i:i + 1]
-                        _x.sol_mult_full(T, 1, ph, sub, bz, 0.0, False, False, False, False, rs, fr_in=fi, fr_out=fo)
+                        _x.sol_mult_full(T, 1, ph, sub, bz, 0.0, False, False, False, False, rs, fr_in=fi, fr_out=fo, eflav=eflav,
+                                         rot_in=(not tilt), rot_out=(not tilt), al_tot=al)
                     _piece(st, f)
                     if radok and al != 0.0:
                         if fo and fringe:
@@ -426,17 +438,22 @@ def emit(st, el):
         if radok and al != 0.0 and fringe:
             _mult_psi(st, F, 1.0, True)                # 入口の端の縦磁場の積分 +ψ (st.setr0 の後。P4: DISFRIN=1 では入れない)
         for k in range(nd):
-            sub = (al / nd, nmmax, akr / nd, dofr, ndiv0, dx, dy, ct, stt, fringe, eps0, False, None)
+            sub = (al / nd, nmmax, akr / nd, dofr, ndiv0, dx, dy, ct, stt, fringe, eps0, False, None) + ext
             fi, fo = k == 0, k == nd - 1
 
             def f(S, i, sub=sub, fi=fi, fo=fo):
                 T = S[i:i + 1]
-                _x.sol_mult_full(T, 1, ph, sub, bz, 0.0, False, False, False, False, rs, fr_in=fi, fr_out=fo)
+                _x.sol_mult_full(T, 1, ph, sub, bz, 0.0, False, False, False, False, rs, fr_in=fi, fr_out=fo, eflav=eflav,
+                                 rot_in=(not tilt), rot_out=(not tilt), al_tot=al)
             _piece(st, f)
             if radok and al != 0.0:
                 if k == nd - 1 and fringe:
                     _mult_psi(st, F, -1.0, False)
                 _mult_trk(st, F, al / nd, bzh)
+        if tilt:
+            alg_, dz_m, chi1_, chi2_ = rotx
+            _bxs, _bys, bzs_ = _x.tsolrot_bxyz(bz, dz_m, chi1_, chi2_, ct, stt)
+            _piece(st, lambda S, i: _x.tsolrot_ext1(i, S, alg_ - al, bz, bzs_, dx, dy, dz_m, chi1_, chi2_, ct, stt))      # 傾きの座標変換を戻す (放射のあと)
         return
     # C2: bz = 0 の領域の中の CAVI・MULT・DRIFT は、領域の外と同じ写像 (compile_sol_region が普通の kind にする)
     if kind == _n.K_CAV:

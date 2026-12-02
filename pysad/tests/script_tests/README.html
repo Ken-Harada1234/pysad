@@ -62,7 +62,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <main>
 <div class="meta">元: README.md <span class="nav-links">| <a href="../../../search.html">検索</a> | <a href="../../../index.html">入口</a></span></div>
 <h1 id="script_tests-スクリプトテスト">script_tests/ (スクリプトテスト)</h1>
-<p>pysad の機能ごとの自動試験 (pytest)。232 本の試験ファイル <code>test_*.py</code> (旧式の 3 本と、収集で 0 件になる 4 本を含む)、収集 3030 件 (旧式の 3 本を <code>--ignore</code> した <code>--collect-only</code> の値。2026-11-30。下の表の件数の合計と同じ)。
+<p>pysad の機能ごとの自動試験 (pytest)。235 本の試験ファイル <code>test_*.py</code> (旧式の 3 本と、収集で 0 件になる 4 本を含む)、収集 3101 件 (旧式の 3 本を <code>--ignore</code> した <code>--collect-only</code> の値。2026-12-02。下の表の件数の合計と同じ)。
 各試験は、小さなラティスや SAD スクリプトを pysad で走らせ、(a) SAD (K64) で取って保存した出力、(b) 試験の中の解析式、(c) SAD・pysad のコードを使わない独立な数値計算 (<code>_*_indep.py</code> など) のどれかと比べる。SAD (K64) の実行は要らない。</p>
 <p>用語: 「SAD 照合」= 保存した SAD (K64) の出力との比較。「独立」= 独立な数値計算や解析式との比較。試験は <code>conftest.py</code> により既定で互換モード k64 (<code>PYSAD_COMPAT=k64</code>) で走る。v2 の動作の試験は、試験の中で <code>v2_mode</code> フィクスチャか <code>compat.set_mode('v2')</code> を明示する。</p>
 <p>SAD (K64) との照合ベンチは姉妹フォルダ <a href="../regression_tests/README.html"><code>../regression_tests/</code></a>。上位の説明は <a href="../README.html"><code>../README.md</code></a>。</p>
@@ -200,7 +200,7 @@ py -3.12 -m pytest pysad/tests/script_tests/test_wake.py -q  (1 ファイルだ�
 </tbody>
 </table>
 <h2 id="区分-2-要素ごとの試験-bendmultsextcoordmapundtcavapertcavi">区分 2: 要素ごとの試験 (BEND・MULT・SEXT・COORD・MAP・UND・TCAV・APERT・CAVI)</h2>
-<p>合計 32 ファイル 600 件。</p>
+<p>合計 35 ファイル 671 件。</p>
 <table>
 <thead>
 <tr>
@@ -259,6 +259,21 @@ py -3.12 -m pytest pysad/tests/script_tests/test_wake.py -q  (1 ファイルだ�
 <td><a href="test_t19_thin_mult_dipole_kick.py"><code>test_t19_thin_mult_dipole_kick.py</code></a></td>
 <td>2</td>
 <td>薄い MULT (L なし) で K0・SK0 だけが非零のとき、追跡が双極キックを出す (k64・v2。修正した K64 の gs の出力と一致)</td>
+</tr>
+<tr>
+<td><a href="test_sol_mult_region.py"><code>test_sol_mult_region.py</code></a></td>
+<td>48</td>
+<td>SOL 領域 (BOUND≠0 の SOL の間) の中の MULT の追跡が gs と 1e-9 以内で一致 (K0..K21・SK・DX DY DZ CHI1 CHI2・F1・F2・FB・FRINGE・AE・BZ=0 と負の領域。k64 は 27 件、v2 は 21 件)</td>
+</tr>
+<tr>
+<td><a href="test_sol_mult_emit.py"><code>test_sol_mult_emit.py</code></a></td>
+<td>9</td>
+<td>SOL 領域内の MULT を含む小さなリングの放射込みの EMIT (EMITX・EMITY・SIGE・SIGZ)、RAD 込みの 1 周の追跡・CALC6D・幾何が gs と一致 (k64)</td>
+</tr>
+<tr>
+<td><a href="test_reversed_elements.py"><code>test_reversed_elements.py</code></a></td>
+<td>14</td>
+<td>逆向きに置いた BEND・MULT・QUAD (<code>-BEND</code> など) の端のフリンジ (FB1↔FB2・FRINGE の 1↔2) が gs と一致。FFS の <code>LINE["FB1"]</code> などは定義の側を返す</td>
 </tr>
 <tr>
 <td><a href="test_mult_angle.py"><code>test_mult_angle.py</code></a></td>

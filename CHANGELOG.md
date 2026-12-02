@@ -8,6 +8,11 @@
 - **v1 系: ソースに忠実な翻訳。** SAD (K64 版) のソースの動作を、そのまま Python に写すことを目的とします。K64 のバグや癖も、gs の実動作に合わせて再現します (癖は [`docs/11_sad_quirks.md`](docs/11_sad_quirks.md)、K64 側の不具合の記録は [`docs/21_sad_bug_report.md`](docs/21_sad_bug_report.md))。v1.x のマイナー・パッチは、翻訳の漏れの追加と、翻訳の誤りの修正です。
 - **v2 系: ソースのバグの修正と機能の追加。** K64 のバグを直し、ソースにない機能を加えた版です。gs と同じ結果にならない箇所が出てきます。v1 との違いは、リリースごとにここに書きます。
 
+## 未公開 (次の版)
+
+- **領域内の MULT の放射込みの EMIT・Emittance[] を、k64 で動かした** (2.7.3 では NaN: `???-Emittance[]-closed orbit not found.`)。原因は 2 つ: (1) k64 の領域の入口の座標変換 (trots) を `solemit` (Emittance[] の経路) が飛ばしていた (`rot = 2` を見ていなかった。領域の中で軌道が追跡と合わず、放射込みの閉軌道が見つからなかった)。(2) MULT の追加パラメータ (F1・FRINGE・傾き・AE) が付くと `solemit` の MULT が受け取れなかった。直して、傾き (CHI1 CHI2 DZ) のある MULT は座標変換を最初と最後だけにして間の放射を傾いた座標系で行い、k64 は K64 の `tmulte` の式で通す。3 GeV の小さなリングで gs と EMITX・EMITY・SIGE・SIGZ が 1e-5 以内、RAD 込みの 1 周の追跡・CALC6D・幾何も合う (試験 `test_sol_mult_emit.py` 9 件)。SuperKEKB の 55_0.9 シリーズ (HER・LER 1 本ずつ) の EMIT が、K64 の gs と EMITX 3e-7・U0 3e-9 (EMITY は 4e-4) で合う。v2 の EMIT は、既存の v2 の修正で K64 の gs と数 % 違う。
+- **未確認**: K0 のある MULT の POL の偏極時間が gs と 6e-4 違う (3 GeV の小さなリング)。MULT の RF・Touschek (INTRA)・領域内の MULT のスピン追跡 (k64) は、gs と比べていない。
+
 ## v2.7.3 (2026-12-02)
 
 - **ソレノイド領域 (BOUND≠0 の SOL の間) の中の MULT (ANGLE=0) を、K64 (gs) に合わせて実装した (k64・v2 の両モード)**。以前は `NotImplementedError` で、衝突点のソレノイドと補正の MULT (長さ 1 cm のスライス千個) を持つ SuperKEKB の HER・LER の台本が、CALC・追跡できなかった。**gs (SAD Ver.1.4.4.2k64、T19 を当てたもの) の `TrackParticles` と、k64 モードで 1e-9 以内** (48 件の試験、`test_sol_mult_region.py`)。実装の範囲: K0..K21・SK0..SK21、`DX DY DZ CHI1 CHI2 ROTATE` (K64 の `tsolrot`)、F1・F2・FB1・FB2・FRINGE=1,2,3 の端 (bz つきの `ttfrins`・`tblfri`)、AE1・AE2 (`tmulk`)、BZ=0 と BZ<0 の領域、K1 が K0 に比べて極端に小さい補正四極 (K64 の `tsolqu` と同じ式で、桁落ちしない)。SOL の `DX DY DZ CHI1..3`・`F1` (領域の端の座標変換 trots・F1 の放射) も k64 モードで使える。

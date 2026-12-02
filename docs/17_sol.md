@@ -261,7 +261,21 @@ K64 の `tsol.f` の `icMULT` → `tmulti1` → `tmulti` (追跡)。`track6n_ext
 
 LER は、最初は垂直チューンが 1e-5 ずれた。領域内の BZ を 0 にしても 2.6e-6 残り、領域の外の腕の追跡が 1e-8 ずれていた。原因は、逆向きに置いた BEND (`-BW0NRP` など。ANGLE=0・K0≠0、FRINGE=1、FB1≠FB2 のウィグラー) を pysad が正向きと同じに扱っていたこと (K64 の `tpara` は入口の FB1 と出口の FB2 を入れ替える)。parser が逆向きの BEND・MULT で FB1・FB2 を入れ替えるようにして、LER の追跡・チューンが gs と合った (FFS の `LINE["FB1"]` は定義の側の値を返す)。v2 は、領域の設計軌道と CALC を追跡と同じカーネルで作る (K64 の tmulte と少し違う) ので、領域の追跡が gs と違い (上の表)、さらに領域の外の v2 の修正 (領域の外の腕の追跡は gs と 6e-9) も加わって、チューンが 1e-8〜1e-5 違う。
 
-使えない・未確認: ANGLE≠0 の MULT の領域内 (tmulta。NotImplementedError)、`tmultiseg` (分割した要素)、領域内の MULT の RADIUS (空間電荷。SPAC のとき)、RF つき MULT・RAD の領域内の gs との比較 (RAD・FLUC の経路は追跡の値の一致を見ていない。領域端の F1 の放射を含む)、HER の領域内の `DISP G`。傾きのある MULT の CALC の行列は数値微分 (解析行列ではない)。
+**放射込みの EMIT・Emittance[] (RFSW RAD NOFLUC)、RAD 込みの追跡、CALC6D、幾何 (GX・GZ・S・GCHI2)、POL (スピン) の Emittance[]** も、領域内の MULT で動く (k64)。3 GeV の小さなリング (領域内に MULT 1 本: K1 のみ・K0 + F1 + FRINGE=3・L=0 の SK0 + K2・傾き CHI1 CHI2 DZ DX・SK1 + AE) で、gs と EMITX・EMITY・SIGE・SIGZ が 1e-5 (相対) 以内 (試験 `test_sol_mult_emit.py`)。傾きのある MULT は、座標変換を最初と最後だけにして、間の放射を傾いた座標系で行う (`solemit.py`)。k64 の領域の入口の座標変換 (trots) を emit が飛ばしていた不具合 (領域の中で軌道が合わず、放射込みの閉軌道が見つからなかった) を直した。
+
+55_0.9 シリーズの SuperKEKB (HER 1 本・LER 1 本。`CELL; CALC; RFSW RAD NOFLUC EMIT`) の k64 と、WSL の K64 gs・運転用 gs (main trunk) の比較:
+
+| 量 | HER: K64 gs | HER: pysad k64 | LER: K64 gs | LER: pysad k64 |
+| --- | --- | --- | --- | --- |
+| EMITX [m] | 4.4486035e-9 | 4.4486048e-9 | 4.0577346e-9 | 4.0577340e-9 |
+| EMITY [m] | 6.3597e-13 | 6.3570e-13 | 6.2400e-13 | 6.2373e-13 |
+| SIGE | 6.320367e-4 | 6.320366e-4 | 7.429922e-4 | 7.429922e-4 |
+| U0 [eV] | 2411893.7119 | 2411893.7192 | 1510150.2040 | 1510150.1934 |
+| αp | 4.54873978e-4 | 4.54873978e-4 | 3.07650302e-4 | 3.07650303e-4 |
+
+EMITY は 4e-4 違う (放射の分割の違いと思われるが未確認)。運転用 gs (main trunk) は K64 の gs と EMITY が約 1.6 倍違い (HER: 3.77e-13、LER: 3.96e-13)、U0 が 0.9% 違う。pysad の k64 は K64 の gs に合わせてある。v2 は EMIT の既存の修正 (docs/28) で、K64 の gs と EMITX が 数 % 違う。
+
+使えない・未確認: K0 のある MULT の POL の偏極時間は gs と 6e-4 (3 GeV の小さなリング。原因未確認)、ANGLE≠0 の MULT の領域内 (tmulta。NotImplementedError)、`tmultiseg` (分割した要素)、領域内の MULT の RADIUS (空間電荷。SPAC のとき)、RF つき MULT・RAD の領域内の gs との比較 (RAD・FLUC の経路は追跡の値の一致を見ていない。領域端の F1 の放射を含む)、HER の領域内の `DISP G`。傾きのある MULT の CALC の行列は数値微分 (解析行列ではない)。
 
 ## 6. 検証
 
