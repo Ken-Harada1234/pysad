@@ -1968,7 +1968,7 @@ def step_kind(kind, pr, S, n, ph, trf0, rfsw, rad, fluc, rs, tm=1.0, kick=None, 
                    qx[0], qx[1], qx[2], qx[3], qx[4], bool(getattr(ph, 'eflav', False)))
     elif kind == _n.K_UND:
         from . import und as _un
-        if pr[1] != 0.0 or pr[2] != 0.0:
+        if (pr[1] != 0.0 or pr[2] != 0.0) and _compat.v2():        # k64 は磁場つきでも undulator.f の直訳 (k_und。B78 まで gs と一致)
             _un.k_und_field(S, n, *pr, p0, h0, rad, fluc, rs, anrad, cuc, _n._cav_b2())
         else:
             _un.k_und(S, n, *pr, p0, h0, _n._cav_b2())

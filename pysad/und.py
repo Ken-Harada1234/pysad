@@ -3,7 +3,7 @@ UND 要素 (アンジュレータ、K64 の undulator.f: K.Ohmi と E.Forest、K
 
 K64 の磁場のキーワードは `B0X`・`B0Y` [T] (名前表に登録されている名前。initb1.f の内部の定数名は FBX だが、キーワード名は B0X。FBX・FBY・BX・BY は
 "Undefined keyword")。B0X は x 方向の運動 (F0 = B0X/pgev·c)、B0Y は y 方向の運動 (G0)。軸上の粒子の出口の変位は gs と全桁一致 (test_und_b0.py)。
-v2 は FBX・FBY も同じ意味で受ける (B0X・B0Y と足す)。軸外の粒子の垂直の収束は、gs が undulator.f の式 (pysad) より約 250 倍弱い (未解決。test_und_b0.py の説明)。
+v2 は FBX・FBY も同じ意味で受ける (B0X・B0Y と足す)。k64 は磁場つきでも undulator.f の直訳 (k_und。dpds を二重に掛ける B78 の癖まで) で、軸外の粒子も gs と全桁一致。v2 の磁場つきは k_und_field (dpds 1 回、解析式の収束)。
 Twiss・Emittance[] の写像は無い (恒等、長さは幾何にだけ入る)。
 """
 from __future__ import annotations

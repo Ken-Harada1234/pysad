@@ -2515,7 +2515,8 @@ def turn(prog: Prog, S, n, ph, trf0, rfsw, rad, fluc, rs, apert=None, wake=None,
                         fb1, fb2, frmd, fringe, _ma.GKN, _ma._FACT, rad, fluc, rs, p0, h0 * tm, anrad, cuc, _cav_b2())
         elif kind == K_UND:
             from . import und as _un
-            if pr[1] != 0.0 or pr[2] != 0.0:        # v2: 磁場あり (FBX・FBY。k64 では常に 0)
+            from . import compat as _cmpu
+            if (pr[1] != 0.0 or pr[2] != 0.0) and _cmpu.v2():        # v2: 磁場あり (B0X・B0Y・FBX・FBY)。k64 は磁場つきでも undulator.f の直訳 (k_und。B78: dpds の二重掛けまで gs と一致)
                 _un.k_und_field(S, n, *pr, p0, h0, rad, fluc, rs, anrad, cuc, _cav_b2())
             else:
                 _un.k_und(S, n, *pr, p0, h0, _cav_b2())

@@ -3169,7 +3169,7 @@ def _und_v2(parts, el, rad):
     S = _state_of(parts)
     n = len(parts)
     rs = _kernel_rs()
-    if pr[1] == 0.0 and pr[2] == 0.0:
+    if (pr[1] == 0.0 and pr[2] == 0.0) or not _compat.v2():       # k64 は磁場つきでも undulator.f の直訳 (B78 まで gs と一致)
         _un.k_und(S, n, *pr, ph.p0, ph.h0, _compat.v2())
         _state_back(parts, S)
         return
