@@ -1,10 +1,10 @@
 """UND element (undulator, K64 undulator.f by K.Ohmi and E.Forest, KEK Report 92-14); tracking only.
 UND 要素 (アンジュレータ、K64 の undulator.f: K.Ohmi と E.Forest、KEK Report 92-14)。追跡だけ。
 
-K64 では UND に磁場のキーワードが無い: initb1.f は `kytbl(kwFBX,icUND)=ky_FBX_UND` と書くが kwFBX は未定義の変数 (=0) で、
-`FBX` `FBY` `BX` `BY` はどれも "Undefined keyword" になる。そのため F0 = G0 = 0 で、undulator は磁場なしの (正準運動量の
-近似の) ドリフトを刻みごとに行う。Twiss・Emittance[] の写像は無い (恒等、長さは幾何にだけ入る)。
-直訳は F0, G0 を保ったままにしてあるが、利用者は設定できない。
+K64 の磁場のキーワードは `B0X`・`B0Y` [T] (名前表に登録されている名前。initb1.f の内部の定数名は FBX だが、キーワード名は B0X。FBX・FBY・BX・BY は
+"Undefined keyword")。B0X は x 方向の運動 (F0 = B0X/pgev·c)、B0Y は y 方向の運動 (G0)。軸上の粒子の出口の変位は gs と全桁一致 (test_und_b0.py)。
+v2 は FBX・FBY も同じ意味で受ける (B0X・B0Y と足す)。軸外の粒子の垂直の収束は、gs が undulator.f の式 (pysad) より約 250 倍弱い (未解決。test_und_b0.py の説明)。
+Twiss・Emittance[] の写像は無い (恒等、長さは幾何にだけ入る)。
 """
 from __future__ import annotations
 
@@ -26,20 +26,21 @@ def compile_und(el, pgev):
     p = el.params
     g = lambda k: float(p.get(k, 0.0) or 0.0)
     from . import compat
+    b0x, b0y = g('B0X'), g('B0Y')          # K64 の磁場のキーワード (gs で確認: B0X は x 方向の運動、B0Y は y 方向の運動を作る。単位 T)
     if compat.v2():
         # v2 (B37 の修正): FBX・FBY を受ける (undinit: F0 = p_in(2)/pgev*c、G0 = p_in(3)/pgev*c。単位は T、F0・G0 は 1/m)。
         # BX・BY は K64 の initb1.f にも無い名前なので受けない
         for k in ('BX', 'BY'):
             if k in p:
                 raise ValueError(f'UND: キーワード {k} は無い (磁場は FBX、FBY [T])')
-        f0 = g('FBX') / pgev * _C
-        g0 = g('FBY') / pgev * _C
+        f0 = (g('FBX') + b0x) / pgev * _C
+        g0 = (g('FBY') + b0y) / pgev * _C
     else:
         for k in _BAD:
             if k in p:
-                raise NotImplementedError(f'UND: キーワード {k} は K64 に無い (Undefined keyword)')
-        f0 = 0.0 * pgev            # p_in(2)/pgev*c: FBX が設定できないので 0
-        g0 = 0.0
+                raise NotImplementedError(f'UND: キーワード {k} は K64 に無い (Undefined keyword。磁場は B0X・B0Y)')
+        f0 = b0x / pgev * _C
+        g0 = b0y / pgev * _C
     length = float(el.L)
     nsli = g('SLICE')
     npole = g('POLE')
