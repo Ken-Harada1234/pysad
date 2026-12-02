@@ -52,10 +52,12 @@ def _quad_step(el, bz, xi, pxi, yi, pyi, dir_, f, ph):
     座標をずらし、ソレノイドの一様磁場のベクトルポテンシャルのゲージが変わる分だけ正準運動量もずらす (x → x − dx、y → y − dy で
     px → px + (bz/2) dy、py → py − (bz/2) dx。出口は逆)"""
     k, pr = _x.compile_sol_quad(el, bz)
-    L, ak, ct, st, fringe, _bz, radok, qdx, qdy = pr
+    L, ak, ct, st, fringe, _bz, radok, qdx, qdy = pr[:9]
+    qx = pr[9:] if len(pr) > 9 else (0, 0.0, 0.0, 0.0, 0.0)
     S = _n.make_state(np.array([[xi, (pxi - f * yi) * dir_, yi, (pyi + f * xi) * dir_, 0.0, 0.0]]), ph)
     bzk = bz * dir_
-    _x.k_sol_quad(S, 1, L, ak, ct, st, fringe, bzk, False, False, _RS, ph.p0, ph.h0, ph.anrad, ph.cuc, qdx, qdy)
+    _x.k_sol_quad(S, 1, L, ak, ct, st, fringe, bzk, False, False, _RS, ph.p0, ph.h0, ph.anrad, ph.cuc, qdx, qdy,
+                  qx[0], qx[1], qx[2], qx[3], qx[4], not _compat.v2())
     xf, pxf, yf, pyf, zf = (float(S[0, 0]), float(S[0, 1]), float(S[0, 2]), float(S[0, 3]), float(S[0, 4]))
     return xf, pxf * dir_ + f * yf, yf, pyf * dir_ - f * xf, -zf
 
@@ -93,10 +95,12 @@ _ORBIT_KEYS = ('K0', 'SK0', 'DX', 'DY', 'DZ', 'CHI1', 'CHI2', 'ROT', 'DROT', 'AN
 def region_bends_orbit(elements, i, ke):
     """True if an element strictly inside the region (elements[i] .. elements[ke]) can bend the design orbit even when the SOLs have no offset.
     領域 (elements[i] が始端、elements[ke] が終端の SOL) の中に、SOL にずれが無くても設計軌道を曲げる要素があるか。
-    K0・SK0・ずれ・回転・ANGL のある MULT (BEND は v2 の従来どおり直線の座標のままで、ここには入れない)。K64 の tsgeo は、その軌道の出口を出口 SOL の DX DY DZ CHI に書き込むので、
+    ANGLE か K0 のある BEND、K0・SK0・ずれ・回転・ANGL のある MULT。K64 の tsgeo は、その軌道の出口を出口 SOL の DX DY DZ CHI に書き込むので、
     軸上と見なして直進で済ませると、gs と結果が合わない"""
     for e in elements[i + 1:ke]:
         tn = type(e).__name__
+        if tn == 'Bend' and (float(getattr(e, 'ANGLE', 0.0) or 0.0) != 0.0 or _val(e, 'K0') != 0.0):
+            return True               # K64 の tsgeo1 は領域内の BEND (tdrift) の曲がりも設計軌道に入れる (出口の SOL が打ち消す。gs が BEND の偏向を「ほぼ無視する」ように見えた理由)
         if tn == 'Multipole':
             ks = getattr(e, 'KsL', None) or {}
             kn = getattr(e, 'KnL', None) or {}
@@ -317,7 +321,7 @@ def _tsgeo1(elements, i, state, geo, pos, idir, dir_, bza, ph):
             state[:] = [xi, pxi, yi, pyi, ds, bzs]
             return
         al = 0.0
-    elif tn == 'Multipole' or (tn in ('Bend', 'Cavity') and _compat.v2()):
+    elif tn in ('Multipole', 'Bend', 'Cavity'):
         # C2 (v2): 領域内の BEND・MULT・CAVI (tsgeo1 の icBEND → tdrift、icMULT → tmulte1、icCAVI → tmulte)。追跡と同じカーネルを
         # 1 粒子に使う (後ろ向きは運動量と bz の符号を変える)。CAVI の RF は入れない (設計軌道は RF によらないとする。K64 は VOLT·dir を渡す)
         col = _Collect()

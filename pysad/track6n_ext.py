@@ -578,7 +578,7 @@ def tsolqu_bz_all(S, n, al, ak, bz, eps0, krad, fluc, rs, p0, h0, anrad, cuc, ak
 
 
 @njit(**NJ)
-def k_sol_quad(S, n, L, ak, ct, st, fringe, bz, krad, fluc, rs, p0, h0, anrad, cuc, dx, dy):
+def k_sol_quad(S, n, L, ak, ct, st, fringe, bz, krad, fluc, rs, p0, h0, anrad, cuc, dx, dy, mfr=0, f1in=0.0, f2in=0.0, f1out=0.0, f2out=0.0, eflav=False):
     """Kernel for a QUAD inside a solenoid (tsol.f icQUAD -> `tquad` with bz=bzs), equal to track6 `_tquad_sol`.
     tsol.f の icQUAD → tquad (bz=bzs; F1=FRINGE=0) = track6 _tquad_sol。ak = |K1|L > 0。
     dx, dy (v2next B3): 四極のずれ。tsolrot の (dx, dy) = 座標をずらし (x − dx、y − dy)、ソレノイドの一様磁場のベクトルポテンシャルのゲージが
@@ -593,8 +593,15 @@ def k_sol_quad(S, n, L, ak, ct, st, fringe, bz, krad, fluc, rs, p0, h0, anrad, c
         rot1(i, S, ct, st)               # tsolrot: 回転
         if krad:
             setr0_1(i, S)
-        if fringe:
+        if fringe and mfr != 2:
             ttfrin4_bz1(i, S, ak, L, bz)
+        if mfr == 1 or mfr == 3:
+            if eflav:
+                tqlfre1(i, S, f1in, f2in, bz)           # k64: CALC・設計軌道は K64 の tquade (tqlfre。bz をまたぐ)
+            else:
+                _n.tqlfr1(i, S, f1in, f2in)
+        if krad and f1in != 0.0:
+            tradk_core1(i, S, f1in, 0.0, fluc, rs, p0, anrad, cuc)       # tquad.f: 入口の F1 の放射 (tradk(f1in))
         if krad:
             setr0_1(i, S)
             if bz != 0.0 and rs.shape[0] > 1 and rs[1] == 1:
@@ -612,8 +619,15 @@ def k_sol_quad(S, n, L, ak, ct, st, fringe, bz, krad, fluc, rs, p0, h0, anrad, c
     else:
         tsolqu_bz_all(S, n, L, ak, bz, 0.0, krad, fluc, rs, p0, h0, anrad, cuc)
     for i in range(n):
-        if fringe:
+        if mfr == 2 or mfr == 3:
+            if eflav:
+                tqlfre1(i, S, -f1out, f2out, bz)
+            else:
+                _n.tqlfr1(i, S, -f1out, f2out)
+        if fringe and mfr != 1:
             ttfrin4_bz1(i, S, -ak, L, bz)
+        if krad and f1out != 0.0:
+            tradk_core1(i, S, f1out, 0.0, fluc, rs, p0, anrad, cuc)      # tquad.f: 出口の F1 の放射
         rot1(i, S, ct, -st)
         if dx != 0.0 or dy != 0.0:
             bzp = bz / (1.0 + S[i, 5])
@@ -1678,12 +1692,16 @@ def compile_sol_quad(el, bzs):
     K1L = g(el, 'K1') * L
     if L == 0.0 or K1L == 0.0:
         raise NotImplementedError('track6n_ext: ソレノイド内の L=0 / K1=0 の四極')
-    if any(g(el, k) for k in ('F1', 'FRINGE')):
-        raise NotImplementedError('track6n_ext: ソレノイド内の四極の F1 / FRINGE')
     ak = abs(K1L)
     th2 = g(el, 'ROTATION') + (0.5 * math.pi if K1L < 0 else 0.0)
-    return K_SOL_QUAD, (L, ak, math.cos(th2), math.sin(th2), g(el, 'DISFRIN') == 0.0, bzs,
-                        g(el, 'RAD') == 0.0 and L != 0.0, g(el, 'DX'), g(el, 'DY'))
+    prq = (L, ak, math.cos(th2), math.sin(th2), g(el, 'DISFRIN') == 0.0, bzs,
+           g(el, 'RAD') == 0.0 and L != 0.0, g(el, 'DX'), g(el, 'DY'))
+    mfr = int(round(g(el, 'FRINGE')))
+    if mfr or g(el, 'F1') or g(el, 'F2') or any(g(el, k) for k in ('F1K1F', 'F1K1B', 'F2K1F', 'F2K1B')):
+        # tquad.f: FRINGE (mfring)・F1・F2 の四極の線形フリンジ (tsetfringep の表。逆向きの要素は parser が入れ替え済み)
+        f1in, f2in, f1out, f2out = _t6._tsetfringep(el, K1L / L)
+        prq = prq + (mfr, f1in, f2in, f1out, f2out)
+    return K_SOL_QUAD, prq
 
 
 def compile_sol_region(prog, elements, i, ph):
@@ -1744,7 +1762,7 @@ def compile_sol_region(prog, elements, i, ph):
             k_, p_ = edge(el, -1, fext if l == ke else None, bzs, bz1)
             prog._add(k_, p_, el.name, True, sm)
             bzs = bz1
-        elif name == 'Multipole' or (name in ('Bend', 'Cavity') and _compat.v2()):
+        elif name == 'Multipole' or name in ('Cavity', 'Bend'):
             _compile_sol_v2(prog, el, name, bzs, ph, sm, l)
         elif name == 'BeamBeam':
             raise NotImplementedError('track6n_ext: ソレノイド領域内の BEAMBEAM (K64 の tsol が SIGSEGV で落ちるので比較できない)')
@@ -1775,7 +1793,11 @@ def _compile_sol_v2(prog, el, name, bzs, ph, sm, idx=None):
         return
     if name == 'Multipole':
         if g(el, 'ANGLE') != 0.0:
-            raise NotImplementedError(f'SOL 領域内の MULT {el.name}: ANGLE≠0 は未対応')
+            if bzs == 0.0:
+                k, p = compile_mult(el, ph)                   # bz = 0 の領域内は、領域の外と同じ (ANGLE≠0 の MULT)
+                prog._add(k, p, el.name, True, sm)
+                return
+            raise NotImplementedError(f'SOL 領域内の MULT {el.name}: ANGLE≠0 と bz≠0 は未対応 (K64 の tmultae も "MULT with nonzero ANGLE and BZ is not yet supported." と出して abort する)')
         k, p = compile_mult(el, ph, dz=(_n.autophi_dz(getattr(prog, 'l0', 0) + idx) if idx is not None else 0.0), sol=True)
         if k == K_DRIFT:
             prog._add(K_SOL_DRIFT, (p[0], bzs, g(el, 'RAD') == 0.0), el.name, True, sm)
@@ -1855,8 +1877,10 @@ def step_kind(kind, pr, S, n, ph, trf0, rfsw, rad, fluc, rs, tm=1.0, kick=None, 
     elif kind == _n.K_APERT:
         pass                                  # 行列・COD の写像 (solmap) では絞りは恒等。追跡は track6n.turn が扱う
     elif kind == K_SOL_QUAD:
-        (L, ak, ct, st, fringe, bz, radok, qdx, qdy) = pr
-        k_sol_quad(S, n, L, ak, ct, st, fringe, bz, rad and radok, fluc, rs, p0, hr, anrad, cuc, qdx, qdy)
+        (L, ak, ct, st, fringe, bz, radok, qdx, qdy) = pr[:9]
+        qx = pr[9:] if len(pr) > 9 else (0, 0.0, 0.0, 0.0, 0.0)
+        k_sol_quad(S, n, L, ak, ct, st, fringe, bz, rad and radok, fluc, rs, p0, hr, anrad, cuc, qdx, qdy,
+                   qx[0], qx[1], qx[2], qx[3], qx[4], bool(getattr(ph, 'eflav', False)))
     elif kind == _n.K_UND:
         from . import und as _un
         if pr[1] != 0.0 or pr[2] != 0.0:

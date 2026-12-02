@@ -3,7 +3,7 @@
 
 3 GeV の小さなリング (24 セル + 領域内に MULT 1 本) の EMITX・EMITY・SIGE・SIGZ を、gs (SAD Ver.1.4.4.2k64。T19 を当てた /SAD の gs、2026-12-02) と比べる。
 領域内の MULT: K1 のみ・K0 + K1 + F1 + FRINGE=3・L=0 の SK0 + K2・傾き (CHI1 CHI2 DZ DX)・SK1 + K2 + K0 + AE1 AE2。k64 モードは gs と 1e-5 (相対) 以内。
-v2 は EMIT の既存の修正 (領域の外の BEND などの修正) で gs と 数 % 違うので、ここでは k64 だけ。"""
+RF 付き MULT (傾きあり・なし)・領域内の BEND (K0)・領域内の QUAD (F1・F2・FRINGE、K1<0 と ROTATE) も。v2 は EMIT の既存の修正 (領域の外の BEND などの修正) で gs と 数 % 違うので、ここでは k64 だけ。"""
 from __future__ import annotations
 
 import io
@@ -140,6 +140,144 @@ CASES = {
         '\n'
         ,
         [8.528172563956215e-07, 2.7775330435380197e-09, 0.0011882750474842174, 0.021038436048966356]),
+    'h01_rfmult': (
+        'MOMENTUM = 3 GEV;\n'
+        'DRIFT D1=(L=1.0) D2=(L=0.5) DS=(L=0.1);\n'
+        'QUAD QF=(L=0.3 K1=0.7) QD=(L=0.3 K1=-0.6);\n'
+        'BEND B=(L=1.2 ANGLE=0.2617993877991494 E1=0.1308996938995747 E2=0.1308996938995747);\n'
+        'MARK ORIGIN=();\n'
+        'CAVI RF=(L=0 VOLT=3E6 FREQ=5.0E8 PHI=0);\n'
+        'SOL SA=(BOUND=1 GEO=1 BZ=1.0) SB=(BOUND=1 BZ=0);\n'
+        'MULT M1=(L=0.05 K1=0.4 VOLT=2e5 FREQ=5.0e8 PHI=0.1);\n'
+        'LINE CELL=(DS QF D2 B D2 QD DS D1);\n'
+        'LINE RING=(ORIGIN RF 23*CELL SA D1 M1 D1 SB CELL);\n'
+        'FFS;\n'
+        'USE RING; CELL; CALC;\n'
+        'Print["TAG_TUNE ", Twiss["NX","$$$"]/(2 Pi), " ", Twiss["NY","$$$"]/(2 Pi)];\n'
+        'RFSW; RAD; NOFLUC; EMIT;\n'
+        'Print["TAG_EMIT EMITX=", EMITX, " EMITY=", EMITY, " SIGE=", SIGE, " SIGZ=", SIGZ];\n'
+        'b0 = {1, {{1e-4, -2e-4, 5e-5}, {1e-5, 3e-5, -2e-5}, {-1e-4, 1e-4, 2e-4}, {2e-5, -1e-5, 1e-5}, {0, 0, 0}, {1e-3, -1e-3, 0}, {1, 1, 1}}};\n'
+        'r = TrackParticles[b0, 1, 1, 1];\n'
+        'Print["TAG_R ", Flatten[Take[r[[2]], 6]]];\n'
+        'Exit;\n'
+        '\n'
+        ,
+        [1.1364147336717926e-06, 3.961018479629939e-09, 0.001187026397767854, 0.020119501040617153]),
+    'h04_tilt_rf': (
+        'MOMENTUM = 3 GEV;\n'
+        'DRIFT D1=(L=1.0) D2=(L=0.5) DS=(L=0.1);\n'
+        'QUAD QF=(L=0.3 K1=0.7) QD=(L=0.3 K1=-0.6);\n'
+        'BEND B=(L=1.2 ANGLE=0.2617993877991494 E1=0.1308996938995747 E2=0.1308996938995747);\n'
+        'MARK ORIGIN=();\n'
+        'CAVI RF=(L=0 VOLT=3E6 FREQ=5.0E8 PHI=0);\n'
+        'SOL SA=(BOUND=1 GEO=1 BZ=1.0) SB=(BOUND=1 BZ=0);\n'
+        'MULT M1=(L=0.05 K1=0.4 CHI1=1e-3 VOLT=2e5 FREQ=5.0e8 PHI=0.1);\n'
+        'LINE CELL=(DS QF D2 B D2 QD DS D1);\n'
+        'LINE RING=(ORIGIN RF 23*CELL SA D1 M1 D1 SB CELL);\n'
+        'FFS;\n'
+        'USE RING; CELL; CALC;\n'
+        'Print["TAG_TUNE ", Twiss["NX","$$$"]/(2 Pi), " ", Twiss["NY","$$$"]/(2 Pi)];\n'
+        'RFSW; RAD; NOFLUC; EMIT;\n'
+        'Print["TAG_EMIT EMITX=", EMITX, " EMITY=", EMITY, " SIGE=", SIGE, " SIGZ=", SIGZ];\n'
+        'b0 = {1, {{1e-4, -2e-4, 5e-5}, {1e-5, 3e-5, -2e-5}, {-1e-4, 1e-4, 2e-4}, {2e-5, -1e-5, 1e-5}, {0, 0, 0}, {1e-3, -1e-3, 0}, {1, 1, 1}}};\n'
+        'r = TrackParticles[b0, 1, 1, 1];\n'
+        'Print["TAG_R ", Flatten[Take[r[[2]], 6]]];\n'
+        'Exit;\n'
+        '\n'
+        ,
+        [1.1362849371005783e-06, 3.961222264182445e-09, 0.0011870296138537467, 0.020119549163181205]),
+    'h05_bend': (
+        'MOMENTUM = 3 GEV;\n'
+        'DRIFT D1=(L=1.0) D2=(L=0.5) DS=(L=0.1);\n'
+        'QUAD QF=(L=0.3 K1=0.7) QD=(L=0.3 K1=-0.6);\n'
+        'BEND B=(L=1.2 ANGLE=0.2617993877991494 E1=0.1308996938995747 E2=0.1308996938995747);\n'
+        'MARK ORIGIN=();\n'
+        'CAVI RF=(L=0 VOLT=3E6 FREQ=5.0E8 PHI=0);\n'
+        'SOL SA=(BOUND=1 GEO=1 BZ=1.0) SB=(BOUND=1 BZ=0);\n'
+        'BEND M1=(L=0.05 K0=1e-3);\n'
+        'LINE CELL=(DS QF D2 B D2 QD DS D1);\n'
+        'LINE RING=(ORIGIN RF 23*CELL SA D1 M1 D1 SB CELL);\n'
+        'FFS;\n'
+        'USE RING; CELL; CALC;\n'
+        'Print["TAG_TUNE ", Twiss["NX","$$$"]/(2 Pi), " ", Twiss["NY","$$$"]/(2 Pi)];\n'
+        'RFSW; RAD; NOFLUC; EMIT;\n'
+        'Print["TAG_EMIT EMITX=", EMITX, " EMITY=", EMITY, " SIGE=", SIGE, " SIGZ=", SIGZ];\n'
+        'b0 = {1, {{1e-4, -2e-4, 5e-5}, {1e-5, 3e-5, -2e-5}, {-1e-4, 1e-4, 2e-4}, {2e-5, -1e-5, 1e-5}, {0, 0, 0}, {1e-3, -1e-3, 0}, {1, 1, 1}}};\n'
+        'r = TrackParticles[b0, 1, 1, 1];\n'
+        'Print["TAG_R ", Flatten[Take[r[[2]], 6]]];\n'
+        'Exit;\n'
+        '\n'
+        ,
+        [8.584087960963805e-07, 6.38017193155885e-09, 0.00118824323367663, 0.0210401736199701]),
+    'h06_quad_tilt_fringe': (
+        'MOMENTUM = 3 GEV;\n'
+        'DRIFT D1=(L=1.0) D2=(L=0.5) DS=(L=0.1);\n'
+        'QUAD QF=(L=0.3 K1=0.7) QD=(L=0.3 K1=-0.6);\n'
+        'BEND B=(L=1.2 ANGLE=0.2617993877991494 E1=0.1308996938995747 E2=0.1308996938995747);\n'
+        'MARK ORIGIN=();\n'
+        'CAVI RF=(L=0 VOLT=3E6 FREQ=5.0E8 PHI=0);\n'
+        'SOL SA=(BOUND=1 GEO=1 BZ=1.0) SB=(BOUND=1 BZ=0);\n'
+        'QUAD M1=(L=0.05 K1=0.4 F1=0.02 FRINGE=3);\n'
+        'LINE CELL=(DS QF D2 B D2 QD DS D1);\n'
+        'LINE RING=(ORIGIN RF 23*CELL SA D1 M1 D1 SB CELL);\n'
+        'FFS;\n'
+        'USE RING; CELL; CALC;\n'
+        'Print["TAG_TUNE ", Twiss["NX","$$$"]/(2 Pi), " ", Twiss["NY","$$$"]/(2 Pi)];\n'
+        'RFSW; RAD; NOFLUC; EMIT;\n'
+        'Print["TAG_EMIT EMITX=", EMITX, " EMITY=", EMITY, " SIGE=", SIGE, " SIGZ=", SIGZ];\n'
+        'b0 = {1, {{1e-4, -2e-4, 5e-5}, {1e-5, 3e-5, -2e-5}, {-1e-4, 1e-4, 2e-4}, {2e-5, -1e-5, 1e-5}, {0, 0, 0}, {1e-3, -1e-3, 0}, {1, 1, 1}}};\n'
+        'r = TrackParticles[b0, 1, 1, 1];\n'
+        'Print["TAG_R ", Flatten[Take[r[[2]], 6]]];\n'
+        'Exit;\n'
+        '\n'
+        ,
+        [1.137027831990769e-06, 3.96199998700425e-09, 0.0011879830307909961, 0.02100439481472491]),
+    'h07_quad_f1': (
+        'MOMENTUM = 3 GEV;\n'
+        'DRIFT D1=(L=1.0) D2=(L=0.5) DS=(L=0.1);\n'
+        'QUAD QF=(L=0.3 K1=0.7) QD=(L=0.3 K1=-0.6);\n'
+        'BEND B=(L=1.2 ANGLE=0.2617993877991494 E1=0.1308996938995747 E2=0.1308996938995747);\n'
+        'MARK ORIGIN=();\n'
+        'CAVI RF=(L=0 VOLT=3E6 FREQ=5.0E8 PHI=0);\n'
+        'SOL SA=(BOUND=1 GEO=1 BZ=1.0) SB=(BOUND=1 BZ=0);\n'
+        'QUAD M1=(L=0.05 K1=0.4 F1=0.02 F2=0.01 FRINGE=3);\n'
+        'LINE CELL=(DS QF D2 B D2 QD DS D1);\n'
+        'LINE RING=(ORIGIN RF 23*CELL SA D1 M1 D1 SB CELL);\n'
+        'FFS;\n'
+        'USE RING; CELL; CALC;\n'
+        'Print["TAG_TUNE ", Twiss["NX","$$$"]/(2 Pi), " ", Twiss["NY","$$$"]/(2 Pi)];\n'
+        'RFSW; RAD; NOFLUC; EMIT;\n'
+        'Print["TAG_EMIT EMITX=", EMITX, " EMITY=", EMITY, " SIGE=", SIGE, " SIGZ=", SIGZ];\n'
+        'b0 = {1, {{1e-4, -2e-4, 5e-5}, {1e-5, 3e-5, -2e-5}, {-1e-4, 1e-4, 2e-4}, {2e-5, -1e-5, 1e-5}, {0, 0, 0}, {1e-3, -1e-3, 0}, {1, 1, 1}}};\n'
+        'r = TrackParticles[b0, 1, 1, 1];\n'
+        'Print["TAG_R ", Flatten[Take[r[[2]], 6]]];\n'
+        'Exit;\n'
+        '\n'
+        ,
+        [1.1496090382334636e-06, 3.4452036979550093e-09, 0.0011880224789575671, 0.02099400485986451]),
+    'h09_quad_k1neg_rot': (
+        'MOMENTUM = 3 GEV;\n'
+        'DRIFT D1=(L=1.0) D2=(L=0.5) DS=(L=0.1);\n'
+        'QUAD QF=(L=0.3 K1=0.7) QD=(L=0.3 K1=-0.6);\n'
+        'BEND B=(L=1.2 ANGLE=0.2617993877991494 E1=0.1308996938995747 E2=0.1308996938995747);\n'
+        'MARK ORIGIN=();\n'
+        'CAVI RF=(L=0 VOLT=3E6 FREQ=5.0E8 PHI=0);\n'
+        'SOL SA=(BOUND=1 GEO=1 BZ=1.0) SB=(BOUND=1 BZ=0);\n'
+        'QUAD M1=(L=0.05 K1=-0.4 ROTATE=0.2 F1=0.02 FRINGE=3);\n'
+        'LINE CELL=(DS QF D2 B D2 QD DS D1);\n'
+        'LINE RING=(ORIGIN RF 23*CELL SA D1 M1 D1 SB CELL);\n'
+        'FFS;\n'
+        'USE RING; CELL; CALC;\n'
+        'Print["TAG_TUNE ", Twiss["NX","$$$"]/(2 Pi), " ", Twiss["NY","$$$"]/(2 Pi)];\n'
+        'RFSW; RAD; NOFLUC; EMIT;\n'
+        'Print["TAG_EMIT EMITX=", EMITX, " EMITY=", EMITY, " SIGE=", SIGE, " SIGZ=", SIGZ];\n'
+        'b0 = {1, {{1e-4, -2e-4, 5e-5}, {1e-5, 3e-5, -2e-5}, {-1e-4, 1e-4, 2e-4}, {2e-5, -1e-5, 1e-5}, {0, 0, 0}, {1e-3, -1e-3, 0}, {1, 1, 1}}};\n'
+        'r = TrackParticles[b0, 1, 1, 1];\n'
+        'Print["TAG_R ", Flatten[Take[r[[2]], 6]]];\n'
+        'Exit;\n'
+        '\n'
+        ,
+        [2.647233339697301e-06, 8.321882469314336e-08, 0.0011873764079687295, 0.021469401969758117]),
 }
 
 

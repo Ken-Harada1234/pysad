@@ -124,7 +124,7 @@ MAIN 層 (toplvl.f)   要素定義 / LINE / 数値代入 / FFS, TRACK, EMIT の�
 
 ## 5. pysad のモジュール地図
 
-pysad は `pysad/` の 119 本の Python ファイル (計 86227 行。2026-12-02 に実測) でできている。次の表は、SAD の機能ごとにどのモジュールが受け持つか (内容)、行数、翻訳元の SAD のファイル (直訳元) を並べたものである。表は上から、MAIN 部・光学・エミッタンス・マッチング・追跡・機能別・台本・FFS の順に近い。
+pysad は `pysad/` の 119 本の Python ファイル (計 86276 行。2026-12-02 に実測) でできている。次の表は、SAD の機能ごとにどのモジュールが受け持つか (内容)、行数、翻訳元の SAD のファイル (直訳元) を並べたものである。表は上から、MAIN 部・光学・エミッタンス・マッチング・追跡・機能別・台本・FFS の順に近い。
 
 | モジュール | 行数 | 内容 | 直訳元 |
 |---|---:|---|---|
@@ -138,15 +138,15 @@ pysad は `pysad/` の 119 本の Python ファイル (計 86227 行。2026-12-0
 | trptacc.py | 360 | TRPT の加速 (CAVI と VOLT 付き MULT の gammab 分布、tcave/tmulte の acc 部分) | tfgeo1 tfacc, tcave.f, tmulte.f |
 | emit6d.py / teigen.py / emit_extra.py | 2927 / 492 / 362 | Emittance[] / EMIT: 6D 一周 (T + D、量子励起 B)、tradke、tcave/trf0、tecalc (synchm、固有値 teigen/tnorm の直訳)、close_z、RADCOD、報告の全行、EMITXE.. の下限、Emittance[] のオプション (OneTurnInformation/Matrix) | temit.f, tturne.f, photons.f tradke, tcave.f, tmulte.f, emit.n |
 | solmap.py | 123 | SOL 領域の COD 写像と行列 (CALC/INS の Twiss。追跡のカーネルを数値微分。docs/17) | tsole.f tsole1 |
-| solemit.py | 471 | SOL 領域の放射込みの 1 周 (Emittance[]・EMIT: bz 付き tradke、tsolque の刻み。docs/17) | tsole.f, tsolque.f, tqente.f, photons.f tradke |
+| solemit.py | 492 | SOL 領域の放射込みの 1 周 (Emittance[]・EMIT: bz 付き tradke、tsolque の刻み。docs/17) | tsole.f, tsolque.f, tqente.f, photons.f tradke |
 | multa.py / multae.py | 210 / 227 | MULT ANGLE≠0 (追跡 / COD 写像・行列。docs/19) | tmulta.f (tmulta, tmultae) |
 | touschek.py | 1045 | INTRA (IBS 付き emit)、TouschekTable / TouschekLifetime。`touschek_piwinski` (独立な Piwinski 型の式。v2 の `TouschekLifetime[INF, INF, nz]`・`TouschekLifetimeLMA[]` の既定。`Formula->"K64"`・k64 モードは K64 の表。docs/26 §4.4、B162) | temit.f tintrb, emit.n |
 | match6.py / match6d.py / tsvd.py | 1482 / 1687 / 405 | FIT/FREE/FIX/GO: tffsmatch (Newton/DESCEND、fuzz、fmincube、tweigh、tfsolv SVD)、tdfun、twfit、FITP>1 と fam 点 (MatchingAmplitude/NFAMP)、FitValue/FitWeight/FitFunction/VariableRange/VariableWeight、OpticsProlog/Epilog。既定は解析微分 (match6d、qdcell/tffsqu の直訳)、`FFS$NumericalDerivative` で数値微分 | tffsmatch.f, tffscalc.f, qdcell.f, tgetfv.f, tsolvg.f |
-| track6.py / track6n.py / track6n_ext.py | 3566 / 2890 / 1936 | TrackParticles: 純 Python 版 (要素外側・粒子内側、tdrift/tquad/tthin/tbend/tbendi/tsteer/tcav/tmulti/tsol、tradk/tradkfn) と numba 版 (粒子配列 S(n,10)、同じ演算順序、乱数も int64)。粒子損失 (tapert、alive フラグ)、MULT/SOL 領域のカーネル。POL かつ RAD ON のときのスピン追跡 (`sprot`・`bsi`。純 Python 版のみで損失の処理なし、docs/16) | tftrack.f, tturn.f, tquad.f, tsolqu.f, tbend.f, tcav.f, tmulti.f, photons.f |
+| track6.py / track6n.py / track6n_ext.py | 3566 / 2890 / 1960 | TrackParticles: 純 Python 版 (要素外側・粒子内側、tdrift/tquad/tthin/tbend/tbendi/tsteer/tcav/tmulti/tsol、tradk/tradkfn) と numba 版 (粒子配列 S(n,10)、同じ演算順序、乱数も int64)。粒子損失 (tapert、alive フラグ)、MULT/SOL 領域のカーネル。POL かつ RAD ON のときのスピン追跡 (`sprot`・`bsi`。純 Python 版のみで損失の処理なし、docs/16) | tftrack.f, tturn.f, tquad.f, tsolqu.f, tbend.f, tcav.f, tmulti.f, photons.f |
 | dapert.py | 256 | DynamicApertureSurvey (スロット順・tapert・Score・62 進地図) | dapert.n, tfdapert.f, trackd.f |
 | maintrack.py | 377 | MAIN 層の TRACK コマンド (`TRACK USE= NPART= TURNS= …`) | trackm (K64 では動かない機能) |
 | optics_fn.py | 337 | TransferMatrix / BeamMatrix / NormalCoordinates / OrbitGeo / GeoBase / SymplecticJ / SurvivedParticles / AccelerateParticles | Optics.n, emit.n, dapert.n (Python で書き直し) |
-| sgeo.py | 338 | SOL 領域の幾何 (tsgeo。領域内の MULT は両モード対応。k64 モードは領域内の BEND・CAVI と tdgeo の領域幾何が未対応、v2 モードは対応。docs/17) | tsgeo.f |
+| sgeo.py | 342 | SOL 領域の幾何 (tsgeo。領域内の MULT・BEND・CAVI は両モード対応。docs/17) | tsgeo.f |
 | gausscoul.py / bbbrem.py | 481 / 163 | GaussianCoulomb(U・Fitted) (bbkick1・twspu・twspfu。docs/06)、BBBrem1 (docs/14) | tspac.f, tintrb.f, bint.f, tbbbrem.f |
 | beambeam.py | 785 | BEAMBEAM 要素 (強弱ビーム、ビームストラールング、ルミノシティ。追跡のみで Twiss には効かない。docs/14) | bbstrhl.f, bbtool.f, matrix.f |
 | coord.py / tcav.py / und.py | 150 / 203 / 306 | COORD (追跡・6 次元写像・幾何、docs/19)、TCAVI (追跡 RAD FLUC まで、Emittance[] は L=0 のみ、docs/19)、UND (K64 は磁場を設定できず磁場なしのドリフト。v2 モードは `FBX`・`FBY` の磁場つきで追跡・Twiss・Emittance[] に入る、docs/19) | tcoord.f, tcoorde.f, qcoord.f, ttcav.f, ttcave.f, undulator.f |

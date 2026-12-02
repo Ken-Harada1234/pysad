@@ -132,8 +132,8 @@ pre .o { opacity:.8; }
 </tr>
 <tr>
 <td>領域内の BEND・CAVI</td>
-<td>k64 モード: 未対応。v2 モード: 対応 (5.3)</td>
-<td>5.2、5.3</td>
+<td><strong>両モードで対応</strong> (k64 の BEND は gs と EMITX 2e-10。CAVI は gs と EMITX 1.5e-4・SIGZ 5e-3: 下の 5.4)</td>
+<td>5.3、5.4</td>
 </tr>
 <tr>
 <td>BOUND=0 で BZ≠0 の SOL (領域の外のソレノイド) の Twiss</td>
@@ -220,8 +220,8 @@ Emittance[] は <a href="../pysad/tests/script_tests/test_sol_emit.py"><code>pys
 </tr>
 <tr>
 <td>BEND</td>
-<td>k64 モード: <strong>未対応</strong>。v2 モード: 対応 (5.3)</td>
-<td>k64: 追跡では NotImplementedError、幾何では警告を出して直進扱い</td>
+<td><strong>両モードで対応</strong> (5.3、5.4)</td>
+<td>K0・ANGLE の曲がりは設計軌道に入り、出口の SOL の座標変換が吸収する (MULT の K0 と同じ)。<code>K1</code>・<code>DX</code>・<code>DY</code> は NotImplementedError</td>
 </tr>
 <tr>
 <td>MULT (ANGLE=0)</td>
@@ -230,8 +230,8 @@ Emittance[] は <a href="../pysad/tests/script_tests/test_sol_emit.py"><code>pys
 </tr>
 <tr>
 <td>CAVI</td>
-<td>k64 モード: <strong>未対応</strong>。v2 モード: 対応 (5.3)</td>
-<td>k64: NotImplementedError</td>
+<td><strong>両モードで対応</strong> (5.3、5.4)</td>
+<td>k64 は gs の Vc の数え方と違う (5.4)</td>
 </tr>
 <tr>
 <td>APERT</td>
@@ -272,7 +272,7 @@ numba 版で作れない要素 (領域内の BEAMBEAM など) は <code>NotImple
 fit の <code>GX..</code> の解析微分 (<code>tdgeo</code>) は、k64 モードでは K64 と同じ領域の外の式 (<code>match6d.tdgeo_term</code>) で、領域内の変数の影響は入らない。v2 モードは領域内の変数を中心差分にする (5.3.3)。</p>
 <p><code>Solenoid</code> の DPX DPY DX DY DISFRIN DBZ を parser が読む (BZ BOUND GEO とあわせる)。<code>GEO</code> がない SOL 領域は K64 と同じ文面の警告 (<code>Missing GEO of Solenoid …</code>) を出して直進扱いにする (K64 は S 座標が途切れる: 5.2 の 2)。領域の幾何 (<code>tsgeo</code>) は DRIFT・QUAD・SOL・MULT について両モードで翻訳済み。領域内の BEND・CAVI・K1=0 の四極の軌道を追うのは v2 モードだけ。</p>
 <h2 id="5-k64-と-v2-の違いk64-の癖">5. k64 と v2 の違い・K64 の癖</h2>
-<p>利用者の結果に影響する違い: <strong>k64 モードは領域内に DRIFT・QUAD・MULT (ANGLE=0)・L=0 の要素・SOL を置け、ずれて傾いたソレノイド (<code>DX DY DZ CHI1..3</code>・<code>F1</code>) も使える (BEND・CAVI は NotImplementedError)。v2 モード (既定) はこれに加えて BEND・CAVI・APERT・K1=0 の四極も使える。</strong> v2 の BEND・CAVI の拡張は gs でなくローレンツ力の数値積分などで確かめた。MULT は両モードとも gs と比べてある (5.4)。</p>
+<p>利用者の結果に影響する違い: <strong>k64 モードは領域内に DRIFT・QUAD・MULT (ANGLE=0)・L=0 の要素・SOL を置け、ずれて傾いたソレノイド (<code>DX DY DZ CHI1..3</code>・<code>F1</code>) も使える ・BEND・CAVI も置ける。v2 モード (既定) はこれに加えて APERT・K1=0 の四極も使える。</strong> MULT・BEND・QUAD は両モードとも gs と比べてある (5.4)。v2 の CAVI・APERT・K1=0 の四極の拡張は、gs でなくローレンツ力の数値積分などで確かめた。</p>
 <h3 id="51-k64-と-v2-の対応表">5.1 k64 と v2 の対応表</h3>
 <table>
 <thead>
@@ -285,7 +285,7 @@ fit の <code>GX..</code> の解析微分 (<code>tdgeo</code>) は、k64 モー�
 <tbody>
 <tr>
 <td>領域内の BEND</td>
-<td>NotImplementedError (幾何は直進扱い)</td>
+<td>tdrift (K64 の tsol)。曲がりは設計軌道に入る。gs と EMITX 2e-10</td>
 <td>直線の座標のままの一様な双極磁場 (<code>ANGLE + K0</code>、<code>ROTATE + DROTATE</code>、RAD)。<code>K1</code>・<code>DX</code>・<code>DY</code> は NotImplementedError</td>
 </tr>
 <tr>
@@ -295,7 +295,7 @@ fit の <code>GX..</code> の解析微分 (<code>tdgeo</code>) は、k64 モー�
 </tr>
 <tr>
 <td>領域内の CAVI</td>
-<td>NotImplementedError</td>
+<td>tmultiacc を bz つきで (v2 と同じカーネル)。gs と EMITX 1.5e-4・SIGZ 5e-3 (Vc の数え方の違い)</td>
 <td><code>L VOLT PHI DX DY ROTATE</code>、端のフリンジ。TRPT の加速、wake、<code>AUTOPHI</code>。使えない: <code>V1 V20 V11 V02</code>、ANGLE≠0 の MULT</td>
 </tr>
 <tr>
@@ -343,7 +343,7 @@ fit の <code>GX..</code> の解析微分 (<code>tdgeo</code>) は、k64 モー�
 <strong>根拠はローレンツ力 dp/ds = (p × B)/pz の数値積分 (scipy の solve_ivp、rtol 1e-13)・Thomas-BMT 方程式・実験室系の座標変換の合成・極限の一致で、gs との数値比較ではない</strong> (gs は領域内の BEND の偏向をほぼ無視し、SOL + 四極 + RAD でも食い違う: 7 の 1・2)。条件: 電子、0.5・1・3 GeV、周長 91 m の FODO リングと 4〜6 m の輸送路、ソレノイド 1〜3 T (bz = 0.3〜3 1/m)、空洞 20〜200 MV (1.3 GHz)・4 MV (500 MHz)。<strong>実機の大きなリングでは確かめていない。bz ≥ 3 1/m を超える場は未確認。</strong></p>
 <h4 id="531-領域内の-bendmultcaviapert-b69b35">5.3.1 領域内の BEND・MULT・CAVI・APERT (B69、B35)</h4>
 <ul>
-<li><strong>BEND</strong>: <code>L</code>、<code>ANGLE + K0</code> (蹴りの大きさ)、<code>ROTATE + DROTATE</code> (向き)、<code>RAD</code>。<strong>直線の座標のままの一様な双極磁場</strong> (幾何は曲がらない。tsol.f の <code>tdrift(al, bzs, phiy, phix)</code>)。<code>K1</code>・<code>DX</code>・<code>DY</code> は NotImplementedError (四極成分は QUAD か MULT で)。</li>
+<li><strong>BEND</strong>: <code>L</code>、<code>ANGLE + K0</code> (蹴りの大きさ)、<code>ROTATE + DROTATE</code> (向き)、<code>RAD</code>。<strong>ソレノイドの軸の座標のままの一様な双極磁場</strong> (tsol.f の <code>tdrift(al, bzs, phiy, phix)</code>)。設計軌道は曲がり、出口の SOL の座標変換が吸収する (tsgeo。5.4)。<code>K1</code>・<code>DX</code>・<code>DY</code> は NotImplementedError (四極成分は QUAD か MULT で)。</li>
 <li><strong>MULT</strong>: K0..K21 と SK0..SK21、<code>DX DY DZ CHI1 CHI2 ROTATE</code>、F1・F2・FB1・FB2・FRINGE、AE1・AE2、RAD、<code>VOLT</code> (RFSW か TRPT)。本体は「ソレノイド + 四極」か「ソレノイド + 双極」の厳密解 (K0 と K1 が両方あるときは K64 の tsolqu と同じ式で、四極の中心のずれ dx0 = K0/K1 を力の項にだけ入れる)、ほかの多極は薄い蹴り。端のフリンジは bz つきの式 (5.4)。</li>
 <li><strong>CAVI</strong>: <code>L</code>、<code>VOLT</code>、<code>PHI</code>、<code>DX DY ROTATE</code>、端のフリンジ。Emittance[] では [ソレノイドのドリフト半分 → 薄い空洞 → 半分] に分ける。</li>
 <li><strong>APERT</strong>: 領域の外と同じ判定で粒子が落ちる (LOSSMAP の要素は APERT)。</li>
@@ -492,6 +492,39 @@ fit の <code>GX..</code> の解析微分 (<code>tdgeo</code>) は、k64 モー�
 </tbody>
 </table>
 <p>EMITY は 4e-4 違う (放射の分割の違いと思われるが未確認)。運転用 gs (main trunk) は K64 の gs と EMITY が約 1.6 倍違い (HER: 3.77e-13、LER: 3.96e-13)、U0 が 0.9% 違う。pysad の k64 は K64 の gs に合わせてある。v2 は EMIT の既存の修正 (docs/28) で、K64 の gs と EMITX が 数 % 違う。</p>
+<p>領域内の BEND・QUAD・RF 付き MULT・CAVI も、同じ小さなリングで gs と比べた (k64。試験 <code>test_sol_mult_emit.py</code>):</p>
+<table>
+<thead>
+<tr>
+<th>領域内の要素</th>
+<th>gs との EMITX の差 (k64)</th>
+<th>備考</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BEND (K0)</td>
+<td>2e-10</td>
+<td>gs が領域内の BEND の偏向を「ほぼ無視する」ように見えたのは、曲がりが設計軌道に入って出口の SOL の座標変換が吸収するため (MULT の K0 と同じ)。以前は、k64 の追跡が領域内の BEND を通せなかった</td>
+</tr>
+<tr>
+<td>QUAD (F1・F2・FRINGE=1・3、K1&lt;0・ROTATE)</td>
+<td>5e-8 以下</td>
+<td>線形フリンジ tqlfre (bz をまたぐ。k64 の CALC・EMIT)、F1 の放射</td>
+</tr>
+<tr>
+<td>RF 付き MULT (VOLT)、傾き + RF</td>
+<td>1e-9、7e-7</td>
+<td>傾きの出口の座標変換は RF の枝にもある</td>
+</tr>
+<tr>
+<td>CAVI</td>
+<td>1.5e-4 (SIGZ 5e-3)</td>
+<td>gs の Emittance[] は、領域内の CAVI の電圧 (0.02 MV) を実効電圧 Vc に入れない (gs: 3.0 MV、pysad: 3.02 MV。平衡位置 dz も 0.7% 違う)。K64 の数え方の細部は未特定。pysad は電圧を数える</td>
+</tr>
+</tbody>
+</table>
+<p>K64 が落ちる組み合わせ: 領域内の <strong>ANGLE≠0 の MULT</strong> は、K64 の <code>tmultae</code> が <code>MULT with nonzero ANGLE and BZ is not yet supported.</code> と出して abort する (bz≠0 の領域)。bz=0 の領域では領域の外と同じに通す。要素名 <code>CC</code> を使うと K64 の gs が SIGSEGV で落ちる (記号の衝突。pysad は落ちない)。</p>
 <p>使えない・未確認: K0 のある MULT の POL の偏極時間は gs と 6e-4 (3 GeV の小さなリング。原因未確認)、ANGLE≠0 の MULT の領域内 (tmulta。NotImplementedError)、<code>tmultiseg</code> (分割した要素)、領域内の MULT の RADIUS (空間電荷。SPAC のとき)、RF つき MULT・RAD の領域内の gs との比較 (RAD・FLUC の経路は追跡の値の一致を見ていない。領域端の F1 の放射を含む)、HER の領域内の <code>DISP G</code>。傾きのある MULT の CALC の行列は数値微分 (解析行列ではない)。</p>
 <h2 id="6-検証">6. 検証</h2>
 <ul>
@@ -512,7 +545,7 @@ fit の <code>GX..</code> の解析微分 (<code>tdgeo</code>) は、k64 モー�
    (c) <code>SB D1 QD SE</code>、BZ=0.01: gs の結果が四極なしの <code>SB D1 SE</code> と 8 桁で一致する (x=1.194038e-4、px=−5.363477e-4)。<strong>gs は RAD ON かつ BZ≠0 の領域内で四極の収束・発散力を入れていないように見える</strong>。BZ=0.01 と 0.2 で gs の x はほぼ同じ (2.95e-5。BZ=0 は −2.23e-4) で、BZ に連続でない。
    (d) 現在の gs の 2 つのビルド (10-19 の Linux6 と、11-14 に -O0 で作り直した <code>~/sad_dbg</code>) は同じ値 (x=2.954816161E-5、10 桁一致) なので最適化の違いではなく、現在の K64 ソースから作った gs の振る舞い。10-15 の古い実行ファイルは symbol lookup error で動かず、保存済みの参照 (10-14) を出した版かは確認できない。
    結論: pysad が壊れているのではなく、現在の gs が SOL 領域内の四極 + RAD を物理的に誤って扱う疑いが強い (pysad は物理と保存済みの参照に合う)。ただし確証ではない。条件は 2.5 GeV、RAD NOFLUC、BZ は 0〜0.2 T の少数点のみ。</li>
-<li><strong>領域内の BEND は k64 モードでは未対応</strong> (v2 モードは 5.3 で実装した。ただし gs との比較ではなくローレンツ力の数値積分との一致)。K64 の <code>tsol.f</code> は双極キック付きの <code>tdrift(al, bzs, phiy, phix, …)</code> を呼ぶので直訳を試したが (<code>track6._tdrift_kick</code> を bz≠0 に一般化)、現在の gs は偏向をほぼ無視する (BZ=0.5 T の領域で ANGLE=0.1 でも位置・角度が 1e-5 しか変わらない。pysad の直訳は ANGLE × 距離だけ曲がる)。原因は未確認 (K0・ANGLE が領域内の BEND に入らない K64 側の癖かもしれない)。合わないので取り下げた。領域内の MULT は 5.4 で gs と合う。CAVI の領域内は k64 では未着手。</li>
+<li><strong>(解決: 領域内の BEND は k64 でも通る。5.4)</strong> 以下は以前の調査の記録: v2 モードは 5.3 で実装した (ローレンツ力の数値積分との一致)。K64 の <code>tsol.f</code> は双極キック付きの <code>tdrift(al, bzs, phiy, phix, …)</code> を呼ぶので直訳を試したが (<code>track6._tdrift_kick</code> を bz≠0 に一般化)、現在の gs は偏向をほぼ無視する (BZ=0.5 T の領域で ANGLE=0.1 でも位置・角度が 1e-5 しか変わらない。pysad の直訳は ANGLE × 距離だけ曲がる)。原因は未確認 (K0・ANGLE が領域内の BEND に入らない K64 側の癖かもしれない)。合わないので取り下げた。領域内の MULT は 5.4 で gs と合う。CAVI の領域内は k64 では未着手。</li>
 <li>Emittance[] は SOL では <code>emit_extra</code> の規則 (Orbit・Matrix・BeamMatrices) を使わず <code>run_emit</code> の値に落ちる。EMT・TUN・ALP・COD は合うが <strong>Stable は 0、HarmonicNumber は NaN、OneTurnTransferMatrix などの規則は出ない</strong>。
    理由は <code>emit_extra</code>・<code>calc6d</code> が Python 版の <code>_tquade</code> を使い、軌道のある QUAD で gs と 1e-5 (ε_y 1e-4) ずれるため (SOL と無関係の既存の差。<code>emit6d.tturne</code> は gs と 1e-12)。</li>
 <li>行列が数値微分なので、解析行列の gs と 1e-10 程度の差が残る。</li>
@@ -520,7 +553,7 @@ fit の <code>GX..</code> の解析微分 (<code>tdgeo</code>) は、k64 モー�
 <li>QUAD の FRMD の向き (逆向きの LINE の <code>direlc&lt;0</code> での入れ替え) は写していない。</li>
 <li>SOL の DX DY DZ CHI1..3 と F1 は、numba の経路 (追跡・Twiss・Emittance[]) では両モードで対応。Python の経路 (<code>track6._tsol_region</code>。スピン追跡 POL + RAD) は k64 モードでは未対応 (v2 は 5.3)。F1 の放射 (RAD) は k64 で gs と比べていない。</li>
 <li>領域内の L=0 / K1=0 の四極の幾何は k64 モードでは未対応 (v2 モードは対応)。</li>
-<li>k64 モードでは、領域内の BEND・CAVI の <code>tmulte1</code> は未翻訳 (NotImplementedError)。MULT (ANGLE=0) は翻訳済み (5.4)。<strong><code>tsgeo</code> の領域幾何は DRIFT・QUAD・SOL・MULT について両モードで翻訳済み</strong> (<code>sgeo.py</code>)。<strong>CALC6D・Touschek (INTRA) は両モードとも対応</strong> (4.4。ソースと、<code>example/07_spin_solenoid_special/elem_SOL_calc6d_intra.sad</code> を両モードで実行して確認した)。fit の幾何の解析微分 <code>tdgeo</code> の領域内の変数は、k64 モードでは K64 の <code>tdgeo</code> と同じ領域の外の式 (<code>match6d.tdgeo_term</code>) で、領域内の軌道の変化は入らない。v2 モードは領域内の変数に中心差分を使う (5.3.3)。</li>
+<li>領域内の BEND・CAVI・MULT (ANGLE=0) は k64 でも翻訳済み (5.4)。<strong><code>tsgeo</code> の領域幾何は DRIFT・QUAD・SOL・MULT について両モードで翻訳済み</strong> (<code>sgeo.py</code>)。<strong>CALC6D・Touschek (INTRA) は両モードとも対応</strong> (4.4。ソースと、<code>example/07_spin_solenoid_special/elem_SOL_calc6d_intra.sad</code> を両モードで実行して確認した)。fit の幾何の解析微分 <code>tdgeo</code> の領域内の変数は、k64 モードでは K64 の <code>tdgeo</code> と同じ領域の外の式 (<code>match6d.tdgeo_term</code>) で、領域内の軌道の変化は入らない。v2 モードは領域内の変数に中心差分を使う (5.3.3)。</li>
 <li>
 <p>上の一致の数値は、GEO=1 を付けた SOL (GEO 無しは S 座標が途切れる K64 の癖があり、pysad は再現しない。5.2)、エネルギー 1.7〜3 GeV (追跡は 2.5 GeV)、BZ は 0.3〜5 T の範囲だけで取った。これ以外 (低エネルギー、BZ が極端に大きい場合) は未確認。</p>
 </li>

@@ -11,7 +11,9 @@
 ## 未公開 (次の版)
 
 - **領域内の MULT の放射込みの EMIT・Emittance[] を、k64 で動かした** (2.7.3 では NaN: `???-Emittance[]-closed orbit not found.`)。原因は 2 つ: (1) k64 の領域の入口の座標変換 (trots) を `solemit` (Emittance[] の経路) が飛ばしていた (`rot = 2` を見ていなかった。領域の中で軌道が追跡と合わず、放射込みの閉軌道が見つからなかった)。(2) MULT の追加パラメータ (F1・FRINGE・傾き・AE) が付くと `solemit` の MULT が受け取れなかった。直して、傾き (CHI1 CHI2 DZ) のある MULT は座標変換を最初と最後だけにして間の放射を傾いた座標系で行い、k64 は K64 の `tmulte` の式で通す。3 GeV の小さなリングで gs と EMITX・EMITY・SIGE・SIGZ が 1e-5 以内、RAD 込みの 1 周の追跡・CALC6D・幾何も合う (試験 `test_sol_mult_emit.py` 9 件)。SuperKEKB の 55_0.9 シリーズ (HER・LER 1 本ずつ) の EMIT が、K64 の gs と EMITX 3e-7・U0 3e-9 (EMITY は 4e-4) で合う。v2 の EMIT は、既存の v2 の修正で K64 の gs と数 % 違う。
-- **未確認**: K0 のある MULT の POL の偏極時間が gs と 6e-4 違う (3 GeV の小さなリング)。MULT の RF・Touschek (INTRA)・領域内の MULT のスピン追跡 (k64) は、gs と比べていない。
+- **k64 で領域内の BEND・CAVI・QUAD の F1・FRINGE も動かした**: (1) 領域内の BEND を k64 でも通し、曲がり (ANGLE・K0) を設計軌道に入れる (領域内の K0 つき MULT と同じ。出口の SOL の座標変換が吸収する。これが「gs は領域内の BEND の偏向をほぼ無視する」ように見えた理由だった)。gs と EMITX 2e-10。v2 の領域内の BEND も、設計軌道に入る (出口の座標系が K64 と同じになる)。(2) 領域内の CAVI を k64 でも通す。(3) 領域内の QUAD の F1・F2・FRINGE (線形フリンジ。k64 の CALC・EMIT は K64 の tqlfre)・F1 の放射。gs と EMITX 5e-8 以下。(4) 傾き + RF 付き MULT の EMIT で、RF の枝に傾きの出口の座標変換が抜けていた不具合を直した (gs と 7e-7)。ANGLE≠0 の MULT の bz=0 の領域は、領域の外と同じに通す。
+- **K64 側の確認**: 領域内の ANGLE≠0 の MULT は、K64 の `tmultae` が `MULT with nonzero ANGLE and BZ is not yet supported.` と出して abort する (bz≠0)。要素名 `CC` は K64 の gs が SIGSEGV で落ちる (記号の衝突)。領域内の CAVI は、gs の Emittance[] が電圧を Vc に入れない (gs: 3.0 MV、pysad: 3.02 MV。EMITX 1.5e-4・SIGZ 5e-3 の差)。
+- **未確認**: K0 のある MULT の POL の偏極時間が gs と 6e-4 違う (3 GeV の小さなリング)。MULT の RF・Touschek (INTRA)・領域内の MULT・QUAD のスピン追跡 (k64) は、gs と比べていない。領域内の QUAD の F1・FRINGE の Python の経路 (POL + RAD の追跡) は未対応。
 
 ## v2.7.3 (2026-12-02)
 

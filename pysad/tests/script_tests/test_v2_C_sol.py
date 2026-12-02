@@ -231,9 +231,9 @@ def test_sol_region_calc_orbit_equals_tracking_and_apert_drops(v2_mode):
     assert o['LS'][0] == 1.0 and o['LS'][1] == 0.0 and o['LS'][2] == o['LS'][3]
 
 
-def test_sol_region_bend_is_not_tracked_in_k64_mode(k64_mode):
-    with pytest.raises(NotImplementedError):
-        _line()
+def test_sol_region_bend_is_tracked_in_k64_mode(k64_mode):
+    # 領域内の BEND は k64 でも通る (K64 の tsol の tdrift。曲がりは出口の SOL の座標変換が吸収する)。gs との比較は test_sol_mult_emit.py の h05_bend
+    _line()
 
 
 # ---------------------------------------------------------------- MULT のスキュー成分 (pysad の不具合の修正。両モード、参照は gs)

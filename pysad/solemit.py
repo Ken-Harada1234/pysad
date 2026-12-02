@@ -193,6 +193,8 @@ def _tquade(st, pr):
     """tquade (bz≠0 か bz=0 の K1≠0。F1=FRINGE=0、ずれなし)"""
     L, ak, ct, stt, fringe, bz, radok = pr[:7]
     qdx, qdy = (pr[7], pr[8]) if len(pr) > 8 else (0.0, 0.0)      # v2next B3: 四極のずれ (tsolrot の dx, dy。ゲージの分だけ正準運動量もずらす)
+    mfr, f1in, f2in, f1out, f2out = pr[9:14] if len(pr) > 9 else (0, 0.0, 0.0, 0.0, 0.0)      # FRINGE・F1・F2 (tquade: tqfrie・tqlfre・tradke(f1))
+    eflav = not _compat.v2()
     bzh = 0.5 * bz
     krad = radok and L != 0.0
     th2 = math.atan2(stt, ct)
@@ -209,9 +211,17 @@ def _tquade(st, pr):
     _spin_rot(st, th2, True)                   # tsolrote (calpol): スピンも回す (E。K64 は srot = rr·srot)
     if krad:
         st.setr0(bzh)
-    if fringe:
+    if fringe and mfr != 2:
         _piece(st, lambda S, i: _x.ttfrin4_bz1(i, S, ak, L, bz))
-    st.setr0(bzh)                              # f1in = 0: tquade の else 側
+    if mfr == 1 or mfr == 3:
+        if eflav:
+            _piece(st, lambda S, i: _x.tqlfre1(i, S, f1in, f2in, bz))      # k64: tquade の tqlfre (bz をまたぐ)
+        else:
+            _piece(st, lambda S, i: _n.tqlfr1(i, S, f1in, f2in))
+    if krad and f1in != 0.0:
+        _trk(st, f1in, bzh)                    # tquade: tradke(f1in)
+    else:
+        st.setr0(bzh)                          # f1in = 0: tquade の else 側
     if krad:
         nq = min(1000, max(1, _itgetqraddiv(st.ph, st.cod, ak, L, bzh)))
     else:
@@ -232,8 +242,15 @@ def _tquade(st, pr):
         _psi_out = None
     for iq in range(nq):
         _tsolque(st, aln, akn, bz, 0.0, krad, psi_out=_psi_out if iq == nq - 1 else None, kq=kq)
-    if fringe:
+    if mfr == 2 or mfr == 3:
+        if eflav:
+            _piece(st, lambda S, i: _x.tqlfre1(i, S, -f1out, f2out, bz))
+        else:
+            _piece(st, lambda S, i: _n.tqlfr1(i, S, -f1out, f2out))
+    if fringe and mfr != 1:
         _piece(st, lambda S, i: _x.ttfrin4_bz1(i, S, -ak, L, bz))
+    if krad and f1out != 0.0:
+        _trk(st, f1out, bzh)                   # tquade: tradke(f1out)
 
     def rout(S, i):
         _n.rot1(i, S, ct, -stt)
@@ -404,6 +421,10 @@ def emit(st, el):
                         st.setr0(bzh)
             if fringe:
                 _cav_fringe(st, el, al, -1.0)
+            if tilt:
+                alg_, dz_m, chi1_, chi2_ = rotx
+                _bxs, _bys, bzs_ = _x.tsolrot_bxyz(bz, dz_m, chi1_, chi2_, ct, stt)
+                _piece(st, lambda S, i: _x.tsolrot_ext1(i, S, alg_ - al, bz, bzs_, dx, dy, dz_m, chi1_, chi2_, ct, stt))      # 傾きの座標変換を戻す
             return
         if rf is not None:
             # CAVI: [ソレノイドのドリフト半分 → 薄い空洞 (emit6d._tcave: RF の積算量 vc0 なども更新) → 半分] × nd
