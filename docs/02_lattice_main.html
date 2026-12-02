@@ -204,7 +204,7 @@ pysad は <code>parser.parse_main_commands</code> (ON/OFF, EMIT, <code>NAME=値<
 <tr>
 <td>MULT (1110-)</td>
 <td>L, DX, DY, DZ, CHI1, CHI2, CHI3=ROTATE, EPS, DISRAD, DISFRIN, F1, F2, FRINGE, VOLT, DVOLT, HARM, PHI, FREQ, COUPLE, ANGLE(23), K0..K21 (30,32,…), SK0..SK21 (31,33,…)</td>
-<td>K_n の単位は未検証 (解釈: 積分値。tffs.f:1440 の分割数推定は K/al を使う)。ANGLE≠0 (曲げつき多極) の追跡・Twiss・Emittance[] は docs/19 のとおり gs と一致 (BZ・RF・F1・SK0・FB1/FB2 を伴う Twiss は未対応)。回転キーワードは <code>ROTATE</code> (<code>ROTATION</code> は gs で Undefined keyword)、<code>CHI1</code>・<code>CHI2</code>・<code>DZ</code> (傾き。追跡・CALC・Emittance[] に入る: docs/17 §5.4)・<code>TAPER</code> も読む。</td>
+<td>K_n は積分強度 [1/m^n] (長さで割った密度でなく、要素全体の値。分割数の推定は K/al を使う: tffs.f:1440)。この読みで、追跡が厳密な ODE・gs と一致する (物理ガイド <a href="../physics_guide/08_mult.html">08 章</a> §1〜§4)。ANGLE≠0 (曲げつき多極) の追跡・Twiss・Emittance[] は docs/19 のとおり gs と一致 (BZ・RF・F1・SK0・FB1/FB2 を伴う Twiss は未対応)。回転キーワードは <code>ROTATE</code> (<code>ROTATION</code> は gs で Undefined keyword)、<code>CHI1</code>・<code>CHI2</code>・<code>DZ</code> (傾き。追跡・CALC・Emittance[] に入る: docs/17 §5.4)・<code>TAPER</code> も読む。</td>
 </tr>
 <tr>
 <td>SOL (1239-1258)</td>
@@ -233,8 +233,8 @@ pysad は <code>parser.parse_main_commands</code> (ON/OFF, EMIT, <code>NAME=値<
 </tr>
 <tr>
 <td>UND (docs/19)</td>
-<td>L, KX, QY, POLE, SLICE, PHI</td>
-<td><strong>K64 は磁場のキーワード (FBX など) が Undefined keyword になり設定できない</strong> (B37)。磁場なしのドリフトとして動く。</td>
+<td>L, B0X, B0Y, KX, QY, POLE, SLICE, PHI</td>
+<td>磁場は <code>B0X</code>・<code>B0Y</code> [T] (K64 の名前。<code>FBX</code>・<code>FBY</code> は K64 では Undefined keyword で、v2 モードは同じ意味で受ける: B37)。磁場が 0 ならドリフトとして動く。</td>
 </tr>
 <tr>
 <td>COORD (docs/19)</td>

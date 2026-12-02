@@ -110,6 +110,15 @@ SAD は EMITX/EMITY を FFS に入った最初の 1 回だけマークから読�
 | BMAG* / CHI* | 3 / 1e3 |
 | AX BX NX AY BY NY など | 1 |
 
+**重みの意味** (K64 のソースに説明は無い。式の形からの読み)。どの重みも、関数の差を「ビームサイズ (またはビームの角度の広がり) を単位にした無次元の量」に直す係数である。重みを掛けた残差 1 は、およそ「条件からのずれがビームサイズ 1 つ分」に当たる。
+
+- EX の `dpm/sqrt(emxx·bx)`: 分散の差 ΔEX に運動量のずれの最大 dpm を掛けると、その粒子の位置のずれ ΔEX·dpm [m] になる。これをビームサイズ σx = √(emxx·βx) で割ったもの。
+- EPX の `dpm·sqrt(bx/(1+ax²)/emxx)`: 同じく、角度のずれ ΔEPX·dpm を、角度の広がり σx′ = √(emxx·γx) (γx = (1+αx²)/βx) で割ったもの。
+- DX・DPX の `1/sqrt(bx·emxx)` など: 軌道のずれそのものを σx・σx′ で割ったもの (EX 系から dpm を除いた形になる)。
+- R1..R4: 結合の行列の 4 成分は単位が違う (R1・R4 は無次元、R2 は [m]、R3 は [1/m])。√(βx/βy)、1/√(βxβy)、√(βxβy)、√(βy/βx) を掛けると、β で規格化した座標 (x/√β と √β·px。α = 0 のとき) の間の無次元の混合になる。さらに coup = √(εx/εy + εy/εx) を掛ける: エミッタンスが偏っている (εx ≫ εy) と、小さい結合でも小さい側のエミッタンスが大きく増えるので、比の平方根だけ重くする。
+- emxx = max(emx, coum·em) は、片方のエミッタンスが 0 に近いときに重みが発散しないようにする下限 (coum は結合の最小値 coumin から決まる)。dpm の下限 1e-3 も同じ目的。
+- AX・BX・NX などの重み 1: 上の tdfun の表のとおり、BX は対数 (比)、AX は atan、NX は位相 [rad] の差で、すでに無次元の量になっているので、そのまま使う。
+
 wfit は wcal (モード変更時) にだけ再計算される。残差は
 `df(i) ← df(i)·wiq(i)`、`rw = Σ min(1e50, max(1e-50, |df|))^w`、`r = wsum·(rw/wsum)^(2/w)` (w=ExponentOfResidual、既定 2 なので r=Σdf²)。
 nstab は CELL のとき、残差が 0 でない idp ごとに stabx/staby の偽を 1 ずつ数える (INS では stabx の偽で 2)。どの idp も残差 0 (条件なし) なら nstab=0 で、cellstab だけ全 idp の積 (CALC で条件がないとき不安定でも ` Matched.` を出し、続く ` Horizontal Unstable.` で知らせる)。
@@ -152,8 +161,8 @@ INS (cell=False) でも解析微分 (`match6d.analytic_qu`) を使う。SAD の 
   **四極などの変数 (DX・DY。K64 は `qdtrans`・`tftmatu` を使う、未移植) と、Twiss の条件が同じ行にある列は中心差分のまま**。
 - 未確認: 不安定なリングの幾何の fit は gs が不安定の罰則を残差に入れず、pysad は入れるので結果が違う (比べていない)。COORD を含む区間の解析微分、SOL の幾何の fit も未確認。
 - **COORD を含むリングの FIT** (確認済み): COORD の対 (C1・C2、DX DY DZ CHI3 付き) を含むリングで NX・NY=0.2、QF K1・QD K1 を FREE にした fit (解析微分の経路) は、K1・チューンとも gs と全桁一致。**COORD のパラメータそのものを FIT 変数にする場合は未確認**のまま。
-- **フラグ UNIPOL・RELW の効果**: gs は UNIPOL で変数の符号を変えず (tffsmatch.f:669)、RELW で重みが変わり、FIT の結果が変わる。pysad は `ffscmd.matcher_` でフラグを `match6` の `bipol`・`absweit` につなぐ。2 変数の小さな例 (3 通り) だけで確認した (§7)。多数の変数・条件の組での比較はしていない。
-- **DELCOR で OCT を対象に含める**: 動作を確認している (§7)。
+- **フラグ UNIPOL・RELW の効果**: gs は UNIPOL で変数の符号を変えず (tffsmatch.f:669)、RELW で重みが変わり、FIT の結果が変わる。pysad は `ffscmd.matcher_` でフラグを `match6` の `bipol`・`absweit` につなぐ。2 変数の小さな例 (3 通り) だけで確認した ([04_ffs_small_commands.md](04_ffs_small_commands.md) §1.1・§3)。多数の変数・条件の組での比較はしていない。
+- **DELCOR で OCT を対象に含める**: 動作を確認している ([04_ffs_small_commands.md](04_ffs_small_commands.md) §2.2・§2.4)。
 
 `FFS$NumericalDerivative=True` (または SOL を含むとき) は数値微分になり、pysad はこの経路を直訳している:
 
@@ -252,8 +261,9 @@ crate=0 (残差が全く動かない。不安定ラインで qu が 0 になる�
 - 重み: idp≠0 の条件は `wi=(OffMomentumWeight/2/sqrt|mfitp|)²` を wsum に加え、wiq に wi^(1/w) を掛ける (idp=0 は wsum+=1)。
 - 目標のずらし: kp==nlat の NX/NY で |idp|≤1 のとき目標に (dp(idp)−dp0)·XIX/XIY を足す (idp≠0 または mfitp が偶数のとき)。
 - LENG/GX..CHI/TR* は idp≠0 では条件にしない。DX..DPY は |idp|>nfr では条件にしない。
-- 注意: WSL ビルドの SAD は FITP>1 の GO で "*** Run time Environment" からスクリプトを再実行する (クラッシュ→再起動) ため、
-  bench_level15a の参照値が取れていない。pysad 側はソースの直訳のまま未照合。
+- 注意: 2026-10 のビルドの gs は FITP>1 の GO で "*** Run time Environment" からスクリプトを再実行した (クラッシュ→再起動) ため、
+  bench_level15a の参照値は取れていない (今の gs では取り直していない)。今の gs は FITP>1 の別の台本を完走するが、試行点の `Overflow & closed orbit not found` で最小値の手前で止まる。
+  pysad の最終解は、12 セルの FODO の 3 例で gs と残差 2e-4 以内、24 セルの例では独立な最小化と 5e-8 で一致。反復の列は未照合 ([03](03_ffs_commands.md) §9、[31](31_unimplemented_and_unverified.md) §3)。
 
 ## 6. pysad の API と接続
 

@@ -305,7 +305,7 @@ Git で追跡するのは [`pysad/`](pysad/)、[`docs/`](docs/)、[`example/`](e
 | [`measure.py`](pysad/measure.py) | `tlum`・`tluma`、MEASURE・TRCOD・LOGMEASURE・MAIN の `TRACK TURNS=-1` (v2 モード)、TRCOD FIXCOD など |
 | [`coord.py`](pysad/coord.py) | COORD (座標変換) |
 | [`tcav.py`](pysad/tcav.py) | TCAVI (横偏向空洞) |
-| [`und.py`](pysad/und.py) | UND (アンジュレータ。v2 は磁場 `FBX`・`FBY` を含む) |
+| [`und.py`](pysad/und.py) | UND (アンジュレータ。磁場は `B0X`・`B0Y`、v2 は `FBX`・`FBY` も) |
 | [`phsrot.py`](pysad/phsrot.py) | PHSROT (位相の回転・減衰・拡散。v2 モード) |
 | [`radtaper.py`](pysad/radtaper.py) | RADTAPER (閉軌道の局所の運動量に磁石の強さを合わせる) |
 | [`spch.py`](pysad/spch.py) | 空間電荷 SPAC・PSPAC (SPCH)・WSPAC (v2 モード) |

@@ -246,7 +246,7 @@ Print[TouschekLifetimeLMA[]];
 式: 静止系 (z* = γz、運動量 p* [mc]) で、同じ位置の 2 粒子の相対運動量 q は N(0, 2P) (P = 位置を固定したときの運動量の共分散。η'・結合・z-δ の相関を含む)。質量中心系の非相対論的な Møller 断面積
 dσ/dΩ = (4 r0²/k⁴) (4/sin⁴θ − 3/sin²θ) で、散乱で δ が a+ を超えて増える (または −a− を超えて減る) 率は、ps* の広がりが x-y 面の広がりより十分小さいとき、P の x-y ブロックの固有値 λ1 ≥ λ2 (mc²)、α_i = 1/(4λ_i) として
 1/τ_inst = r0² c N / (γ V* √(λ1 λ2)) Σ± J(2β a±)、 J(c) = ∫_c^∞ dk k⁻² W(k/c) e^{−k²α1} e^{−z} I0(z) (z = k²(α2 − α1)/2)、 W(κ) = 2π (κ² − 1 − ln κ)、 V* = (4π)^{3/2} √det(xx*)
-で、リングの寿命は 1/τ = Σ_slice (al/C) /τ_inst (スライスは K64 の tintrb の分割)。平坦ビームの極限 (λ2 → 0) は Bruck・Piwinski の関数 D(ε) (記憶に基づく式) に一致する。
+で、リングの寿命は 1/τ = Σ_slice (al/C) /τ_inst (スライスは K64 の tintrb の分割)。平坦ビームの極限 (λ2 → 0) は、教科書の Touschek 寿命の式 1/τ = r0² c N D(ε)/(8π γ² σx σy σz a³)、ε = (a/(γ σx′))² と同じになる。この段落の式の導出 (静止系の散乱と損失の条件 → 同種の電子の断面積 → 損失の立体角の積分 W(κ) → 数え上げと運動量の平均 → J(c) → 平坦ビームの極限と D(ε)) は、物理ガイド [17 章 §8](../physics_guide/17_collective.md) の (17.26)〜(17.33c) にある。
 `Emittance[]` (INTRA ON) は各スライスの静止系のビームを `ffs.touschek['rest']` に記録する。Python: `touschek_piwinski(ffs.touschek, a=0.006)`、`touschek_piwinski(ffs.touschek, ap=δ+ の配列, am=|δ−| の配列)`。
 台本: `TouschekLifetime[INF, INF, nz, Formula->"K64"|"Piwinski"]`、`TouschekLifetimeLMA[Formula->...]` (`PYSAD_COMPAT=k64` と `Formula->"K64"` は K64 の表。nx か ny が有限の `TouschekLifetime` と EMIT の報告は K64 の表だけ)。
 検証 (`example/15_lma_touschek/touschek_elegant/touschek_formula*`、[`docs/history/v23_T2.md`](history/v23_T2.md)): 3 次元の一般の積分と実験室系の対のモンテカルロ (厳密な相対論の運動学) に 0.3% 以内、elegant (全要素を 8 分割した標本化) と −1.3〜+0.1%、K64 の表は −14〜+21%。
@@ -268,7 +268,7 @@ LMA の信頼性の基準: (1) 解析・追跡・elegant の比較が条件つ�
 時間は ASTRID2 (199 要素) で +7%、大きなリング A (3563 要素、全位置が RF バケットで 0・1・5 が同じ値) で ×2.4 (156 s → 383 s、11 位置)。時間を節約するときは 5。
 
 **(b) RF バケットの限界とアパーチャの限界** (`lmabucket.py`)。LMA の値 = min(RF バケットの限界、実効のアパーチャの限界):
-- RF バケットの限界は、解析式 `rf_bucket_analytic` (δ_rf² = (2A/(kCα))[2 cos φs − (π − 2φs) sin φs]、`Emittance[]` の bucket_height と 1e-6 で一致)、縦方向の 1 次元の写像 `bucket_limits_1d` (解析式の RF の力 + 追跡で測った非線形の経路長
+- RF バケットの限界は、解析式 `rf_bucket_analytic` (δ_rf² = (2A/(kCα))[2 cos φs − (π − 2φs) sin φs]、`Emittance[]` の bucket_height と 1e-6 で一致。A = V/E0 は RF の電圧をエネルギーで割ったもの、k = 2πh/C は RF の波数 (h は調和数)、C は周長、α は運動量圧縮率、φs は同期位相 (sin φs = U0/V)。式の出どころ: 縦方向のハミルトニアン H = −(kCα/2) δ² + A[cos ψ + ψ sin φs] (ψ = φs + kz) の値は軌道に沿って一定。バケットの縁 (分離線) は不安定固定点 (ψ = π − φs、δ = 0) を通るので、H(π − φs, 0) = A[−cos φs + (π − φs) sin φs]。同じ線の上で、安定固定点の位相 ψ = φs での δ が δ_rf: H(φs, δ_rf) = −(kCα/2) δ_rf² + A[cos φs + φs sin φs]。2 つを等しいとおくと (kCα/2) δ_rf² = A[2 cos φs − (π − 2φs) sin φs]。1 周の写像からこのハミルトニアンを作る手順は物理ガイド [14 章 §5](../physics_guide/14_emittance.md))、縦方向の 1 次元の写像 `bucket_limits_1d` (解析式の RF の力 + 追跡で測った非線形の経路長
   Δz = −C (a1 δ + a2 δ²) と放射の δ 依存)、6 次元の追跡 `bucket_limits_6d` (アパーチャ無限大) の 3 通りで求まる。1 次元の写像と 6 次元の追跡は 1e-4 以内で一致 (ASTRID2: 1.643% と 1.635〜1.6375%、大きなリング A: 3.012% と 3.021%)。
   理想化した解析式 (減衰なし・α 一定) との差 (ASTRID2 で δ+ が +1.5%、δ− が +0.4%) は、放射の減衰・α2 (a2/a1 = −0.76) と離散写像で説明がつき、**LMA の δ+ が δ_rf を 1% 超える のは有限の周回数と、この効果**。
   出発点のベータトロン振幅 (δ = 0 の閉軌道から出発すると経路長が変わる) で位置により 1.4% 変わる (分散の大きい位置の 6 次元の限界 1.660%、δ の閉軌道から出発すると 1.6375%)。

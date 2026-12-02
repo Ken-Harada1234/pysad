@@ -296,7 +296,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 </table>
 <p>フラグ (RAD, RFSW, FLUC/DAMPONLY, CELL/INS, RADCOD, INTRES…) は tffs.f の <code>type flagset</code> と tflag.f。初期値は initb1.f の defflg と track.f のコピー。</p>
 <h2 id="5-pysad-のモジュール地図">5. pysad のモジュール地図</h2>
-<p>pysad は <code>pysad/</code> の 120 本の Python ファイル (計 87094 行。2026-12-03 に実測) でできている。次の表は、SAD の機能ごとにどのモジュールが受け持つか (内容)、行数、翻訳元の SAD のファイル (直訳元) を並べたものである。表は上から、MAIN 部・光学・エミッタンス・マッチング・追跡・機能別・台本・FFS の順に近い。</p>
+<p>pysad は <code>pysad/</code> の 120 本の Python ファイル (計 87125 行。2026-12-03 に実測) でできている。次の表は、SAD の機能ごとにどのモジュールが受け持つか (内容)、行数、翻訳元の SAD のファイル (直訳元) を並べたものである。表は上から、MAIN 部・光学・エミッタンス・マッチング・追跡・機能別・台本・FFS の順に近い。</p>
 <table>
 <thead>
 <tr>
@@ -346,8 +346,8 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <tr>
 <td>wake.py / wakeopt.py</td>
 <td style="text-align: right;">311 / 202</td>
-<td>ウェイク場 (txwake、spsort。RF のある MULT は track6n_ext.mult_full)、光学の wake (WAKEOPT) と InitialOrbits</td>
-<td>txwake.f, spkick.f, tffswake.f, tmulti.f tmultiacc</td>
+<td>追跡へのウェイク場の適用 (WakeFunction、LWAKE/TWAKE。txwake、spsort。TrackParticles の TRPT のみ。RF のある MULT は track6n_ext.mult_full)、光学の wake (WAKEOPT) と InitialOrbits (<a href="13_wake.html">13_wake.md</a>)</td>
+<td>txwake.f, spkick.f, tffswake.f (tffssetupwake), tmulti.f tmultiacc, tcav.f / tturn.f の呼び出し箇所</td>
 </tr>
 <tr>
 <td>trptacc.py</td>
@@ -393,7 +393,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 </tr>
 <tr>
 <td>track6.py / track6n.py / track6n_ext.py</td>
-<td style="text-align: right;">3726 / 2927 / 2045</td>
+<td style="text-align: right;">3751 / 2928 / 2045</td>
 <td>TrackParticles: 純 Python 版 (要素外側・粒子内側、tdrift/tquad/tthin/tbend/tbendi/tsteer/tcav/tmulti/tsol、tradk/tradkfn) と numba 版 (粒子配列 S(n,10)、同じ演算順序、乱数も int64)。粒子損失 (tapert、alive フラグ)、MULT/SOL 領域のカーネル。POL かつ RAD ON のときのスピン追跡 (<code>sprot</code>・<code>bsi</code>。純 Python 版のみで損失の処理なし、docs/16)</td>
 <td>tftrack.f, tturn.f, tquad.f, tsolqu.f, tbend.f, tcav.f, tmulti.f, photons.f</td>
 </tr>
@@ -435,8 +435,8 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 </tr>
 <tr>
 <td>coord.py / tcav.py / und.py</td>
-<td style="text-align: right;">150 / 203 / 306</td>
-<td>COORD (追跡・6 次元写像・幾何、docs/19)、TCAVI (追跡 RAD FLUC まで、Emittance[] は L=0 のみ、docs/19)、UND (K64 は磁場を設定できず磁場なしのドリフト。v2 モードは <code>FBX</code>・<code>FBY</code> の磁場つきで追跡・Twiss・Emittance[] に入る、docs/19)</td>
+<td style="text-align: right;">150 / 203 / 307</td>
+<td>COORD (追跡・6 次元写像・幾何、docs/19)、TCAVI (追跡 RAD FLUC まで、Emittance[] は L=0 のみ、docs/19)、UND (磁場のキーワードは K64 と同じ <code>B0X</code>・<code>B0Y</code>、v2 モードは <code>FBX</code>・<code>FBY</code> も。磁場つきの UND が Twiss・Emittance[] に入るのは v2 モード、docs/19)</td>
 <td>tcoord.f, tcoorde.f, qcoord.f, ttcav.f, ttcave.f, undulator.f</td>
 </tr>
 <tr>
@@ -657,8 +657,8 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 </tr>
 <tr>
 <td>measure.py</td>
-<td style="text-align: right;">1123</td>
-<td>MEASURE・TRCOD・LOGMEASURE・ORBITJITTER・PUTMEASURE・GETMEASURE (v2 モードだけ。K64 のソースの読み。gs との比較は無い: docs/03) と tlum / tluma (ルミノシティの推定。解析値との比較のみ)</td>
+<td style="text-align: right;">1127</td>
+<td>MEASURE・TRCOD・LOGMEASURE・ORBITJITTER・PUTMEASURE・GETMEASURE (v2 モードだけ。K64 のソースの読み。MEASURE の統計は、呼び出しを直したビルドの gs と一致。ほかは gs との比較が無い: docs/03) と tlum / tluma (ルミノシティの推定。解析値との比較のみ)</td>
 <td>trackb.f, tracke.f, trcoda.f, ttinit.f, ttstat.f, tbdecoup.f, tlum.f</td>
 </tr>
 <tr>
@@ -696,12 +696,6 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <td style="text-align: right;">5712 / 1469</td>
 <td>SADScript インタプリタ (字句・Pratt 構文・評価、Module/Do/Table/純関数/パターン/REPEAT/UNTIL/IF、単位付き数値、<code>?FLAG</code>、fmt_real=autofg) とリスト・文字列関数</td>
 <td>tfetok.f, tfeval.f, tfstk.f iprior, autofg.f, functions.n, Misc.n</td>
-</tr>
-<tr>
-<td>wake.py</td>
-<td style="text-align: right;">311</td>
-<td>追跡へのウェイク場の適用 (WakeFunction、LWAKE/TWAKE。TrackParticles の TRPT のみ) (<a href="13_wake.html">13_wake.md</a>)</td>
-<td>txwake.f, tffssetupwake (tffswake.f), tcav.f / tturn.f の呼び出し箇所</td>
 </tr>
 <tr>
 <td>tclbridge.py / sadclass.py</td>
@@ -861,7 +855,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 </ul>
 <p><strong>試験とベンチ</strong>:</p>
 <ul>
-<li>テストは <a href="../pysad/tests/"><code>pysad/tests/</code></a> (<code>test_*.py</code>)。2026-11-30 の通しは、収集 3026 件、<strong>2992 通過・34 skip・失敗 0</strong> (<code>test_*.py</code> は 230 ファイル。skip の内訳は README.md の一致度の節)。v2 の試験は <code>test_v2_*.py</code> (77 ファイル・1122 件) で <code>compat.set_mode('v2')</code> を明示する。その他は gs との比較なので k64 モードで走る (<a href="../pysad/tests/script_tests/conftest.py"><code>conftest.py</code></a>)。</li>
+<li>テストは <a href="../pysad/tests/"><code>pysad/tests/</code></a> (<code>test_*.py</code>)。2026-11-30 の通しは、収集 3026 件、<strong>2992 通過・34 skip・失敗 0</strong> (<code>test_*.py</code> は 230 ファイル。skip の内訳は README.md の一致度の節)。その後に試験が増え、2026-12-03 に数えた収集は 3187 件・<code>test_*.py</code> 242 ファイル (収集だけを数えた。この時点の通しは、この文書の作業では走らせていない)。v2 の試験は <code>test_v2_*.py</code> (77 ファイル・1122 件) で <code>compat.set_mode('v2')</code> を明示する。その他は gs との比較なので k64 モードで走る (<a href="../pysad/tests/script_tests/conftest.py"><code>conftest.py</code></a>)。</li>
 <li>実行:</li>
 </ul>
 <p><code>py -3.12 -m pytest pysad/tests -q --ignore=pysad/tests/script_tests/test_bend_feeddown.py --ignore=pysad/tests/script_tests/test_coord.py --ignore=pysad/tests/script_tests/test_sext_radiation.py

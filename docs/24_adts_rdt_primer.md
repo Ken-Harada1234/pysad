@@ -143,6 +143,8 @@ h30000 と h21000 を比べると、h30000 は $e^{3i\phi_x}$ なので $3\nu_x$
 
 $$h_3=\int H_3\,ds,\qquad h_4=\underbrace{\int H_4\,ds}_{\text{8 極・運動学・端のフリンジ…}}+\underbrace{\tfrac12\sum_{s_l>s_e}\{H_3(s_l),H_3(s_e)\}\,ds_l\,ds_e}_{\text{3 次の項どうし (6 極の 2 次)}}$$
 
+(½ と「順序つきの対の和」の出どころ: 2 つの素子の写像の積は、BCH の公式 $e^{:A:}e^{:B:}=e^{:A+B+\frac12\{A,B\}+\cdots:}$ で 1 つの指数にまとまります。$A$・$B$ が 3 次式なら $\{A,B\}$ は 4 次式 ($3+3-2=4$) で、これが「6 極の 2 次」です。素子が 3 つ以上あるときは、この操作を順に繰り返すので、すべての (前の素子, 後の素子) の対について $\frac12\{\ ,\ \}$ が 1 回ずつ出ます。1 行ずつの導出は物理ガイド [18 章 §3.4](../physics_guide/18_nonlinear_bridge.md) の (18.16)〜(18.18)、BCH の公式そのものは[付録 C §6.2](../physics_guide/C_poisson_lie.md)。)
+
 ($\{\ ,\ \}$ はポアソン括弧。複素変数では $\{\zeta^a\bar\zeta^b,\zeta^c\bar\zeta^d\}=2i(ad-bc)\zeta^{a+c-1}\bar\zeta^{b+d-1}$)。後ろの項は「後の素子 − 前の素子」の順序つきの対の和なので、素子の並びが効きます (1 次は並びによらず足すだけ)。厚い 6 極の内部の対 ($s_1>s_2$ が同じ素子) は閉じた式で積分します (docs/25 §10.2)。
 ADTS の $\partial\nu/\partial J$ は、この対角の項 $h_{22000}$ などから $4h_{22000}/\pi$ ($\nu_x$ の $J_x$ 依存) と書け、さらに 3 次の項の非共鳴の摂動 (正規形の補正、$\cot\pi x_k\,|h_{3,k}|^2$ の型) を足したものが `adts()` と一致します (docs/25 §10.4、1e-15)。
 
@@ -242,7 +244,19 @@ ADTS は、J のべきで $\nu=\nu_0+\dfrac{\partial\nu}{\partial J}J+\cdots$ �
 
 $$K_2(J)=-\frac12\sum_{(\mathbf k,n)\neq0}\frac{\mathbf k\cdot\nabla_J\,|V_{\mathbf kn}(J)|^2}{\mathbf k\cdot\mathbf Q+n}$$
 
-です。k = (kx, ky) は 3 次の項の調和 (3,0)、(1,0)、(1,±2) とその符号反転で、分母 $\mathbf k\cdot\mathbf Q+n$ は**共鳴の分母**です。n について足し、素子の位置の対 (s₁, s₂) の和にすると、分母は $\sin\pi x_{\mathbf k}$ ($x_{\mathbf k}=\mathbf k\cdot\mathbf Q$) になります (docs/25 §2 の $S_\mathbf k$)。**3νx、νx±2νy、νx が整数に近いと ADTS は発散**します (その共鳴の近くでは 1 次の摂動が使えません)。
+です。
+
+**この式の形がどこから来るか (調和が 1 つだけの場合)**。一般の導出 (1 周の写像の正規形) は物理ガイド [18 章 §3.8](../physics_guide/18_nonlinear_bridge.md) にあります。ここでは 1 自由度で、摂動が 1 つの調和 $V=\epsilon\,a(J)\cos\psi$、$\psi=k\phi+n\theta$ だけのときに、運動方程式を順に解いて同じ形を出します ($a'=da/dJ$)。
+
+1. 運動方程式は $\dfrac{d\phi}{d\theta}=\dfrac{\partial H}{\partial J}=Q+\epsilon\,a'(J)\cos\psi$、$\dfrac{dJ}{d\theta}=-\dfrac{\partial H}{\partial\phi}=\epsilon\,k\,a(J)\sin\psi$。
+2. 摂動のないとき ($\epsilon=0$) は $J$ が一定で、$\psi=\psi_0+\Omega\theta$、$\Omega=kQ+n$。この $\Omega$ が**共鳴の分母**です ($\Omega=0$ だと $\psi$ が進まず、下の積分ができません)。
+3. $\epsilon$ の 1 次の揺れは、手順 1 の右辺を $\theta$ で積分して $J_1=-\dfrac{\epsilon\,k\,a}{\Omega}\cos\psi$、$\phi_1=\dfrac{\epsilon\,a'}{\Omega}\sin\psi$ ($\int\sin\psi\,d\theta=-\cos\psi/\Omega$、$\int\cos\psi\,d\theta=\sin\psi/\Omega$)。平均は 0 で、チューンは変わりません (§5.1 の「位相空間がゆがむだけ」)。
+4. この揺れを手順 1 の $d\phi/d\theta$ の式に戻します。$J\to J+J_1$、$\psi\to\psi+k\phi_1$ として 1 次まで展開すると $\epsilon\,a'(J+J_1)\cos(\psi+k\phi_1)\simeq\epsilon\,a'\cos\psi+\epsilon\,a''J_1\cos\psi-\epsilon\,a'\,k\,\phi_1\sin\psi$。$\theta$ で平均すると、第 1 項は 0、$\langle\cos^2\psi\rangle=\langle\sin^2\psi\rangle=\tfrac12$ なので
+$$\Big\langle\frac{d\phi}{d\theta}\Big\rangle-Q=-\frac{\epsilon^2k}{2\Omega}\left(a\,a''+a'^2\right)=-\frac{\epsilon^2k}{4\Omega}\,\frac{d^2(a^2)}{dJ^2}$$
+($(a^2)''=2(a\,a''+a'^2)$)。揺れた先でもう一度同じ力を受けた分が、$\epsilon^2$ に比例する平均のチューンのずれとして残ります。
+5. チューンのずれは $\partial K_2/\partial J$ なので、$J$ で 1 回積分して $K_2=-\dfrac{\epsilon^2}{4}\,\dfrac{k\,\frac{d}{dJ}(a^2)}{kQ+n}$。$\cos\psi=\tfrac12(e^{i\psi}+e^{-i\psi})$ のフーリエ係数は $V_{k,n}=V_{-k,-n}=\epsilon a/2$ ($|V|^2=\epsilon^2a^2/4$) で、上の $K_2$ の式の和の 2 項 ($(k,n)$ と $(-k,-n)$) は同じ値になり、合わせてこの結果に一致します。調和がいくつもあるときは、それぞれの寄与の和になります。
+
+k = (kx, ky) は 3 次の項の調和 (3,0)、(1,0)、(1,±2) とその符号反転で、分母 $\mathbf k\cdot\mathbf Q+n$ は**共鳴の分母**です。n について足し、素子の位置の対 (s₁, s₂) の和にすると、分母は $\sin\pi x_{\mathbf k}$ ($x_{\mathbf k}=\mathbf k\cdot\mathbf Q$) になります (docs/25 §2 の $S_\mathbf k$)。**3νx、νx±2νy、νx が整数に近いと ADTS は発散**します (その共鳴の近くでは 1 次の摂動が使えません)。
 
 調和ごとの寄与の例 (FODO、6 極 2 次の xx; $\pm\mathbf k$ の両方を足すので表の値は 2 倍): k = (3, 0) の 3νx の項が +315.927 (×2)、k = (1, 0) の νx の項が −154.222 (×2)。合計 xx = 2 × (315.927 − 154.222) = 323.41。xy は k = (1, 0)、(1, ±2) の寄与 (−419.309、+340.889、−158.591 の ×2) の和 −474.023 です (`a.by_harmonic`、§8(2))。
 
@@ -552,11 +566,13 @@ ADTS analytic {DNuxDJx->323.4095528400353,DNuxDJy->-474.02292360407733,DNuyDJy->
  BendFourth->{0,0,0},BendCubic->{-.02916996921787335,-.03887774344711087,.45064950756070865},
  SextBendCross->{10.934584976065123,-6.888165689618708,-49.75733449353007},Rotate->{0,0,0},
  Total->{408.84319373289384,-412.9047248110165,519.7673275341559}}
-Chromaticity {Tunes->{...},D1->{9.964996021578989,10.034538084734756},D2->{15.621300231930958,-30.39558765372867},D3->{-591.0135798260136,-75.25494470613256},
+Chromaticity {Tunes->{...},D1->{9.961996062412595,10.041688648536505},D2->{15.65943286941105,-30.354813851449787},D3->{-590.7566093411357,-76.0314246648688},
  SextupolePart->{17.474138094093412,16.60621161749629},NaturalPart->{-7.853727094766365,-6.449679948983227},BendPart->{.3446988370224021,-.11486252178130671}}
 ```
 
-読み方: `H21000->{実部, 虚部}` (偏向磁石の 3 次の項を含む。6 極だけの値は `bend_cubic=False` で、H21000 は 1.5509626+2.9266373i)。`DNuxDJx` などは 6 極 2 次 + 8 極 1 次だけ、`Total` が全部入り (単位 1/(m rad))。`Chromaticity` の `D1` は $\partial\nu/\partial\delta$ (CALC の数値微分)、`SextupolePart` は 6 極の 1 次の寄与 $h/\pi$、`NaturalPart` は 6 極なしの自然クロマティシティ、`BendPart` は偏向磁石の曲率の項の寄与。
+読み方: `H21000->{実部, 虚部}` (偏向磁石の 3 次の項を含む。6 極だけの値は `bend_cubic=False` で、H21000 は 1.5509626+2.9266373i)。`DNuxDJx` などは 6 極 2 次 + 8 極 1 次だけ、`Total` が全部入り (単位 1/(m rad))。`Chromaticity` の `D1` は $\partial\nu/\partial\delta$ (CALC の数値微分)、`SextupolePart` は 6 極の 1 次の寄与 $h/\pi$、`NaturalPart` は自然クロマティシティの解析式 (四極の K1、偏向磁石の弱い収束と端の収束)、`BendPart` は偏向磁石の 3 次の項 (曲率・端) の、分散による軌道のずれを通した寄与。
+
+**3 つの部分の和と `D1`**: `SextupolePart + NaturalPart + BendPart` は 1 次の解析式の和で、`D1` (数値微分) とは、この出力 (既定の v2 モード) で x が 9.9651 に対して 9.9620 (差 0.003)、y が 10.0417 に対して 10.0417 (差 2e-5) です。x の差は 6 極の強さによらず、6 極を 0 にしても同じ大きさで残ります (自然な項の解析式の精度)。6 極の部分は、6 極を入れたときと抜いたときの `D1` の差と 6 桁一致します。k64 モード (`PYSAD_COMPAT=k64`) では `D1` が (9.96500, 10.03454) になり、和との差は x で 1e-4、y で 0.007 になります。これは、K64 の CALC が厚い 6 極を 2 個のキックで近似するためで ([30_sad_bug_report.md](30_sad_bug_report.md) の B326。v2 は追跡と同じ 4 次の分割)、差は 6 極の強さに比例します (6 極の強さを 0・0.5・1・2 倍にして、y の差が +0.00002・−0.0036・−0.0071・−0.0143)。
 
 ### (2) Python の API (`pysad.resdrive`) で内訳を見る
 

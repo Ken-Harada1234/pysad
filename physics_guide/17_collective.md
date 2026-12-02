@@ -13,7 +13,7 @@
 | 空間電荷 (SPAC・PSPAC) | 静止系の Poisson 方程式、実験室系のキック、円筒の壁の Green 関数 (フーリエ変換・加法定理・像の項・一意性)、3 次元ガウス分布の電位 (平方完成)、矩形の箱の級数解、長いバンチの極限 | 数値 (Poisson 方程式、箱と自由空間、加法定理、壁での消滅) | §7 |
 | Touschek 寿命 | クーロン散乱の断面積から、損失の立体角、運動量の平均、寿命の式、平坦ビームの極限 | モンテカルロ、pysad の式との一致、K64 の当てはめ関数との比較 | §8 |
 | IBS (INTRA) | 小角散乱の拡散と摩擦、拡散行列の構造 | モンテカルロと K64 の積分の比較 | §9 |
-| CSR (自由空間の定常ウェイク) | 標準の放射積分 (入力) から単一電子のスペクトル (Airy 積分・角度分布、$\psi$ 積分は Bessel の恒等式を入力) と、インピーダンス、時間領域のウェイク (Γ 関数の解析接続) | 数値積分 ($\psi$ 積分と (17.37)、周波数領域と時間領域) | §10 |
+| CSR (自由空間の定常ウェイク) | 点電荷の放射場 (入力) から放射積分、単一電子のスペクトル (Airy 積分・角度分布・$\psi$ 積分) と、インピーダンス、時間領域のウェイク (Γ 関数の解析接続) | 数値積分 ($\psi$ 積分と (17.37)、周波数領域と時間領域) | §10 |
 | 定常分布の方程式 (Haissinski) | Fokker-Planck の定常解 | K64 の Newton 解・追跡との比較 | §11 |
 
 **読む順**: §1 (結論) → §3 → §5 → §8 (Touschek) → §13 (確認)。空間電荷だけなら §3、§4、§7。
@@ -45,7 +45,7 @@
 6. [§7 空間電荷 SPAC・PSPAC](#7-空間電荷-spacpspac): [§7.1](#71-静止系の-poisson-方程式から実験室系のキックへ) 静止系から実験室系へ (17.23)、[§7.2](#72-一様な円柱とペルビアンス縦の電場) 円柱とペルビアンス (17.24)、[§7.3](#73-長いバンチの極限-3-次元ガウス分布) 長いバンチの極限 (17.25)、[§7.4](#74-pspac-接地した矩形の箱の中の-2-次元-poisson-方程式) 矩形の箱の 2 次元 Poisson 方程式。
 7. [§8 Touschek 効果](#8-touschek-効果): [§8.1](#81-静止系での散乱と損失の条件) 損失の条件 (17.26)、[§8.2](#82-クーロン散乱の断面積-出発点) 断面積 (17.27)、[§8.3](#83-損失の立体角の積分-wkappa) 立体角の積分 (17.28)・(17.29)、[§8.4](#84-損失率-数え上げと運動量の平均) 損失率 (17.30)〜(17.32)、[§8.5](#85-平坦ビームの極限と-k64-の-touckf) 平坦ビームの極限と `touckf` (17.33)、[§8.6](#86-条件と限界) 条件と限界。
 8. [§9 バンチ内多重散乱 (IBS、`INTRA`)](#9-バンチ内多重散乱-ibsintra): 拡散と摩擦 (17.34)、Coulomb 対数 (17.35)、K64 の拡散行列 (17.36)、限界 (§9.4)。
-9. [§10 CSR: 自由空間の定常ウェイク](#10-csr-自由空間の定常ウェイク): [§10.1](#101-出発点-単一電子のパワースペクトル) 単一電子のスペクトル (17.37)〜(17.39)、[§10.2](#102-コヒーレントな放射とインピーダンス) インピーダンス (17.40)〜(17.42)、[§10.3](#103-因果律と時間領域のウェイク) 因果律と時間領域のウェイク (17.43)〜(17.46)、[§10.4](#104-k64-の-csr-の追跡との関係と限界) K64 の追跡との関係と限界。
+9. [§10 CSR: 自由空間の定常ウェイク](#10-csr-自由空間の定常ウェイク): [§10.1](#101-出発点-単一電子のパワースペクトル) 単一電子のスペクトル (17.37)〜(17.39)、[§10.2](#102-コヒーレントな放射とインピーダンス) インピーダンス (17.40)〜(17.42)、[§10.3](#103-因果律と時間領域のウェイク) 因果律と時間領域のウェイク (17.43)〜(17.46)、[§10.4](#104-k64-の-csr-の追跡との関係と限界) K64 の追跡との関係と限界、[§10.5](#105-ダクトの中の場の方程式-k64-の-csrmatrix) ダクトの中の場の方程式 (17.46a)〜(17.46c)。
 10. [§11 定常分布の方程式 (Haissinski 方程式)](#11-定常分布の方程式-haissinski-方程式): Fokker-Planck の定常解 (17.47)・(17.48)、Haissinski 方程式 (17.49)、K64 との比較 (§11.3)、限界 (§11.4)。
 11. [§12 式とソースの対応表](#12-式とソースの対応表)、[§13 確認スクリプトと出力](#13-確認スクリプトと出力)、[§14 Fortran の対応](#14-fortran-の対応)、[§15 pysad の対応](#15-pysad-の対応)、[§16 使った条件](#16-使った条件)、[§17 未確認・限界・K64 の疑い](#17-未確認限界k64-の疑い)、[付録 A](#付録-a-ヘルプの記述k64-との違い)・[付録 B](#付録-b-この章で使う-fortran-の変数名)。
 
@@ -379,7 +379,16 @@ $$
 \int_{-\infty}^\infty\frac{e^{-ik\zeta}}{\sqrt{d^2+\zeta^2}}d\zeta = 2\int_0^\infty\frac{\cos k\zeta}{\sqrt{d^2+\zeta^2}}d\zeta = 2K_0(|k|d)
 $$
 
-(被積分関数が偶関数なので $\sin$ の部分は消え、$\cos$ だけが残る。数値: $d = 0.8$、$k = 1.7$ で $0.5137514413$ (積分) と $2K_0(kd) = 0.5137514413$。) 変換後の Green 関数は横 2 次元の方程式 $(\nabla_\perp^2-k^2)G = -4\pi\delta^2(\vec r_\perp-\vec r_\perp')$ ($G = 2K_0(k\,d)$ が解) の解で、遮蔽された 2 次元の Green 関数になる。
+(被積分関数が偶関数なので $\sin$ の部分は消え、$\cos$ だけが残る。数値: $d = 0.8$、$k = 1.7$ で $0.5137514413$ (積分) と $2K_0(kd) = 0.5137514413$。)
+
+**この積分が $2K_0$ になる理由** (積分表示を引用せずに確かめる)。$K_0(x)$ は、修正 Bessel の方程式 $y''+y'/x-y = 0$ の解のうち、$x\to\infty$ で 0 に減衰し、$x\to0$ で $-\ln x$ のように振る舞うもの、と定義される。左辺の積分 $G(d)\equiv\int e^{-ik\zeta}(d^2+\zeta^2)^{-1/2}d\zeta$ が、この 3 つの性質を持つことを示す。
+
+1. $1/|\vec r|$ は点電荷の電位で、$\nabla^2(1/|\vec r|) = -4\pi\delta^3(\vec r)$。$\nabla^2 = \nabla_\perp^2+\partial_\zeta^2$ と分けて両辺に $e^{-ik\zeta}$ を掛けて $\zeta$ で積分すると、$\partial_\zeta^2$ は部分積分 2 回で $-k^2$ になり、$(\nabla_\perp^2-k^2)G = -4\pi\delta^2(\vec r_\perp)$。
+2. 原点以外では右辺は 0。$G$ は横の距離 $d$ だけの関数なので $\nabla_\perp^2G = G''+G'/d$、したがって $G''+G'/d-k^2G = 0$。$x = kd$ とおくと $y''+y'/x-y = 0$ (修正 Bessel の方程式、次数 0)。
+3. $d\to\infty$ では、被積分関数の振動が打ち消し合って $G\to0$ (減衰する解)。増大する解 $I_0$ は含まれない。したがって $G = C\,K_0(kd)$。
+4. 定数 $C$ は原点の近くで決まる。手順 1 の式を半径 $d$ の小さい円の内側で積分すると、$k^2G$ の項は面積とともに 0 に近づき、$\oint\nabla_\perp G\cdot\hat n\,dl = 2\pi d\,G'(d) = -4\pi$、すなわち $G'\simeq-2/d$、$G\simeq-2\ln d$。$K_0(kd)\simeq-\ln(kd)$ と比べて $C = 2$。
+
+変換後の Green 関数は横 2 次元の方程式 $(\nabla_\perp^2-k^2)G = -4\pi\delta^2(\vec r_\perp-\vec r_\perp')$ ($G = 2K_0(k\,d)$ が解) の解で、遮蔽された 2 次元の Green 関数になる。
 
 **段 2: 方位角の展開 (Graf の加法定理)**。円筒座標で $d = |\vec r_\perp-\vec r_\perp'| = \sqrt{r^2+r'^2-2rr'\cos(\theta-\theta')}$ とすると、標準の加法定理
 
@@ -388,6 +397,15 @@ K_0(k\,d) = \sum_{m=0}^\infty\varepsilon_mK_m(kr_>)I_m(kr_<)\cos m(\theta-\theta
 $$
 
 ($r_>$、$r_<$ は $r$、$r'$ の大きい方・小さい方。数値: $kr = 1.02$、$kr' = 1.53$、$\Delta\theta = 0.7$ で左辺 $0.422814881402$、右辺 $0.422814881402$。[coll_05_spac_pspac.out.txt](outputs/coll_05_spac_pspac.out.txt) (f) と [coll_08_derivation_steps.out.txt](outputs/coll_08_derivation_steps.out.txt) (c)。)
+
+**この展開の作り方** (加法定理を引用せずに、Green 関数の方程式から作る)。段 1 から、$u\equiv K_0(kd)$ は $(\nabla_\perp^2-k^2)u = -2\pi\delta^2(\vec r_\perp-\vec r_\perp')$ を満たす。
+
+1. **方位角で展開する**。$u = \sum_m\varepsilon_m\,g_m(r)\cos m(\theta-\theta')$ とおく。円筒座標のデルタ関数は $\delta^2(\vec r_\perp-\vec r_\perp') = \dfrac{\delta(r-r')}{r}\cdot\dfrac1{2\pi}\sum_m\varepsilon_m\cos m(\theta-\theta')$ ($\delta(\theta-\theta')$ のフーリエ級数)。$\nabla_\perp^2 = \partial_r^2+\frac1r\partial_r+\frac1{r^2}\partial_\theta^2$ を入れて $\cos m(\theta-\theta')$ の係数を比べると
+   $$g_m''+\frac{g_m'}{r}-\left(k^2+\frac{m^2}{r^2}\right)g_m = -\frac{\delta(r-r')}{r}$$
+2. **$r\ne r'$ の解**。右辺が 0 のとき、$x = kr$ で $y''+y'/x-(1+m^2/x^2)y = 0$ (修正 Bessel の方程式、次数 $m$)。独立な 2 つの解が $I_m$ ($x = 0$ で有限、遠方で増大) と $K_m$ ($x = 0$ で発散、遠方で減衰)。$u$ は原点で有限、遠方で 0 なので、内側 ($r<r'$) は $I_m(kr)$、外側 ($r>r'$) は $K_m(kr)$ だけが使える。$r = r'$ で連続で、$r$ と $r'$ を入れ替えても同じ形になるものは $g_m = A_m\,I_m(kr_<)\,K_m(kr_>)$。
+3. **デルタ関数から $A_m$ を決める**。手順 1 の式を $r'$ をはさむ短い区間で積分すると、$g_m'$ の飛びが $g_m'(r'+0)-g_m'(r'-0) = -1/r'$。手順 2 の形を入れると $A_m\,k\left[I_m(x)K_m'(x)-I_m'(x)K_m(x)\right]_{x = kr'} = -1/r'$。
+4. **括弧の中 (ロンスキアン)**。同じ方程式の 2 つの解 $y_1$、$y_2$ の $W = y_1y_2'-y_1'y_2$ は、方程式を使うと $W' = y_1y_2''-y_1''y_2 = -W/x$ ($y''$ に方程式を代入すると、$y'/x$ の項だけが残る) を満たすので $W = C/x$。$C$ は $x\to0$ の形から決まる: $I_m\simeq(x/2)^m/m!$、$K_m\simeq\tfrac12(m-1)!\,(2/x)^m$ ($m\ge1$) を入れると $I_mK_m' = -\dfrac{1}{2x}$、$I_m'K_m = +\dfrac1{2x}$ で $W = -1/x$。$m = 0$ は $I_0\simeq1$、$K_0\simeq-\ln x$ で同じく $W = -1/x$。
+5. 手順 3 に入れると $A_m\,k\cdot\left(-\dfrac1{kr'}\right) = -\dfrac1{r'}$ で $A_m = 1$。これが上の展開である (数値: ロンスキアン $x\,(I_mK_m'-I_m'K_m) = -1$ を $m = 0$〜$3$、$x = 0.3$〜$5$ で確認。[coll_09_touschek_closed.out.txt](outputs/coll_09_touschek_closed.out.txt) (f))。
 
 **段 3: 像の項を $r = R$ で全体が 0 になるように決める**。壁の内側 ($r,r'<R$) で、自由空間の項に、$r = 0$ で正則で修正 Helmholtz 方程式 $(\nabla_\perp^2-k^2)H = 0$ を満たす項 $H = \sum_mc_mI_m(kr)I_m(kr')\cos m(\theta-\theta')$ ($c_m$ は未定) を足す。$H$ は $r'$ の源を含まない (内側で正則) ので、源の性質は変えない。全体 $G = 2K_0(kd)+H$ が $r = R$ で 0 になる条件を項ごとに書く。$r = R > r'$ なので $r_> = R$、$r_< = r'$ で
 
@@ -485,6 +503,18 @@ $$
 
 (**整理**: $s^2c^2 = \sin^2\chi/4$、$s^4+c^4 = 1-2s^2c^2 = 1-\sin^2\chi/2$ から $\dfrac1{s^4}+\dfrac1{c^4} = \dfrac{s^4+c^4}{s^4c^4} = \dfrac{16(1-\sin^2\chi/2)}{\sin^4\chi} = \dfrac{16}{\sin^4\chi}-\dfrac8{\sin^2\chi}$。$\dfrac1{s^2c^2} = \dfrac4{\sin^2\chi}$ を引くと $\dfrac{16}{\sin^4\chi}-\dfrac{12}{\sin^2\chi} = 4K(\chi)$。数値で確認: [coll_02_touschek.out.txt](outputs/coll_02_touschek.out.txt) (a)、$\chi = 0.3, 1.1, 2.5$ で差 $4\times10^{-13}$ 以下。)
 
+**(17.27) の括弧の中の 3 項がどこから来るか**。量子力学の 2 つの結果 (Born 近似の散乱振幅の式と、同種のフェルミ粒子の波動関数の対称性) を使う。この 2 つは引用で、そこから先を順に書く。
+
+1. **散乱振幅 (Born 近似)**。換算質量 $\mu$、相対運動量 $\mu v_{\rm rel}$ の粒子が、ポテンシャル $V(r)$ で角 $\chi$ だけ散乱する振幅は $f(\chi) = -\dfrac{\mu}{2\pi\hbar^2}\displaystyle\int V(r)\,e^{-i\vec\kappa\cdot\vec r}\,d^3r$ ($\hbar\vec\kappa$ は運動量の移行で、大きさは $\hbar\kappa = 2\mu v_{\rm rel}\sin(\chi/2)$: 長さ $\mu v_{\rm rel}$ の運動量ベクトルを角 $\chi$ だけ回したときの差)。断面積は $d\sigma/d\Omega = |f|^2$。
+2. **クーロンポテンシャル $V = k/r$ の積分**。遠方を $e^{-\epsilon r}$ で弱めて計算し、最後に $\epsilon\to0$ とする: $\displaystyle\int\frac{e^{-\epsilon r}}{r}e^{-i\vec\kappa\cdot\vec r}d^3r = \frac{4\pi}{\kappa}\int_0^\infty e^{-\epsilon r}\sin\kappa r\,dr = \frac{4\pi}{\kappa^2+\epsilon^2}\to\frac{4\pi}{\kappa^2}$ (角度の積分で $e^{-i\kappa r\cos\vartheta}$ が $2\sin\kappa r/(\kappa r)$ になる。数値で確認: [coll_09_touschek_closed.out.txt](outputs/coll_09_touschek_closed.out.txt) (d))。したがって
+   $$f(\chi) = -\frac{\mu}{2\pi\hbar^2}\cdot\frac{4\pi k}{\kappa^2} = -\frac{2\mu k}{\hbar^2\kappa^2} = -\frac{k}{2\mu v_{\rm rel}^2}\,\frac{1}{\sin^2(\chi/2)}$$
+   ($\hbar^2\kappa^2 = 4\mu^2v_{\rm rel}^2\sin^2(\chi/2)$ を入れた。$\hbar$ は消える。) $|f|^2$ が上の Rutherford の断面積である。
+3. **同種の 2 粒子**。質量中心系では、2 粒子は反対向きに出る。方向 $\chi$ の検出器に粒子が来るのは、「粒子 1 が角 $\chi$ だけ曲がった」場合と、「粒子 1 が角 $\pi-\chi$ だけ曲がり、粒子 2 が検出器に来た」場合の 2 通りで、同種の粒子ではこの 2 つを区別できない。量子力学では、区別できない 2 つの場合は**振幅を**足す (確率を足すのではない)。電子はフェルミ粒子で、全体の波動関数は 2 粒子の入れ替えで符号を変える。2 つのスピンの合成が 0 の状態 (スピンの部分が反対称、4 つの状態のうち 1 つ = 重み $\tfrac14$) では空間の部分が対称で、振幅は $f(\chi)+f(\pi-\chi)$。合成が 1 の状態 (スピンの部分が対称、3 つ = 重み $\tfrac34$) では空間の部分が反対称で、振幅は $f(\chi)-f(\pi-\chi)$。
+4. **偏極していないビームの平均**。$f$ は実数なので
+   $$\frac{d\sigma}{d\Omega} = \tfrac14\bigl[f(\chi)+f(\pi-\chi)\bigr]^2+\tfrac34\bigl[f(\chi)-f(\pi-\chi)\bigr]^2 = f(\chi)^2+f(\pi-\chi)^2-f(\chi)\,f(\pi-\chi)$$
+   (展開すると、交差項の係数は $\tfrac14\cdot2-\tfrac34\cdot2 = -1$。) $f(\chi)\propto1/s^2$、$f(\pi-\chi)\propto1/\sin^2\bigl((\pi-\chi)/2\bigr) = 1/c^2$ を入れると、括弧の中は $\dfrac1{s^4}+\dfrac1{c^4}-\dfrac1{s^2c^2}$ になる。第 1 項が Rutherford、第 2 項が相手の粒子が来る場合、第 3 項が 2 つの場合の干渉 (交換項) である (数値で確認: 同 (c))。
+5. **「位相の因子を 1 とする」の意味**。クーロン散乱の厳密な振幅は、Born 近似の $f$ に位相 $\exp[-i\eta\ln\sin^2(\chi/2)]$ ($\eta = \alpha/\beta_{\rm rel}$、$\alpha\simeq1/137$、$\beta_{\rm rel} = v_{\rm rel}/c$) が掛かったものである。$|f|^2$ には効かないが、交差項には $\cos[\eta\ln\tan^2(\chi/2)]$ が掛かる。$\eta\ll1$ ならこれを 1 としてよい (§8.6 の条件 (ii))。
+
 ### 8.3 損失の立体角の積分 $W(\kappa)$
 
 $\hat q$ は横の面 ($x$-$y$ 面) にあるとし ($q_z = 0$)、$\hat q = \hat x$ とする。散乱方向 $\hat n$ に、$z$ 軸を極軸とする極角 $\theta$・方位角 $\psi$ をとる: $n_z = \cos\theta$、$\hat n\cdot\hat q = \sin\theta\cos\psi = \cos\chi$。したがって $\sin^2\chi = 1-\sin^2\theta\cos^2\psi$。損失の条件 $n_z > c/|q| \equiv 1/\kappa$ ($\kappa = |q|/c$) の領域で $K(\chi)$ を積分する ($d\Omega = d(\cos\theta)\,d\psi$、$u = \cos\theta$)。$\psi$ の積分は、$a = \sin^2\theta = 1-u^2$ として
@@ -563,7 +593,39 @@ H(\varepsilon) = \int_\varepsilon^\infty\frac{dt}{t^2}\left[\frac t\varepsilon-1
 \tag{17.33}
 $$
 
-(1 方向の運動量の広がりの標準の式の形。$\varepsilon$ は、運動量アクセプタンスを静止系の運動量の広がりで割った量の 2 乗。) K64 の `tintrb`: `tf=al/vol/(ptrans*p0)**3` が $1/(V^*\lambda_1^{3/2})$ に当たり、`touckf(aez/eztrans)` が $H(\varepsilon)$ の当てはめ。**確認** (e): $H(\varepsilon)$ と `touckf`($=\ln(1/(x\varepsilon_E)+1)e^{-x}(b+\varepsilon_Ex)/(b+x(a+2x))/x$、$a = 5.62966$、$b = 0.75159$、$\varepsilon_E = 7.98221$) の比は、$\varepsilon = 10^{-3}, 10^{-2}, 0.03, 0.1, 0.3, 1, 3, 10$ で $1.0009$、$1.0018$、$0.9991$、$0.9957$、$1.0034$、$1.0070$、$0.9946$、$0.9904$ (1% 以内)。したがって K64 の `touckf` は (17.33) の $H(\varepsilon)$ の当てはめで、$\varepsilon\to0$ では $H\simeq\varepsilon^{-1}[\ln(1/\varepsilon)-\ln\varepsilon_E]$ の形になる (数値: $\varepsilon = 10^{-3}$ で $\varepsilon H(\varepsilon) = 4.853$、$\ln(1/\varepsilon)-\ln\varepsilon_E = 4.830$)。**この導出は、K64 の `touckf` の関数形が、静止系のクーロン散乱の損失断面積の平坦ビームの極限であることを示す**。K64 が `touckl`・`touckm` に積算した値を寿命に直す際の絶対値の係数 (`emit.n` の `TouschekLifetime`) は、本章では確かめていない (§17)。B162 (K64 の `touckf` の適用範囲): 平坦ビームの当てはめ (本節の極限) なので、2 方向の運動量の広がりがある場合 ((17.32) の $J$) は適用外。v2 は (17.32) の型が既定。
+(1 方向の運動量の広がりの標準の式の形。$\varepsilon$ は、運動量アクセプタンスを静止系の運動量の広がりで割った量の 2 乗。)
+
+**$H(\varepsilon)$ の閉じた形と、標準の関数 $D(\varepsilon)$**。$H$ の 3 つの項を順に積分する。指数積分 $E_1(\varepsilon) = \int_\varepsilon^\infty e^{-t}\,dt/t$ を使う。
+
+- 第 1 項: $\dfrac1\varepsilon\displaystyle\int_\varepsilon^\infty\frac{e^{-t}}{t}dt = \frac{E_1(\varepsilon)}{\varepsilon}$。
+- 第 2 項: 部分積分 ($\int e^{-t}t^{-2}dt = -e^{-t}/t-\int e^{-t}t^{-1}dt$) で $-\displaystyle\int_\varepsilon^\infty\frac{e^{-t}}{t^2}dt = -\frac{e^{-\varepsilon}}{\varepsilon}+E_1(\varepsilon)$。
+- 第 3 項: $u = \ln(t/\varepsilon)\,e^{-t}$、$dv = t^{-2}dt$ ($v = -1/t$) の部分積分。端の項は、下端で $\ln1 = 0$、上端で $e^{-t}\to0$ なので 0。$du = \left[\dfrac{e^{-t}}{t}-\ln\dfrac t\varepsilon\,e^{-t}\right]dt$ から
+  $$-\frac12\int_\varepsilon^\infty\ln\frac t\varepsilon\,\frac{e^{-t}}{t^2}dt = -\frac12\int_\varepsilon^\infty\frac{e^{-t}}{t^2}dt+\frac12\int_\varepsilon^\infty\ln\frac t\varepsilon\,\frac{e^{-t}}{t}dt = -\frac12\left[\frac{e^{-\varepsilon}}{\varepsilon}-E_1\right]+\frac12\int_\varepsilon^\infty\frac{\ln t}{t}e^{-t}dt-\frac{\ln\varepsilon}{2}E_1$$
+
+3 つを足すと
+
+$$
+H(\varepsilon) = -\frac{3}{2}\,\frac{e^{-\varepsilon}}{\varepsilon}+\frac12\int_\varepsilon^\infty\frac{\ln t}{t}\,e^{-t}\,dt+E_1(\varepsilon)\left[\frac1\varepsilon+\frac32-\frac{\ln\varepsilon}{2}\right]
+\tag{17.33a}
+$$
+
+両辺に $\varepsilon^{3/2}$ を掛けたものが、Touschek 寿命の標準の式に現れる関数
+
+$$
+D(\varepsilon) \equiv \varepsilon^{3/2}H(\varepsilon) = \sqrt\varepsilon\left[-\frac32e^{-\varepsilon}+\frac\varepsilon2\int_\varepsilon^\infty\frac{\ln t}{t}e^{-t}dt+\frac12\bigl(3\varepsilon-\varepsilon\ln\varepsilon+2\bigr)E_1(\varepsilon)\right]
+\tag{17.33b}
+$$
+
+である。(17.33) を $D$ で書き直す: $\varepsilon = \beta^2a^2/\lambda_1$ から $H/\lambda_1^{3/2} = D/(\varepsilon\lambda_1)^{3/2} = D/(\beta a)^3$、$V^* = \gamma(4\pi)^{3/2}\sigma_x\sigma_y\sigma_z$、$\sqrt\pi/(4\pi)^{3/2} = 1/(8\pi)$ を入れ、正側と負側のアクセプタンスが同じ ($a_+ = a_- = a$。$\sum_\pm$ で 2 倍) とすると
+
+$$
+\frac1{\tau_{\rm inst}} = 2\cdot\frac{\sqrt\pi\,r_e^2cN}{2\gamma\cdot\gamma(4\pi)^{3/2}\sigma_x\sigma_y\sigma_z}\cdot\frac{D(\varepsilon)}{\beta^3a^3} = \frac{r_e^2\,c\,N}{8\pi\,\gamma^2\,\sigma_x\sigma_y\sigma_z\,\beta^3a^3}\,D(\varepsilon),\qquad\varepsilon = \left(\frac{\beta a}{p_0\sigma_{x'}}\right)^2 = \left(\frac{a}{\gamma\sigma_{x'}}\right)^2
+\tag{17.33c}
+$$
+
+これは、平坦ビームの Touschek 寿命として教科書に載っている形 ($\beta\to1$ で $1/\tau = r_e^2cN\,D(\varepsilon)/(8\pi\gamma^2\sigma_x\sigma_y\sigma_za^3)$) と同じである。**確認** ([coll_09_touschek_closed.out.txt](outputs/coll_09_touschek_closed.out.txt) (a)(b)): (17.33a) は $H$ の数値積分と $\varepsilon = 10^{-3}$〜$3$ の 5 点で $10^{-14}$ 以内、(17.33b) の右辺と $\varepsilon^{3/2}H$ も同じ精度で一致。(17.33) の 2 倍と (17.33c) は、§8.4 の確認 (d) と同じ条件 (ただし $\sigma_{y'}\to0$ の極限) で $1.10165206\times10^{-4}$ s$^{-1}$ で一致する (3 GeV では $\beta^3$ と 1 の差は $4\times10^{-8}$)。
+
+K64 の `tintrb`: `tf=al/vol/(ptrans*p0)**3` が $1/(V^*\lambda_1^{3/2})$ に当たり、`touckf(aez/eztrans)` が $H(\varepsilon)$ の当てはめ。**確認** (e): $H(\varepsilon)$ と `touckf`($=\ln(1/(x\varepsilon_E)+1)e^{-x}(b+\varepsilon_Ex)/(b+x(a+2x))/x$、$a = 5.62966$、$b = 0.75159$、$\varepsilon_E = 7.98221$) の比は、$\varepsilon = 10^{-3}, 10^{-2}, 0.03, 0.1, 0.3, 1, 3, 10$ で $1.0009$、$1.0018$、$0.9991$、$0.9957$、$1.0034$、$1.0070$、$0.9946$、$0.9904$ (1% 以内)。したがって K64 の `touckf` は (17.33) の $H(\varepsilon)$ の当てはめで、$\varepsilon\to0$ では $H\simeq\varepsilon^{-1}[\ln(1/\varepsilon)-\ln\varepsilon_E]$ の形になる (数値: $\varepsilon = 10^{-3}$ で $\varepsilon H(\varepsilon) = 4.853$、$\ln(1/\varepsilon)-\ln\varepsilon_E = 4.830$)。**この導出は、K64 の `touckf` の関数形が、静止系のクーロン散乱の損失断面積の平坦ビームの極限であることを示す**。K64 が `touckl`・`touckm` に積算した値を寿命に直す際の絶対値の係数 (`emit.n` の `TouschekLifetime`) は、本章では確かめていない (§17)。B162 (K64 の `touckf` の適用範囲): 平坦ビームの当てはめ (本節の極限) なので、2 方向の運動量の広がりがある場合 ((17.32) の $J$) は適用外。v2 は (17.32) の型が既定。
 
 ### 8.6 条件と限界
 
@@ -588,11 +650,21 @@ $$
 
 ### 9.2 小角の断面積と Coulomb 対数
 
-小角の Rutherford (§8.2 の (17.27) 前の式): $d\sigma/d\Omega\simeq r_e^2/(|q|^4\sin^4(\theta/2))\simeq16r_e^2/(|q|^4\theta^4)$。$\int\theta^2d\sigma = 2\pi\int\theta^3\frac{16r_e^2}{|q|^4\theta^4}d\theta = \frac{32\pi r_e^2}{|q|^4}\ln\frac{\theta_{\max}}{\theta_{\min}}$ (対数発散を、最大・最小の角度で切る)。$\ln(\theta_{\max}/\theta_{\min})\equiv\ln\Lambda$。古典的な小角散乱の角度を、衝突係数 $b$ との関係として書く。クーロン斥力 $k/r$ ($k = r_emc^2$) の Rutherford 散乱の軌道から、散乱角 $\theta$ と衝突係数は $b = \dfrac{k}{\mu v_{\rm rel}^2}\cot\dfrac\theta2$ (標準の結果)。小角 ($\cot\frac\theta2\simeq2/\theta$) で $\theta\simeq\dfrac{2k}{\mu v_{\rm rel}^2b}$。$\mu = m/2$、$v_{\rm rel} = 2\beta^*c$、$k = r_emc^2$ を入れると $\mu v_{\rm rel}^2 = 2m\beta^{*2}c^2$ から
+小角の Rutherford (§8.2 の (17.27) 前の式): $d\sigma/d\Omega\simeq r_e^2/(|q|^4\sin^4(\theta/2))\simeq16r_e^2/(|q|^4\theta^4)$。$\int\theta^2d\sigma = 2\pi\int\theta^3\frac{16r_e^2}{|q|^4\theta^4}d\theta = \frac{32\pi r_e^2}{|q|^4}\ln\frac{\theta_{\max}}{\theta_{\min}}$ (対数発散を、最大・最小の角度で切る)。$\ln(\theta_{\max}/\theta_{\min})\equiv\ln\Lambda$。古典的な小角散乱の角度を、衝突係数 $b$ との関係として書く。クーロン斥力 $k/r$ ($k = r_emc^2$) の Rutherford 散乱の軌道から、散乱角 $\theta$ と衝突係数は $b = \dfrac{k}{\mu v_{\rm rel}^2}\cot\dfrac\theta2$ (導き方は下)。小角 ($\cot\frac\theta2\simeq2/\theta$) で $\theta\simeq\dfrac{2k}{\mu v_{\rm rel}^2b}$。$\mu = m/2$、$v_{\rm rel} = 2\beta^*c$、$k = r_emc^2$ を入れると $\mu v_{\rm rel}^2 = 2m\beta^{*2}c^2$ から
 
 $$
 \theta\simeq\frac{2r_emc^2}{2m\beta^{*2}c^2\,b} = \frac{r_e}{\beta^{*2}\,b}
 $$
+
+**$b$ と $\theta$ の関係の導き方** (力の時間積分 = 運動量の変化)。換算質量 $\mu$ の粒子が、原点の斥力 $k/r^2$ を受けて、速さ $v$ ($= v_{\rm rel}$)、衝突係数 $b$ で入ってくる。
+
+1. 軌道は、最も近づく点と原点を結ぶ直線 (対称軸) について対称。散乱の前後で速さは同じ $v$ で、向きが $\theta$ だけ変わるので、運動量の変化は対称軸の方向で、大きさは $\Delta p = 2\mu v\sin(\theta/2)$ (長さ $\mu v$ の 2 つのベクトルの差)。
+2. 対称軸から測った粒子の方位角を $\varphi$ とする。力の対称軸方向の成分は $(k/r^2)\cos\varphi$ なので $\Delta p = \displaystyle\int\frac{k}{r^2}\cos\varphi\,dt$。
+3. 角運動量の保存 $\mu r^2\dot\varphi = \mu vb$ (無限遠での値) から $dt = r^2\,d\varphi/(vb)$。これで $r^2$ が消える: $\Delta p = \dfrac{k}{vb}\displaystyle\int\cos\varphi\,d\varphi$。
+4. $\varphi$ の範囲。入射の向きと出射の向きのなす角が $\pi-\theta$ (向きが $\theta$ だけ変わる) で、対称軸はその真ん中なので、$\varphi$ は $-(\pi-\theta)/2$ から $+(\pi-\theta)/2$。$\displaystyle\int\cos\varphi\,d\varphi = 2\sin\frac{\pi-\theta}{2} = 2\cos\frac\theta2$。
+5. 手順 1 と等しいとおく: $2\mu v\sin\dfrac\theta2 = \dfrac{2k}{vb}\cos\dfrac\theta2$、すなわち $b = \dfrac{k}{\mu v^2}\cot\dfrac\theta2$。
+
+(数値: 運動方程式を直接積分した散乱角と、この式の $\theta = 2\arctan(k/(\mu v^2b))$ が、$b = 0.3$・$1$・$5$ で 6 桁以上一致 (差 $10^{-7}$〜$10^{-6}$ rad。出発点と到達点を有限の距離 2000 に置いたことによる)。[coll_09_touschek_closed.out.txt](outputs/coll_09_touschek_closed.out.txt) (e)。)
 
 (整合の確認: 衝突係数が $b$ から $b+db$ の環の断面積 $d\sigma = 2\pi b\,|db|$ に $b = r_e/(\beta^{*2}\theta)$、$|db| = r_e\,d\theta/(\beta^{*2}\theta^2)$ を入れると $d\sigma = 2\pi r_e^2\,d\theta/(\beta^{*4}\theta^3)$。$d\Omega = 2\pi\theta\,d\theta$ で割って $d\sigma/d\Omega = r_e^2/(\beta^{*4}\theta^4) = 16r_e^2/(|q|^4\theta^4)$ ($\beta^* = |q|/2$)。上の小角の式と一致する: sympy、[coll_08_derivation_steps.out.txt](outputs/coll_08_derivation_steps.out.txt) (d)。) $\theta\propto1/b$ なので、$\theta_{\max}/\theta_{\min} = b_{\max}/b_{\min}$、すなわち $\ln\Lambda = \ln(b_{\max}/b_{\min})$ ($\theta_{\min}$ は $b_{\max}$ (遮蔽)、$\theta_{\max}$ は $b_{\min}$ に対応)。したがって $n$ を相手の密度として、$w$ の衝突率あたりの総和は $n\,v_{\rm rel}\int w\,d\sigma = nc|q|\cdot\frac{|q|^2}{2}\cdot\frac{32\pi r_e^2\ln\Lambda}{|q|^4} = \frac{16\pi r_e^2c\,n\ln\Lambda}{|q|}$ となり、(17.34) を掛けて
 
@@ -634,13 +706,33 @@ $V^* = (4\pi)^{3/2}\sqrt{\det\Sigma^*_{xx}}$ ($=(4\pi)^{3/2}\mathtt{vol1}$) を�
 
 ### 10.1 出発点: 単一電子のパワースペクトル
 
-円軌道 (半径 $R$) の超相対論的な電子の、角周波数 $\omega$ あたりの放射パワー ($\omega>0$ だけ) を、標準の放射積分 (Jackson『Classical Electrodynamics』の放射の章) から出す。**入力として使う標準の結果**は (S1) 放射積分と (S2) ψ 積分の Bessel 関数の恒等式の 2 つで、それ以外は下で式を書く。
+円軌道 (半径 $R$) の超相対論的な電子の、角周波数 $\omega$ あたりの放射パワー ($\omega>0$ だけ) を、放射積分 (Jackson『Classical Electrodynamics』の放射の章) から出す。**入力として使う標準の結果**は、加速する点電荷の放射場 (下の (S0)) と、Airy 関数・修正 Bessel 関数の定義と漸化式である。放射積分 (S1) と $\psi$ 積分 (S2) は、そこから下で導く。
 
-**(S1) 放射積分** (入力。電子が 1 回通過するとき、方向 $\hat n$ の立体角 $d\Omega$、$\omega>0$ のエネルギー):
+**(S1) 放射積分** (電子が 1 回通過するとき、方向 $\hat n$ の立体角 $d\Omega$、$\omega>0$ のエネルギー):
 
 $$
 \frac{d^2I}{d\omega\,d\Omega} = \frac{e^2\omega^2}{16\pi^3\epsilon_0c}\left|\int_{-\infty}^\infty\hat n\times(\hat n\times\vec\beta)\,e^{i\omega(t-\hat n\cdot\vec r(t)/c)}\,dt\right|^2
 $$
+
+**(S1) の導き方**。出発点は、加速する点電荷が遠方 (距離 $R_d$、方向 $\hat n$) に作る電場のうち、距離に反比例する項 (放射場) である。**これは引用する** (Maxwell 方程式の遅延ポテンシャルの解から出る、Liénard-Wiechert の場の $1/R_d$ の項):
+
+$$
+\vec E(t) = \frac{e}{4\pi\epsilon_0c}\left[\frac{\hat n\times\bigl((\hat n-\vec\beta)\times\dot{\vec\beta}\bigr)}{(1-\hat n\cdot\vec\beta)^3\,R_d}\right]_{\rm ret}
+\tag{S0}
+$$
+
+($[\ ]_{\rm ret}$ は、観測の時刻 $t$ に届く光が出た時刻 $t'$ での値。$t = t'+R_d(t')/c$。)
+
+1. **単位立体角あたりのエネルギー**。放射のエネルギーの流れ (Poynting ベクトル) の大きさは $\epsilon_0c|\vec E|^2$ で、立体角 $d\Omega$ の面積は $R_d^2d\Omega$。観測者の時間で積分して $\dfrac{dW}{d\Omega} = \epsilon_0c\displaystyle\int|R_d\vec E(t)|^2dt$。
+2. **周波数に分ける (Parseval の等式)**。$\tilde{\vec E}(\omega)\equiv\int R_d\vec E(t)\,e^{i\omega t}dt$ とすると $\int|R_d\vec E|^2dt = \dfrac1{2\pi}\displaystyle\int_{-\infty}^\infty|\tilde{\vec E}|^2d\omega = \dfrac1\pi\int_0^\infty|\tilde{\vec E}|^2d\omega$ ($\vec E$ は実数なので $|\tilde{\vec E}(-\omega)| = |\tilde{\vec E}(\omega)|$ で、$\omega>0$ の 2 倍)。したがって $\dfrac{d^2I}{d\omega\,d\Omega} = \dfrac{\epsilon_0c}{\pi}\,|\tilde{\vec E}(\omega)|^2$。
+3. **積分変数を粒子の時刻 $t'$ にする**。遠方では $R_d(t')\simeq R_0-\hat n\cdot\vec r(t')$ ($R_0$ は原点からの距離) なので $t = t'+R_0/c-\hat n\cdot\vec r(t')/c$、$dt = (1-\hat n\cdot\vec\beta)\,dt'$。(S0) の分母の 3 乗が 2 乗になる:
+   $$\tilde{\vec E}(\omega) = \frac{e}{4\pi\epsilon_0c}\,e^{i\omega R_0/c}\int\frac{\hat n\times\bigl((\hat n-\vec\beta)\times\dot{\vec\beta}\bigr)}{(1-\hat n\cdot\vec\beta)^2}\,e^{i\omega(t'-\hat n\cdot\vec r/c)}\,dt'$$
+4. **被積分関数は時間微分の形をしている**。恒等式
+   $$\frac{\hat n\times\bigl((\hat n-\vec\beta)\times\dot{\vec\beta}\bigr)}{(1-\hat n\cdot\vec\beta)^2} = \frac{d}{dt'}\left[\frac{\hat n\times(\hat n\times\vec\beta)}{1-\hat n\cdot\vec\beta}\right]$$
+   が成り立つ。確かめ方: $\vec a\times(\vec b\times\vec c) = \vec b(\vec a\cdot\vec c)-\vec c(\vec a\cdot\vec b)$ を使うと、左辺の分子は $(\hat n-\vec\beta)(\hat n\cdot\dot{\vec\beta})-\dot{\vec\beta}(1-\hat n\cdot\vec\beta)$。右辺は、商の微分で分子が $\bigl[\hat n(\hat n\cdot\dot{\vec\beta})-\dot{\vec\beta}\bigr](1-\hat n\cdot\vec\beta)+\bigl[\hat n(\hat n\cdot\vec\beta)-\vec\beta\bigr](\hat n\cdot\dot{\vec\beta})$ で、展開すると $\hat n(\hat n\cdot\dot{\vec\beta})(\hat n\cdot\vec\beta)$ の 2 項が打ち消し合い、同じ式になる (数値で確認: [coll_10_sr_spectrum_steps.out.txt](outputs/coll_10_sr_spectrum_steps.out.txt) (a))。
+5. **部分積分**。端の項は、遠い過去と未来で放射が無いとして落とす。指数関数の微分は $\dfrac{d}{dt'}e^{i\omega(t'-\hat n\cdot\vec r/c)} = i\omega(1-\hat n\cdot\vec\beta)\,e^{i\omega(\ldots)}$ で、分母の $(1-\hat n\cdot\vec\beta)$ とちょうど消える:
+   $$\tilde{\vec E}(\omega) = -i\omega\,\frac{e}{4\pi\epsilon_0c}\,e^{i\omega R_0/c}\int\hat n\times(\hat n\times\vec\beta)\,e^{i\omega(t'-\hat n\cdot\vec r/c)}\,dt'$$
+6. 手順 2 に入れる。$\dfrac{\epsilon_0c}{\pi}\cdot\dfrac{\omega^2e^2}{16\pi^2\epsilon_0^2c^2} = \dfrac{e^2\omega^2}{16\pi^3\epsilon_0c}$ で、(S1) になる ($t'$ を $t$ と書き直した)。
 
 **段 1: 円軌道と小角近似**。軌道面内の方向 (方位角 $\varphi$) を $\varphi = 0$ に取って、観測方向は軌道面から角度 $\psi$ ($\ll1$)。電子の軌道 $\vec r(t) = R(\sin(ct/R),\,\ldots)$ で、$t = 0$ に観測方向と速度が平行になる。$\hat n\times(\hat n\times\vec\beta)$ は、面内成分 $-\beta\sin(ct/R)\,\hat\epsilon_\parallel$ と面外成分 $\beta\sin\psi\cos(ct/R)\,\hat\epsilon_\perp$ で、位相は $\omega\bigl[t-(R/c)\cos\psi\sin(ct/R)\bigr]$。$ct/R\ll1$、$\psi\ll1$、$\beta\simeq1-1/2\gamma^2$ (この近似が効く時間は $t\sim R/(\gamma c)$) で展開する: $\sin(ct/R)\simeq ct/R-(ct/R)^3/6$、$\cos\psi\simeq1-\psi^2/2$ を入れると、位相の括弧は $t-\beta t(1-\psi^2/2)+\beta c^2t^3/(6R^2) = t(1-\beta)+\tfrac12\beta\psi^2t+c^2t^3/(6R^2)$ ($\beta\simeq1$ を $\psi^2$ と $t^3$ の項に使い、$1-\beta\simeq1/2\gamma^2$) で
 
@@ -670,9 +762,73 @@ $$
 P_\omega = \frac cR\int_{-\infty}^\infty d\psi\,\frac{d^2I}{d\omega\,d\Omega}
 $$
 
-**(S2) $\psi$ 積分** (入力: $K_{2/3}^2$、$K_{1/3}^2$ の $\psi$ 積分を $K_{5/3}$ の積分に直す Bessel 関数の恒等式。手では展開していない)。この結果が次の (17.37) である。
+**段 5: $\psi$ の積分 (S2)**。段 3 の括弧の中を $\psi$ で積分する。Airy 関数で書くと引数が $\psi^2$ の 1 次式になり、積分できる。使うのは、Airy 関数の定義 ${\rm Ai}(z) = \frac1{2\pi}\int_{-\infty}^\infty e^{i(t^3/3+zt)}dt$ (実部をとると段 2 の証明の $\frac1\pi\int_0^\infty\cos(t^3/3+zt)dt$)、Airy の方程式 ${\rm Ai}'' = z\,{\rm Ai}$、Fresnel 積分 $\int_{-\infty}^\infty e^{i\alpha x^2}dx = \sqrt{\pi/|\alpha|}\;e^{\pm i\pi/4}$ (符号は $\alpha$ の符号)、修正 Bessel 関数の漸化式 $K_{\nu-1}+K_{\nu+1} = -2K_\nu'$ である。
 
-**確認**: 段 3 の式を $\psi$ で数値積分し ($\gamma = 50$、$R = c = 1$)、(17.37) の右辺と比べると、$y = \omega/\omega_c = 0.05,\ 0.3,\ 1,\ 3$ で比が $1.00000000$ (8 桁): [coll_08_derivation_steps.out.txt](outputs/coll_08_derivation_steps.out.txt) (e)。したがって (S2) の恒等式は数値で確認済み。
+*5-1. Airy 関数に書き直す。* 段 2 の証明の $z = (3\xi/2)^{2/3}$ を使う。$\xi = \dfrac{\omega R}{3c}g^{3/2}$ なので $z = a\,g = a(\gamma^{-2}+\psi^2)$、$a\equiv\left(\dfrac{\omega R}{2c}\right)^{2/3}$ ($\psi^2$ の 1 次式)。$K_{1/3}(\xi) = \pi\sqrt{3/z}\,{\rm Ai}(z)$、$K_{2/3}(\xi) = -\pi(\sqrt3/z)\,{\rm Ai}'(z)$ (段 2 の証明の関係を逆に解いたもの) を入れると、$g^2K_{2/3}^2 = \dfrac{3\pi^2g^2}{z^2}{\rm Ai}'^2 = \dfrac{3\pi^2}{a^2}{\rm Ai}'(z)^2$、$g\,\psi^2K_{1/3}^2 = \dfrac{3\pi^2g\psi^2}{z}{\rm Ai}^2 = \dfrac{3\pi^2}{a}\psi^2{\rm Ai}(z)^2$。$u = \sqrt a\,\psi$ とおくと
+
+$$
+\int_{-\infty}^\infty d\psi\,g^2\left[K_{2/3}^2+\frac{\psi^2}gK_{1/3}^2\right] = \frac{3\pi^2}{a^{5/2}}\,S(z_0),\qquad S(x)\equiv\int_{-\infty}^\infty\left[{\rm Ai}'(x+u^2)^2+u^2{\rm Ai}(x+u^2)^2\right]du,\quad z_0 = \frac a{\gamma^2}
+$$
+
+*5-2. ${\rm Ai}'^2$ を ${\rm Ai}^2$ の微分で書く。* $f(z) = {\rm Ai}(z)^2$ とすると $f' = 2{\rm Ai}\,{\rm Ai}'$、$f'' = 2{\rm Ai}'^2+2{\rm Ai}\,{\rm Ai}'' = 2{\rm Ai}'^2+2z\,{\rm Ai}^2$ (Airy の方程式)。よって ${\rm Ai}'^2 = \tfrac12f''-zf$。$\Phi(x)\equiv\int_{-\infty}^\infty{\rm Ai}(x+u^2)^2du$ とおくと $\int{\rm Ai}'(x+u^2)^2du = \tfrac12\Phi''(x)-x\Phi(x)-\int u^2{\rm Ai}(x+u^2)^2du$。最後の項は $S$ の第 2 項と打ち消し合って
+
+$$
+S(x) = \tfrac12\Phi''(x)-x\,\Phi(x)
+$$
+
+*5-3. $\Phi(x)$ を求める。* まず ${\rm Ai}^2$ を 1 重の積分にする。定義を 2 つ掛けて ${\rm Ai}(z)^2 = \dfrac1{4\pi^2}\iint e^{i[(t_1^3+t_2^3)/3+z(t_1+t_2)]}dt_1dt_2$。$s = t_1+t_2$、$d = t_1-t_2$ ($dt_1dt_2 = \tfrac12ds\,dd$) とおくと $t_1^3+t_2^3 = \dfrac{s^3}4+\dfrac{3sd^2}4$ ($t_{1,2} = (s\pm d)/2$ を 3 乗して足す) なので、$d$ の積分は Fresnel 積分 ($\alpha = s/4$): $\int e^{isd^2/4}dd = \sqrt{4\pi/|s|}\,e^{\pm i\pi/4}$。したがって
+
+$$
+{\rm Ai}(z)^2 = \frac1{8\pi^2}\int ds\,e^{i(s^3/12+zs)}\sqrt{\frac{4\pi}{|s|}}\,e^{\pm i\pi/4} = \frac1{4\pi^{3/2}}\int_{-\infty}^\infty\frac{ds}{\sqrt{|s|}}\,e^{i(s^3/12+zs\pm\pi/4)}
+$$
+
+($\pm$ は $s$ の符号。) $z = x+u^2$ を入れて $u$ で積分する。$u$ の積分はもう一度 Fresnel 積分 ($\alpha = s$): $\int e^{isu^2}du = \sqrt{\pi/|s|}\,e^{\pm i\pi/4}$。2 つの位相が合わさって $e^{\pm i\pi/2} = \pm i$、$1/\sqrt{|s|}$ が 2 つで $1/|s|$、$\pm i/|s| = i/s$ なので
+
+$$
+\Phi(x) = \frac1{4\pi}\int_{-\infty}^\infty\frac is\,e^{i(s^3/12+xs)}ds = -\frac1{2\pi}\int_0^\infty\frac{\sin(s^3/12+xs)}{s}ds
+$$
+
+($e^{i\varphi} = \cos\varphi+i\sin\varphi$、$\varphi = s^3/12+xs$ は $s$ の奇関数。$(i/s)\cos\varphi$ は奇関数で積分は 0、$(i/s)\,i\sin\varphi = -\sin\varphi/s$ は偶関数で $s>0$ の 2 倍。) $x$ で微分すると $1/s$ が消える: $\Phi'(x) = -\dfrac1{2\pi}\displaystyle\int_0^\infty\cos(s^3/12+xs)\,ds$。$s = 2^{2/3}t$ とおくと $s^3/12 = t^3/3$ で、$\int_0^\infty\cos(t^3/3+zt)dt = \pi{\rm Ai}(z)$ から $\Phi'(x) = -2^{-1/3}{\rm Ai}(2^{2/3}x)$。$x\to\infty$ で $\Phi\to0$ なので、$w\equiv2^{2/3}x$ として
+
+$$
+\Phi(x) = 2^{-1/3}\int_x^\infty{\rm Ai}(2^{2/3}x')\,dx' = \frac12\int_w^\infty{\rm Ai}(v)\,dv
+$$
+
+(振動する積分は、収束因子を掛けて計算した極限の意味。数値で確認: ${\rm Ai}^2$ の 1 重の積分の表示は同 (g)、$\Phi$ の式は $x = 0,\ 0.4,\ 1.7,\ -0.8$ で 14 桁一致: 同 (c)。$x = 0$ は $\tfrac12\int_0^\infty{\rm Ai} = \tfrac16$。)
+
+*5-4. $S$ を求める。* $\Phi'' = -2^{-1/3}\cdot2^{2/3}{\rm Ai}'(w) = -2^{1/3}{\rm Ai}'(w)$。5-2 に入れ、$x = 2^{-2/3}w$ を使うと
+
+$$
+S(x) = -2^{-2/3}{\rm Ai}'(w)-\frac x2\int_w^\infty{\rm Ai}\,dv = -2^{-2/3}\left[{\rm Ai}'(w)+\frac w2\int_w^\infty{\rm Ai}(v)\,dv\right]
+$$
+
+(数値で確認: 同 (d)。)
+
+*5-5. $K_{5/3}$ の積分と結ぶ。* 漸化式 $K_{\nu-1}+K_{\nu+1} = -2K_\nu'$ を $\nu = 2/3$ で使うと ($K_{-1/3} = K_{1/3}$) $K_{5/3} = -2K_{2/3}'-K_{1/3}$。$y$ から $\infty$ まで積分して $\int_y^\infty K_{5/3}(t)dt = 2K_{2/3}(y)-\int_y^\infty K_{1/3}(t)dt$。$y = \tfrac23w^{3/2}$ として Airy 関数に直す: $K_{2/3}(y) = -\pi\sqrt3\,{\rm Ai}'(w)/w$、$\int_y^\infty K_{1/3}(t)dt = \pi\sqrt3\int_w^\infty{\rm Ai}(v)dv$ ($t = \tfrac23v^{3/2}$、$dt = \sqrt v\,dv$、$K_{1/3}(t) = \pi\sqrt{3/v}\,{\rm Ai}(v)$)。したがって
+
+$$
+F(y) = y\int_y^\infty K_{5/3}(t)\,dt = -\frac{2\pi\sqrt3\,y}{w}\left[{\rm Ai}'(w)+\frac w2\int_w^\infty{\rm Ai}(v)\,dv\right]
+$$
+
+括弧の中は 5-4 と同じなので $S = \dfrac{2^{-2/3}\,w}{2\pi\sqrt3\,y}F(y)$ (数値で確認: $F$ の 3 つの形が $y = 0.05$〜$3$ で 13 桁一致: 同 (e))。
+
+*5-6. 変数を戻す。* $y\equiv\dfrac{2\omega R}{3c\gamma^3}$ とおく (これが $\omega/\omega_c$、$\omega_c = \dfrac{3\gamma^3c}{2R}$ の定義になる)。$\dfrac{\omega R}{2c} = \dfrac34y\gamma^3$ から $a = (3y/4)^{2/3}\gamma^2$、$z_0 = a/\gamma^2 = (3y/4)^{2/3}$、$w = 2^{2/3}z_0 = (3y/2)^{2/3}$ で、たしかに $\tfrac23w^{3/2} = y$。5-1 と 5-5 から
+
+$$
+\int d\psi\,g^2\left[K_{2/3}^2+\frac{\psi^2}gK_{1/3}^2\right] = \frac{3\pi^2}{a^{5/2}}\cdot\frac{2^{-2/3}w}{2\pi\sqrt3\,y}F = \frac{\sqrt3\pi}{2}\cdot\frac{(3y/4)^{2/3}}{(3y/4)^{5/3}\gamma^5\,y}F = \frac{2\pi}{\sqrt3}\,\frac{F(y)}{\gamma^5y^2}
+$$
+
+($2^{-2/3}w = (3y/4)^{2/3}$、$(3y/4)^{2/3-5/3} = 4/(3y)$。数値で確認: 同 (f)、$\gamma = 50$ で比 1 (12 桁)。)
+
+*5-7. 段 4 に入れる。* $(\omega R/c)^2 = \tfrac94y^2\gamma^6$ なので
+
+$$
+P_\omega = \frac cR\cdot\frac{e^2}{12\pi^3\epsilon_0c}\cdot\frac94y^2\gamma^6\cdot\frac{2\pi}{\sqrt3}\frac{F(y)}{\gamma^5y^2} = \frac{e^2\gamma}{\epsilon_0R}\cdot\frac{18\pi}{48\sqrt3\,\pi^3}F(y) = \frac{\sqrt3\,e^2\gamma}{8\pi^2\epsilon_0R}F(y)
+$$
+
+($18/(48\sqrt3) = 3/(8\sqrt3) = \sqrt3/8$。) この結果が次の (17.37) である。スペクトルの形 $F$ と、周波数の尺度 $\omega_c\propto\gamma^3$ は、この積分から出てくる。
+
+**確認**: 段 3 の式を $\psi$ で数値積分し ($\gamma = 50$、$R = c = 1$)、(17.37) の右辺と比べると、$y = \omega/\omega_c = 0.05,\ 0.3,\ 1,\ 3$ で比が $1.00000000$ (8 桁): [coll_08_derivation_steps.out.txt](outputs/coll_08_derivation_steps.out.txt) (e)。段 5 の結果 ((S2)) は、導出の各段 ([coll_10_sr_spectrum_steps.out.txt](outputs/coll_10_sr_spectrum_steps.out.txt) (c)〜(g)) と、この直接の数値積分の両方で確かめてある。
 
 $$
 P_\omega = \frac{\sqrt3\,e^2\gamma}{8\pi^2\epsilon_0R}\,F\!\left(\frac\omega{\omega_c}\right),\quad F(y) = y\int_y^\infty K_{5/3}(t)\,dt,\quad \omega_c = \frac{3\gamma^3c}{2R}
@@ -801,7 +957,72 @@ $$
 
 ### 10.4 K64 の CSR の追跡との関係と限界
 
-`csrtrack` は 1 周を `ndiv` 個に分けて、(i) $z\mathrel{+}=(r_{56}/n_{\rm div})\delta$、(ii) 密度 $\rho(z)$ (`csrrho`、線形補間で格子に載せる) とウェイクの畳み込み $w(z) = \int W(z-z')\rho(z')\,dz'$ (`csrwake`、インピーダンス `zl` を FFT で畳み込む)、(iii) $\delta\mathrel{+}=(a_w/n_{\rm div})\,w(z)$ + RF (線形の $r_{65}z$、または $v_r\sin(\omega z+\phi_{\rm rf})-dp_r$)、(iv) 放射減衰と量子励起 $\delta\to a_d\delta+b_d\,\xi$ ($a_d = 1-2d/n$、$b_d = \sqrt{4d/n\,(1-d/n)}\,\sigma_E$、$\xi$ は標準正規乱数) を繰り返す。$b_d$ は、励起のない平衡で $\mathrm{Var}(\delta) = b_d^2/(1-a_d^2) = \sigma_E^2$ になる値 ($1-a_d^2 = \frac{4d}n(1-\frac dn)$)。K64 の `zl` (`Packages/CSR.n`) は、ダクトの形状を含む Maxwell 方程式の数値解のインピーダンスで、本節の自由空間の式 (17.45) の $R^{2/3}\sigma_z^{4/3}$ のスケーリング (`CSR.n` の `Enorm`、ソースの読み) と同じ形だが、係数と遮蔽の効果は本章では確かめていない。**限界**: (i) 自由空間・定常 (円軌道の長い偏向磁石の内部) のみ。偏向磁石の入口・出口の過渡的なウェイク、直線部のウェイク、ダクトによる遮蔽 (低周波のカットオフ) は導出していない。(ii) 因果律とべき則から複素インピーダンスを決めた (実部は放射のパワーから、虚部は解析性から)。時間領域の式 (17.45) を、リエナール・ヴィーヒェルトの場から直接導く方法 (遅延の条件) では確かめていない。(iii) `zl` の符号 ($\hat w$ と $e^{\pm ikz}$ の約束)・`csrwake` の畳み込みの向き (配列の添字の増える向きと $z$ の向き) は、`CSR.n` の側の約束で、確認していない。
+`csrtrack` は 1 周を `ndiv` 個に分けて、(i) $z\mathrel{+}=(r_{56}/n_{\rm div})\delta$、(ii) 密度 $\rho(z)$ (`csrrho`、線形補間で格子に載せる) とウェイクの畳み込み $w(z) = \int W(z-z')\rho(z')\,dz'$ (`csrwake`、インピーダンス `zl` を FFT で畳み込む)、(iii) $\delta\mathrel{+}=(a_w/n_{\rm div})\,w(z)$ + RF (線形の $r_{65}z$、または $v_r\sin(\omega z+\phi_{\rm rf})-dp_r$)、(iv) 放射減衰と量子励起 $\delta\to a_d\delta+b_d\,\xi$ ($a_d = 1-2d/n$、$b_d = \sqrt{4d/n\,(1-d/n)}\,\sigma_E$、$\xi$ は標準正規乱数) を繰り返す。$b_d$ は、励起のない平衡で $\mathrm{Var}(\delta) = b_d^2/(1-a_d^2) = \sigma_E^2$ になる値 ($1-a_d^2 = \frac{4d}n(1-\frac dn)$)。K64 の `zl` (`Packages/CSR.n`) は、ダクトの形状を含む Maxwell 方程式の数値解のインピーダンスで、本節の自由空間の式 (17.45) の $R^{2/3}\sigma_z^{4/3}$ のスケーリング (`CSR.n` の `Enorm`、ソースの読み) と同じ形だが、係数と遮蔽の効果は本章では確かめていない (場を進める演算子の導出は §10.5)。**限界**: (i) 自由空間・定常 (円軌道の長い偏向磁石の内部) のみ。偏向磁石の入口・出口の過渡的なウェイク、直線部のウェイク、ダクトによる遮蔽 (低周波のカットオフ) は導出していない。(ii) 因果律とべき則から複素インピーダンスを決めた (実部は放射のパワーから、虚部は解析性から)。時間領域の式 (17.45) を、リエナール・ヴィーヒェルトの場から直接導く方法 (遅延の条件) では確かめていない。(iii) `zl` の符号 ($\hat w$ と $e^{\pm ikz}$ の約束)・`csrwake` の畳み込みの向き (配列の添字の増える向きと $z$ の向き) は、`CSR.n` の側の約束で、確認していない。
+
+### 10.5 ダクトの中の場の方程式 (K64 の `CSRMatrix`)
+
+K64 の `Packages/CSR.n` は、波数 $k$ ごとに、ダクトの断面の格子の上で横の電場を $s$ 方向に進め、縦のインピーダンスを作る (使い方と手順は [docs/15](../docs/15_csr.md))。ここでは、その中心にある差分行列 (`csrtest.f` の `csrmat`、台本の `CSRMatrix`) の係数が、Maxwell 方程式からどう出るかを導く。**導くのは、真空中の場を進める演算子まで**である。源 (ビームの電荷) の項、初期の静電場 (`CSRInit`)、抵抗壁 (`ResDamp`)、インピーダンスの規格化 (`Wnorm`) は導いていない。
+
+**1. 出発点**。角周波数 $\omega = kc$ で振動する場 $\vec E(\vec r)\,e^{-i\omega t}$ は、真空中で
+
+$$
+\nabla^2\vec E+k^2\vec E = 0,\qquad\nabla\cdot\vec E = 0
+$$
+
+を満たす (Maxwell 方程式から $\vec B$ を消した波動方程式と、電荷のないところの Gauss の法則)。
+
+**2. 座標**。基準軌道を半径 $\rho$ の円とし、円筒座標 $(r,\theta,y)$ を使う。$x = r-\rho$ (外向き)、$s = \rho\theta$ (軌道に沿った長さ)、$y$ は軌道面に垂直。$y$ は直交座標の軸なので、$E_y$ はスカラーの波動方程式を満たす:
+
+$$
+\frac{\partial^2E_y}{\partial r^2}+\frac1r\frac{\partial E_y}{\partial r}+\frac1{r^2}\frac{\partial^2E_y}{\partial\theta^2}+\frac{\partial^2E_y}{\partial y^2}+k^2E_y = 0
+$$
+
+**3. ゆっくり変わる包絡**。場はビームと一緒に進むので、速い位相 $e^{iks}$ をくくり出して $E_y = \tilde E(x,y,s)\,e^{iks}$ と書く。$\partial_\theta = \rho\,\partial_s$ から $\partial_\theta^2E_y = \rho^2\left(\partial_s^2\tilde E+2ik\,\partial_s\tilde E-k^2\tilde E\right)e^{iks}$。$\tilde E$ は波長に比べてゆっくり変わるとして $\partial_s^2\tilde E$ を落とす (傍軸近似)。手順 2 に入れて $e^{iks}$ で割ると
+
+$$
+\frac{\partial^2\tilde E}{\partial x^2}+\frac1r\frac{\partial\tilde E}{\partial x}+\frac{\partial^2\tilde E}{\partial y^2}+k^2\left(1-\frac{\rho^2}{r^2}\right)\tilde E+\frac{\rho^2}{r^2}\,2ik\,\frac{\partial\tilde E}{\partial s} = 0
+$$
+
+**4. $s$ の微分について解く**。最後の項を残して移項し、$r^2/(2ik\rho^2)$ を掛ける ($-1/(2ik) = i/(2k)$):
+
+$$
+\frac{\partial\tilde E}{\partial s} = i\,A\,\tilde E,\qquad A = \frac1{2k}\left(\frac r\rho\right)^2\left[\frac{\partial^2}{\partial x^2}+\frac1r\frac{\partial}{\partial x}+\frac{\partial^2}{\partial y^2}\right]+\frac k2\left[\left(\frac r\rho\right)^2-1\right]
+\tag{17.46a}
+$$
+
+直線のダクト ($\rho\to\infty$) では $A = \dfrac1{2k}\left(\partial_x^2+\partial_y^2\right)$。曲がりの効果は主に最後の項で、$x\ll\rho$ では $\frac k2\left[(r/\rho)^2-1\right]\simeq kx/\rho$ になる: 外側 ($x>0$) ほど経路が長く、基準の位相 $e^{iks}$ に対して位相が $kx/\rho$ の割合で進む。
+
+**5. K64 の係数との対応 ($E_y$。`mode = 33`)**。`csrmat` は $r^2A$ の形で係数を持つ: `ac` $= \dfrac{1}{2k\rho^2}$ (`0.5d0/or/rho`、`or` $= k\rho$)、$x$ の 2 階差分の係数 `cfx` $= (r/dx)^2\,$`ac`、$y$ の 2 階差分 `cfy` $= (r/dy)^2\,$`ac`、1 階の微分 $\frac1r\partial_x$ の中心差分の係数 `cg` $= \frac12(r/dx)\,$`ac`、対角に足す `ce` $= k^2x(r+\rho)\,$`ac` $= k^2(r^2-\rho^2)\,$`ac` ($x(r+\rho) = (r-\rho)(r+\rho)$)。(17.46a) を中心差分にしたものと、内部の点の 4 種類の係数がすべて一致する (数値: 比 $-1$ が $10^{-16}$。[coll_11_csr_duct_operator.out.txt](outputs/coll_11_csr_duct_operator.out.txt) (b))。直線のとき (`rho = 0` と書く) は `ac` $= 1/(2k)$ で、$\frac1{2k}$ 倍の 5 点差分のラプラシアンになる。
+
+**6. 固有モードと「$\cos(\mathtt{ev}\,s)$・$\sin(\mathtt{ev}\,s)$ で進める」の意味**。$A$ の固有値を $\mathtt{ev}$、固有ベクトルを $u$ とすると、$\tilde E = u\,e^{i\,\mathtt{ev}\,s}$ が (17.46a) の解で、実部・虚部は $\cos(\mathtt{ev}\,s)$・$\sin(\mathtt{ev}\,s)$ で進む。`CSR.n` は、場を固有ベクトルで展開して、区間ごとにこの形で進める。$\mathtt{ev}$ は「縦の波数の、$k$ からのずれ」である: 直線の矩形のダクト (幅 $a$、高さ $2b$) では
+
+$$
+\mathtt{ev} = -\frac{1}{2k}\left[\left(\frac{p\pi}{a}\right)^2+\left(\frac{q\pi}{2b}\right)^2\right]
+\tag{17.46b}
+$$
+
+で、導波管のモードの縦の波数 $k_s = \sqrt{k^2-k_\perp^2}\simeq k-k_\perp^2/(2k)$ の第 2 項に当たる ($k_\perp^2$ は括弧の中)。**確認** (同 (a)): 幅 6 cm・高さ 4 cm、$k = 2000$ /m、$40\times20$ の格子で、行列の 800 個の固有値が、同じ格子の差分の固有値の式 ($(p\pi/a)^2$ を $(4/dx^2)\sin^2(p\pi/2m)$ に置き換えたもの) と $2\times10^{-11}$ で一致する。最低次は $-2.22637$ (連続の式 (17.46b) は $-2.22751$。差は格子の粗さ)。
+
+**7. 壁の条件**。完全導体の壁では、電場の壁に沿った成分が 0。$E_y$ は、側面の壁 ($y$ 軸に平行な面) では壁に沿った成分なので 0、上下の壁では壁に垂直な成分で、$\partial_yE_y = 0$ になる ($\nabla\cdot\vec E = 0$ と、壁に沿った成分が壁の上で 0 であることから)。上下対称なダクトの中央面に軌道があるとき、$E_y$ は $y$ の奇関数なので、上半分だけを格子にする。`csrmat` は、端の点の対角成分に隣の係数を足す・引くことでこの 3 つを表している (格子の外の仮の点の値を、内側の点の値の $\mp1$ 倍とする)。(17.46b) の $q$ が奇数だけ ($E_y$) になるのはこのためで、上の固有値の一致がその確認になっている。
+
+**8. 曲がったダクトの固有値の確認** (同 (c))。$\rho = 5$ m で、行列の固有値 (格子を 2 通りにして外挿) と、(17.46a) を $y$ 方向のモードごとに動径の常微分方程式にして独立に解いた固有値が、最低次の 3 つで $10^{-5}$〜$10^{-4}$ の差 (外挿の誤差) で一致する。この例では曲がりの項 $kx/\rho$ がダクトの両端で $\pm12$ と、直線の固有値の間隔より大きく、最低次の固有値は直線の $-2.23$ から $+2.44$ に動く (場が外側の壁に寄る)。
+
+**9. $E_r$ (`mode = 22`) と、$E_y$ との結合 (`mode = 23`)**。円筒座標では、ベクトルのラプラシアンの $r$ 成分に余分な項が付く: $(\nabla^2\vec E)_r = \nabla^2E_r-\dfrac{E_r}{r^2}-\dfrac{2}{r^2}\dfrac{\partial E_\theta}{\partial\theta}$。$E_\theta$ は $\nabla\cdot\vec E = \frac1r\partial_r(rE_r)+\frac1r\partial_\theta E_\theta+\partial_yE_y = 0$ を使って消す: $\partial_\theta E_\theta = -\partial_r(rE_r)-r\,\partial_yE_y$。代入すると
+
+$$
+(\nabla^2\vec E)_r = \nabla^2E_r+\frac2r\frac{\partial E_r}{\partial r}+\frac{E_r}{r^2}+\frac2r\frac{\partial E_y}{\partial y}
+$$
+
+($-E_r/r^2+2E_r/r^2 = E_r/r^2$。) $\nabla^2E_r$ の中の $\frac1r\partial_r$ と合わせて 1 階の微分は $\frac3r\partial_r$ になり、手順 3・4 と同じ操作で
+
+$$
+\frac{\partial\tilde E_r}{\partial s} = i\left\{\frac1{2k}\left(\frac r\rho\right)^2\left[\frac{\partial^2}{\partial x^2}+\frac3r\frac{\partial}{\partial x}+\frac{\partial^2}{\partial y^2}+\frac1{r^2}\right]+\frac k2\left[\left(\frac r\rho\right)^2-1\right]\right\}\tilde E_r+\frac{i}{2k}\left(\frac r\rho\right)^2\frac2r\frac{\partial\tilde E_y}{\partial y}
+\tag{17.46c}
+$$
+
+K64 の係数: 1 階の微分は `cg` $= 1.5\,(r/dx)\,$`ac` ($\frac3r\partial_x$ の中心差分)、結合は `cgy` $= (r/dy)\,$`ac` ($\frac2r\partial_y$ の中心差分) で、(17.46c) と一致する (同 (d)。比 $-1$ が $10^{-8}$)。$E_y$ の式に $E_r$ は入らない (`mode = 32` の内部の点の係数は 0)。**一致しないのは小さい定数だけ**: (17.46c) の対角の定数は 1 ($1/r^2$ の項)、係数の分母は $(k\rho)^2$ だが、K64 は定数 3 (`ce = (3+…)*ac`)、分母 $(k\rho)^2-1$ (`ac = 0.5*omega/(or**2-1)`) を使う。差は相対 $1/(k\rho)^2$ ($k = 2000$ /m、$\rho = 5$ m で $10^{-8}$) で、結果には効かない大きさだが、**K64 の形の出どころは確かめていない**。
+
+**限界**: (i) 導いたのは真空中の演算子 (17.46a)・(17.46c) と、理想的な導体の壁の条件まで。境界の格子の補正係数 `fudge0`〜`fudge3` は、K64 が円形・角形のダクトの固有値に合わせた当てはめ値で、導いていない (上の確認は補正係数を 1 にした素の差分)。(ii) 源の項と、偏向磁石の入口・出口での場の引き継ぎ、インピーダンスの取り出しは導いていない。(iii) 傍軸近似 ($\partial_s^2\tilde E$ を落とす) は、$|\mathtt{ev}|\ll k$ のモードで成り立つ。高次のモードほど悪くなる。
 
 ## 11. 定常分布の方程式 (Haissinski 方程式)
 
@@ -906,6 +1127,9 @@ K64 の `tfcsrhaissin` は `aw = rbody(2)/r65/sigz**2` (`rbody(2)` = `inten`、`
 | `coll_05_spac_pspac.py` | (a) 一様な円柱、(b) 壁の基準の電位、(c) 3 次元ガウス分布の電位、(d) 矩形の箱の級数解、(e) 線形のレンズの積分とチューンシフトの行列、(f) 円筒の Green 関数の加法定理 | [coll_05_spac_pspac.out.txt](outputs/coll_05_spac_pspac.out.txt) |
 | `coll_06_ibs.py` | IBS の拡散の核 (17.36) と (17.35) の平均のモンテカルロ | [coll_06_ibs.out.txt](outputs/coll_06_ibs.out.txt) |
 | `coll_07_wake_slices.py` | 切片の粗視化の誤差の粒子数依存 | [coll_07_wake_slices.out.txt](outputs/coll_07_wake_slices.out.txt) |
+| `coll_11_csr_duct_operator.py` | ダクトの中の場の方程式 (§10.5): (a) 直線の矩形のダクトの固有値と導波管のモード、(b) 曲がったダクトの $E_y$ の係数、(c) 固有値と動径の常微分方程式、(d) $E_r$ と結合の係数 | [coll_11_csr_duct_operator.out.txt](outputs/coll_11_csr_duct_operator.out.txt) |
+| `coll_10_sr_spectrum_steps.py` | シンクロトロン放射のスペクトルの導出 (§10.1): (a) 放射積分の部分積分の恒等式、(b) Larmor の角度の積分と Liénard の不変量、(c) $\int{\rm Ai}^2(x+u^2)du$、(d) $S(x)$、(e) $F(y)$ の 3 つの形、(f) $\psi$ 積分、(g) ${\rm Ai}^2$ の 1 重の積分の表示 | [coll_10_sr_spectrum_steps.out.txt](outputs/coll_10_sr_spectrum_steps.out.txt) |
+| `coll_09_touschek_closed.py` | Touschek と散乱の補足: (a) $H(\varepsilon)$ の閉じた形 (17.33a) と $D(\varepsilon)$ (17.33b)、(b) (17.33) と標準の式 (17.33c)、(c) 同種の電子の断面積の 3 項、(d) クーロンポテンシャルのフーリエ変換、(e) Rutherford 散乱の $b$ と $\theta$ (運動方程式の積分)、(f) 修正 Bessel 関数のロンスキアン | [coll_09_touschek_closed.out.txt](outputs/coll_09_touschek_closed.out.txt) |
 | `coll_08_derivation_steps.py` | 途中式の検算: (a) 自己項の 1/2、(b) ガウスの畳み込みの平方完成、(c) 円筒壁の Green 関数 (フーリエ表示・加法定理・$r=R$ での消滅)、(d) Rutherford の小角 ($\theta$ と $b$)、(e) CSR の角度分布の $\psi$ 積分と Airy 積分、(f) $(-ik)^{1/3}$ の有限部分と部分積分 | [coll_08_derivation_steps.out.txt](outputs/coll_08_derivation_steps.out.txt) |
 
 実行: リポジトリのルートから `py -3.12 -W ignore physics_guide/scripts/coll_01_spacecharge_wake.py` (数秒) など。`coll_04` は追跡を含み数分、`coll_02`・`coll_05`・`coll_06`・`coll_07` は 1 分前後。
@@ -958,7 +1182,7 @@ K64 の `tfcsrhaissin` は `aw = rbody(2)/r65/sigz**2` (`rbody(2)` = `inten`、`
 - ウェイク: 光学 (`WAKEOPT`)、複数バンチ (`nb > 1`)、実機のウェイク関数 (確認は人工的な指数関数だけ)、表が $z=0$ から始まるときの数値 (§6.2 の `else` 枝は読みだけ)。(17.17) の $\beta\to1$ の近似 ($\Delta\delta = \Delta E/(mc^2p_0)$、正しくは $/(\beta p_0)$)。
 - Touschek: 相対論的な補正 (静止系の運動量が 1 に近い)、Born 近似の位相因子 (しきい値付近)、静止系の縦の運動量の広がり、バンチ内の $\delta$ の分布。`emit.n` の `TouschekLifetime` の絶対値の換算 (`touckl` 表から寿命へ)。K64 の `touckf` の定数 ($a$、$b$、$\varepsilon_E$) は当てはめで、導出していない。
 - IBS: Coulomb 対数の定数 2 と $b_{\max}$・$b_{\min}$ の取り方、$h_0^4$ と $p_0^4$ の差、結合・分散がある場合の $P$ (`pl` の作り方)、ローレンツ変換 `trans1`・`trans2` の導出、`tintraconv` の収束。
-- CSR: ダクトの遮蔽・過渡的なウェイクのインピーダンス (`CSR.n`)、遅延ポテンシャルからの直接の導出 (本章は放射のスペクトルと因果律)、`csroy.f` の安定性の解析 (作用角の格子の線形化)。
+- CSR: ダクトの遮蔽・過渡的なウェイクのインピーダンス (`CSR.n`。§10.5 で導いたのは真空中の場を進める演算子まで。源の項・初期の場・抵抗壁・境界の補正係数・インピーダンスの取り出しは未導出)、点電荷の放射場 (S0) の遅延ポテンシャルからの導出 (本章は (S0) を引用して、放射積分・スペクトル・因果律を導く)、`csroy.f` の安定性の解析 (作用角の格子の線形化)。
 - Haissinski: 方程式の安定性、有限の $\mu_s$・$d$ の補正、強い結合での解の一意性。
 
 **疑い (K64。ソースの読みと一部の数値)**:

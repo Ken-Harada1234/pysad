@@ -32,7 +32,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 </style></head><body>
 <nav><div class="ttl">目次</div><div class="toc">
 <ul>
-<li><a href="#0-一覧-重要度順">0. 一覧 (重要度順)</a></li>
+<li><a href="#0-一覧-b-番号順b31b33-だけ-b62-の後にある">0. 一覧 (B 番号順。B31〜B33 だけ B62 の後にある)</a></li>
 <li><a href="#1-落ちる動かない-重要度-高">1. 落ちる・動かない (重要度 高)</a><ul>
 <li><a href="#b01-main-の-track-が-sigsegv-で落ちる">B01 MAIN の TRACK が SIGSEGV で落ちる</a></li>
 <li><a href="#b02-angle0-かつ-k10-かつ-k00-の-bend-で-ffs-初期化が-sigsegv">B02 ANGLE=0 かつ K1≠0 かつ K0≠0 の BEND で FFS 初期化が SIGSEGV</a></li>
@@ -99,7 +99,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 pysad 自身の不具合は K64 のバグではないのでここには入れない (v2 の要判断の一覧は <code>docs/history/v2_changes_all.md</code> の (d))。
 確証の度合い: 「確定」はソースの読みと SAD の実行の両方で確認、「ソース」はソースの読みのみ、「実測」は実行のみ (原因未調査)。</p>
 </blockquote>
-<h2 id="0-一覧-重要度順">0. 一覧 (重要度順)</h2>
+<h2 id="0-一覧-b-番号順b31b33-だけ-b62-の後にある">0. 一覧 (B 番号順。B31〜B33 だけ B62 の後にある)</h2>
 <p>重要度: 高 = 結果が変わる・落ちる、中 = 特定条件で結果が変わる、低 = 表示・性能。</p>
 <table>
 <thead>
@@ -400,7 +400,7 @@ pysad 自身の不具合は K64 のバグではないのでここには入れな
 <td>落ちる</td>
 <td>中</td>
 <td>確定 (デバッグビルドで特定、メッセージの write を消しても落ちる。原因は未特定)</td>
-<td>v2 は <code>SolRegionError</code> (K64 の tsol.f が出すはずの文)。k64 モードは NotImplementedError</td>
+<td>v2 は <code>SolRegionError</code> (K64 の tsol.f が出すはずの文)。k64 モードは NotImplementedError。SEXT・OCT・DECA・DODECA だけは、両モードで K_n だけの MULT として追う (docs/17 §3)</td>
 </tr>
 <tr>
 <td>B36</td>
@@ -413,12 +413,12 @@ pysad 自身の不具合は K64 のバグではないのでここには入れな
 </tr>
 <tr>
 <td>B37</td>
-<td>UND に磁場のキーワードが無い (FBX FBY BX BY はどれも Undefined keyword)。undulator は磁場なしのドリフトになる</td>
-<td>initb1.f:1208-1209 (<code>kytbl(kwFBX,icUND)=…</code>。kwFBX が未定義の変数で 0 になり、kytbl(0,icUND) を上書きするだけ)</td>
-<td>機能が使えない</td>
-<td>低</td>
-<td>確定 (gs で再現)</td>
-<td>v2 で <code>FBX</code>・<code>FBY</code> [T] を受ける (追跡・CALC・Emittance[]・EMIT。RAD の放射も)。k64 モードは SAD のまま (FBX 等は NotImplementedError、光学は恒等)</td>
+<td><strong>K64 の誤りではない (キーワードの名前の取り違え。2026-12-03 に訂正)</strong>: UND の磁場のキーワードは <code>B0X</code>・<code>B0Y</code> [T] で、gs で磁場が働く (3 GeV、L = 1 m、POLE = 1.5、0.5 T の軸上の粒子の出口の変位 1.1249788e-3 m が、解析式 2 B0/(Bρ kz²) と 3e-5)。<code>FBX</code> <code>FBY</code> <code>BX</code> <code>BY</code> は Undefined keyword。この行は以前「UND に磁場のキーワードが無く、磁場なしのドリフトになる」としていたが、内部の定数名 (<code>kwFBx</code>) をキーワード名と取り違えた誤りだった</td>
+<td>initb1.f (名前表の <code>B0X</code>・<code>B0Y</code>)</td>
+<td>なし (名前を取り違えやすい)</td>
+<td>—</td>
+<td>gs で確認 (磁場が働くこと)</td>
+<td>両モードで <code>B0X</code>・<code>B0Y</code> を受ける。v2 は <code>FBX</code>・<code>FBY</code> も同じ意味で受け、磁場つきの UND が CALC・Emittance[]・EMIT・放射に入る。k64 モードは <code>FBX</code> 等が NotImplementedError、光学は恒等</td>
 </tr>
 <tr>
 <td>B38</td>
@@ -811,10 +811,10 @@ pysad 自身の不具合は K64 のバグではないのでここには入れな
 <td>B78</td>
 <td>undulator.f は陰的な刻みの右辺 <code>fgx=dpds*(ff*fx+gg*gx)</code>・<code>fgy=dpds*(ff*fy+gg*gy)</code> で、すでに dpds を掛けた fx・gx・fy・gy にもう一度 dpds を掛ける</td>
 <td>undulator.f</td>
-<td>磁場があっても収束力が刻み幅に比例して消える (200 刻みと 2000 刻みで py が 10 倍違う)。K64 では UND に磁場が無い (B37) ので現状は効かない</td>
-<td>低</td>
-<td>ソースの読み + 刻み数を変えた数値実験 (gs では磁場キーワードが無く確認できない)</td>
-<td>v2 で修正 (磁場つきのカーネル <code>und.und_seg1</code> は 1 回だけ掛ける。k64 モードの磁場なしの経路は影響なし)</td>
+<td>磁場 (<code>B0X</code>・<code>B0Y</code>) つきの UND で、軸外の粒子の収束力が刻み幅に比例して弱くなる (gs で確認、2026-12-03: 3 GeV、L = 1 m、POLE = 1.5、B0X = 2 T、y = 1 mm の粒子の出口の py が、SLICE = 250・500・1000・2000 で −7.99e-8・−3.99e-8・−2.00e-8・−9.99e-9。平面アンジュレータの解析式 −(e B0/p)²/2·L·y は −2.00e-5)。軸上の粒子の軌道には効かない</td>
+<td>中</td>
+<td>確定 (gs で再現。<code>undulator.f</code> の直訳 <code>und.k_und</code> が gs と表示の全桁で一致し、dpds を 1 回にした式は解析式と一致)</td>
+<td>v2 で修正 (磁場つきのカーネル <code>und.und_seg1</code> は 1 回だけ掛ける)。k64 モードは磁場つきでも直訳で、gs と同じ</td>
 </tr>
 <tr>
 <td>B79</td>

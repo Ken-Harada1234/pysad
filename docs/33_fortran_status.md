@@ -47,13 +47,13 @@ calc6d / match6d / touschek / geo / track6n_ext / emit_extra はいずれも `ff
 | tmulti.f (tmulti:37、tmulk) | MULT (ANGLE=0, K0..K21, ずれ・回転) | track6 `_tmulti_ens`、numba 版 track6n_ext.py | 翻訳済み・照合済み (track6 経由) | ≤5.9e-11 (L11)。ext は track6 と 4e-17、seed 一致 |
 | tsolqu.f (tsolqu、tsolqum、tsolqur)、tsol.f (tsol:510) | ソレノイド領域 (bz 分岐、tsolqur) | track6 `_tsol_region`, `_tsolqu_bz_*`、track6n_ext.py (ほか `_tsolqur_ens`。n 版 `track6n.tsolqu1`、`track6n_ext.tsolqu_bz_all` (track6 と 4e-17)、`k_sol_*` (4e-17)) | 翻訳済み・照合済み (領域内の DRIFT・QUAD・SOL・BEND・MULT (ANGLE=0)・CAVI・APERT、SOL のずれ・回転 (trots)・F1 (tradks)。k64 は gs と照合: docs/17 §5.4)。v2 モード: K64 と変えた部分 (領域内の BEND の扱い・刻み・空洞の TRPT 加速・wake・AUTOPHI) は、ローレンツ力の数値積分との一致で、gs との比較ではない (docs/17 §5.3)。v2 は tsolqur の bzp (B08)・tsolqum の dv 項 (B14) も直している。K64 は SOL (BOUND≠0) の長さを周長に入れない (B63) ので、追跡の `circ` も `emit6d._emit_circ` を使う | ≤1.5e-10 (L9)。EPS≠1 は制限あり |
 | photons.f (tradk:1267) の tphoton | 放射キック (平均・FLUC) | track6 `_tradk`, sadrandom.py (ほか `track6n.tradk_core1`、`sadrandom.drndsr/tdusrn`) | 翻訳済み・照合済み | ≤4.9e-11、乱数状態一致 (L10) |
-| tapert.f (tapert、tapert1) | 損失判定・APERT 要素 (tapert1) | track6n.py `k_apert_gen`・`k_apert`・`k_apert_el`、track6.py `_apert_pass`、dapert.py、`TrackRun.l_track0` | 翻訳済み・照合済み (APERT 要素: 楕円・矩形・DX DY・ROTATE・全部 0・複数周・JDPX JDPY DP が gs と一致、`tests/test_apert.py`。SOL 領域内の APERT も両モードで落ちる (スピン追跡の経路だけ未対応)。TRPT・RAD つきは未確認。JDPX の乱数の粒子 12 個以上での gs との差は、gs の既定の NPARA が原因で、`NPARA=n;` で一致する: docs/31 §2) | DA の地図一致 (L16A)。ただし損失周の乱数消費は不一致 (RAD+FLUC)。K64 は落とす印に `kptbl(i,4)=l_track` を書くので、セッション最初の TrackParticles (l_track=0) の最初の tapert では最初から LOSSAMPL の外の粒子が落ちない。k64 モードはこの癖を再現し gs (1・2 回目) と全桁一致 (B33 の出力座標の差は出ない、docs/29 A52)。v2 モード: 最初の tapert で落とす。LOSSMAP (戻りに落ちた要素・周の 2 行) は両モードで gs の例と一致 (docs/10 §9.7) |
+| tapert.f (tapert、tapert1) | 損失判定・APERT 要素 (tapert1) | track6n.py `k_apert_gen`・`k_apert`・`k_apert_el`、track6.py `_apert_pass`、dapert.py、`TrackRun.l_track0` | 翻訳済み・照合済み (APERT 要素: 楕円・矩形・DX DY・ROTATE・全部 0・複数周・JDPX JDPY DP が gs と一致、`pysad/tests/script_tests/test_apert.py`。SOL 領域内の APERT も両モードで落ちる (スピン追跡の経路だけ未対応)。TRPT・RAD つきは未確認。JDPX の乱数の粒子 12 個以上での gs との差は、gs の既定の NPARA が原因で、`NPARA=n;` で一致する: docs/31 §2) | DA の地図一致 (L16A)。ただし損失周の乱数消費は不一致 (RAD+FLUC)。K64 は落とす印に `kptbl(i,4)=l_track` を書くので、セッション最初の TrackParticles (l_track=0) の最初の tapert では最初から LOSSAMPL の外の粒子が落ちない。k64 モードはこの癖を再現し gs (1・2 回目) と全桁一致 (B33 の出力座標の差は出ない、docs/29 A52)。v2 モード: 最初の tapert で落とす。LOSSMAP (戻りに落ちた要素・周の 2 行) は両モードで gs の例と一致 (docs/10 §9.7) |
 | tsteer.f | BEND ANGLE=0, K0≠0, L≠0 | track6.py `_tsteer_ens` (F1・FB1・FB2・FRINGE つきも対応: docs/31 §6) | 翻訳済み・照合済み | bendk1_* (history/work_bend_k0.md, history/work_trpt_acc.md 10 節) |
 | tmulta.f (tmulta, tmultae) | MULT ANGLE≠0 | multa.py (追跡)、multae.py (Twiss・Emittance[]) | 翻訳済み・照合済み (docs/19) | 追跡は相対 0、Twiss 1e-13、Emittance[] 1e-11。未対応は BZ (K64 も abort)・TAPER・SK0・L=0。F1・VOLT は K64 と同じく無視。FB1/FB2 は Twiss・Emittance[] も対応 (docs/19 §4) |
 | ttcav.f, ttcave.f | TCAVI (クラブ空洞) の追跡と 6 次元写像 | pysad/tcav.py | 翻訳済み・照合済み (追跡 0、Emittance[] は L=0 のみ gs と一致。L≠0 は gs が壊れる) (RFSW ON の 4 次元の CALC も対応: gs と COD 6e-8・チューン 4e-8〜6e-7、`test_tcav_calc.py`) | docs/19_other_elements.md |
 | tcoord.f, tcoorde.f, qcoord.f | COORD 要素 | pysad/coord.py | 翻訳済み・照合済み (追跡 0、Twiss・幾何 1e-11、Emittance[] 5e-10) | docs/19_other_elements.md |
 | temap.f (temap/temape/qemap)、tins.f (tins) | MAP 要素 (ExternalMap) | elements.Map、ffscmd._map_*、emit6d._tmap、track6n.K_MAP | TRACK・EMIT・OPTICS を翻訳し gs と照合済み (GEO・CompiledMap は未対応)。INS (tins/tinse) は `lattice.ins_twiss` で扱い、追跡・Emittance[] も gs と一致を確認した (2026-11-16。追加の実装は不要) | test_map.py |
-| undulator.f | UND (追跡) | pysad/und.py | k64 モード: 翻訳済み・照合済み (追跡 0、Twiss・Emittance[] は恒等で一致)。K64 は磁場を設定できない (B37)。v2 モード: `FBX`・`FBY` の磁場つき (追跡・Twiss・Emittance[]・EMIT。dpds の二重掛け B78 も直している)。磁場なしでも光学にドリフトとして入る。track6 のスピン追跡も通る。解析式で確認し gs との比較は無い | docs/19_other_elements.md |
+| undulator.f | UND (追跡) | pysad/und.py | k64 モード: 翻訳済み・照合済み (磁場なしは追跡 0、Twiss・Emittance[] は恒等で一致。磁場 `B0X`・`B0Y` つきの追跡も、軸上・軸外とも gs と全桁一致: dpds の二重掛け B78 まで直訳)。v2 モード: 磁場つき (`B0X`・`B0Y`、`FBX`・`FBY`) が追跡・Twiss・Emittance[]・EMIT に入る (dpds の二重掛け B78 を直している)。磁場なしでも光学にドリフトとして入る。track6 のスピン追跡も通る。解析式で確認し、gs との比較は軸上の変位だけ | docs/19_other_elements.md |
 | bbstrhl.f (beambeam、bbinit)、bbtool.f、matrix.f (包絡行列) | BEAMBEAM | pysad/beambeam.py | 追跡 (track6n) を翻訳。BSTRL と光子 (PHOTONS)、LuminosityMonitor も対応 (BEND・QUAD・MULT などの光子は `track6.py`: docs/31 §1)。光学は恒等。傾き tilt の K64 の癖 (B34) は k64 モードでは直訳、v2 モードは (cos t, sin t) の回転に直している (残る差は docs/14) | docs/14_beambeam.md |
 | photons.f の sprot、tradk のスピン部 | TrackParticles のスピン追跡 (POL かつ RAD ON のときだけ) | track6.py (`sprot`、`bsi`) | 翻訳済み・照合済み (gs と 4e-12 以下: 平面リング、ずれ・回転した四極・偏向・6 極、MULT、K1 のある BEND、SEXT・薄い MULT、SOL 内のドリフト)。k64 モードは損失 (flag) の処理なし (v2 モードは落とす。領域内の BEND・MULT・CAVI・ずれ・F1、UND、PHSROT のスピンも通る。docs/16)。SOL 内の四極・MULT・BEND・CAVI のスピン追跡は k64 で gs と合う (1e-10〜1e-13。docs/17 §5.4) | test_spin_track.py、docs/16_spin_pol.md |
 | tlinit.f (tlinit/tlstore/tlresult) | RADLIGHT の軌道の記録 | ffscmd `_RadLight` | k64 モード: 翻訳済み・照合済み (TrackParticles の戻り `{結果, 軌道{t,x,y,z}}`、gs と差 0。K64 は BEND の中を記録せず横方向の座標も入れない)。v2 モード: 3 次元の軌道、BEND は円弧で中も `RADLIGHTDIV` 点記録 (B65。Liénard-Wiechert のピークと 0.25%、gs との比較は無い) | test_radlight.py、docs/18_radlight.md |
@@ -88,7 +88,7 @@ calc6d / match6d / touschek / geo / track6n_ext / emit_extra はいずれも `ff
 | 36 | icBEAM | beambeam:498 | ✓ `beambeam.py` |
 | 37 | icPROT | phsrot:517 | k64: ✗ (K64 で動作しない: B38。NotImplementedError)。v2: ✓ `phsrot.py` (意図された写像) |
 | 38 | icSPCH | tpspac:525 | ✓ PSPAC (k64 は `spch_k64.py`、v2 は `spch.py`) |
-| 18 | icUND | undulator:537 | ✓ `und.py` (k64 は磁場なしのドリフト: B37。v2 は `FBX`・`FBY` の磁場つき) |
+| 18 | icUND | undulator:537 | ✓ `und.py` (磁場は `B0X`・`B0Y`。k64 は直訳、v2 は dpds を 1 回にしたカーネルで `FBX`・`FBY` も受ける) |
 | 19 | icWIG | twig:541 (空スタブ) | — (SAD も無作用) |
 | 21 | icST | abort ("Use BEND with ANGLE=0") | — |
 | — | wake / wspac | txwake:266 / twspac:274 | wake ✓ `wake.py`。wspac (追跡の空間電荷) は v2 だけ ✓ (`spch.py`。k64 は入れない) |
@@ -289,7 +289,7 @@ MAIN 部とジオメトリは翻訳済みで、PHSROT だけモードで状態�
 | DELCOR | `tcorr.f`、`tvcorr.f`、`tffsa.f:982` | 済み (k64 モードは gs と一致: CAVI は HARM・PHI に書く K64 のとおり、OCT も gs と一致。v2 モードは MARK・CAVI も DX・DY に書き、corlength≠0 の規格化は正しい式。docs/04) |
 | MON / MCOD / TCOD | | 受理のみ (K64 ビルドでは SAD も何もしない) |
 | MEASURE / PUTMEASURE / GETMEASURE / LOGMEASURE / ORBITJITTER / TRCOD (FIXCOD / MVCOD / STNCOD / ALIGN) | `tffsa.f:639-985`、`trcoda.f`、`trackb.f`、`tracke.f`、`ttinit.f`、`ttstat.f` | **v2 モードで実装** (K64 のソースの読み。gs は MEASURE が無出力・TRCOD が SIGSEGV (B42) なので、v2 の追跡を通した値は gs と比べられない)。k64 モードは、先頭の MARK の位置の MEASURE・TRCOD・LOGMEASURE だけ実装 (gs と統計が 4 桁一致。docs/31 §1a)。docs/03 |
-| LTRACK / PKSEED / PUSHSEED / POPSEED / EXCGSEED / DELWAVE | `tffsa.f:639-985` | 未定義 (未確認) |
+| LTRACK / PKSEED / PUSHSEED / POPSEED / EXCGSEED / DELWAVE | `tffsa.f:696-716`・`:985` | 未翻訳。pysad は式として評価して何もしない (警告なし)。docs/31 §1 |
 
 ### 9.2 ON/OFF のフラグ
 
@@ -353,7 +353,7 @@ Emittance / Element / SetElement / Monitor / Steer / DynamicApertureSurvey / Tou
 | TCAVI | `ttcav.f` (72 行) | 済み (docs/19)。L≠0 の Emittance[] が gs で壊れる: B36 |
 | COORD | `tcoord.f` (82 行) | 済み (docs/19) |
 | MAP | `temap.f` (625 行) | 済み (docs/19)。`ExternalMap["GEO"]` は未対応 (直進、長さ 0) |
-| UND | `undulator.f` (165 行) | 済み (docs/19)。磁場は K64 に無い: B37。v2 モードは `FBX`・`FBY` の磁場つき (解析式で確認) |
+| UND | `undulator.f` (165 行) | 済み (docs/19)。磁場は `B0X`・`B0Y` (k64 は gs と全桁一致)。v2 モードは `FBX`・`FBY` も受け、光学・放射に入る (解析式で確認) |
 | WAKE | `tffswake.f`、`txwake.f` | 追跡と光学 (WAKEOPT) が gs と一致 (docs/13)。旧式の WAKE コマンド (tfwake.f) は K64 が WAKECOMMAND.n (配布に無い) を呼ぶので k64 モードは同じ経路。v2 モードは `WAKE … ENDWAKE` の表を読む (B66)。wake の重み (B84) は v2 では正しい式 |
 | BEAMBEAM | `bbstrhl.f` | 強弱ビームが gs と一致 (docs/14) |
 | CSR | `csroy.f` ほか、CSR.n | CSRTrack・CSRHaissin・CSRSetupOY・CSRMatrix (mode 1000 = csrhelmat を含む)・CSRInit・CSRConvert、MakeZL の 3 周波数 (docs/15)。ScanTrack・OYStability は未照合 |

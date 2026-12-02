@@ -191,7 +191,7 @@ calc6d / match6d / touschek / geo / track6n_ext / emit_extra はいずれも <co
 <td>tapert.f (tapert、tapert1)</td>
 <td>損失判定・APERT 要素 (tapert1)</td>
 <td>track6n.py <code>k_apert_gen</code>・<code>k_apert</code>・<code>k_apert_el</code>、track6.py <code>_apert_pass</code>、dapert.py、<code>TrackRun.l_track0</code></td>
-<td>翻訳済み・照合済み (APERT 要素: 楕円・矩形・DX DY・ROTATE・全部 0・複数周・JDPX JDPY DP が gs と一致、<code>tests/test_apert.py</code>。SOL 領域内の APERT も両モードで落ちる (スピン追跡の経路だけ未対応)。TRPT・RAD つきは未確認。JDPX の乱数の粒子 12 個以上での gs との差は、gs の既定の NPARA が原因で、<code>NPARA=n;</code> で一致する: docs/31 §2)</td>
+<td>翻訳済み・照合済み (APERT 要素: 楕円・矩形・DX DY・ROTATE・全部 0・複数周・JDPX JDPY DP が gs と一致、<code>pysad/tests/script_tests/test_apert.py</code>。SOL 領域内の APERT も両モードで落ちる (スピン追跡の経路だけ未対応)。TRPT・RAD つきは未確認。JDPX の乱数の粒子 12 個以上での gs との差は、gs の既定の NPARA が原因で、<code>NPARA=n;</code> で一致する: docs/31 §2)</td>
 <td>DA の地図一致 (L16A)。ただし損失周の乱数消費は不一致 (RAD+FLUC)。K64 は落とす印に <code>kptbl(i,4)=l_track</code> を書くので、セッション最初の TrackParticles (l_track=0) の最初の tapert では最初から LOSSAMPL の外の粒子が落ちない。k64 モードはこの癖を再現し gs (1・2 回目) と全桁一致 (B33 の出力座標の差は出ない、docs/29 A52)。v2 モード: 最初の tapert で落とす。LOSSMAP (戻りに落ちた要素・周の 2 行) は両モードで gs の例と一致 (docs/10 §9.7)</td>
 </tr>
 <tr>
@@ -233,7 +233,7 @@ calc6d / match6d / touschek / geo / track6n_ext / emit_extra はいずれも <co
 <td>undulator.f</td>
 <td>UND (追跡)</td>
 <td>pysad/und.py</td>
-<td>k64 モード: 翻訳済み・照合済み (追跡 0、Twiss・Emittance[] は恒等で一致)。K64 は磁場を設定できない (B37)。v2 モード: <code>FBX</code>・<code>FBY</code> の磁場つき (追跡・Twiss・Emittance[]・EMIT。dpds の二重掛け B78 も直している)。磁場なしでも光学にドリフトとして入る。track6 のスピン追跡も通る。解析式で確認し gs との比較は無い</td>
+<td>k64 モード: 翻訳済み・照合済み (磁場なしは追跡 0、Twiss・Emittance[] は恒等で一致。磁場 <code>B0X</code>・<code>B0Y</code> つきの追跡も、軸上・軸外とも gs と全桁一致: dpds の二重掛け B78 まで直訳)。v2 モード: 磁場つき (<code>B0X</code>・<code>B0Y</code>、<code>FBX</code>・<code>FBY</code>) が追跡・Twiss・Emittance[]・EMIT に入る (dpds の二重掛け B78 を直している)。磁場なしでも光学にドリフトとして入る。track6 のスピン追跡も通る。解析式で確認し、gs との比較は軸上の変位だけ</td>
 <td>docs/19_other_elements.md</td>
 </tr>
 <tr>
@@ -427,7 +427,7 @@ calc6d / match6d / touschek / geo / track6n_ext / emit_extra はいずれも <co
 <td>18</td>
 <td>icUND</td>
 <td>undulator:537</td>
-<td>✓ <code>und.py</code> (k64 は磁場なしのドリフト: B37。v2 は <code>FBX</code>・<code>FBY</code> の磁場つき)</td>
+<td>✓ <code>und.py</code> (磁場は <code>B0X</code>・<code>B0Y</code>。k64 は直訳、v2 は dpds を 1 回にしたカーネルで <code>FBX</code>・<code>FBY</code> も受ける)</td>
 </tr>
 <tr>
 <td>19</td>
@@ -1308,8 +1308,8 @@ calc6d / match6d / touschek / geo / track6n_ext / emit_extra はいずれも <co
 </tr>
 <tr>
 <td>LTRACK / PKSEED / PUSHSEED / POPSEED / EXCGSEED / DELWAVE</td>
-<td><code>tffsa.f:639-985</code></td>
-<td>未定義 (未確認)</td>
+<td><code>tffsa.f:696-716</code>・<code>:985</code></td>
+<td>未翻訳。pysad は式として評価して何もしない (警告なし)。docs/31 §1</td>
 </tr>
 </tbody>
 </table>
@@ -1562,7 +1562,7 @@ calc6d / match6d / touschek / geo / track6n_ext / emit_extra はいずれも <co
 <tr>
 <td>UND</td>
 <td><code>undulator.f</code> (165 行)</td>
-<td>済み (docs/19)。磁場は K64 に無い: B37。v2 モードは <code>FBX</code>・<code>FBY</code> の磁場つき (解析式で確認)</td>
+<td>済み (docs/19)。磁場は <code>B0X</code>・<code>B0Y</code> (k64 は gs と全桁一致)。v2 モードは <code>FBX</code>・<code>FBY</code> も受け、光学・放射に入る (解析式で確認)</td>
 </tr>
 <tr>
 <td>WAKE</td>

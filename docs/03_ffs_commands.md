@@ -54,7 +54,7 @@ FFS は `getwrd` で語 (word) を 1 つ取り、次の順で「誰かが受け�
 | EMIOUT | | F | EMIT の詳細出力 |
 | CODPLOT | | F | EMIT で 6D ビームサイズも |
 | COD | | T | 閉軌道計算 |
-| INTRA | | F | 粒子内散乱 |
+| INTRA | | F | バンチ内散乱 (IBS) |
 | POL / RADPOL | | F / T | 偏極 (POL を立てると Emittance[]・EMIT・TrackParticles (RAD ON のとき) がスピンを計算する。docs/16) |
 | LWAKE / TWAKE / WSPAC / SPAC / PSPAC | | F | ウェーク (LWAKE/TWAKE は TrackParticles の TRPT で実装、docs/13)・空間電荷 (v2 モードは SPAC・PSPAC・WSPAC が TrackParticles に入る。k64 モードは PSPAC だけ。docs/10 §9.7) |
 | SELFCOD | | F | |
@@ -100,7 +100,7 @@ FFS は `getwrd` で語 (word) を 1 つ取り、次の順で「誰かが受け�
 - npoints: `mfitp = n+1`。省略 (または 0) は既存値を保ち未設定なら 2。`-1` で無効 (mfitp=0)。`FUNM` (末尾 M) は最大/最小フィット (mfitp を負)。BX/BY に 0 以下を与えると `Non-positive value for`。
 - `FUNI v` (`BXI 1.0`) は先頭要素 (MARK) の初期 Twiss `rlist(latt(1)+i)` を設定。`FUNSCALE v` は scale(i) を変更。
 - `FITP_OINTS n` (tffsa.f): **|mfitp|>2 の条件だけ** `sign(|n|+1, mfitp)` に一括変更。オフモメンタム点数 `nfr=max((|mfitp|-1)/2)` が 1 以上なら `DP` (dpmax) が必要 (`?No momentum bandwidth.`)。
-- FITP>1 のとき `MatchingAmplitude = {{dp, xamp, yamp}, …}` と `NFAMP` で有限振幅ファミリー (tffamsetup) を足す: 各 dp 点の軌道 + 正規モード振幅の軌道のまわりの周期解 (閉軌道は探さない) で条件を評価する。FitValue の {id, dp} の id は kfam (x: 1..NFAMP、y: −1..−NFAMP)。pysad に実装はあるが SAD との照合はない (自己検証のみ。§9 のとおり FITP>1 の参照値が取れない)。
+- FITP>1 のとき `MatchingAmplitude = {{dp, xamp, yamp}, …}` と `NFAMP` で有限振幅ファミリー (tffamsetup) を足す: 各 dp 点の軌道 + 正規モード振幅の軌道のまわりの周期解 (閉軌道は探さない) で条件を評価する。FitValue の {id, dp} の id は kfam (x: 1..NFAMP、y: −1..−NFAMP)。pysad に実装はあるが、有限振幅ファミリー (`MatchingAmplitude`・`NFAMP`) の周期解の条件そのものは SAD と照合していない (初期条件の不変量と、8 極のキックによるチューンは確認。独立な基準は `test_fam_points.py`)。FITP>1 のオフモメンタム条件の最終解の照合は §9 と [31](31_unimplemented_and_unverified.md) §3。
 - `REJ_ECT` (tfrej.f): `TOTAL` は全条件 mfitp=0 + `tfinitcalc`、`TOTALFIT` は mfitp=0 のみ、関数名 (パターン可、`…M` も) は現在位置 (mfpnt,mfpnt1) の該当条件だけ mfitp=0。
 - `CAL_CULATE [FUN|FUN-]…` (tfcalc.f): 表示に関数を追加/削除 (`txcalc`) してから計算。
 
@@ -220,11 +220,11 @@ FFS は `getwrd` で語 (word) を 1 つ取り、次の順で「誰かが受け�
 | MEASURE・TRCOD・LOGMEASURE・ORBITJITTER・PUTMEASURE・GETMEASURE | v2 モードだけ。[`pysad/measure.py`](../pysad/measure.py)。使い方は下の「v2 モードの MEASURE・TRCOD」 |
 | CSR 系・Fit 系・パッケージ | SADScript の関数として csr.py・fitroot.py・corr.py・pkgload.py が提供 (docs/15・06) |
 
-**既知の未対応** (`ffscmd.py` で確認。`[pysad] FFS command … は未対応 (無視)` と出すもの。実際に走らせて確かめた): GEO (描画コマンド)、ALIGN (単独)、INC(INCLUDE), SCALE, ZAP, DIMAD, SYNCHROB。`DRAW` は v2.4.1 から matplotlib で描く ([21_graphics.md](21_graphics.md))、`BEAM` (BEAMSIZE) は実装済み。k64 モードでは MEASURE・TRC(TRCOD) と ORBITJITTER・PUTMEASURE・GETMEASURE も同じ扱い (v2 モードでは実装した。下記)。`MON`・`MCOD`・`TCOD` のコマンドは K64 の tffsa.f にも無い (grep で 0 件確認。FFS では式として評価されて何もしない。v2 モードは「K64 に無いコマンド」と警告して文全体を読み飛ばす。B22)。SHOW・STAT・VARS・VARY・ATT・MATRIX・REC・REV・PRINT・REJ は実装済み (docs/04、REJECT は `ffscmd`)。そのほか:
+**既知の未対応** (`ffscmd.py` で確認。`[pysad] FFS command … は未対応 (無視)` と出すもの。実際に走らせて確かめた): GEO (描画コマンド)、ALIGN (単独)、INC(INCLUDE), SCALE, ZAP, DIMAD, SYNCHROB。**メッセージも出さずに何もしないもの**: `PUSHSEED`・`POPSEED`・`EXCGSEED`・`PKSEED`・`DELWAVE`・`LTRACK` (K64 にはあるコマンド。pysad は式として評価するだけ: [31](31_unimplemented_and_unverified.md) §1)。`DRAW` は v2.4.1 から matplotlib で描く ([21_graphics.md](21_graphics.md))、`BEAM` (BEAMSIZE) は実装済み。k64 モードでは MEASURE・TRC(TRCOD) と ORBITJITTER・PUTMEASURE・GETMEASURE も同じ扱い (v2 モードでは実装した。下記)。`MON`・`MCOD`・`TCOD` のコマンドは K64 の tffsa.f にも無い (grep で 0 件確認。FFS では式として評価されて何もしない。v2 モードは「K64 に無いコマンド」と警告して文全体を読み飛ばす。B22)。SHOW・STAT・VARS・VARY・ATT・MATRIX・REC・REV・PRINT・REJ は実装済み (docs/04、REJECT は `ffscmd`)。そのほか:
 
 - MON/MCOD/TCOD: v2 でも機能は実装しない (K64 にコマンドが無く、古い SAD の MON の書式・意味を確かめる資料が無い。軌道補正は CorrectOrbit パッケージ、docs/06)。
 - INS での fit (Matcher は `cell=False` で安定判定を省くだけで、SAD の INS 条件照合は未了。INS のリングの Emittance[]・追跡は gs と一致を確認: `history/work_unimpl.md` の記録)。
-- FITP>1 のオフモメンタム条件と MatchingAmplitude (match6 に実装済みだが SAD との照合はない: §9)。
+- FITP>1 のオフモメンタム条件と MatchingAmplitude (match6 に実装済み。最終解は、12 セルの FODO の 3 例で gs と残差 2e-4 以内、24 セルでは独立な最小化と 5e-8。反復の列と、有限振幅の周期解の条件は SAD と照合していない: §9、[31](31_unimplemented_and_unverified.md) §3)。
 - FIT の `@` (`SADError` で停止する)。
 - `NOKEEPEXP` の tfvcomp: 既定でないキーの成分の変数があれば真 (成分ごとの FREE を実装済み。K64 の定義と同じ)。NOKEEPEXP と RENUMBER の INDEX 属性による番号の初期値は実装した (両モード。gs の実測と一致。下記)。
 - `Twiss["R…"/"D…"/"RALL"/"DALL"]` は整数位置だけ (参照光学は要素の入口の値のみ)。
@@ -248,9 +248,9 @@ FFS は `getwrd` で語 (word) を 1 つ取り、次の順で「誰かが受け�
 
 ### v2 モードの MEASURE・TRCOD と、台本の読み方・小さな修正
 
-**v2 モードの MEASURE・TRCOD・LOGMEASURE** ([`pysad/measure.py`](../pysad/measure.py)。k64 モードは `FFS command MEASURE は未対応 (無視)`)。K64 の実行ファイル (gs) は MEASURE が無出力、TRCOD が SIGSEGV (B42)、MAIN の TRACK も落ちるので、**gs との数値比較は 1 件もない**。実装は K64 のソース (`tffsa.f`、`trackb.f`、`tracke.f`、`trcoda.f`、`ttinit.f`、`ttstat.f`、`tbdecoup.f`) の読みで、値は解析式と pysad の独立な経路 (CALC の Twiss、EMIT、TrackParticles) で確かめた。表示の書式は gfortran で同じ FORMAT を出して合わせた (gs の実出力との比較ではない)。
+**v2 モードの MEASURE・TRCOD・LOGMEASURE** ([`pysad/measure.py`](../pysad/measure.py)。k64 モードは `FFS command MEASURE は未対応 (無視)`)。受け取ったままの K64 の実行ファイル (gs) は MEASURE が無出力、TRCOD が SIGSEGV (B42)、MAIN の TRACK も落ちる。MEASURE だけは、`tracke.f`・`trcoda.f`・`ttinit.f` の呼び出しを直したビルドの gs と比べてあり、統計のブロック (重心・分散行列・ε・Twiss・ビームサイズ) が表示の全桁で一致する (1 GeV の輸送路、途中の位置と `$$$`。[`test_measure_gs_fixed.py`](../pysad/tests/script_tests/test_measure_gs_fixed.py))。TRCOD (`MVCOD`・`STNCOD` の値、粒子数) は同じ gs と合っておらず (調査中)、`FIXCOD`・ORBITJITTER・ALIGN は比べていない。実装は K64 のソース (`tffsa.f`、`trackb.f`、`tracke.f`、`trcoda.f`、`ttinit.f`、`ttstat.f`、`tbdecoup.f`) の読みで、値は解析式と pysad の独立な経路 (CALC の Twiss、EMIT、TrackParticles) で確かめた。表示の書式は gfortran で同じ FORMAT を出して合わせた (gs の実出力との比較ではない)。
 
-- `MEASURE [位置]` (省略形 `MEA`): 先頭 MARK の入口条件 (Twiss、EMITX、EMITY、DP、SIGZ、AZ) の分布の NP 個 (既定 1000) の粒子を位置の入口まで追い、重心・6×6 の分散行列・射影/非結合の emittance と Twiss・ビームサイズを表示する。位置は要素名・`NAME.n`・`$$$`・`^^^`。省略すると前回の MEASURE / TRCOD の位置 (最初は終端)。`FFS["MEASURE 位置"]` は `{np, {重心 6}, {分散行列 6×6}}`。`LOGMEASURE` (`LOGM`) は xa ya xxa xya yya を表示する。
+- `MEASURE [位置]` (省略形 `MEA`): 先頭 MARK の入口条件 (Twiss、EMITX、EMITY、DP、SIGZ、AZ。DP は MARK の定義に書いた値で、書いていなければ大域変数 DP (既定 0.01)。MARK に `DP=0` と書くと運動量の広がりは 0) の分布の NP 個 (既定 1000) の粒子を位置の入口まで追い、重心・6×6 の分散行列・射影/非結合の emittance と Twiss・ビームサイズを表示する。位置は要素名・`NAME.n`・`$$$`・`^^^`。省略すると前回の MEASURE / TRCOD の位置 (最初は終端)。`FFS["MEASURE 位置"]` は `{np, {重心 6}, {分散行列 6×6}}`。`LOGMEASURE` (`LOGM`) は xa ya xxa xya yya を表示する。
 - `TRCOD [位置]` (`TRC`): JITTER を OFF 扱いにして分布を作り、位置 1 から指定位置まで、各要素の入口の重心を Twiss の DX DPX DY DPY に、<u·dp>/<dp²> を EX EPX EY EPY に書く。次の CALC で Twiss は計算し直される。
 - `TRCOD FIXCOD [位置]` / `MVCOD [位置]` / `STNCOD`: 軌道・分散の「基準」を取っておき、`Twiss["RDX", k]` で基準、`Twiss["DDX", k]` で現在 − 基準 (EX EPX EY EPY DX DPX DY DPY)。基準は REFERENCE と同じ参照光学に置く (K64 の `twiss(*,ndim,*)` を利用者が読む手段が無いため。`REF;` で上書きされるので戻すには `TRCOD STNCOD;`)。`TRCOD ALIGN 要素1 要素2`: 要素1 の DX・DY を、その次から 要素2 までの BEND QUAD SEXT OCT DECA DODECA MULT の DX・DY に書く (DECA DODECA MULT も対象。回転・縦のずれは揃えない)。`ORBITJITTER xj yj`: Twiss の DX・DY に位置ごとの正規乱数を足す。
 - `PUTMEASURE` / `GETMEASURE [alpha]`: 環境変数 SADPOUT / SADPIN のファイルで測定値 (重心 x、y と <xx> <xy> <yy>) を受け渡し、GETMEASURE は measp の 1 点の fit 条件の DX・DY の目標値を (相手の重心 − 自分の重心)/2·alpha + 今の値·(1 − alpha) にする。Windows は FIFO が無いので普通のファイル (待たない)。
@@ -276,7 +276,7 @@ FFS は `getwrd` で語 (word) を 1 つ取り、次の順で「誰かが受け�
 ## 9. この SAD ビルド (WSL, K64) で分かった注意
 
 - **NPARA の既定は 4** (Packages/init.n:219 `NPARA=4;`。initb1.f の `RsetGL('NPARA',1)` を init.n が上書き)。TrackParticles は粒子 9 個以上 (有効な並列数 = min(NPARA, np/9 + 1, ne·np/3000 + 1)。np ≥ 13 で実際に分かれる) で fork するため乱数列が分岐する。pysad の既定は NPARA=1。gs と比較するには `NPARA=1;` をスクリプトに入れるか、**`NPARA=n;` を FFS で設定して同じ分け方を再現する** (子の乱数の種 = 親の種 + 2k。RAD + FLUC の追跡だけ。gs の NPARA=1 と 4 の rms dp・最終の種と全桁一致: docs/10)。
-- **FITP>1 の GO で SAD が再起動することがある** (`*** Run time Environment` バナーが再び出る)。NPARA=1 でも起きるので、オフモメンタム条件の参照値は得られていない。確認: [`example/03_matching/FFS_FITPOINTS.sad`](../example/03_matching/FFS_FITPOINTS.sad) (24 セル FODO、δ = −1%・0・+1% の 3 点で NX = 6.7・NY = 4.9) は今の gs は再起動せず完走し、**最小値の手前で止まった** (K1 (QF, QD) = (0.700211, −0.599628)、K2 (SF, SD) = (1.695226, −2.439058)、残差 6.3321e-6 が独立な最小値 6.33178e-6 より相対 5e-5 大きい。`Overflow & closed orbit not found` の試行点での打ち切り)。pysad の GO の最終解は独立な最小化 (残差の定義 Σ w (f − goal)² scale² の scipy の最小二乗) と 5e-8 以内で一致。
+- **FITP>1 の GO で SAD が再起動することがある** (`*** Run time Environment` バナーが再び出る。2026-10 のビルドの gs。NPARA=1 でも起きた)。今の gs は再起動せず完走するが、最小値の手前で止まるので、反復の列は照合できていない (最終解だけ比べた)。確認: [`example/03_matching/FFS_FITPOINTS.sad`](../example/03_matching/FFS_FITPOINTS.sad) (24 セル FODO、δ = −1%・0・+1% の 3 点で NX = 6.7・NY = 4.9) は今の gs は再起動せず完走し、**最小値の手前で止まった** (K1 (QF, QD) = (0.700211, −0.599628)、K2 (SF, SD) = (1.695226, −2.439058)、残差 6.3321e-6 が独立な最小値 6.33178e-6 より相対 5e-5 大きい。`Overflow & closed orbit not found` の試行点での打ち切り)。pysad の GO の最終解は独立な最小化 (残差の定義 Σ w (f − goal)² scale² の scipy の最小二乗) と 5e-8 以内で一致。
 - **NPARA>1 では出力が子プロセスで重複する** (tffsmatch の fork)。参照出力は NPARA=1 で取る。
 - **FFS["…"] の unit 省略は非表示** (`outfl=0`)。画面に出すには `FFS["…", 6]` か `-1`。
 - **MAXITERATION はこのビルドでは GO の反復数に効かない** (`MAXITERATION 1` でも 7 反復)。pysad はコマンドを受理する。

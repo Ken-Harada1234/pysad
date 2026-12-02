@@ -45,7 +45,7 @@
     - [§7.2 K64 の定数が (15.17) と一致すること](#72-k64-の定数が-1517-と一致すること): (15.18)〜(15.20)、偏極時間。
     - [§7.3 SLIM の $\delta$ の項と DK の $11/18$](#73-slim-の-delta-の項と-dk-の-1118): (15.21)。
     - [§7.4 Derbenev-Kondratenko の式との対応](#74-derbenev-kondratenko-の式との対応): (15.22)。
-7. [§8 脱偏極の現状](#8-脱偏極の現状-要約詳細は-docs16) (側帯の項などの要約)、[§9 Fortran の対応](#9-fortran-の対応)、[§10 pysad の対応](#10-pysad-の対応)、[§11 確認スクリプトと出力](#11-確認スクリプトと出力)、[§12 未確認・限界・使った条件](#12-未確認限界使った条件)、[付録 A](#付録-a-ヘルプの記述k64-との違い)・[付録 B](#付録-b-k64-の実装の癖疑い-別枠)・[付録 C](#付録-c-この章で使う-fortran-の変数名)。
+7. [§8 脱偏極の現状](#8-脱偏極の現状-要約詳細は-docs16) (側帯の項などの要約)、[§8.1](#81-側帯の項の導出-位相の変調を入れた脱偏極率) 側帯の項の導出 (15.23)〜(15.27)、[§9 Fortran の対応](#9-fortran-の対応)、[§10 pysad の対応](#10-pysad-の対応)、[§11 確認スクリプトと出力](#11-確認スクリプトと出力)、[§12 未確認・限界・使った条件](#12-未確認限界使った条件)、[付録 A](#付録-a-ヘルプの記述k64-との違い)・[付録 B](#付録-b-k64-の実装の癖疑い-別枠)・[付録 C](#付録-c-この章で使う-fortran-の変数名)。
 
 主な式の連鎖: (15.1)・(15.2) + (15.3a)・(15.3) → (15.4) → (15.5) → (15.6) → (15.9) → (15.10) → (15.12) → (15.13) → (15.15) → (15.16)。定数は (15.17) → (15.18) → (15.19) → (15.20) → (15.21) → (15.22)。
 
@@ -616,10 +616,105 @@ $$
 
 ## 8. 脱偏極の現状 (要約。詳細は docs/16)
 
-- 側帯の項: スピンチューンが $a\gamma(1+\delta)$ のように $\delta$ に依存するため、シンクロトロン振動でスピンの位相が変調される。変調指数 $a\gamma\sigma_\delta/\nu_s\gtrsim0.3$ で線形の SLIM (15.15) は不十分になる。v2 は位相の変調を厳密に取る (`sideband_depolarization`)。
+- 側帯の項 (導出は §8.1): スピンチューンが $a\gamma(1+\delta)$ のように $\delta$ に依存するため、シンクロトロン振動でスピンの位相が変調される。変調指数 $a\gamma\sigma_\delta/\nu_s\gtrsim0.3$ で線形の SLIM (15.15) は不十分になる。v2 は位相の変調を厳密に取る (`sideband_depolarization`)。
 - 側帯の和の打ち切り (B341): 和 $\sum_k e^{-i\mu k}GM^k u$ は $K=\min(k_{\max},\ln \mathrm{tol}/\ln|\lambda|_{\max})$ 項で切る。減衰が弱い (ASTRID2 の $|\lambda|_{\max}=0.9999927$、$\mathrm{tol}=10^{-7}$ に $2.2\times10^6$ 周が要るのに $k_{\max}=3\times10^5$) と、打ち切りの残り $e^{-K/\tau}\approx0.1$ の位相 $e^{-i\mu K}\lambda^K$ がチューンの $10^{-6}$ の変化で回り、線形の和だけで厳密な値から $+6\%$ ずれる。v2 は打ち切られたとき、同じ $K$・同じ試料の線形の和との差 (変調あり $-$ 変調なし) だけを、厳密な線形の脱偏極率 (周期解 $N_0$ から) に足す。収束させた和では側帯の効果は $0.02\%$ だった (傾いた MPW の ASTRID2)。
 - 線形の軌道 + 厳密なスピン回転のモンテカルロとは $-10\%$ 以内で合う。FLUC つきのスピン追跡とは、4.2 GeV・12 MV の FODO で側帯の式が 0.43 倍、クロマティックな変調を入れて $1.05\pm0.16$、3 GeV 以下で 0.5〜1.6 倍 (統計 ±25%)。未分離の非線形 (色収差・運動学的な項・RF の非線形) が残っている。
 - 逆向きの偏向を持つ挿入光源 (MPW) では、K64 の `sdamp` は符号つきで相殺するため $P = 92.376\%$ 一定となり不適切 (B116)。v2 は相殺しない緩和率を使う。
+
+### 8.1 側帯の項の導出 (位相の変調を入れた脱偏極率)
+
+§6 の SLIM は、スピンの軸を $n(x) = n_0+Nx$ と軌道 $x$ の 1 次式で置いた。しかし、スピンが 1 周に歳差する角は軌道に依る (主にエネルギー: スピンチューンは $a\gamma(1+\delta)$)。シンクロトロン振動で $\delta$ が振動すると歳差の位相が揺すられ (変調)、$n(x)$ は $x$ の 1 次式では書けなくなる。ここでは、位相の揺れを近似せずに指数関数のまま残して、脱偏極率の式を導く (pysad の `spin.sideband_depolarization`。K64 には無い)。
+
+**1. スピンのずれを 1 つの複素数で書く**。閉軌道のスピンの軸 $n_0$ に垂直な単位ベクトル $m$、$l$ ($m\times l = n_0$) を取り、閉軌道の歳差 $R_i$ ((15.12) の $R_i$) で一緒に運ぶ: 要素 $i$ の出口で $m_i = R_im_{i-1}$、$l_i = R_il_{i-1}$、$n_i = R_in_{i-1}$。スピン $\vec S$ ($n$ の近く) を
+
+$$
+\alpha\equiv\vec S\cdot(m+i\,l),\qquad\vec S\simeq n+(\mathrm{Re}\,\alpha)\,m+(\mathrm{Im}\,\alpha)\,l,\qquad\vec S\cdot n\simeq1-\tfrac12|\alpha|^2
+$$
+
+で表す。閉軌道の上の粒子では、運ばれた基底で読んだ $\alpha$ は変わらない (基底もスピンも同じ $R_i$ で回るため)。
+
+**2. 1 要素の式**。軌道 $x$ の粒子のスピンは、要素 $i$ で $\vec S' = (I-[w]_\times)R_i\vec S$、$w = D_ix$ ((15.12) の前の式。$D_i$ は 3×6 の行列、$[w]_\times\vec S = w\times\vec S$) と回る。$\tilde S = R_i\vec S$ を運ばれた基底で $\tilde S = S_nn+a\,m+b\,l$ ($\alpha = a+ib$)、$w = w_nn+w_mm+w_ll$ と書いて外積を計算する ($n\times m = l$、$l\times n = m$、$m\times l = n$):
+
+$$
+(w\times\tilde S)\cdot m = -w_nb+w_lS_n,\qquad(w\times\tilde S)\cdot l = w_na-w_mS_n
+$$
+
+したがって $(w\times\tilde S)\cdot(m+il) = iw_n(a+ib)-iS_n(w_m+iw_l)$ で、$\alpha' = \tilde S\cdot(m+il)-(w\times\tilde S)\cdot(m+il) = (1-iw_n)\,\alpha+iS_n(w_m+iw_l)$。第 1 項は「$n$ のまわりの角 $w_n$ の回転」で、$\alpha$ の位相を回すだけである。回転の角が有限でも位相の因子は $e^{-iw_n}$ なので、$(1-iw_n)$ を $e^{-iw_n}$ と書く (ここが位相の変調を近似しない点)。第 2 項は軸を傾ける項で、$S_n\simeq1$ とする。$w = D_ix$ を戻すと
+
+$$
+\alpha' = e^{i\,p_i\cdot x}\,\alpha+g_i\cdot x,\qquad p_i\equiv-n_i\cdot D_i,\qquad g_i\equiv i\,(m_i+i\,l_i)\cdot D_i
+\tag{15.23}
+$$
+
+($p_i$ は実数の 6 成分、$g_i$ は複素数の 6 成分。$n_i\cdot D_i$ は「3 成分のベクトル $n_i$ と 3×6 の行列 $D_i$ の積」。) **確認** ([spin_05_sideband_steps.out.txt](outputs/spin_05_sideband_steps.out.txt) (a)): 厳密な回転 $\exp(-[D_ix]_\times)R_i\vec S$ との差は、振幅を $1/10$ にすると $1/100$ 程度になる (落としたのは 2 次の項)。
+
+**3. 1 周の式**。入口の軌道を $x$ とすると、要素 $i$ に入るときの軌道は $\Phi_ix$ ($\Phi_i$ は入口から要素 $i$ までの軌道の行列)。(15.23) を要素の順に使い、$P\equiv\sum_ip_i\Phi_i$、$G\equiv\sum_ig_i\Phi_i$ とまとめる。1 周したあと、運ばれた基底は元の基底から $n_0$ のまわりに角 $\mu$ (閉軌道のスピンの 1 周の歳差角) だけ回っていて $m_N+il_N = e^{-i\mu}(m_0+il_0)$ なので、元の基底で読み直すと $e^{i\mu}$ が掛かる:
+
+$$
+\alpha_{n+1} = e^{i\mu}\left(e^{iP\cdot x_n}\,\alpha_n+G\cdot x_n\right)
+\tag{15.24}
+$$
+
+($n$ は周の番号。近似: 要素 $i$ の $g_i\cdot x$ には、その後ろの要素の位相 $e^{ip_j\cdot x}$ が掛かるが、これを 1 とした。落とした項は「変調 × 結合」で $x$ の 2 次。)
+
+**4. 不変な場 $\alpha^*(x)$**。放射の跳びが無いとき、軌道は $x_{n+1} = Mx_n$ ($M$ は放射減衰を含む 1 周の行列) で進む。「ある周で $\alpha = \alpha^*(x)$ なら、次の周も $\alpha = \alpha^*(Mx)$」となる関数 $\alpha^*$ を探す。(15.24) から、条件は
+
+$$
+\alpha^*(Mx) = e^{i\mu}\left(e^{iP\cdot x}\alpha^*(x)+G\cdot x\right)
+$$
+
+$\alpha^*(x)$ について解くと $\alpha^*(x) = -e^{-iP\cdot x}\,G\cdot x+e^{-i\mu}e^{-iP\cdot x}\alpha^*(Mx)$。右辺の $\alpha^*(Mx)$ に同じ式 ($x$ を $Mx$ にしたもの) を入れ、これを繰り返す:
+
+$$
+\alpha^*(x) = -\sum_{k=0}^\infty e^{-i\mu k}\,e^{-iS_k(x)}\,G\cdot M^kx,\qquad S_k(x)\equiv\sum_{t=0}^kP\cdot M^tx
+\tag{15.25}
+$$
+
+($k$ 回繰り返したあとの残りは $e^{-i\mu k}e^{-iS_{k-1}}\alpha^*(M^kx)$ で、減衰があるので $M^kx\to0$、$\alpha^*(0) = 0$ から 0 に近づく。減衰が無い (RF なし・放射なし) と和は収束しない。)
+
+**$\alpha^*$ の意味**。(15.24) から上の条件を引くと $\alpha_{n+1}-\alpha^*(x_{n+1}) = e^{i\mu}e^{iP\cdot x_n}\bigl(\alpha_n-\alpha^*(x_n)\bigr)$ で、右辺の因子は絶対値 1 である。つまり **$|\alpha-\alpha^*(x)|$ は保存される**。$\alpha^*(x)$ は「軌道 $x$ の粒子のスピンの軸 $n(x)$」を複素数で書いたもの ($n(x)\simeq n_0+\mathrm{Re}\,\alpha^*\,m+\mathrm{Im}\,\alpha^*\,l$) で、スピンはその軸のまわりを歳差する。変調を切る ($P = 0$) と (15.25) は等比級数になり $\alpha^* = -G\,(1-e^{-i\mu}M)^{-1}x$。これは (15.13) の $N$ を $m$・$l$ の成分で書いたものと同じである。**確認** (同 (b)(d)): (15.25) を数値で足したものが上の条件を $4\times10^{-13}$ で満たし、$P = 0$ では閉じた形と $10^{-12}$ で一致する (和を $10^{-10}$ で打ち切った精度)。
+
+**5. 放射の跳びと脱偏極率**。光子が出ると、軌道が $x\to x+\xi$ と跳ぶ (スピンはその瞬間には変わらない)。軸からのずれ $\Delta\equiv\alpha-\alpha^*(x)$ は、軸のほうが動くので $\Delta-[\alpha^*(x+\xi)-\alpha^*(x)]$ になる。跳び $\xi$ は平均 0 で、$\Delta$ の位相は歳差で回っているので、$|\Delta|^2$ の増え方の平均は、交差項が消えて $\langle|\alpha^*(x+\xi)-\alpha^*(x)|^2\rangle\simeq\langle|\frac{\partial\alpha^*}{\partial x}\cdot\xi|^2\rangle$ になる (§6.2 の (15.14) と同じ数え方)。スピンの軸方向の成分は $1-\frac12|\Delta|^2$ なので、1 周あたりの脱偏極率は
+
+$$
+\frac1{\tau_{\rm dep}\,f_{\rm rev}} = \frac12\sum_i\Big\langle\,\mathcal G_i(x)\,B_i\,\mathcal G_i(x)^\dagger\Big\rangle_x,\qquad\mathcal G_i(x)\equiv\frac{\partial\alpha^*}{\partial x}\ (\text{要素 }i\text{ の出口})
+\tag{15.26}
+$$
+
+($B_i = \langle\xi\xi^\top\rangle$ は要素 $i$ の放射の励起、$\langle\ \rangle_x$ は軌道の平衡分布での平均。$\mathcal G_i$ は 6 成分の複素数の行ベクトル。) 変調が無ければ $\mathcal G_i$ は $x$ によらず、(15.15) の $\frac12\mathrm{tr}(N_iB_iN_i^\top)$ に戻る。変調があると $\mathcal G_i$ が $x$ に依るので、平衡分布の点ごとに計算して平均する (pysad は 1024 点)。
+
+**6. 勾配の式**。(15.25) を $x$ で微分する。$G\cdot M^kx$ の微分は $GM^k$、位相 $e^{-iS_k}$ の微分は $-i\,e^{-iS_k}\,\partial S_k/\partial x$ で、$Q_k\equiv\partial S_k/\partial x = \sum_{t\le k}PM^t$ とすると
+
+$$
+\frac{\partial\alpha^*}{\partial x} = -\sum_{k=0}^\infty e^{-i\mu k}\,e^{-iS_k(x)}\left[\,GM^k-i\,(G\cdot M^kx)\,Q_k\right]
+\tag{15.27}
+$$
+
+第 2 項が変調から来る項で、$x$ に比例する。1 周の中の各要素での値は、入口の $\alpha^*_0 = \alpha^*(x)$、$\mathcal G_0 = \partial\alpha^*/\partial x$ から、(15.23) と同じ形で順に運ぶ: $\alpha^*_{i+1} = e^{ip_i\cdot x_i}\alpha^*_i+g_i\cdot x_i$、$x_{i+1} = T_ix_i$ ($T_i$ は要素 $i$ の軌道の行列)。これを $x_i$ で微分し、$\partial/\partial x_{i+1} = (\partial/\partial x_i)\,T_i^{-1}$ (連鎖律) を使うと
+
+$$
+\mathcal G_{i+1} = \left[e^{ip_i\cdot x_i}\,\mathcal G_i+i\,\alpha^*_i\,e^{ip_i\cdot x_i}\,p_i+g_i\right]T_i^{-1}
+$$
+
+**確認** (同 (c)): (15.27) と数値微分の差は、勾配の大きさの $10^{-8}$ 倍 (数値微分の刻みの誤差)。
+
+**7. 模型での確認** (同 (e)〜(g))。軌道を $x_{n+1} = Mx_n+\xi_n$ ($M$ は減衰つきの 3 つの回転)、スピンを (15.24) で進める模型を作り、$\frac12\langle|\alpha_n-\alpha^*(x_n)|^2\rangle$ が 1 周あたりに増える率を、(15.26) と比べた。跳び 1 回の応答は、厳密な $\frac12\langle|\alpha^*(x+\xi)-\alpha^*(x)|^2\rangle = 1.557\times10^{-5}$ に対し、勾配の 1 次の式が $1.570\times10^{-5}$ (同じ跳び)、(15.26) が $1.552\times10^{-5}$ で、1% 以内で合う (減衰の強さ ×0.3、変調指数 1.19。変調なしの式の 4.99 倍)。pysad の `sideband_depolarization` に同じ模型 (要素 1 個) を渡すと $1.539\times10^{-5}$ (比 0.991。平衡分布の点の取り方が少し違う)、`modulate=False` は変調なしの式と 6 桁一致する。1 周あたりの減衰の強さを変えた結果 (平衡の分布は同じ。変調指数は $\mathrm{rms}(P\cdot x)/(2\pi\nu_s)$):
+
+| 減衰の強さ | 変調指数 | 跳び/σ ($\delta$) | 変調なしの式 [/周] | (15.26) [/周] | 追跡の傾き [/周] | (15.26)/追跡 |
+|---|---|---|---|---|---|---|
+| ×1 | 1.20 | 0.198 | $1.037\times10^{-5}$ | $5.220\times10^{-5}$ | $3.487\times10^{-5}$ | 1.50 |
+| ×0.3 | 1.19 | 0.109 | $3.112\times10^{-6}$ | $1.553\times10^{-5}$ | $1.522\times10^{-5}$ | 1.02 |
+| ×0.1 | 1.19 | 0.063 | $1.035\times10^{-6}$ | $5.168\times10^{-6}$ | $4.955\times10^{-6}$ | 1.04 |
+| ×0.3 | 0.48 | 0.109 | $3.112\times10^{-6}$ | $5.144\times10^{-6}$ | $5.055\times10^{-6}$ | 1.02 |
+
+(「減衰の強さ ×1」は、縦の減衰が 1 周あたり 2%、シンクロトロンチューン 0.03。追跡の統計の誤差は 2〜3%。)
+
+**8. 成り立つ条件と限界**。
+
+- **1 周あたりの減衰が弱いこと**。上の表で、減衰を ×1 (減衰時間 50 周が、シンクロトロン振動の周期 33 周と同じ程度) にすると、(15.26) は追跡の 1.5 倍になる。手順 5 の「交差項が消える」が成り立たなくなるためで (跳びが 2 次の精度で $\alpha^*$ の平均をずらし、その分が $\Delta$ と相関する)、減衰を弱くすると 1 に近づく。現実のリングは 1 周あたりの減衰が $10^{-4}$〜$10^{-3}$ で、この条件を満たす側にある。
+- **落とした 2 次の項**。手順 3 の「変調 × 結合」($x$ の 2 次) は入れていない。docs/16 §5.3.2 の、線形の軌道 + 厳密なスピン回転のモンテカルロとの $-10\%$ の差の原因の候補 (確かめていない)。
+- **ベータトロンの位相の変調 (クロマティシティ)**。pysad は、ベータトロンのモードの位相が $\delta$ で変調されることも入れる (引数 `C6`)。この拡張の式は、ここでは導いていない (記録は `docs/history/v2next_P1.md`)。
+- **軌道の非線形**。この導出の軌道は線形 ($x_{n+1} = Mx_n$)。FLUC つきのスピン追跡 (軌道の非線形を含む) との比較は docs/16 §5.3.2 の表で、4.2 GeV・12 MV の FODO では式が追跡の 0.43 倍 (クロマティックな変調を入れて 1 に近づく) など、合う範囲に限りがある。
 
 ## 9. Fortran の対応
 
@@ -666,6 +761,7 @@ SAD スクリプトでは、`POL` を有効にして `Emittance[]` の `Polariza
 | `spin_02_derivations.py` | 本文の途中式の確認 (sympy・数値): (a) 磁場の Lorentz 変換 (15.1)、(b) Thomas 歳差の回転 (15.3a)、(c) Rodrigues の式 (15.10)、(d) (15.11) の恒等式、(e) スピン反転率から $P_{ST}$・$\tau_{ST}^{-1}$、(f) $\gamma\partial/\partial\gamma$ と $\partial/\partial\delta$、(g) $D$ の積算 (15.12) の有限差分との比較、(h) 要素ごとの $N$ (15.13') と 1 周の (15.13)、(i) ガウス広がりの和の積分 (15.16a) と $e^{x^2}\mathrm{erfc}\,x$ の桁あふれ、(j) K64 の弦と $\mathtt{pzm}$、(k) 正規座標の $N$ (15.13'')、(l) 2 次の相関和と SLIM、(m) `spintrm` の $a\to0$ の極限の $2\pi$ | [spin_02_derivations.out.txt](outputs/spin_02_derivations.out.txt) |
 | `spin_03_slim_mc.py` | SLIM の脱偏極率 (15.15) の、確率的な軌道 + 厳密なスピン回転の玩具のモンテカルロとの比較 | [spin_03_slim_mc.out.txt](outputs/spin_03_slim_mc.out.txt) |
 | `spin_04_handwork_checks.py` | 紙の上で追う途中式の検算: (a) $F' = \Lambda F\Lambda^\top$ の成分 (§3.1)、(b) Thomas 歳差の $P = \Lambda(\vec v+\delta\vec v)\Lambda(-\vec v)$ の 1 次の成分と回転ベクトル $\vec w$ (§3.2)、(c) トルクなしの円運動での Fermi-Walker 輸送による回転の向き、(d) 軸の内積の展開 (§6.2)、(e) 2 次の相関和の骨格 ($n_0^\top A_2A_1n_0$、$e^{i\mu}$ の位相、§6.5)、(f) 中点則の誤差 (Magnus 展開、§4.2) | [spin_04_handwork_checks.out.txt](outputs/spin_04_handwork_checks.out.txt) |
+| `spin_05_sideband_steps.py` | 側帯の項の導出 (§8.1) の各段: (a) 1 要素の式 (15.23) と厳密な回転、(b) 不変な場 (15.25) の不変性、(c) 勾配 (15.27) と数値微分、(d) 変調なしの極限、(e) 跳び 1 回の応答、(f) 模型の追跡と (15.26) (減衰の強さを変えて)、(g) pysad の `sideband_depolarization` | [spin_05_sideband_steps.out.txt](outputs/spin_05_sideband_steps.out.txt) |
 
 実行: リポジトリのルートから `py -3.12 physics_guide/scripts/spin_01_thomas_bmt.py` (1 分弱。(e) の Emittance[] が大部分)、`spin_02_derivations.py` (数秒)、`spin_03_slim_mc.py` (1 分弱)、`spin_04_handwork_checks.py` (数秒)。K64 との照合 (gs と 4e-12 以下、Emittance[] の偏極時間 14 桁など)、DK の数値積分との比較 (3 GeV〜4.2 GeV、追跡 FLUC) は、[docs/16_spin_pol.md](../docs/16_spin_pol.md) と `pysad/tests/script_tests/test_spin*.py`・`test_v2_*spin*.py`・`_p1_dk.py` に既にある。この章では新しく取り直していない。
 

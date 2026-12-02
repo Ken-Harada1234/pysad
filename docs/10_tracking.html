@@ -263,7 +263,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <li><code>JDPX</code> か <code>JDPY</code> が 0 でないとき (tapert.f:32-60) は落とさず、<code>(x/xa)²+(y/ya)² &gt; 1</code> (xa=min(|xh|,|xl|)、ya も同様。0 なら制約なし) の粒子を <code>tran_array</code> の 2 個の乱数で境界へ入れ直す: <code>x = xa cos φ1, y = ya sin φ1, px = JDPX cos φ2, py = JDPY sin φ2</code> (φ = 2π·乱数)、<code>g += DP</code>。<code>DP</code> はこの再入射のときだけ効く。dv は更新しない。</li>
 <li>落ちた粒子: <code>kptbl(i,4)=l_track</code> (= APERT 自身の要素番号)、<code>kptbl(i,5)=kturn</code> を記録して §2.3 と同じ入れ替え。TrackParticles の戻りの flag は 0、座標は落ちた時点の値 (<code>limittrack</code> の頭打ちを含む)。MAIN の TRACK の報告 <code>P. id lost in n-th turn at l(APERT名), amplitudes: x y z</code> は、TRPT でなければ出し、TRPT のときは l_track が APERT のときだけ出す (tapert.f:182-187)。</li>
 <li>pysad: parser が APERT を <code>Drift(L=0)</code> に <code>_apert=True</code> と各キーワードの属性を付けて作る。<code>track6n.k_apert_gen</code> (numba、tapert.f 全体の直訳。LOSSAMPL の判定 <code>k_apert</code> も同じ関数)、<code>k_apert_el</code> (APERT 要素)、<code>Prog._compile</code> の <code>K_APERT</code>、<code>turn</code>。Python の追跡 (track6) は <code>_apert_pass</code> で同じ判定をし、落ちた粒子を末尾へ寄せる (<code>track_particles(alive=…, zlost=…)</code>)。track6 には LOSSAMPL の判定 (最初の要素・15 要素ごと) はない。</li>
-<li>gs との一致: 楕円・矩形・楕円+矩形・DX DY・ROTATE・全部 0・APERT 2 個・3 周・JDPX JDPY DP の flag と落ちた時点の座標 (<code>tests/test_apert.py</code>、3 GeV の FODO リング、RFSW/RAD なし、粒子 16 個)。</li>
+<li>gs との一致: 楕円・矩形・楕円+矩形・DX DY・ROTATE・全部 0・APERT 2 個・3 周・JDPX JDPY DP の flag と落ちた時点の座標 (<code>pysad/tests/script_tests/test_apert.py</code>、3 GeV の FODO リング、RFSW/RAD なし、粒子 16 個)。</li>
 <li>未確認・限界: ソレノイド領域内の APERT (tsol.f:789 は tapert1 を呼ぶ) は、両モードで対応し、領域内の APERT で粒子が落ちる (スピン追跡の経路だけは未対応で NotImplementedError)。RAD・FLUC つき、TRPT、MAIN の TRACK の報告は gs と比べていない。JDPX/JDPY の乱数は粒子が 11 個以下なら gs と一致、12 個以上では gs が別の乱数列を使うように見え一致しない (原因は未調査)。<code>DAPERT</code> (動的口径) の追跡は APERT 要素を通すが、gs と比べていない。</li>
 </ul>
 <hr />
@@ -582,8 +582,8 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 </tr>
 <tr>
 <td>UND</td>
-<td><code>K_UND</code>。K64 は磁場を設定できず磁場なしのドリフト (B37)。v2 モードは <code>FBX</code>・<code>FBY</code> つきの磁場のカーネル (9.7)</td>
-<td>k64: 20 粒子 3 周で相対 0。v2: 解析式 (gs は比較できない)</td>
+<td><code>K_UND</code>。磁場は <code>B0X</code>・<code>B0Y</code> (K64 の名前。v2 モードは <code>FBX</code>・<code>FBY</code> も)。k64 モードは磁場つきでも <code>undulator.f</code> の直訳、v2 モードの磁場つきは dpds を 1 回だけ掛けるカーネル (9.7。K64 は二重: B78)</td>
+<td>k64: 磁場なしは 20 粒子 3 周で相対 0、磁場つきは軸上・軸外とも gs と全桁一致。v2: 軸上の変位は gs と全桁一致、ほかは解析式</td>
 <td>docs/19</td>
 </tr>
 <tr>
@@ -622,7 +622,7 @@ K64 の <code>tlinit</code>・<code>tlstore</code>・<code>tlresult</code> の�
 <p>領域内に置ける要素は両モードで同じ: DRIFT・QUAD・BEND・MULT (ANGLE=0)・CAVI・APERT・SOL・L=0 の要素。ずれて傾いたソレノイド (<code>DX DY DZ CHI1..3</code>・<code>F1</code>) も両モードで使える (<a href="17_sol.html">17_sol.md</a> §1・§3・§5)。違うのは中身である。
 <strong>k64 モード</strong>: K64 の式と癖のまま (BEND は <code>tdrift</code> で、曲がりは設計軌道に入り出口の SOL の座標変換が吸収する。CAVI は電圧が効かない。RAD ON の四極は本体が恒等) で、gs と合う (docs/17 §5.4)。
 <strong>v2 モード</strong>: 領域内の BEND (直線の座標のままの一様な双極磁場)・CAVI (電圧が効く)・放射つきの四極などを物理的な動作にしてある。解析式 (ローレンツ力の数値積分) で確かめたもので、gs との比較は領域内の MULT だけ (9.7、docs/17 §5.3)。
-両モードで使えない: 領域内の SEXT・OCT・COORD・BEAMBEAM、ANGLE≠0 の MULT、領域内の BEND の <code>K1</code>・<code>DX</code>・<code>DY</code>、BOUND=0 で BZ≠0 の SOL (docs/17 §3・§7)。</p>
+領域内の SEXT・OCT・DECA・DODECA は、両モードで K_n だけを持つ MULT (領域内の MULT と同じ厚い多極) として追う (追跡。docs/17 §3)。両モードで使えない: 領域内の COORD・BEAMBEAM、ANGLE≠0 の MULT、領域内の BEND の <code>K1</code>・<code>DX</code>・<code>DY</code>、BOUND=0 で BZ≠0 の SOL (docs/17 §3・§7)。</p>
 <h3 id="95-損失の処理">9.5 損失の処理</h3>
 <ul>
 <li>損失の判定・入れ替えは <code>tapert</code> (§2.3) のとおり。高速追跡 (<code>track6n.turn</code> の <code>apert</code>) と MAIN の TRACK (§8) にある。track6 (Python) 側は APERT 要素の損失だけ扱う (§2.4。LOSSAMPL の判定はなく、POL のスピン追跡でも LOSSAMPL では落ちない)。</li>
@@ -631,6 +631,7 @@ K64 の <code>tlinit</code>・<code>tlstore</code>・<code>tlresult</code> の�
 <li>COORD は <code>tturn</code> の <code>exit</code> なので la を減らさない (9.1)。MAP は落とす粒子をフラグ 0 で返せ、フラグ≠0 なら復活する。</li>
 </ul>
 <h3 id="97-v2-モードで変わった追跡-k64-モードは-k64-のまま">9.7 v2 モードで変わった追跡 (k64 モードは K64 のまま)</h3>
+<p>(節の番号 9.6 は欠番。ほかの文書がこの節を「9.7」で参照しているので、番号は詰めていない。)</p>
 <p>試験は <code>test_v2_C_*.py</code>・<code>test_v2_C2_*.py</code>、記録は <code>docs/history/v2_changes_C*.md</code>、例は <a href="../example/README.html"><code>example/</code></a> の <code>01_lattice_elements</code>・<code>02_optics_cod</code>・<code>04_emittance_radiation</code>・<code>05_tracking</code>・<code>06_collective</code>・<code>07_spin_solenoid_special</code>・<code>16_spin_polarization</code>。根拠は解析式・独立な数値積分 (scipy の solve_ivp によるローレンツ力と Thomas-BMT 方程式の積分など)・保存則・極限。gs は K64 が正しく動く部分の参照にだけ使った。条件: 電子、3 GeV・周長 31〜106 m の FODO リング、1〜3 GeV の短い輸送路、ソレノイド 1〜3 T (bz = 0.3〜3 1/m)。<strong>実機の大きなリングでは確かめていない。</strong></p>
 <p><strong>(a) v2 モードで結果が変わるもの (K64 のバグ・物理の修正。k64 モードは K64 のまま)</strong></p>
 <table>
@@ -662,9 +663,9 @@ K64 の <code>tlinit</code>・<code>tlstore</code>・<code>tlresult</code> の�
 <td>回転に対する共変性 (t = 0.3 で 1e-9)。強ビームに x-y 結合 (R1..R4 など) があるときだけ結果が変わる</td>
 </tr>
 <tr>
-<td>B37 UND の磁場</td>
-<td>磁場なしのドリフト</td>
-<td><code>FBX</code>・<code>FBY</code> の磁場 (docs/19)</td>
+<td>B78 UND の磁場つきの追跡 (B37 は名前の取り違えで、K64 の誤りではない)</td>
+<td>dpds の二重掛け (軸外の収束が刻み幅に比例して弱い)。光学は恒等、放射なし</td>
+<td>dpds は 1 回。<code>FBX</code>・<code>FBY</code> も受ける。光学・放射に入る (docs/19)</td>
 <td>平面アンジュレータの解析式</td>
 </tr>
 <tr>
@@ -674,9 +675,9 @@ K64 の <code>tlinit</code>・<code>tlstore</code>・<code>tlresult</code> の�
 <td>M0 のシンプレクティック性 1e-13、固有値 = exp(±2πi P)</td>
 </tr>
 <tr>
-<td>B35 SOL 領域内の未対応の要素</td>
+<td>B35 SOL 領域内の未対応の要素 (COORD・BEAMBEAM など)</td>
 <td>SIGSEGV (pysad は NotImplementedError)</td>
-<td><code>SolRegionError</code> (K64 の tsol.f が出すはずの文 <code>Only DRIFT, BEND, … are supported within SOL</code>。長さ 0 の SEXT なども黙って通さない)</td>
+<td><code>SolRegionError</code> (K64 の tsol.f が出すはずの文 <code>Only DRIFT, BEND, … are supported within SOL</code>)。SEXT・OCT・DECA・DODECA は、両モードで K_n だけの MULT として追う (docs/17 §3)</td>
 <td>tsol.f の select case の case default</td>
 </tr>
 <tr>

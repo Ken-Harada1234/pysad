@@ -214,7 +214,8 @@ pysad は <code>track6n_ext.mult_full</code> (ANGLE=0、F1・FRINGE なしの MU
 <ol>
 <li>全軌道 (中心を含む) を INS で、ウェイクのある要素の入口まで伝搬する (軌道ごとに <code>ins_twiss</code>。軌道の z、δ もそのまま追う)。</li>
 <li>全軌道の z・x・y から、各軌道の dpx、dpy、ddp へのキックを与える (<code>wakeopt._Kicker.kick</code>、<code>tffswakekick</code> の直訳)。
-   縦は dz = z_i − z_j で表を引く (z_i − z_j ≥ −sigg の滑らかな境界、sigg = max(1e-5, SIGZ/np/NBUNCH))、横は dz + 0.3989 sigg。
+   縦は dz = z_i − z_j で表を引く (z_i − z_j ≥ −sigg の滑らかな境界、sigg = max(1e-5, SIGZ/np/NBUNCH))、横は dz + 0.3989 sigg (0.3989 = 1/√(2π)。K64 の定数 <code>fact</code>)。
+   この 2 つの扱いの意味 (K64 のソースに説明は無い。式の形と数の一致からの読み): 1 本の軌道は、標準偏差 sigg ほどの幅を持つ電荷のかたまりを代表している。縦の重み w = min(1, (dz + sigg)/(2 sigg)) は、dz = −sigg で 0、dz = 0 で 1/2、dz = +sigg で 1 になる直線で、同じ位置 (dz = 0) の軌道どうしはウェイクの半分だけを感じる (自分自身のウェイクは半分だけ感じる、というビームローディングの基本定理に当たる)。横のウェイクは距離 0 で 0 から直線で立ち上がる (W⊥ ≈ W′·s、s &gt; 0 だけ)。距離 s が平均 0・標準偏差 sigg のガウス分布でばらつくとすると、W′·s の平均 (s &gt; 0 だけが効く) は W′ ∫₀^∞ s e^{−s²/(2 sigg²)} ds / (√(2π) sigg) = W′·sigg/√(2π)。表を「距離 + sigg/√(2π)」で引くと、同じ位置の軌道どうしに、ちょうどこの平均の蹴りが入る。
    <code>cp0 = |charge e PBUNCH / np / (2 gammab amass)|</code>、np は軌道の数 (nfam−nfam1+1)。表が同じで z の配置がほぼ同じ (0.1 sigg 以内) のとき、前の値を使い回す条件も同じ。</li>
 <li>要素を伝搬し、要素の出口でもう一度キック (要素の前後で 1 回ずつ。<code>txwake</code> の前後の半分とは違い、光学は同じ大きさを 2 回)。</li>
 <li>次のウェイクまで伝搬する。</li>

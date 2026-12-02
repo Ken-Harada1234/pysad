@@ -10,6 +10,8 @@
 
 分類と SAD 側・pysad の列は docs/35_pysad_vs_sadhelp.md と同じ機械照合 (生成: `perf_work/sadhelp_purpose.py`、分類は手で割り当て)。
 
+**「方針」の列の読み方**: 「方針」の列と件数の表 (方針別) は、2026-11-06 の分類のままで、今の扱いと違う行がある。今は、SAD のパッケージ (`Packages/*.n`。`OptimizeOptics`・`CorrectOrbit`・`CSR.n`・Plot 系・GUI など) は Python で書き直さず、SAD 自身の `.n` を pysad のインタプリタで解釈して動かす (docs/06_sadscript_library.md、docs/20_tcltk_gui.md)。各行の今の扱いは「pysad」の列に書いてある: 「方針」の列が「Python で書き直し (.n)」でも、「pysad」の列が「SAD の … を pysad のインタプリタで動かす」となっている行は、解釈で動かしている。
+
 ## 方針の一覧
 
 | 分類 | 方針 | 具体的に |

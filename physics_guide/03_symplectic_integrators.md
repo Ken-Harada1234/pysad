@@ -78,13 +78,13 @@ $$
 | `ak`、`bz` | 四極の積分強度 K1、ソレノイドの $B_z$ (`tsolqu` の引数) | `tsolqu.f:13` (宣言) | 確認 |
 | `ak0x`、`ak0y` | ステアリング (偏向の積分強度) | `tsolqu.f:13` (宣言)。意味は §10 の表の注 | 宣言まで確認 |
 | `eps`、`eps0`、`epsdef` | `eps0` = 台本の EPS、`epsdef = 0.2d0`。`eps0 == 0` なら `eps = epsdef`、そうでなければ `eps = epsdef*eps0` | `tsolqu.f:14`、`:41-46` | 確認 |
-| `ndivmax` | 刻みの数の上限。`tbend.f:549` では 1024、`tbendi.f:16` では 1000 (ファイルごとに別の定数。ほかのファイルは未確認) | `tbend.f:549`、`tbendi.f:16` | 一部確認 |
-| `phic` | 偏向磁石 (CALC) の $\phi_c$ = `phi0*rbc` (`phi0` は偏向角。`rbc` の定義は未確認) | `tbende.f:454` | 式まで確認 |
-| `epsbend` | `eps = merge(epsbend, epsbend*eps0, eps0 == 0.d0)` に出る量。`epsbend` の値の定義は未確認 | `tbende.f:455` | 未確認 |
+| `ndivmax` | 刻みの数の上限。`tbend.f:549` では 1024、`tbendi.f:16`・`tmulti.f:59` では 1000 (ファイルごとに別の定数) | `tbend.f:549`、`tbendi.f:16`、`tmulti.f:59` | 確認 (この 3 ファイル) |
+| `phic` | 偏向磁石 (CALC) の $\phi_c$ = `phi0*rbc` (`phi0` は偏向角。`rbc = 1 - fs/al0`、`fs = f1r + f2r` は入口・出口の端 (FB1・FB2 の半分ずつ) の長さの和で、`rbc` は本体の長さの割合。$\phi_c$ は端の分を除いた本体の曲げ角。05 章 §8) | `tbende.f:453-454` | 確認 |
+| `epsbend` | `eps = merge(epsbend, epsbend*eps0, eps0 == 0.d0)` に出る定数。値は $10^{-3}$ (`epsbend=1.d-3`) | `tbend.f:12` (定義)、`tbende.f:455`・`tbendi.f:40` (使用) | 確認 |
 | `arad` | 放射の分割 `ndivrad` の係数 0.02 (`real*8, parameter :: arad=0.02d0`) | `tffs.f:644` | 確認 |
 | `trpt` | `ndivrad` に出る真偽値 (`fff%trpt` を指す。意味は未確認) | `tffs.f:589` | 未確認 |
 | `phir`、`f1r`、`f2r` | 放射つき偏向磁石の追跡で使う偏向角と端の長さ (本文 §10 の式のとおり。定義は未確認) | `tbend.f` | 未確認 |
-| `ndiv0` | MULT の要素のパラメータ (`tmulti` の引数。`ndiv=ndiv0` が `tmulti.f:107`) | `tmulti.f:62`、`:107` | 一部確認 |
+| `ndiv0` | MULT の要素のパラメータ (`tmulti` の引数。`ndiv=ndiv0` が `tmulti.f:107`)。呼び出し側は `cmp%ivalue(1,p_NM_MULT)` を渡す (08 章 §2 の表) | `tmulti.f:62`、`:107` | 確認 |
 | `kord` | 薄い多極の次数の指標 `kord = nord/2 - 1` (`nord` = 4 なら 1、6 なら 2 (6 極)、8 なら 3 (8 極))。補正キックの式の場合分け (§14 の `f1`〜`f5`) に使う | `tquad.f:170` (`tthin`) | 確認 |
 | `akf` | `akf = ak/fact(kord)` ($= \mathrm{ak}/k!$)。長さのある多極 (`al /= 0`) では、その直後に `akf = akf*0.5d0` で $\mathrm{ak}/k!/2$ になる (§14 の `aki` の定義と同じ) | `tquad.f:171`、`:182` | 確認 |
 | `setndivelm(ia, ndiv)` | 要素番号 `ia` の刻みの数 `ndiv` を、要素のパラメータの記録に登録するサブルーチン。`tthin` は `call setndivelm(l_track,1)` (刻み 1) | `tffs.f:1537` (定義)、`tquad.f:150` | 定義の冒頭まで確認。記録の使い道は未確認 |
@@ -623,9 +623,9 @@ $$
 | 四極の追跡 (`tsolqu`、`tsolqu.f:47`) | $n = 1 + \lfloor L\,\lVert(K1, B_z)\rVert/\varepsilon\rfloor$ (`ak` = K1 の積分強度、`bz` = ソレノイド) | $\varepsilon = 0.2\,\mathrm{EPS}$ (`epsdef = 0.2d0`、`tsolqu.f:14`) | 04 章 §6.3 |
 | 四極の CALC (`tsolque`、`tsolque.f:385`) | 同じ式。上限 `ndivmax` | $0.1\,\mathrm{EPS}$ (`tsolque.f:381-383`) | 追跡の半分の $\varepsilon$ |
 | 放射つきの四極の追跡 (`tsolqu.f:400-402`) | $n = \max\bigl(1 + \lfloor L\,K/\varepsilon\rfloor,\ \mathrm{ndivrad}(\lVert(a_{k0x}, a_{k0y})\rVert, K, B_z, \mathrm{EPS})\bigr)$、上限 `ndivmax` | $0.2\,\mathrm{EPS}$ | `ak0x`、`ak0y` はステアリング (偏向の積分強度) |
-| 偏向磁石 (K1 ≠ 0) の CALC (`tbende.f:460`) | $n = 1 + \lfloor\lvert\phi_c/\varepsilon\rvert\rfloor$ ($K1 = 0$ なら 1) | `epsbend` $\times$ EPS (`eps0 == 0` なら `epsbend` そのまま。`epsbend` の値は未確認。確認できたのは `tbende.f:454-460` の式まで) | $\phi_c$ = `phi0*rbc` (偏向角に当たる量。`rbc` の定義は未確認)。放射・スピン偏極があれば、ほかの条件との大きい方 |
+| 偏向磁石 (K1 ≠ 0) の CALC (`tbende.f:460`) | $n = 1 + \lfloor\lvert\phi_c/\varepsilon\rvert\rfloor$ ($K1 = 0$ なら 1) | `epsbend` $\times$ EPS $= 10^{-3}\,\mathrm{EPS}$ (`eps0 == 0` なら `epsbend` そのまま。`epsbend = 1.d-3` は `tbend.f:12`) | $\phi_c$ = `phi0*rbc` (端 FB1・FB2 の分を除いた本体の曲げ角。`rbc = 1 - (f1r + f2r)/al0`、`tbende.f:453`)。放射・スピン偏極があれば、ほかの条件との大きい方 |
 | 放射つきの偏向磁石の追跡 (`tbend.f:640`) | $n = \min(\mathrm{ndivmax}, \mathrm{ndivrad}(\phi_r, 0, 0, \varepsilon))$ | EPS | $\phi_r = \phi_b\,(L - f_{1r} - f_{2r})/L$ (端の分を除いた偏向角) |
-| 多極 MULT の追跡 (`tmulti.f:107-124`) | $n = \max(\mathrm{ndiv0}, \mathrm{ndivrad}(\ldots), \ldots)$、上限 `ndivmax` | EPS | `ndiv0` は要素のパラメータ (名前の対応は未確認) |
+| 多極 MULT の追跡 (`tmulti.f:107-124`) | $n = \max(\mathrm{ndiv0}, \mathrm{ndivrad}(\ldots), \ldots)$、上限 `ndivmax` | EPS | `ndiv0` は要素のパラメータ (`cmp%ivalue(1,p_NM_MULT)`。08 章 §2) |
 | 薄い多極 (`tthin`) | $n = 1$ (本体は 1 刻み) | — | `call setndivelm(l_track, 1)` |
 | `ndivrad(phi, ak, bz, eps)` (`tffs.f:641-653`) | $\lfloor 1 + (h_0/100)\,[(\lvert\phi\rvert + \lVert(K, B_z)\rVert\cdot 0.02)/\varepsilon_1]\rfloor$ ($\varepsilon_1 = $ EPS (EPS ≤ 0 なら 1)。`trpt` が真なら $\times 10$) | EPS | $h_0 = \gamma_0$ (`tmacro` の `h0`)。係数 0.02 は `arad`。放射の光子数が 1 刻みで多くなりすぎないための分割数と思われる (推定) |
 
@@ -664,7 +664,7 @@ $$
 
 **未確認・限界**:
 - **BCH 級数の収束**は議論していない。誤差の次数は、形式的な級数の係数の次数で決まる (数値で確認)。$\tilde H$ の「指数的に長い時間」の保存は、解析的な定理を引用しただけで、この章では確かめていない (数値は 5 万刻みまで)。
-- **刻みの数の経験式**は、K64 のソースの式を読んだもの。$\varepsilon$ の値の物理的な根拠 (なぜ 0.2、0.1 か) は不明 (K64 の定数)。`epsbend`、`ndivmax`、`ndiv0`、$\phi_c$ の定義は未確認 (`epsrad` は $10^{-6}$ の定数、§2 の表)。
+- **刻みの数の経験式**は、K64 のソースの式を読んだもの。$\varepsilon$ の値の物理的な根拠 (なぜ 0.2、0.1 か) は不明 (K64 の定数)。定数と量の定義は §2 の表のとおり (`epsbend` $= 10^{-3}$、$\phi_c$ は端を除いた本体の曲げ角、`epsrad` $= 10^{-6}$、`ndivmax` はファイルごとの定数)。`ndiv0` (MULT) の台本のキーワードとの対応は 08 章 §2 の表。
 - **力勾配型の 5 次の全誤差**: $p^2$・$p^4$ の項の係数は (3.13) に導いたが、その大きさが実際の誤差に効く程度と、多極での実際の誤差は 07 章で扱う。
 - **5 次の係数の導出の範囲**: 補題 S (3.2b) の 6 個の係数は §4.1 で手で導き、自由代数 (語の長さ 5 まで、sympy) の直接計算と一致する。7 次以上の項は計算していない。(3.2b) は形式的な級数の係数で、収束は議論していない。
 - **5 次で消せる項が「$p^0$ の項だけ」**であること (多自由度で $G$ のみ) は、ヤコビ恒等式 (J3) と関数表現 ($[B,W] \mapsto 0$) による (§8.3)。2 自由度で 6 個の基底の関数の運動量の次数を確認した。3 自由度以上も同じ構造だが、別には計算していない。

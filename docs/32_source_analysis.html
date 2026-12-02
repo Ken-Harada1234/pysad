@@ -245,7 +245,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <td><code>DynamicApertureSurvey</code></td>
 <td>dapert.n → tfdapert:1 → trackd:37 → tturn、損失は tapert</td>
 <td><code>dapert.dynamic_aperture</code> (trackd のスロット管理・DAPWIDTH の窓の直訳)、追跡は track6n</td>
-<td>NORAD は地図・Score が完全一致。RAD+FLUC は損失周の乱数が未一致</td>
+<td>NORAD は地図・Score が gs と一致。RAD + FLUC は、k64 モードで最終の乱数の種まで一致する (損失のある粒子の周は、カオス的な軌道では境界の 1 粒子が 1 周ずれることがある: docs/27 の 16A の行、docs/31 §6)</td>
 </tr>
 <tr>
 <td><code>TouschekLifetime</code></td>

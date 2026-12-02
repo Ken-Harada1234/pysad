@@ -100,7 +100,7 @@ tfeval (tfetok でトークン化 → tfestk で式木) → tfeevalref (tfeeval)
 | FFS CHRO / 色収差 | tffsa:609 → tfchro.f | `CHROMATICITY` コマンドに対応 (docs/33 §9)。色収差の値はチューンの DP0 スキャン + `PolynomialFit` (Fit.n) でも求める | |
 | FFS GO (FIT) | tffsa:1207 → tffsmatch:15 (tfsolv, tgrad, fmincube) | `match6.Matcher.go` (数値微分)、`match6d.AnalyticMatcher` (tffsqu/qdcell 解析微分) | 反復数・残差・K1 は SAD と一致。解析版は SAD の反復列と K1 を再現 |
 | `CalculateOptics[]` | tfoptics.f (qcell1 の薄いラッパー) | `ffscmd.fn_calculate_optics` (4 次元の cell/INS・区間・結合・分散、idim=3 は全周) | |
-| `DynamicApertureSurvey` | dapert.n → tfdapert:1 → trackd:37 → tturn、損失は tapert | `dapert.dynamic_aperture` (trackd のスロット管理・DAPWIDTH の窓の直訳)、追跡は track6n | NORAD は地図・Score が完全一致。RAD+FLUC は損失周の乱数が未一致 |
+| `DynamicApertureSurvey` | dapert.n → tfdapert:1 → trackd:37 → tturn、損失は tapert | `dapert.dynamic_aperture` (trackd のスロット管理・DAPWIDTH の窓の直訳)、追跡は track6n | NORAD は地図・Score が gs と一致。RAD + FLUC は、k64 モードで最終の乱数の種まで一致する (損失のある粒子の周は、カオス的な軌道では境界の 1 粒子が 1 周ずれることがある: docs/27 の 16A の行、docs/31 §6) |
 | `TouschekLifetime` | emit.n → temit (INTRA ON: tintrb) の TouschekTable | `touschek.touschek_table` / `touschek_lifetime` | RADCOD ON は照合の桁が下がる |
 | ジオメトリ (GX/GY/GZ/CHI) | tfgeo:1 (tfgeo/tfgeo1) / tgrot.f (geolib) | `geo.compute_geo` | |
 | `SynchroBetaEmittance` | emit.n → tfemits / temits.f | `synchrobeta.py` | |

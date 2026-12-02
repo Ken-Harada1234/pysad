@@ -204,11 +204,11 @@ pysad が合わせた K64 の挙動。
 | `Canvas` (ListPlot・Plot・ParametricPlot・ListDensityPlot・HistoPlot・GeometryPlot) | キャンバスの全項目 (種類・座標・タグ) | gs と一致 (文字の外接矩形だけ Tk のフォントで違う)。詳細は [21_graphics.md](21_graphics.md) |
 | `OpticsPlot` | 枠・矩形・線 | 一致。text は gs 58 に対し pysad 72 (12 セルの例。FODO 24 セルでは 69 対 74。フォントで `RemoveOverlap` が変わる) |
 | `ListContourPlot` | 種類と数 | 一致。等高線の始点・向きは違う |
-| GUI のサンプル台本 161 本 (2026-11-13) | EPICS と `System[]` を無効にした複製で実行 | Tk を開く約 50 本は最後まで走り、Tcl・pysad ともエラー無し。残り約 81 本は Tk を使わない計算の台本 |
+| GUI のサンプル台本 161 本 (2026-11-13) | EPICS と `System[]` を無効にした複製で実行 | Tk を開く約 50 本は最後まで走り、Tcl・pysad ともエラー無し。残り約 81 本は Tk を使わない計算の台本 (50 + 81 = 131 本で、161 本との差の約 30 本の扱いは、当時の記録に無い) |
 | `Entry`・`ListBox`・`Scale`・`RadioButton`・`Canvas`・`TextEditor` (単体) | 作成し `Pack` して `update` (2026-11-16) | エラー無しで作成された (木のクラス名のみ確認) |
 | `Button` の `Command` | Tcl から `invoke` | SAD の式が評価された (`n = 5`) |
 
-試験: [`test_tclbridge.py`](../pysad/tests/script_tests/test_tclbridge.py) 7、[`test_sadclass.py`](../pysad/tests/script_tests/test_sadclass.py) 16、[`test_gui_lang.py`](../pysad/tests/script_tests/test_gui_lang.py) 10、[`test_plot.py`](../pysad/tests/script_tests/test_plot.py) 8。リポジトリ全体の試験の通しは 2552 通過・14 skip・失敗 0 (2566 件収集、2026-11-23)。gs との比較の詳細は [history/20_tcltk_gui_validation.md](history/20_tcltk_gui_validation.md)。
+試験: [`test_tclbridge.py`](../pysad/tests/script_tests/test_tclbridge.py) 7、[`test_sadclass.py`](../pysad/tests/script_tests/test_sadclass.py) 16、[`test_gui_lang.py`](../pysad/tests/script_tests/test_gui_lang.py) 10、[`test_plot.py`](../pysad/tests/script_tests/test_plot.py) 8。リポジトリ全体の試験の通しの件数は [27_benchmarks.md](27_benchmarks.md) §5.1 (ここには書かない)。gs との比較の詳細は [history/20_tcltk_gui_validation.md](history/20_tcltk_gui_validation.md)。
 
 ### 7.1 ヘッドレスでの試験の実行
 

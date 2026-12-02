@@ -22,8 +22,8 @@ SAD のヘルプには、各要素の転送や計算の元になるハミルト�
 | [05_bend.md](05_bend.md) | **偏向磁石**。追跡の写像を (面までの直進) → (線形フリンジ F1) → (Maxwell フリンジ) → (円弧の本体) → (出口側) の合成として導く。$H_2$ の厳密解、円弧と端面角の厳密解、複合機能 (K1 ≠ 0) の分割、行列と追跡の関係。CALC の Maxwell フリンジの COD の更新が因子 $p$ を落とすこと (B324)、K1 ≠ 0 の `xsxkx` の符号 (B250) | 01a (§9.4)、01 (§1〜§2、§8)、04 (四極と同じ構成) | ✓ |
 | [06_edge_fringe.md](06_edge_fringe.md) | **端部 (フリンジ)**。Maxwell 方程式から端の縦磁場と高次の項、ベクトルポテンシャルと $H$ の展開、階段の端のリー生成関数 $f$ (偏向・四極・多極・ソレノイドが同じ手順)、母関数による閉じた写像、偏向の Maxwell フリンジの因子 $p$ の再確認、CAVI・SOL・MULT の端、FRINGE・DISFRIN の表。CAVI の端の $1/\beta$ の欠落 (B330・B332) | 01、01a、付録 C。四極・偏向の個別の端は 04・05 の該当節 | ✓ |
 | [07_thin_multipole.md](07_thin_multipole.md) | **薄い多極 (SEXT・OCT・DECA・DODECA)**。ポテンシャルと積分強度、薄いキックの厳密解 ($\exp(:f:)$ の級数が 2 項で止まる、(7.8))、7 因子の BCH と 4 次の力勾配型 (`tthin`) の補正キック (7.9)、CALC の 2 次の分割 (`tthine`)、フィードダウン、非線形フリンジ (Maxwell から) | 03 (§8 の力勾配型の係数)、付録 C、02 | ✓ |
-| [08_mult.md](08_mult.md) | **多極 MULT**。ポテンシャルの展開と K・SK の意味 (8.3)(8.4)、基準面、ANGLE = 0 の分割 (厳密な四極 + 双極の本体と薄いキックの対称な 2 次分割、(8.7)(8.8))、刻みの数、フリンジ、ずれ、ANGLE ≠ 0 の $A_s$ を Maxwell 方程式から導く ((8.13)、ヘルプの $g_{kn}$ との食い違い) | 04、07 (03) | ✓ (CHI1・CHI2・DZ、RF・放射・ソレノイドつきは読みだけ・範囲外) |
-| [09_solenoid.md](09_solenoid.md) | **ソレノイド**。縦磁場 $b_z$ の中の四極の本体: $H_2$ の厳密解 ($w_1$、$w_2$、固有モード、(9.1)〜(9.7))、$z$ の更新 (9.8)、$\Delta H$ のラーモア回転 (9.9)、Strang 分割、領域の端の座標の切替、端部 (DISFRIN)、ヘルプ ↔ `tzparams` の対応表 | 04、03、06 (§4・§9.3) | ✓ (領域・座標の切替 `tsolrot` は読みだけ) |
+| [08_mult.md](08_mult.md) | **多極 MULT**。ポテンシャルの展開と K・SK の意味 (8.3)(8.4)、基準面、ANGLE = 0 の分割 (厳密な四極 + 双極の本体と薄いキックの対称な 2 次分割、(8.7)(8.8))、刻みの数、フリンジ、ずれ、ANGLE ≠ 0 の $A_s$ を Maxwell 方程式から導く ((8.13)、ヘルプの $g_{kn}$ との食い違い) | 04、07 (03) | ✓ (CHI1・CHI2・DZ は `tsolrot` の式を剛体変換と数値で比べ、CHI1・CHI2 の符号は gs で確認。DZ の符号の gs での確認と、RF・放射・ソレノイドつきは範囲外) |
+| [09_solenoid.md](09_solenoid.md) | **ソレノイド**。縦磁場 $b_z$ の中の四極の本体: $H_2$ の厳密解 ($w_1$、$w_2$、固有モード、(9.1)〜(9.7))、$z$ の更新 (9.8)、$\Delta H$ のラーモア回転 (9.9)、Strang 分割、領域の端の座標の切替、端部 (DISFRIN)、ヘルプ ↔ `tzparams` の対応表 | 04、03、06 (§4・§9.3) | ✓ (領域の端 `trots` と取り付け誤差 `tsolrot` の $B_z = 0$ の枝は、剛体回転 + 面への戻しと数値で一致。傾いた枝の符号の誤り B337 は gs で確認。`tsgeo` の幾何・放射・スピンは範囲外) |
 | [10_cavity.md](10_cavity.md) | **加速空洞 (CAVI)・TCAVI**。$\Delta E$ から $\delta$・$z$・$p_x$ の更新 (時間を保つ、(10.1)〜(10.6))、同期位相と `offset`、横方向の依存 (V1・V20・V11・V02) と Panofsky–Wenzel、非相対論の補正 ($I_0$)、長い空洞の分割 (重み `ws`)、$p_0(s)$ の変化、端の効果 $H_f$ (Maxwell から)、TCAVI | 01、02、06 (端) | ✓ (TRPT の写像・CALC は読みだけ) |
 | [11_misalignment_and_coord.md](11_misalignment_and_coord.md) | **取り付け誤差と COORD**。誤差が力学でなく座標の正準変換であることを、剛体運動 + 直線の面への戻し (11.1)〜(11.5) から導く。`tcoord`・`tcoorde` の 6×6 (11.6)(11.7)、COORD の DIR (積の順序がヘルプと逆。gs で K64 の形が逆変換を作ることを確認)、DX・DY・ROTATE の順序と符号、偏向磁石のロール (`tbrot`)、MARK・APERT・MAP は力学でないこと | 01、02 | ✓ (`tsolrot` の DZ・CHI3 の符号は読みだけ。CHI1・CHI2 の符号は gs で確認) |
 | [12_linear_optics.md](12_linear_optics.md) | **行列から光学へ**。閉軌道の Newton 法 (`tcod`、2 次収束、(12.1))、周期解と分散 $(1-M_4)^{-1}m_6$ (12.2)、x–y 結合の分解 (`qmdiag`: ヘルプの $R$ と K64 の閉じた式、(12.3)〜(12.7))、Twiss と伝搬 (12.9)、色収差、拡張 Twiss の $H$ | 02、04、05 (要素の行列)、11 | ✓ (`qmdiag` の特別な場合・RADCOD・`tecalc` の $V$ は読みだけ。偏向ありの色収差は gs・追跡と一致 (B325)) |
@@ -145,6 +145,68 @@ py -3.12 physics_guide/scripts/ham_01_lorentz_potential.py      # 01a、付録 C
 | `ham_05_expansion.py` | 01a | 2 次の展開、偏向磁石・四極の運動方程式、展開の誤差の振幅依存性 |
 | `ham_06_series.py` | 01a、04 | 展開の途中式 (series)、偏微分の 1 項ずつの表、$\Delta H$ の展開 |
 | `ham_07_lie_operator.py` | 付録 C | ポアソン括弧、$\exp(:f:)$ の例、合成の順序、BCH、線形写像 |
+| `bb_02_crossing_angle.py` | 16 | BEAMBEAM の交差角の写像 (16_undulator_beambeam.md §8、(16.12)) の導出の確認 |
+| `bb_03_kick_derivations.py` | 16 | BEAMBEAM の途中式の確認 (16_undulator_beambeam.md §6〜§9) |
+| `bb_04_gap_fills.py` | 16 | 16 章の補足の途中式の確認 (§3.3 の 1 次精度、§6.1 の遠方の U、§6.3 の K と z、§7.2 の Schur 補行列、§8.2 の ct = -z) |
+| `bend_06_derivations.py` | 05 | BEND の章 (05_bend.md) で、途中式を足した箇所の確認 (sympy・mpmath。pysad は使わない) |
+| `bend_07_b1_estimate.py` | 05 | 付録 B-1 (CALC の tbedgemaxwell の COD の更新が因子 p を落とす疑い) の大きさの見積りと、差し替えの試験 (05_bend.md §9、付録 B-1) |
+| `bend_08_lprime_general.py` | 05 | BEND の章 (05_bend.md) §6.4 (5.43) の L' の補正を、一般の ψ1 ≠ ψ2・斜め入射・出口まで広げて確かめる (numpy・scipy・mpmath・sympy。pysad は使わない) |
+| `bend_09_algebra_steps.py` | 05 | BEND の章 (05_bend.md) で、紙の上で 1 段ずつ追う導出の各行を sympy・mpmath (40 桁) で確かめる (pysad は使わない) |
+| `cav_02_derivations.py` | 10 | 空洞の章 (10_cavity.md) の補完 |
+| `cav_03_symplectic_proofs.py` | 10 | 空洞の章 (10_cavity.md) の補完: シンプレクティック性の議論に出る式の確認 |
+| `coll_02_touschek.py` | 17 | Touschek 効果の導出の確認 (17_collective.md §10) |
+| `coll_03_laslett.py` | 17 | WSPAC のチューンシフトと Laslett の式 ((17.9) の離散和) の再確認 (17_collective.md §4.4) |
+| `coll_04_csr_haissinski.py` | 17 | CSR (自由空間・定常) と Haissinski 方程式の導出の確認 (17_collective.md §11、§12) |
+| `coll_05_spac_pspac.py` | 17 | 空間電荷 SPAC・PSPAC の導出の確認 (17_collective.md §9、§10) |
+| `coll_06_ibs.py` | 17 | IBS (INTRA) の導出の確認 (17_collective.md §12) |
+| `coll_07_wake_slices.py` | 17 | ウェイクの切片の方法 (txwake の直訳 wake.WakeKick) の粗視化の誤差の粒子数依存 (17_collective.md §6.3) |
+| `coll_08_derivation_steps.py` | 17 | 17_collective.md の途中式の確認 (本文は紙の上で追える形に書いてある。ここは検算) |
+| `coll_09_touschek_closed.py` | 17 | Touschek の式の補足の確認 (17_collective.md §8.2・§8.5): H(ε) の閉じた形と D(ε)、同種の電子の断面積、Rutherford 散乱の b と θ、修正 Bessel 関数のロンスキアン |
+| `coll_10_sr_spectrum_steps.py` | 17、13 | シンクロトロン放射のスペクトルの導出の各段の確認 (17_collective.md §10.1、13_radiation.md §3.1): 放射積分の恒等式、Larmor・Liénard、Airy 関数の 2 乗の角度の積分、F(y) の 3 つの形、ψ 積分 |
+| `coll_11_csr_duct_operator.py` | 17 | ダクトの中の CSR の場の方程式 (K64 の CSRMatrix の差分行列) の確認 (17_collective.md §10.5): 導波管のモードの固有値、曲がったダクトの係数、E_r と結合の係数 |
+| `drift_05_expansions.py` | 02 | 02 章 (ドリフト) の途中式を sympy で確かめる (本文に書き足した展開の確認) |
+| `drift_06_steps.py` | 02 | 02 章の途中式の確認 (本文に書き足した展開) |
+| `edge_05_derivation_steps.py` | 06 | 端部 (06_edge_fringe.md) の途中式の確認 (sympy) |
+| `edge_06_derivations.py` | 06 | 端部 (06_edge_fringe.md) の第 2 回監査で足した途中式の確認 (sympy / numpy / scipy) |
+| `edge_07_mult_gs.py` | 06 | MULT の端部 (06_edge_fringe.md §9.2) の、SAD 本体 (gs) との比較 |
+| `emit_02_syncbeta.py` | 14 | 平衡エミッタンス (14_emittance.md) の補足の確認: 有限のシンクロトロンチューンの補正、tnorm・tsymp、btr、結合のあるリング |
+| `emit_03_derivations.py` | 14 | 14_emittance.md の補足の代数 (sympy): tsymp の収束、btr の対角の置き換え、縦 2x2 の κ と νs、有限の νs の効果で使う 1 次の摂動の式 |
+| `emit_04_gaps.py` | 14 | 14_emittance.md の途中式の補足 (sympy・numpy。pysad は使わない) |
+| `ham_08_bch_jacobi.py` | 付録 C | 付録 C の途中式の確認 (本文に書き足した展開) |
+| `ham_09_derivation_steps.py` | 01a | 01a 章の途中式の確認 (本文に書き足した展開) |
+| `ham_10_audit_steps.py` | 付録 C | 付録 C の途中式の確認 (本文に書き足した展開) |
+| `ham_11_curvilinear_steps.py` | 01a | 01a 章 §9 の途中式の確認 (本文に書き足した展開) |
+| `integ_03_expansions.py` | 03 | 03 章の途中式の確認 (本文に書き足した展開) |
+| `integ_04_bch5_steps.py` | 03 | 03 章 §5・§8.3 の 5 次の BCH を、手で追える形に展開した確認 (自由 Lie 代数) |
+| `mis_03_derivations.py` | 11 | 取り付け誤差と COORD の章 (11_misalignment_and_coord.md) の補完 |
+| `mis_04_gaps.py` | 11 | 11 章 (11_misalignment_and_coord.md) の途中式の確認。本文の各中間式を sympy で 1 つずつ確かめる |
+| `mult_03_Lprime.py` | 08 | ANGLE != 0 の MULT の L' (フリンジ長さの補正) の二重適用の疑い (08_mult.md §6.4 項 4) |
+| `mult_04_derivations.py` | 08 | 08_mult.md の途中式の確認 (sympy / numpy) |
+| `mult_05_edge_v2_vs_k64.py` | 08 | MULT の端面の角 (AE1) の kick: K64 の tmulk (08_mult.md の式 (8.9)) と、pysad v2 の厳密な面の幾何 (_mult_edge_exact + 縦の蹴り) の比較 (§4.4) |
+| `mult_06_gaps.py` | 08 | 08_mult.md の第 2 回監査で足した途中式の確認 (sympy / numpy / scipy) |
+| `nl_01_lie_rdt_adts_derivations.py` | 18 | 非線形への橋渡し (18_nonlinear_bridge.md) の式の導出を sympy で確かめる |
+| `nl_02_adts_formula_vs_tracking.py` | 18 | 1 周の写像の 2 次の摂動 (18_nonlinear_bridge.md §3.7〜3.8) の式を、薄い 6 極・8 極の列の写像の追跡と比べる |
+| `nl_03_gap_fills.py` | 18 | 18 章の補足の途中式の確認 (§3.4 のヤコビ恒等式と 3 つの指数の積、§3.8 の起点の独立性、§3.10 の共鳴近傍のハミルトニアン、§3.12 の Hann 窓の裾) |
+| `opt_02_chromaticity.py` | 12 | 偏向磁石のあるリングの色収差 (12_linear_optics.md §7、付録 B) |
+| `opt_03_qmdiag_etwiss.py` | 12 | 12 章 (12_linear_optics.md) の補完: qmdiag の代数的な証明、特別な場合、拡張 Twiss (etwiss2ri・tfetwiss) |
+| `opt_04_gaps.py` | 12 | 12 章 (12_linear_optics.md) の導出の途中式の確認 (本文の補足の式 (12.11) 以降と、§3.2・§5・§6・§7・§8 の途中式) |
+| `quad_08_derivations.py` | 04 | 04_quad.md の途中式を sympy・数値で確かめる (本文の「展開」の各行に対応) |
+| `quad_09_fringe_noise.py` | 04 | 04_quad.md §7.2 の検証: 非線形フリンジと Maxwell の場の端の ODE の差 (相対 0.1〜3%) の中身を調べる |
+| `quad_10_gaps.py` | 04 | 04_quad.md の第 2 回の監査で足した途中式 (Q-01〜Q-12) を sympy・mpmath で確かめる |
+| `rad_02_derivations.py` | 13 | 放射の章 (13_radiation.md) の補完 |
+| `rad_03_gaps.py` | 13 | 放射の章 (13_radiation.md) の途中式の確認 (本文の各式を 1 行ずつ確かめる) |
+| `sol_03_derivations.py` | 09 | ソレノイドの章 (09_solenoid.md) の展開の補完 |
+| `sol_04_rotation_branches.py` | 09 | 領域と座標の切替 (09_solenoid.md §8、11_misalignment_and_coord.md §7) の式の確認 |
+| `sol_05_gaps.py` | 09 | 09 章 (09_solenoid.md) の途中式の確認 (本文に書いた中間式を 1 つずつ確かめる) |
+| `spin_02_derivations.py` | 15 | スピン (15_spin.md) の途中式の確認 (sympy・数値) |
+| `spin_03_slim_mc.py` | 15 | SLIM の脱偏極率 (15.15) のモンテカルロ確認 (15_spin.md §6.2) |
+| `spin_04_handwork_checks.py` | 15 | スピン (15_spin.md) の、紙の上で追う途中式の検算 (sympy・数値)。本文の手導出の各行を確かめる |
+| `spin_05_sideband_steps.py` | 15 | スピンの側帯の項 (位相の変調を入れた脱偏極率) の導出の各段の確認 (15_spin.md §8.1): 1 要素の式、不変な場、勾配、模型の追跡との比較 (実行に数分) |
+| `thin_05_derivations.py` | 07 | 07_thin_multipole.md の途中式の補完 (sympy) |
+| `thin_06_seven_stage_bch.py` | 07 | 07_thin_multipole.md の §5・§6.2・§7・§9.1 の途中式の補完 (sympy、軽い常微分方程式) |
+| `und_02_derivations.py` | 16 | UND の途中式の確認 (16_undulator_beambeam.md §3) |
+| `var_01_expansions.py` | 01 | 01 章 (変数と約束) の途中式を sympy で確かめる |
+| `var_02_steps.py` | 01 | 01 章の途中式の確認 (本文に書き足した展開) |
 
 **環境の注意**: 四極の章の検算は数値 (numpy・scipy) で行う。導出の章 (01a と付録 C) の検算は sympy (`ham_*.py`。`py -3.12` に sympy 1.14 が入っていること。数秒) で行う。numba のキャッシュが古いときは `py -3.12 -m pysad.nbcache --force`。台本の実行 (`run_sad_string`) を使うので、SAD の Packages は要らない。
 

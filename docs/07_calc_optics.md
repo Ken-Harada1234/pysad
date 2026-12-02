@@ -115,7 +115,7 @@ pysad: `FFSState._twmov_to_mark(rows)` が CELL CALC (4D/CALC6D) の後に MARK 
 | MULT (ANGLE≠0) | `tmultae` | 曲げつき多極。ndiv 個のスライスで [半曲げ → キック → 全曲げ → … → 半曲げ]。COD 写像は解析、行列は各段の解析行列の積 | `multae.lattice_step` (`lattice._el_cod_step`)。詳細・限界は docs/19_other_elements.md |
 | COORD | `qcoord` → `tcoorde` | 座標変換 (DX DY DZ のずらしと CHI1-3 の回転、DIR≠0 は逆変換)。COD が設計軌道上でなくても動く | `lattice._el_cod_step` の Coord。詳細は docs/19_other_elements.md |
 | TCAVI | `ttcave` | RFSW OFF (CALC の既定) は長さ L のドリフト。**RFSW ON の CALC (4 次元) は K0 のキックが効く** (閉軌道・分散。CAVI は 4 次元の CALC ではドリフトのまま)。COD の写像は 6 次元の写像、行列は z の行と列・δ の行を落とす (z・δ は媒介変数)。gs と照合: COD 6e-8、チューン 4e-8 (ずれなし)〜6e-7 (DX DY ROTATE つき)。`lattice._tcavi_cod_step`、試験 `test_tcav_calc.py` | docs/19_other_elements.md |
-| UND | `case default` | 恒等 (長さは幾何にだけ入る)。K64 の UND は磁場を設定できない。**v2 モードは磁場なしでも長さ L のドリフトとして光学に入り、`FBX`・`FBY` の磁場つきの UND は追跡の写像の数値微分が入る** (docs/19_other_elements.md) | k64: 恒等。v2: 追跡のカーネルの数値微分 |
+| UND | `case default` | 恒等 (長さは幾何にだけ入る。磁場 `B0X`・`B0Y` つきでも K64 のソースは `case default`。gs では未確認)。**v2 モードは磁場なしでも長さ L のドリフトとして光学に入り、磁場つき (`B0X`・`B0Y`、`FBX`・`FBY`) の UND は追跡の写像の数値微分が入る** (docs/19_other_elements.md) | k64: 恒等。v2: 追跡のカーネルの数値微分 |
 | MAP | `qemap` | `ExternalMap["OPTICS", l, cod]` が `{cod1, trans}` を返す。定義がなければ恒等で長さ 0 | `lattice._map_step` (docs/19_other_elements.md) |
 | CAVI | `qcav` → `tcave` | `qcav` は `rfsw = rfsw .and. trpt` にして呼ぶので、**リングの 4 次元 CALC では RFSW に依らずドリフト** (bench_level14a_dbg で確認) | `lattice.RFSW=False` で `_drift_matrix_at_cod(L)` |
 | SOL | `tfbndsol` で区間判定 → `qsol` → `tsole1`。SOL 要素単体は "implementation error" | BOUND≠0 の SOL から次の BOUND≠0 の SOL までが領域。領域内は BZ のあるソレノイド内の正準運動量で動き、横方向が結合する | `solmap.py` (追跡の numba カーネルを 1 粒子に使い COD での中心差分 1e-7 を行列にする。`tsolque` の解析行列は写していない)。限界は 6 節と docs/17_sol.md |

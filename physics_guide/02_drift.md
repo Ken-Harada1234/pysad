@@ -395,6 +395,7 @@ $$
 | `drift_03_r56_example.py` | 最短の例: 3 GeV・10 MeV の電子で、ドリフトを 1〜4 回通った後の $z$。4 つのドリフトの行列 $T_{56}$ | [drift_03_r56_example.out.txt](outputs/drift_03_r56_example.out.txt) |
 | `drift_04_help_convention.py` | ヘルプの $\exp(:H:)$ の向き (流れ) の確定と、DRIFT の $E/v_0$ の符号の食い違い (sympy。DRIFT・QUAD・SEXT・BEND の $V$ の 4 つの式を同じ読みで検証) | [drift_04_help_convention.out.txt](outputs/drift_04_help_convention.out.txt) |
 | `drift_05_expansions.py` | 書き足した展開の確認 (sympy): (a) $D$ の流れ (§7.1)、(b) 小さい傾きの展開、(c) 近軸 + $D$ = 厳密、(d) (2.15) の導出と、$T_{66} \neq 1$ の行列で成り立たない例 (§9) | [drift_05_expansions.out.txt](outputs/drift_05_expansions.out.txt) |
+| `drift_06_steps.py` | 書き足した展開の確認 (sympy・数値): (a) §3 (2.2) の $E/(P_0v_0) = h_0h_1/p_0^2$、(b) §6 の `pxy2dpz` $= \sqrt{1-x} - 1$ の級数 (K64 は $x$ の 3 次まで) と打ち切りの誤差・閾値 $8\times10^{-6}$、(c) §7.1 の小さい傾きの展開の係数 |
 
 主な数字: (2.6) と DOP853 の差 $\le 1.8 \times 10^{-16}$、pysad の追跡との差 $\le 5.6 \times 10^{-17}$ (傾き最大 0.3)。(2.10) の分解の差 $\le 1.4 \times 10^{-17}$。sympy の 6×6 と (2.13) の差 $6.4 \times 10^{-18}$。pysad の行列と追跡の数値微分 (中心差分 $10^{-6}$) の差 $\le 3.9 \times 10^{-11}$ (傾き 0.3 の COD で最大)。
 

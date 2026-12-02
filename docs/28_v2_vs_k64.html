@@ -639,9 +639,15 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <td>B337</td>
 </tr>
 <tr>
-<td>SOL 領域内の想定外の要素</td>
-<td><code>SolRegionError</code> (長さ 0 の SEXT なども通さない)</td>
-<td>gs は SIGSEGV (k64 は NotImplementedError。L=0 は素通し)</td>
+<td>SOL 領域内の想定外の要素 (COORD・BEAMBEAM など)</td>
+<td><code>SolRegionError</code></td>
+<td>gs は SIGSEGV (k64 は NotImplementedError)</td>
+<td>B35</td>
+</tr>
+<tr>
+<td>SOL 領域内の SEXT・OCT・DECA・DODECA</td>
+<td>K_n だけの MULT として追う (両モードで同じ扱い。<code>tsol</code> に <code>tmulti</code> の枝を足した gs と 1e-6)</td>
+<td>同じ扱い (同じ gs と 1e-15。受け取ったままの K64 は SIGSEGV)</td>
 <td>B35</td>
 </tr>
 </tbody>
@@ -671,9 +677,9 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 </tr>
 <tr>
 <td>UND の磁場</td>
-<td><code>FBX</code>・<code>FBY</code> [T] を受ける (追跡・CALC・Emittance[]・EMIT。RAD で放射も)。磁場なしでも UND は長さ L のドリフトとして光学に入る。磁場つきカーネルは dpds を 1 回だけ掛ける</td>
-<td>磁場のキーワードが無くドリフト。陰的刻みの右辺で dpds を二重に掛け収束力が消える。FBX は NotImplementedError、光学は恒等</td>
-<td>B37・B78</td>
+<td><code>B0X</code>・<code>B0Y</code> [T] (K64 の名前) に加えて <code>FBX</code>・<code>FBY</code> も受ける。磁場つきの UND が追跡・CALC・Emittance[]・EMIT に入り、RAD で放射も入る。磁場なしでも UND は長さ L のドリフトとして光学に入る。磁場つきカーネルは dpds を 1 回だけ掛ける (軸外の収束が解析式どおり)</td>
+<td><code>B0X</code>・<code>B0Y</code> だけ (<code>FBX</code>・<code>FBY</code> は NotImplementedError)。追跡は <code>undulator.f</code> の直訳で、dpds を二重に掛け、軸外の収束が刻み幅に比例して弱い (gs と全桁一致)。光学は恒等、放射なし</td>
+<td>B78 (B37 は名前の取り違え)</td>
 </tr>
 <tr>
 <td>PHSROT</td>
@@ -934,7 +940,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 </table>
 <h2 id="6-確認状況">6. 確認状況</h2>
 <ul>
-<li>「根拠」に (B 番号なし) と書いた行は、<a href="30_sad_bug_report.html"><code>30_sad_bug_report.md</code></a> に対応する B 番号が無いことを確認した (K64 のバグ目録の対象ではなく、pysad の既定の選択や K64 の演算の仕様)。ただし、WSPAC の追跡のビーム行列の行は B149 に対応する。</li>
+<li>「根拠」に (B 番号なし) と書いた行は、<a href="30_sad_bug_report.html"><code>30_sad_bug_report.md</code></a> に対応する B 番号が無いことを確認した (K64 のバグ目録の対象ではなく、pysad の既定の選択や K64 の演算の仕様)。</li>
 <li>数学関数の点ごとの k64 の値 (gs が NaN・誤りの点) は §4 に書いた (B185〜B196 を照合)。表にない点は、目録の B185〜B196 の各行を見る。</li>
 <li>要確認: B144 の k64 の CALC が K64 を再現していない原因は未調査 (目録も未調査と記す)。</li>
 </ul>

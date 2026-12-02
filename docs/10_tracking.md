@@ -121,7 +121,7 @@ pysad は SAD の `NPARA` (fork による並列) を実際には並列にしな�
 - `JDPX` か `JDPY` が 0 でないとき (tapert.f:32-60) は落とさず、`(x/xa)²+(y/ya)² > 1` (xa=min(|xh|,|xl|)、ya も同様。0 なら制約なし) の粒子を `tran_array` の 2 個の乱数で境界へ入れ直す: `x = xa cos φ1, y = ya sin φ1, px = JDPX cos φ2, py = JDPY sin φ2` (φ = 2π·乱数)、`g += DP`。`DP` はこの再入射のときだけ効く。dv は更新しない。
 - 落ちた粒子: `kptbl(i,4)=l_track` (= APERT 自身の要素番号)、`kptbl(i,5)=kturn` を記録して §2.3 と同じ入れ替え。TrackParticles の戻りの flag は 0、座標は落ちた時点の値 (`limittrack` の頭打ちを含む)。MAIN の TRACK の報告 `P. id lost in n-th turn at l(APERT名), amplitudes: x y z` は、TRPT でなければ出し、TRPT のときは l_track が APERT のときだけ出す (tapert.f:182-187)。
 - pysad: parser が APERT を `Drift(L=0)` に `_apert=True` と各キーワードの属性を付けて作る。`track6n.k_apert_gen` (numba、tapert.f 全体の直訳。LOSSAMPL の判定 `k_apert` も同じ関数)、`k_apert_el` (APERT 要素)、`Prog._compile` の `K_APERT`、`turn`。Python の追跡 (track6) は `_apert_pass` で同じ判定をし、落ちた粒子を末尾へ寄せる (`track_particles(alive=…, zlost=…)`)。track6 には LOSSAMPL の判定 (最初の要素・15 要素ごと) はない。
-- gs との一致: 楕円・矩形・楕円+矩形・DX DY・ROTATE・全部 0・APERT 2 個・3 周・JDPX JDPY DP の flag と落ちた時点の座標 (`tests/test_apert.py`、3 GeV の FODO リング、RFSW/RAD なし、粒子 16 個)。
+- gs との一致: 楕円・矩形・楕円+矩形・DX DY・ROTATE・全部 0・APERT 2 個・3 周・JDPX JDPY DP の flag と落ちた時点の座標 (`pysad/tests/script_tests/test_apert.py`、3 GeV の FODO リング、RFSW/RAD なし、粒子 16 個)。
 - 未確認・限界: ソレノイド領域内の APERT (tsol.f:789 は tapert1 を呼ぶ) は、両モードで対応し、領域内の APERT で粒子が落ちる (スピン追跡の経路だけは未対応で NotImplementedError)。RAD・FLUC つき、TRPT、MAIN の TRACK の報告は gs と比べていない。JDPX/JDPY の乱数は粒子が 11 個以下なら gs と一致、12 個以上では gs が別の乱数列を使うように見え一致しない (原因は未調査)。`DAPERT` (動的口径) の追跡は APERT 要素を通すが、gs と比べていない。
 
 ---
@@ -299,7 +299,7 @@ SAD の MAIN の `TRACK USE=RING NPART= TURNS= NX=(..) NY=(..) NZ=(..);` (`ActTr
 | BEAMBEAM | [`pysad/beambeam.py`](../pysad/beambeam.py) (弱ビームが強ビームから z スライスごとにキック)。光学には効かない | docs/14 | docs/14 |
 | COORD | `K_COORD`。`tturn` の icCOORD は `exit` なので tapert までの要素数 la を減らさない。`dv` は更新しない | 200 粒子 3 周で相対 0 | docs/19 |
 | TCAVI | `K_TCAV` (`tcav.apply_tcav`)。放射は RAD と FLUC の両方が ON のときだけ。RANKICK・RANPHASE は NotImplementedError | 200 粒子 3 周、RAD FLUC まで相対 0 | docs/19 |
-| UND | `K_UND`。K64 は磁場を設定できず磁場なしのドリフト (B37)。v2 モードは `FBX`・`FBY` つきの磁場のカーネル (9.7) | k64: 20 粒子 3 周で相対 0。v2: 解析式 (gs は比較できない) | docs/19 |
+| UND | `K_UND`。磁場は `B0X`・`B0Y` (K64 の名前。v2 モードは `FBX`・`FBY` も)。k64 モードは磁場つきでも `undulator.f` の直訳、v2 モードの磁場つきは dpds を 1 回だけ掛けるカーネル (9.7。K64 は二重: B78) | k64: 磁場なしは 20 粒子 3 周で相対 0、磁場つきは軸上・軸外とも gs と全桁一致。v2: 軸上の変位は gs と全桁一致、ほかは解析式 | docs/19 |
 | MAP | `K_MAP` → `ffscmd._map_track` (`ExternalMap["TRACK", l, nt, x]`)。落ちた粒子もフラグ≠0 なら復活する (K64 の `doinject`) | 10 桁。MAIN の TRACK・DA・Touschek は MAP を恒等で通す | docs/19 |
 | MULT (ANGLE≠0) | `K_MULTA` (`multa.k_multa`)。放射・FLUC・TRPT の ndivrad ×10 も BEND と同じ | 11 通り 20 粒子 3 周で相対 0 | docs/19 |
 | SOL | `K_SOL_*`。BOUND≠0 の領域。K64 は SOL (BOUND≠0) の長さを周長 `circ` に入れない (`emit6d._emit_circ`、追跡も同じ) | Level 9 (§7) | docs/17 |
@@ -325,7 +325,7 @@ K64 の `tlinit`・`tlstore`・`tlresult` の直訳で、gs と差 0 (2 粒子�
 領域内に置ける要素は両モードで同じ: DRIFT・QUAD・BEND・MULT (ANGLE=0)・CAVI・APERT・SOL・L=0 の要素。ずれて傾いたソレノイド (`DX DY DZ CHI1..3`・`F1`) も両モードで使える ([17_sol.md](17_sol.md) §1・§3・§5)。違うのは中身である。
 **k64 モード**: K64 の式と癖のまま (BEND は `tdrift` で、曲がりは設計軌道に入り出口の SOL の座標変換が吸収する。CAVI は電圧が効かない。RAD ON の四極は本体が恒等) で、gs と合う (docs/17 §5.4)。
 **v2 モード**: 領域内の BEND (直線の座標のままの一様な双極磁場)・CAVI (電圧が効く)・放射つきの四極などを物理的な動作にしてある。解析式 (ローレンツ力の数値積分) で確かめたもので、gs との比較は領域内の MULT だけ (9.7、docs/17 §5.3)。
-両モードで使えない: 領域内の SEXT・OCT・COORD・BEAMBEAM、ANGLE≠0 の MULT、領域内の BEND の `K1`・`DX`・`DY`、BOUND=0 で BZ≠0 の SOL (docs/17 §3・§7)。
+領域内の SEXT・OCT・DECA・DODECA は、両モードで K_n だけを持つ MULT (領域内の MULT と同じ厚い多極) として追う (追跡。docs/17 §3)。両モードで使えない: 領域内の COORD・BEAMBEAM、ANGLE≠0 の MULT、領域内の BEND の `K1`・`DX`・`DY`、BOUND=0 で BZ≠0 の SOL (docs/17 §3・§7)。
 
 ### 9.5 損失の処理
 
@@ -336,6 +336,8 @@ K64 の `tlinit`・`tlstore`・`tlresult` の直訳で、gs と差 0 (2 粒子�
 
 ### 9.7 v2 モードで変わった追跡 (k64 モードは K64 のまま)
 
+(節の番号 9.6 は欠番。ほかの文書がこの節を「9.7」で参照しているので、番号は詰めていない。)
+
 試験は `test_v2_C_*.py`・`test_v2_C2_*.py`、記録は `docs/history/v2_changes_C*.md`、例は [`example/`](../example/README.md) の `01_lattice_elements`・`02_optics_cod`・`04_emittance_radiation`・`05_tracking`・`06_collective`・`07_spin_solenoid_special`・`16_spin_polarization`。根拠は解析式・独立な数値積分 (scipy の solve_ivp によるローレンツ力と Thomas-BMT 方程式の積分など)・保存則・極限。gs は K64 が正しく動く部分の参照にだけ使った。条件: 電子、3 GeV・周長 31〜106 m の FODO リング、1〜3 GeV の短い輸送路、ソレノイド 1〜3 T (bz = 0.3〜3 1/m)。**実機の大きなリングでは確かめていない。**
 
 **(a) v2 モードで結果が変わるもの (K64 のバグ・物理の修正。k64 モードは K64 のまま)**
@@ -345,9 +347,9 @@ K64 の `tlinit`・`tlstore`・`tlresult` の直訳で、gs と差 0 (2 粒子�
 | B33 セッション最初の TrackParticles | 最初の tapert は l_track = 0 のため、LOSSAMPL の外の粒子に落とす印が付かず追跡が続く (§9.5) | 最初の tapert で落ちる (座標は 3·LOSSAMPL に頭打ち、落ちた周 1、落ちた要素は始点の 1 つ前) | 「絞りの外から始まる粒子は落ちる」。2 回目以降の K64 の動作と同じ |
 | B10 NaN の期待光子数 | anp が NaN だと 10000 回まわり乱数を 20001 個引く | anp が NaN・±Inf なら光子を出さず、乱数は 1 個 | 有限の anp では K64 と同じ乱数列 |
 | B34 BEAMBEAM の傾き | cost = sin(傾き角)、sint = 傾き角 (回転にならない) | (cos t, sin t) の回転 | 回転に対する共変性 (t = 0.3 で 1e-9)。強ビームに x-y 結合 (R1..R4 など) があるときだけ結果が変わる |
-| B37 UND の磁場 | 磁場なしのドリフト | `FBX`・`FBY` の磁場 (docs/19) | 平面アンジュレータの解析式 |
+| B78 UND の磁場つきの追跡 (B37 は名前の取り違えで、K64 の誤りではない) | dpds の二重掛け (軸外の収束が刻み幅に比例して弱い)。光学は恒等、放射なし | dpds は 1 回。`FBX`・`FBY` も受ける。光学・放射に入る (docs/19) | 平面アンジュレータの解析式 |
 | B38 PHSROT | 行列がすべて 0 で粒子の座標が 0 | 意図された写像 M = N·Rot(2πPX, 2πPY, 2πPZ)·(1−D)·N⁻¹ + 拡散 (docs/16 の PHSROT) | M0 のシンプレクティック性 1e-13、固有値 = exp(±2πi P) |
-| B35 SOL 領域内の未対応の要素 | SIGSEGV (pysad は NotImplementedError) | `SolRegionError` (K64 の tsol.f が出すはずの文 `Only DRIFT, BEND, … are supported within SOL`。長さ 0 の SEXT なども黙って通さない) | tsol.f の select case の case default |
+| B35 SOL 領域内の未対応の要素 (COORD・BEAMBEAM など) | SIGSEGV (pysad は NotImplementedError) | `SolRegionError` (K64 の tsol.f が出すはずの文 `Only DRIFT, BEND, … are supported within SOL`)。SEXT・OCT・DECA・DODECA は、両モードで K_n だけの MULT として追う (docs/17 §3) | tsol.f の select case の case default |
 | SOL 領域内の BEND・CAVI・放射つきの四極 | K64 の式と癖のまま (BEND は tdrift、CAVI は電圧が効かない、放射つきの四極は本体が恒等。gs と合う: docs/17 §5.4) | BEND はソレノイドの軸の座標のままの一様な双極磁場、CAVI は電圧が効く、四極は効く (docs/17 §5.3) | ローレンツ力の数値積分と 1e-14〜1e-10 |
 | SOL のずれ・回転・F1 | 対応 (K64 の式。入口の座標変換の z は K64 のまま。gs と全桁: docs/17 §5.1・§5.4) | 対応 (入口の z にも −dv·DZ を入れる。docs/17 §5.3) | 実験室系の合成と 2e-12〜1e-8 |
 | B81〜B83 スピン追跡 (sprot の縦磁場 bsi、tsolqur、刻みの角) | K64 の式 | SOL 領域・UND の中は縦磁場を運動量の向きに置く (N6)。領域内の四極の bsi と放射の基準 (N7)。歳差の角を厳密な θ に (N8。**すべての要素の追跡のスピンに効く**) | Thomas-BMT の積分と 1e-7〜1e-5 (K64 の式は 6e-4〜4e-3)、平面リングの 1 周の回転角 = 2π aγ |

@@ -20,7 +20,7 @@
 
 1. [§1 結論](#1-結論)、[§2 記号と単位](#2-記号と単位): kinematical method の要約と、`anrad`・`cuc`・`cave`・`cuu` などの定数の対応。
 2. [§3 古典の式](#3-古典の式):
-   - [§3.1 臨界エネルギーと光子数](#31-臨界エネルギーと光子数): Larmor のパワーを出発点 (引用) に、(13.1) を Gamma 関数で導き、(13.2)・(13.3) を得る。
+   - [§3.1 臨界エネルギーと光子数](#31-臨界エネルギーと光子数): Liénard のパワーの式とスペクトルの形を出発点に (導出は同じ節と 17 章 §10.1)、(13.1) を Gamma 関数で導き、(13.2)・(13.3) を得る。
    - [§3.2 平均損失と分散](#32-平均損失と分散): ポアソン過程の全分散の法則で (13.4) を導く。
 3. [§4 追跡](#4-追跡-tradk1tradktradkf1):
    - [§4.1 1 スライスの流れ (FLUC OFF)](#41-1-スライスの流れ-fluc-off-tradk1): `tradk1` の手順と、$dv$ の式の疑い。
@@ -72,7 +72,28 @@
 
 ### 3.1 臨界エネルギーと光子数
 
-**引用の範囲**: この節の出発点のうち、(i) 相対論的 Larmor の式 (Liénard の結果) $P = \tfrac23\,\dfrac{e^2}{4\pi\varepsilon_0c^3}\,\gamma^6\bigl[\bm a^2 - (\bm v\times\bm a)^2/c^2\bigr]$ と、(ii) 円運動の放射スペクトルの形 $dP/du \propto F(u/u_c)$、$F(\xi) = \xi\int_\xi^\infty K_{5/3}(t)\,dt$ ($K_{5/3}$ は変形ベッセル関数)、臨界エネルギー $u_c = \tfrac32\hbar c\gamma^3/\rho$ は、標準の結果 (電磁気学の標準的な教科書のシンクロトロン放射の章) として**引用する (この文書では導かない)**。以下で導くのは、この 2 つから先 (パワーの具体形、スペクトルの規格化、光子数、各モーメント) である。
+**引用の範囲**: この節の出発点のうち、(i) 相対論的 Larmor の式 (Liénard の結果) $P = \tfrac23\,\dfrac{e^2}{4\pi\varepsilon_0c^3}\,\gamma^6\bigl[\bm a^2 - (\bm v\times\bm a)^2/c^2\bigr]$ と、(ii) 円運動の放射スペクトルの形 $dP/du \propto F(u/u_c)$、$F(\xi) = \xi\int_\xi^\infty K_{5/3}(t)\,dt$ ($K_{5/3}$ は変形ベッセル関数)、臨界エネルギー $u_c = \tfrac32\hbar c\gamma^3/\rho$ は、標準の結果 (電磁気学の標準的な教科書のシンクロトロン放射の章) で、**この節では出発点として使う**。導出は別の場所にある: (i) はすぐ下の「Liénard の式の導き方」、(ii) は [17 章 §10.1](17_collective.md) ((S1) の導き方、段 1〜段 5、(17.37)。$u = \hbar\omega$、$u_c = \hbar\omega_c$、$\omega_c = 3\gamma^3c/(2\rho)$ で、(17.37) の $P_\omega\,d\omega$ が下の $(dP/du)\,du$ と同じもの)。どちらも、加速する点電荷の放射場 (17 章の (S0)) だけを引用として残す。この節で導くのは、この 2 つから先 (パワーの具体形、スペクトルの規格化、光子数、各モーメント) である。
+
+**Liénard の式の導き方** ((i) の式)。
+
+1. **遅い電荷の放射 (Larmor の式)**。17 章の (S0) で $\beta\to0$ とすると $\vec E = \dfrac{e}{4\pi\varepsilon_0c}\dfrac{\hat n\times(\hat n\times\dot{\vec\beta})}{R_d}$。$\hat n$ と $\dot{\vec\beta}$ のなす角を $\Theta$ とすると $|\hat n\times(\hat n\times\dot{\vec\beta})| = \dot\beta\sin\Theta$ なので、単位立体角あたりのパワーは $\varepsilon_0c|R_d\vec E|^2 = \dfrac{e^2\dot\beta^2}{16\pi^2\varepsilon_0c}\sin^2\Theta$。全立体角で積分する: $\int\sin^2\Theta\,d\Omega = 2\pi\int_0^\pi\sin^3\Theta\,d\Theta = \dfrac{8\pi}3$。$a = c\dot\beta$ として
+   $$P = \frac{e^2\dot\beta^2}{6\pi\varepsilon_0c} = \frac23\,\frac{e^2}{4\pi\varepsilon_0c^3}\,a^2\qquad(\text{粒子がほぼ静止している系})$$
+2. **$P$ は系によらない**。粒子が瞬間に静止している系では、放射は前後対称 ($\sin^2\Theta$) に出るので、放射が持ち去る運動量の合計は 0。このとき、放射のエネルギー $dW'$ を実験室系で見ると $dW = \gamma\,dW'$、その間の時間も $dt = \gamma\,dt'$ (時間の遅れ) で、$P = dW/dt = dW'/dt'$ は同じ値になる。
+3. **静止系の加速度を、系によらない形で書く**。固有時 $\tau$ ($dt = \gamma\,d\tau$) を使った量 $\left(\dfrac{d\vec p}{d\tau}\right)^2-\dfrac1{c^2}\left(\dfrac{dE}{d\tau}\right)^2$ は Lorentz 変換で変わらない (4 元運動量の変化の「長さ」)。静止系では $dE/d\tau = 0$、$d\vec p/d\tau = m\vec a'$ なので、この量は $m^2a'^2$。したがって、どの系でも $P = \dfrac23\dfrac{e^2}{4\pi\varepsilon_0c^3}\cdot\dfrac1{m^2}\left[\left(\dfrac{d\vec p}{d\tau}\right)^2-\dfrac1{c^2}\left(\dfrac{dE}{d\tau}\right)^2\right]$。
+4. **実験室系で計算する**。$\vec p = \gamma m\vec v$、$E = \gamma mc^2$、$\dot\gamma = \gamma^3(\vec v\cdot\vec a)/c^2$ ($\gamma = (1-v^2/c^2)^{-1/2}$ の時間微分) から
+   $$\frac{d\vec p}{d\tau} = \gamma m\left[\gamma\vec a+\gamma^3\frac{(\vec v\cdot\vec a)}{c^2}\vec v\right],\qquad\frac{dE}{d\tau} = \gamma\,mc^2\,\gamma^3\frac{(\vec v\cdot\vec a)}{c^2}$$
+   2 乗して引くと、$(\vec v\cdot\vec a)^2$ の項は $2\gamma^6/c^2+\gamma^8v^2/c^4-\gamma^8/c^2 = 2\gamma^6/c^2-\gamma^8(1-\beta^2)/c^2 = \gamma^6/c^2$ にまとまり、
+   $$\left(\frac{d\vec p}{d\tau}\right)^2-\frac1{c^2}\left(\frac{dE}{d\tau}\right)^2 = m^2\gamma^4\left[a^2+\gamma^2\frac{(\vec v\cdot\vec a)^2}{c^2}\right] = m^2\gamma^6\left[a^2-\frac{(\vec v\times\vec a)^2}{c^2}\right]$$
+   (最後の等号: $(\vec v\times\vec a)^2 = v^2a^2-(\vec v\cdot\vec a)^2$ から $a^2-(\vec v\times\vec a)^2/c^2 = a^2/\gamma^2+(\vec v\cdot\vec a)^2/c^2$。) 手順 3 に入れると (i) の式になる (sympy で確認: [coll_10_sr_spectrum_steps.out.txt](outputs/coll_10_sr_spectrum_steps.out.txt) (b))。
+
+**なぜ $\gamma^3$ か (臨界エネルギーの大きさの理由)**。$u_c$ の式の導出は 17 章 §10.1 にある。式を追う前に、$\gamma^3$ がどこから来るかを次の 4 段で見ておく。
+
+1. 相対論的な粒子の放射は、進行方向のまわりの開き角 $\sim1/\gamma$ の細い円錐に集まる (粒子の静止系でほぼ等方な放射を、実験室系に移すと前方に絞られる)。
+2. 半径 $\rho$ の円軌道を回る粒子の円錐が、決まった方向の観測者を掃くのは、粒子が角度 $\sim2/\gamma$ だけ回る間、つまり粒子の側の時間で $\Delta t'\sim2\rho/(\gamma c)$ の間だけである。
+3. この間、粒子は自分が出した光のすぐ後ろを速さ $v\simeq c$ で追いかける。パルスの先頭が出てから末尾が出るまでに、先頭の光は $c\,\Delta t'$ 進み、粒子は $v\,\Delta t'$ 進むので、パルスの長さは $(c-v)\Delta t'$、観測者の時間では $\Delta t=(1-\beta)\Delta t'\simeq\Delta t'/(2\gamma^2)$ に縮む ($1-\beta=(1-\beta^2)/(1+\beta)\simeq1/(2\gamma^2)$)。
+4. したがって $\Delta t\sim\rho/(\gamma^3c)$。長さ $\Delta t$ のパルスは、角周波数 $\omega\sim1/\Delta t\sim\gamma^3c/\rho$ までの成分を持つ。光子のエネルギーにすると $\hbar\omega\sim\hbar c\gamma^3/\rho$ で、これに係数 $\tfrac32$ を付けたものが $u_c$ である。
+
+つまり $\gamma^3$ は、「円錐の開き $1/\gamma$」(手順 2) と「パルスの短縮 $1/\gamma^2$」(手順 3) の積から来る。
 
 **パワー**。向心加速度は速度に垂直 ($\bm a\perp\bm v$) なので $|\bm v\times\bm a| = va$:
 

@@ -68,6 +68,81 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 POL・SOL・WAKE・BEAM-BEAM・CSR・RADLIGHT の式 (物理) は、機能別の文書 (docs/16・17・13・14・15・18) の「物理」の章にある。24 節はその場所の案内。
 式の導出 (ハミルトニアンから転送行列・追跡の写像までの途中式) は、この文書には無い。導出を追いたいときは <a href="../physics_guide/README.html"><code>physics_guide/</code></a> の対応する章を読む (ドリフト・四極・偏向磁石・フリンジは 02〜07、放射は 13、エミッタンスは 14、スピンは 15)。この文書は「K64 のソースがどの式で計算しているか」の一覧で、記号はソースの変数名のまま。
 凡例: [確認]=ソースを読んだ / [転記]=式は分かるが導出していない / [解釈]=コードからの推論。pysad の欄は 直訳=行単位の移植 / 独自=別実装 / 未=未実装。</p>
+<p><strong>節ごとの、導出のある場所</strong> (この文書の式を 1 段ずつ追うときに読む章。<code>physics_guide/</code> の章番号)</p>
+<table>
+<thead>
+<tr>
+<th>この文書の節</th>
+<th>導出のある物理ガイドの章</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>§1 座標・単位・キーワード</td>
+<td><a href="../physics_guide/01_variables_and_conventions.html">01</a> (変数と約束)、<a href="../physics_guide/01a_hamiltonian_derivation.html">01a</a> (ハミルトニアンの導出)</td>
+</tr>
+<tr>
+<td>§2 計算の流れ</td>
+<td><a href="../physics_guide/00_overview.html">00</a> (全体の流れと Fortran の対応)</td>
+</tr>
+<tr>
+<td>§3 ドリフト</td>
+<td><a href="../physics_guide/02_drift.html">02</a></td>
+</tr>
+<tr>
+<td>§4 四極</td>
+<td><a href="../physics_guide/04_quad.html">04</a> (分割の一般論は <a href="../physics_guide/03_symplectic_integrators.html">03</a>)</td>
+</tr>
+<tr>
+<td>§5 曲げ磁石</td>
+<td><a href="../physics_guide/05_bend.html">05</a></td>
+</tr>
+<tr>
+<td>§6 エッジ・フリンジ</td>
+<td><a href="../physics_guide/06_edge_fringe.html">06</a> (四極の端は 04、偏向磁石の端は 05 にも)</td>
+</tr>
+<tr>
+<td>§7 6 極・薄レンズ・MULT</td>
+<td><a href="../physics_guide/07_thin_multipole.html">07</a>、<a href="../physics_guide/08_mult.html">08</a></td>
+</tr>
+<tr>
+<td>§8 空洞</td>
+<td><a href="../physics_guide/10_cavity.html">10</a></td>
+</tr>
+<tr>
+<td>§9 閉軌道・§10 周期解・Twiss・分散・結合・§18 CALC6D の拡張 Twiss</td>
+<td><a href="../physics_guide/12_linear_optics.html">12</a></td>
+</tr>
+<tr>
+<td>§11 放射積分・§12 6D エミッタンス</td>
+<td><a href="../physics_guide/14_emittance.html">14</a> (放射の励起と減衰は <a href="../physics_guide/13_radiation.html">13</a>)</td>
+</tr>
+<tr>
+<td>§13 粒子追跡と放射</td>
+<td><a href="../physics_guide/13_radiation.html">13</a></td>
+</tr>
+<tr>
+<td>§16 要素値と誤差の展開・§20 要素幾何</td>
+<td><a href="../physics_guide/11_misalignment_and_coord.html">11</a> (取り付け誤差と COORD。幾何 GEO そのものの導出は無い)</td>
+</tr>
+<tr>
+<td>§19 Touschek と IBS</td>
+<td><a href="../physics_guide/17_collective.html">17</a> §8・§9</td>
+</tr>
+<tr>
+<td>§21 MULT と SOL 領域の追跡</td>
+<td><a href="../physics_guide/08_mult.html">08</a>、<a href="../physics_guide/09_solenoid.html">09</a></td>
+</tr>
+<tr>
+<td>§24 (POL・UND・BEAMBEAM・ウェイク・CSR など)</td>
+<td><a href="../physics_guide/15_spin.html">15</a> (スピン)、<a href="../physics_guide/16_undulator_beambeam.html">16</a> (UND・BEAMBEAM)、<a href="../physics_guide/17_collective.html">17</a> (空間電荷・ウェイク・CSR)、<a href="../physics_guide/18_nonlinear_bridge.html">18</a> (共鳴駆動項・ADTS)</td>
+</tr>
+<tr>
+<td>§14 マッチング・§15 DynamicApertureSurvey・§17 解析微分</td>
+<td>物理ガイドに章は無い (手順の説明は docs/08・docs/11)</td>
+</tr>
+</tbody>
+</table>
 <h2 id="1-座標単位キーワード">1. 座標・単位・キーワード</h2>
 <ul>
 <li>1.1 座標 (x, px, y, py, z, δ)。px, py は p0 で規格化した<strong>正準運動量</strong> (tquade.f:39 のコメント)。ドリフト pzi = sqrt((1+δ)^2 - px^2 - py^2)。追跡の内部だけは px/(1+δ) (tconvm.f、§13)。</li>
@@ -253,7 +328,7 @@ BEND/MULT (ANGLE=phi≠0): ROTATE=theta (≠0 なら x'=cos x - sin y, y'=sin x 
 </ul>
 <h2 id="22-未解析未検証リスト">22. 未解析・未検証リスト</h2>
 <p>[転記のみ・導出なし]: dvemit と (5,6) (tturne.f:847)、tsolque の z 補正 (tsolque.f:420)、tbendecorr、tbendcore/tbendi (追跡)、tbedgebody (tbfrie.f:127)、tqfrie の高次項 t、tthin 4 次積分の係数、qmdiag の c,r、qcell の A,B ブロック (qcell.f:144)、tfetwiss の H 構成、tecalc の btr と SVD (temit.f:371)、dbeam の dee 以外の成分、tdusrn の p 打ち切り、wfit、expnln、IBS 被積分 fintrbu、tintrb の Touschek 積分、tsolvg の SVD 細部。</p>
-<p>[未検証]: qdthin/qdini/qddtwiss、ttfrin の一般次数の導出、tmulta の式の導出 (翻訳は gs と一致)、tsole1/qsol (SOL の CALC。翻訳は数値微分)、tcavfrie 中身、TCAV (ttcav, ttcave。式の導出)、temits (SynchroBeta の式の導出)、POL (calpol, spnorm。式の導出と <code>Polarization</code> の有限値の妥当性)、INTRA の wspac 分岐、INTGRL の BMAG 状態依存 (bendib)、RADINT と Emittance[] の 13% 差、CHRX の意味、FFS 内 FLUC 初期値、OffMomentumWeight とヘルプの差、DA の Output-&gt;0、既定 keyword の個別変更 (<code>LINE["K1","QD.5"]</code>)、tinip1 の r 定義、損失周の乱数消費 (B6)、qcell6d 不安定時の ri (§18)、FITP&gt;1 の GO (WSL ビルドで再起動 D1)。</p>
+<p>[未検証]: qdthin/qdini/qddtwiss、ttfrin の一般次数の導出、tmulta の式の導出 (翻訳は gs と一致)、tsole1/qsol (SOL の CALC。翻訳は数値微分)、tcavfrie 中身、TCAV (ttcav, ttcave。式の導出)、temits (SynchroBeta の式の導出)、POL (calpol, spnorm。式の導出と <code>Polarization</code> の有限値の妥当性)、INTRA の wspac 分岐、INTGRL の BMAG 状態依存 (bendib)、RADINT と Emittance[] の 13% 差、CHRX の意味、FFS 内 FLUC 初期値、OffMomentumWeight とヘルプの差、DA の Output-&gt;0、既定 keyword の個別変更 (<code>LINE["K1","QD.5"]</code>)、tinip1 の r 定義、損失周の乱数消費 (B6)、qcell6d 不安定時の ri (§18)、FITP&gt;1 の GO の反復の列 (最終解は gs・独立な最小化と比べた: docs/31 §3)。</p>
 <h2 id="23-pysad-対応表">23. pysad 対応表</h2>
 <table>
 <thead>
@@ -413,7 +488,7 @@ BEND/MULT (ANGLE=phi≠0): ROTATE=theta (≠0 なら x'=cos x - sin y, y'=sin x 
 <td>COORD / TCAVI / UND / MAP</td>
 <td>tcoord(e)、ttcav(e)、undulator、temap</td>
 <td>coord.py、tcav.py、und.py、<code>elements.Map</code> + <code>ffscmd._map_*</code></td>
-<td>直訳 (docs/19・04。TCAVI の Emittance[] は L=0 のみ、UND は磁場なし)</td>
+<td>直訳 (docs/19・04。TCAVI の Emittance[] は L=0 のみ、UND の光学は k64 で恒等)</td>
 </tr>
 <tr>
 <td>SOL 領域 (Twiss・Emittance[]・追跡・幾何)</td>
@@ -542,7 +617,7 @@ BEND/MULT (ANGLE=phi≠0): ROTATE=theta (≠0 なら x'=cos x - sin y, y'=sin x 
 </tr>
 <tr>
 <td>UND</td>
-<td>K64 は磁場を設定できず (B37) 磁場なしのドリフト</td>
+<td>磁場は <code>B0X</code>・<code>B0Y</code>。K64 の追跡は dpds の二重掛け (B78)、光学は恒等</td>
 <td><a href="19_other_elements.html"><code>docs/19_other_elements.md</code></a></td>
 </tr>
 <tr>

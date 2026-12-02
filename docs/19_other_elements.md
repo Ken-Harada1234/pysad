@@ -99,21 +99,24 @@ RFSW OFF (CALC の既定) では長さ L のドリフト (tturn、ttcave とも)
 K64 の `undulator.f` (K. Ohmi と E. Forest、KEK Report 92-14)。
 
 ```
-UND U1 = (L=1 KX=0.1 QY=0.2 POLE=10 SLICE=4 PHI=30);              ! 磁場なし (k64 と v2 の両方で書ける)
-UND U2 = (L=1 FBX=1.8 POLE=20 SLICE=2000);                         ! 磁場つき (v2 だけ)
+UND U1 = (L=1 KX=0.1 QY=0.2 POLE=10 SLICE=4 PHI=30);              ! 磁場なし
+UND U2 = (L=1 B0X=1.8 POLE=20 SLICE=2000);                         ! 磁場つき (K64 のキーワード。k64 と v2 の両方で書ける)
+UND U3 = (L=1 FBX=1.8 POLE=20 SLICE=2000);                         ! U2 と同じ磁場 (v2 だけの別名)
 ```
 
 ### 3.1 モードによる違い
 
-**K64 の UND は磁場を設定できない** ([30_sad_bug_report.md](30_sad_bug_report.md) B37): `initb1.f` は `kytbl(kwFBX,icUND)=ky_FBX_UND` と書くが、`kwFBX` は未定義の変数 (=0) で、`FBX` `FBY` `BX` `BY` はどれも "Undefined keyword" になる。そのため F0 = G0 = 0 で、undulator は磁場なしの (正準運動量の近似の) ドリフトを刻みごとに行う。
-さらに `undulator.f` は陰的な刻みの右辺に dpds を二重に掛けている ([30_sad_bug_report.md](30_sad_bug_report.md) B78)。磁場があっても収束力が刻み幅に比例して消える (200 刻みと 2000 刻みで py が 10 倍違う)。
+**K64 の磁場のキーワードは `B0X`・`B0Y` [T]** (`initb1.f` の名前表に登録されている名前。[30_sad_bug_report.md](30_sad_bug_report.md) B37)。内部の定数名が `kwFBx`・`ky_FBX_UND` なので取り違えやすいが、`FBX` `FBY` `BX` `BY` はどれも "Undefined keyword" になる。`B0X` は x 方向の運動を作る磁場 (F0 = B0X·c/p [1/m])、`B0Y` は y 方向の運動を作る磁場 (G0)。名前の X・Y は磁場の成分でなく、粒子が動く向き。磁場が 0 なら、undulator は (正準運動量の近似の) ドリフトを刻みごとに行う。
 
-次の表は k64 モードと v2 モードの UND の違い (v2 だけが磁場を受け、光学・放射にも効果が入る)。
+K64 の `undulator.f` は陰的な刻みの右辺に dpds を二重に掛けている ([30_sad_bug_report.md](30_sad_bug_report.md) B78)。そのため、軸外の粒子の収束力が刻み幅 ds = L/SLICE に比例して弱くなる (gs で確認、2026-12-03: 3 GeV、L = 1 m、POLE = 1.5、B0X = 2 T、y = 1 mm の粒子の出口の py が、SLICE = 250・500・1000・2000 で −7.99e-8・−3.99e-8・−2.00e-8・−9.99e-9。平面アンジュレータの解析式 −(e B0/p)²/2·L·y は −2.00e-5)。軸上の粒子の軌道には効かない。k64 モードはこの癖まで再現し、v2 モードは dpds を 1 回だけ掛ける。
+
+次の表は k64 モードと v2 モードの UND の違い (磁場つきの UND の効果が光学・放射に入るのは v2 だけ)。
 
 | | k64 モード (K64 と同じ) | v2 モード (既定) |
 | --- | --- | --- |
-| `FBX`・`FBY` | NotImplementedError | 受ける (磁場つきの UND) |
-| 追跡 | 磁場なしのドリフト | 磁場つきのカーネル (`und.und_seg1`。dpds は 1 回だけ掛ける) |
+| `B0X`・`B0Y` [T] | 受ける (K64 と同じ名前) | 受ける |
+| `FBX`・`FBY` [T] | NotImplementedError (K64 は Undefined keyword) | 受ける (`B0X`・`B0Y` と同じ意味。両方書くと足す) |
+| 追跡 | `undulator.f` の直訳 (`und.k_und`。磁場つきでも同じ。dpds の二重掛け B78 まで gs と同じ) | 磁場つきは別のカーネル (`und.und_seg1`。dpds は 1 回だけ掛ける)。軸外の収束が解析式どおりになり、gs の約 SLICE/L 倍 |
 | Twiss・Emittance[]・CALC6D | 恒等 (長さは幾何にだけ入る) | 追跡の写像の数値微分が入る。**磁場がなくても長さ L のドリフトとして光学に入る** (追跡と揃えた。`SLICE=0` は恒等) |
 | 放射 (RAD・FLUC) | なし | 1 周期を 64 個以上に分けて `tradke`。RAD で放射する |
 
@@ -122,8 +125,8 @@ UND U2 = (L=1 FBX=1.8 POLE=20 SLICE=2000);                         ! 磁場つ�
 | キーワード | 意味 |
 | --- | --- |
 | L | 長さ |
-| FBX | v2: 垂直磁場のピーク [T] (x 方向に蛇行)。軸上の By = (FBX·c/p) cos(kz s) |
-| FBY | v2: 水平磁場のピーク [T]。Bx = (FBY·c/p) cos(kz s + PHI) |
+| B0X (v2 は FBX も) | 垂直磁場のピーク [T] (x 方向に蛇行)。軸上の By = (B0X·c/p) cos(kz s)。B0X > 0 で、周期が整数でないときの出口の x の正味の変位は負 (gs と同じ) |
+| B0Y (v2 は FBY も) | 水平磁場のピーク [T] (y 方向に蛇行)。Bx = (B0Y·c/p) cos(kz s + PHI)。B0Y > 0 で出口の y の変位は正 |
 | KX、QY | 横方向の波数 (kx = KX、ky = √(kz²+KX²)、qy = QY、qx = √(kz²+QY²)) |
 | PHI | 位相 [度] |
 | SLICE | 刻み数 (ds = L/SLICE) |
@@ -133,15 +136,16 @@ UND U2 = (L=1 FBX=1.8 POLE=20 SLICE=2000);                         ! 磁場つ�
 
 | 計算 | k64 モード | v2 モード |
 | --- | --- | --- |
-| 追跡 (`TrackParticles`、MAIN の TRACK、DA。`track6n`) | `K_UND` (`und.k_und`)。入口・出口の TENT/TEXIT は dx=dy=θ=0 で何もしない | 磁場つきのカーネル |
+| 追跡 (`TrackParticles`、MAIN の TRACK、DA。`track6n`) | `K_UND` (`und.k_und`。磁場つきでも同じ)。入口・出口の TENT/TEXIT は dx=dy=θ=0 で何もしない | 磁場なしは `und.k_und`、磁場つきは `und.k_und_field` |
 | Twiss・Emittance[]・EMIT・CALC6D・Touschek | 恒等 (K64 の `qtwiss`・`tturne` は `case default` で何もしない) | 追跡のカーネルの数値微分。放射は 1 周期を 64 個以上に分けた `tradke` |
 | 幾何 | `geo` が `UND` の長さだけ直進 | 同じ |
 | スピン追跡 (track6 の経路。POL + RAD) | NotImplementedError | 刻みごとに [写像 → 放射とスピンの歳差]。縦磁場 Bs (軸外) と、周期の途中で終わる端のポテンシャルの飛び (薄い蹴り) の歳差も入る |
 
 ### 3.3 検証
 
-- k64 モードは gs と一致する (追跡は相対 0、INS の Twiss と幾何は 2e-10 以下)。[`pysad/tests/script_tests/test_und.py`](../pysad/tests/script_tests/test_und.py) 4 本。
-- v2 モード (gs は磁場を設定できないので比べていない) は、平面アンジュレータの解析式 (軌道、行路長、垂直の収束、放射損失、リングでのチューン変化・U0・減衰率・量子励起) と 1e-3〜1e-7 で一致する ([`test_v2_C_und.py`](../pysad/tests/script_tests/test_v2_C_und.py) 9 本)。スピンは Thomas-BMT の積分と 2e-6 で一致 ([`test_v2_C2_spin.py`](../pysad/tests/script_tests/test_v2_C2_spin.py))。個々の許容誤差は [history/19_other_elements_validation.md](history/19_other_elements_validation.md)。
+- k64 モードの磁場なしの UND は gs と一致する (追跡は相対 0、INS の Twiss と幾何は 2e-10 以下)。[`pysad/tests/script_tests/test_und.py`](../pysad/tests/script_tests/test_und.py) 4 本。
+- 磁場つき (`B0X`・`B0Y`) の追跡 ([`test_und_b0.py`](../pysad/tests/script_tests/test_und_b0.py) 3 本。3 GeV): 軸上の粒子の出口の変位は、両モードで gs と全桁一致 (L = 1 m、POLE = 1.5、SLICE = 500、0.5 T。gs の 1.1249788e-3 m は、解析式 2 B0/(Bρ kz²) = 1.1250121e-3 m と 3e-5)。軸外の粒子 (`KX`・`QY`・`PHI` つき、B0X = 0.3・B0Y = −0.2 T、6 粒子) は、k64 モードが gs と全桁一致する。3.1 の B78 の 4 つの py も、k64 モードは gs と表示の全桁で一致する (v2 は −1.99e-5 で SLICE によらない)。gs で確かめていないもの: RAD ON、CALC・Emittance[] での磁場つきの UND (K64 のソースでは光学は `case default` で恒等、`undulator.f` に放射は無い)。
+- v2 モードの磁場つきは、軸外の収束 (B78 を直した)・光学・放射が K64 と違うので、gs と比べられるのは軸上の変位だけ。ほかは、平面アンジュレータの解析式 (軌道、行路長、垂直の収束、放射損失、リングでのチューン変化・U0・減衰率・量子励起) と 1e-3〜1e-7 で一致する ([`test_v2_C_und.py`](../pysad/tests/script_tests/test_v2_C_und.py) 9 本)。スピンは Thomas-BMT の積分と 2e-6 で一致 ([`test_v2_C2_spin.py`](../pysad/tests/script_tests/test_v2_C2_spin.py))。個々の許容誤差は [history/19_other_elements_validation.md](history/19_other_elements_validation.md)。
 - 例: [`example/01_lattice_elements/elem_UND.sad`](../example/01_lattice_elements/elem_UND.sad)。
 
 ### 3.4 使える範囲と条件 (v2)
@@ -151,7 +155,7 @@ UND U2 = (L=1 FBX=1.8 POLE=20 SLICE=2000);                         ! 磁場つ�
 
 ### 3.5 限界
 
-- k64 モード: 磁場がないので、アンジュレータの放射・軌道への効果は計算されない (K64 と同じ)。
+- k64 モード: 磁場つきでも、光学 (Twiss・Emittance[]) は恒等で、放射も入らない (RAD ON でも δ は変わらない。K64 のソースと同じ扱いだが、gs では未確認)。軸外の収束は刻み数に依存する (B78。K64 と同じ)。
 - v2 モード: `BX`・`BY` という名前は K64 にも無い (ValueError)。端の磁極の整形は無い (軌道は x' = −(F0/kz) sin(kz s) で、中心が −F0/kz² ずれる)。PHI≠0 の入口では正準運動量をそのままつなぐので、ベクトルポテンシャルの飛びが蹴りになる (K64 の式のまま)。
 - track6 (低速追跡) は、k64 モードでは UND を扱わない。v2 では POL + RAD のスピン追跡の経路で扱う。
 

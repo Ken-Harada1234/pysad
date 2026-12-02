@@ -97,7 +97,8 @@ Emittance[] は [`pysad/tests/script_tests/test_sol_emit.py`](../pysad/tests/scr
 | MULT (ANGLE=0) | **両モードで対応** (5.4) | K0..K21・SK0..SK21、`DX DY DZ CHI1 CHI2 ROTATE`、F1・F2・FB1・FB2・FRINGE、AE1・AE2、RAD、RF。ANGLE≠0 は NotImplementedError |
 | CAVI | **両モードで対応** (5.3、5.4) | k64 は K64 のとおり、Emittance[]・CALC ではドリフト、追跡は vc=0・vnominal=1 (5.4) |
 | APERT | 両モードで対応 (領域内の APERT で粒子が落ちる。写像は恒等) | スピン追跡の経路 (POL + RAD) は NotImplementedError |
-| SEXT・OCT・COORD・BEAMBEAM など上記以外 | 両モードで未対応 (v2: `SolRegionError` = K64 の tsol.f が出すはずの文 `Only DRIFT, BEND, … are supported within SOL`。k64: SEXT・OCT は NotImplementedError。K64 は SIGSEGV。B35) | k64 モードの領域内の COORD は、エラーにならず恒等として通る (K64 は落ちるので比べられない。使わないこと) |
+| SEXT・OCT・DECA・DODECA | **両モードで追跡に対応** (K_n だけを持つ MULT として追う。受け取ったままの K64 は SIGSEGV (B35)。`tsol` に `tmulti` の枝を足したビルドの gs と、SEXT・OCT、BZ = 0 と 0.8、3 GeV、4 粒子の追跡で、k64 は 1e-15・v2 は 1e-6 以内。`test_sol_thin_multipole.py`) | CALC・Emittance[]・放射つきの追跡は確かめていない |
+| COORD・BEAMBEAM など上記以外 | 両モードで未対応 (v2: `SolRegionError` = K64 の tsol.f が出すはずの文 `Only DRIFT, BEND, … are supported within SOL`。K64 は SIGSEGV。B35) | k64 モードの領域内の COORD は、エラーにならず恒等として通る (K64 は落ちるので比べられない。使わないこと) |
 | BEAMBEAM | 未対応 | K64 の tsol が SIGSEGV で落ちるので比較できない |
 
 領域の外 (BZ=0) の要素は通常どおり。`bench_level9.sad` の冒頭コメントは SADHelp どおり「DRIFT・直線 BEND・QUAD・MULT」と書いているが、実際に動くのは上の表の範囲。
@@ -186,7 +187,7 @@ v2 の領域内の BEND・MULT・CAVI の条件と確認の範囲: 電子、0.5�
 - 使える計算: 追跡 (高速追跡)、CALC (INS/CELL) の Twiss と閉軌道 (`solmap`: 追跡の写像の数値微分)、Emittance[]・EMIT (`solemit`)。
 - 根拠の数値: ローレンツ力の積分と力学的運動量で、BEND・K0 だけの MULT 1e-14、K1 つき 1e-10、6 極・8 極・スキューは bz = 0 の MULT と同じ分割誤差 (1e-8、EPS で減る)。放射損失 (2/3) r_e γ³ (K0/L)² L が bz = 0・0.4・2 で 2e-4。bz → 0 の領域内の要素 = 領域の外の要素 (リングの Twiss・Emittance[] が 2e-7)。CALC の軌道 = 追跡 (1e-12)。bz = 3 T のリングで減衰率の和 = 2U0/E (2e-3)。
 - 放射の注意 (K64 の癖。docs/30 B80): ソレノイド + 双極の中の放射 (tradk) は 1 刻みの前後の向きの変化 (弦) から損失を出すので、らせんの回転角 bz·L が大きいと小さく出る (相対 (bz·L)²/12。bz·L = 1 で 8%)。v2 の領域内の BEND・MULT は bz·L/ndiv ≤ 0.02 に刻む。
-- **使えない (明確なエラー)**: `V1 V20 V11 V02` (CAVI の高次の項)、ANGLE≠0 の MULT、RF つき MULT の Emittance[] のうち bz = 0 の領域と領域の外 (従来どおり未対応)、SEXT・COORD・BEAMBEAM など (`SolRegionError`)、track6 の経路 (POL + RAD) での領域内の TRPT の加速 (v2.1.0 で領域の外の CAVI は実装したが領域内は SADError)。(CALC6D・RADCOD つきの CALC は v2.1.0 で対応。)
+- **使えない (明確なエラー)**: `V1 V20 V11 V02` (CAVI の高次の項)、ANGLE≠0 の MULT、RF つき MULT の Emittance[] のうち bz = 0 の領域と領域の外 (従来どおり未対応)、COORD・BEAMBEAM など (`SolRegionError`。SEXT・OCT・DECA・DODECA は、両モードで K_n だけを持つ MULT (領域内の MULT と同じ厚い多極) として追う: §3 の表)、track6 の経路 (POL + RAD) での領域内の TRPT の加速 (v2.1.0 で領域の外の CAVI は実装したが領域内は SADError)。(CALC6D・RADCOD つきの CALC は v2.1.0 で対応。)
 - **未確認**: 加速する CAVI の POL (Emittance[])、RF つき MULT の RAD、領域内の空洞の wake の横の蹴りを gs と比べること、加速 + RAD の組み合わせ。
 
 #### 5.3.2 領域内の空洞 (CAVI・RF つき MULT)

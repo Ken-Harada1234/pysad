@@ -88,6 +88,12 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <td></td>
 </tr>
 <tr>
+<td>FFS のコマンド <code>PUSHSEED</code>・<code>POPSEED</code>・<code>EXCGSEED</code>・<code>PKSEED</code> (<code>PEEKSEED</code>)・<code>DELWAVE</code>・<code>LTRACK</code></td>
+<td>両</td>
+<td>未翻訳。K64 では <code>tffsa.f</code> にある: 乱数の種の積み下ろし (<code>NISTACK$OBJ@Push[]</code>・<code>Pop[]</code>・<code>Exchange[]</code>・<code>Peek[n]</code> を呼ぶ)、波状のずれを入れる <code>DELWAVE</code>、<code>LTRACK</code> (<code>tfltra</code>)。<strong>pysad はこれらを FFS のコマンドとして受けず、式として評価して何もしない。警告も出ない</strong> (台本に書いても乱数の種は動かず、ずれも入らない。2026-12-03 に両モードで走らせて確かめた)。K64 の処理の中身 (<code>tfltra</code>・<code>DELWAVE</code> の式) は読んでいない</td>
+<td></td>
+</tr>
+<tr>
 <td><code>FFSFlags[]</code></td>
 <td>両</td>
 <td>未対応。登録はあるが <code>Null</code> を返すだけで内容を返さない (<code>pysad/sadscript.py</code>)</td>
@@ -216,9 +222,9 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <td>example/01_lattice_elements/elem_PHSROT.sad</td>
 </tr>
 <tr>
-<td>UND の磁場 (<code>FBX</code>・<code>FBY</code>)</td>
-<td>磁場なしのドリフトのみ (K64 が設定できない: B37)。光学は恒等</td>
-<td>実装 (解析式で確認)。磁場がなくても光学にドリフトとして入る (要判断: K64 の「光学では恒等」を仕様と見るなら磁場つきのときだけにする選択もある)</td>
+<td>UND の磁場つきの計算 (<code>B0X</code>・<code>B0Y</code>。v2 は <code>FBX</code>・<code>FBY</code> も)</td>
+<td>追跡は <code>undulator.f</code> の直訳 (dpds の二重掛け B78 まで gs と全桁一致)。光学は恒等、放射なし (K64 のソースと同じ。gs では未確認)</td>
+<td>実装 (解析式で確認。軸上の変位は gs と全桁一致。軸外の収束は B78 を直したので gs と違う)。磁場がなくても光学にドリフトとして入る (要判断: K64 の「光学では恒等」を仕様と見るなら磁場つきのときだけにする選択もある)</td>
 <td>example/01_lattice_elements/elem_UND.sad</td>
 </tr>
 <tr>
@@ -381,7 +387,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <tr>
 <td>UND</td>
 <td>k64</td>
-<td>磁場なしのドリフトのみ (K64 が磁場を設定できない)</td>
+<td>磁場つき (<code>B0X</code>・<code>B0Y</code>) でも、光学 (Twiss・Emittance[]) は恒等、放射なし、スピン追跡は NotImplementedError (K64 のソースと同じ扱い。磁場つきの光学・放射は gs では未確認)</td>
 <td></td>
 </tr>
 <tr>
@@ -429,7 +435,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <tr>
 <td>SOL 領域 (v2)</td>
 <td>v2</td>
-<td>CALC6D・RADCOD つきの CALC・INTRA・Emittance[]・EMIT は対応 (k64 も gs と 1e-9)。使えない: SEXT・COORD・BEAMBEAM など (<code>SolRegionError</code>。<strong>実装しない (理由つき)</strong>: K64 の tsol.f の select case が受けない型で gs は SIGSEGV (B35)。領域内の多極は MULT で書ける)、領域内の BEND の <code>K1</code>・<code>DX</code>・<code>DY</code> (<strong>実装しない (理由つき、判断)</strong>: K64 の tsol.f も領域内の BEND の K1・ずれを使わず、gs に基準が無い。K1・ずれのある BEND の独立な基準 (ローレンツ力の数値積分) を作るのは別の課題)、領域より上流の幾何に軸まわりの回転 (GCHI3≠0) があるラティスで追跡を先頭以外から始めた場合 (CHI3 が入らない)。未確認: TouschekLifetime (gs が NaN)、ソレノイドの軸が設計軌道と 10 mrad 以上ずれる場合、領域内の SOL (BOUND=0) にずれ・回転を書いた場合、GEO のない領域に手で書いた CHI の符号の約束、領域内の空洞の wake の横の蹴り (gs と未比較)、領域内の RF つき MULT の RAD、RADTAPER + SOL、WSPAC・INTRA + SOL の併用の値。k64 モードでの、ずれた SOL の幾何の fit。CHI3 を使う幾何の fit は K64 でも収束しない (B124)。放射は bz·L/ndiv ≤ 0.02 に刻んで N5 (B80) の誤差を避けている</td>
+<td>CALC6D・RADCOD つきの CALC・INTRA・Emittance[]・EMIT は対応 (k64 も gs と 1e-9)。領域内の SEXT・OCT・DECA・DODECA は K_n だけの MULT として追う (追跡。両モード。CALC・Emittance[]・放射つきは未確認)。使えない: COORD・BEAMBEAM など (<code>SolRegionError</code>。<strong>実装しない (理由つき)</strong>: K64 の tsol.f の select case が受けない型で gs は SIGSEGV (B35)。領域内の多極は MULT で書ける)、領域内の BEND の <code>K1</code>・<code>DX</code>・<code>DY</code> (<strong>実装しない (理由つき、判断)</strong>: K64 の tsol.f も領域内の BEND の K1・ずれを使わず、gs に基準が無い。K1・ずれのある BEND の独立な基準 (ローレンツ力の数値積分) を作るのは別の課題)、領域より上流の幾何に軸まわりの回転 (GCHI3≠0) があるラティスで追跡を先頭以外から始めた場合 (CHI3 が入らない)。未確認: TouschekLifetime (gs が NaN)、ソレノイドの軸が設計軌道と 10 mrad 以上ずれる場合、領域内の SOL (BOUND=0) にずれ・回転を書いた場合、GEO のない領域に手で書いた CHI の符号の約束、領域内の空洞の wake の横の蹴り (gs と未比較)、領域内の RF つき MULT の RAD、RADTAPER + SOL、WSPAC・INTRA + SOL の併用の値。k64 モードでの、ずれた SOL の幾何の fit。CHI3 を使う幾何の fit は K64 でも収束しない (B124)。放射は bz·L/ndiv ≤ 0.02 に刻んで N5 (B80) の誤差を避けている</td>
 <td></td>
 </tr>
 <tr>
@@ -453,7 +459,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <tr>
 <td>MEASURE・TRCOD (v2)</td>
 <td>v2</td>
-<td><strong>gs と比べられない</strong> (gs は先頭の MARK 以外の位置で追跡が全粒子を落とす: B151。k64 は先頭の位置の統計が gs と 4 桁一致で、v2 は同じ初期分布を追跡に通す)。C の独立な基準 (閉軌道の式、固有エミッタンス、ビームサイズ) で誤りは見つからなかった。<code>TRCOD FIXCOD</code>・<code>MVCOD</code>・<code>STNCOD</code> の基準は REFERENCE と同じ参照光学に置いた (<code>measure._ref_rows</code> の 1 か所で替えられる)。<code>ALIGN</code> の対象は DECA DODECA MULT を含む (K64 は BEND QUAD SEXT OCT だけ。<code>measure._ALIGN_V2</code> を <code>_ALIGN_K64</code> にすれば K64 のとおり)。SOL・MONI は動かさない。区間に BEND を含む ALIGN は平行移動との一致が 4e-10 m まで。GETMEASURE の対象の関数 (DX・DY) は K64 の関数番号 32・34 から確定できず式から判断 (B103)。<strong>MEASURE の入口が DETR ≥ 1 の場合は未確認</strong> (gs は先頭の MARK の位置だけ動き、MARK の生の DETR が gs で効かない: B159)。TWAKE / LWAKE ON は z の分布を作る (K64 は全粒子 z = 0)。MEASURE の TRPT は追跡の間だけ ON にして戻す (K64 は戻さない)。MAIN の <code>TRACK TURNS=-1</code> は粒子種の語 (PROTON など) を見ない。TRGAUSS OFF の分布と表示の桁 (autofg) は gs の実出力と比べていない。TRCOD の途中の統計は出さない。周期解を matched 分布として 1 周追う試験は δ が大きいと崩れる (DP = 1e-3 で 40%)。QUIET の重心合わせ (B87) と TWAKE/LWAKE の z = 0 (B88) は K64 の誤りと判断して v2 で修正している (推定)。k64 の <code>FFS["MEASURE"]</code> の追加の規則 (先頭以外は無出力) は先頭の位置の実験 (4 つのリング) から決めた。TRCOD FIXCOD などの k64 の実装は無い。GETMEASURE・FIFO は未確認</td>
+<td><strong>受け取ったままの gs とは比べられない</strong> (MEASURE が無出力・先頭の MARK 以外の位置で追跡が全粒子を落とす: B42・B151)。<code>tracke.f</code>・<code>trcoda.f</code>・<code>ttinit.f</code> の呼び出しを直したビルドの gs とは、MEASURE の統計のブロック (重心・分散行列・ε・Twiss・ビームサイズ) が表示の全桁で一致 (1 GeV の輸送路、途中の位置 (NP = 500) と、MARK に DP = 0 と書いた <code>$$$</code> (NP = 20000)。<code>test_measure_gs_fixed.py</code>)。MEASURE は先頭の MARK の定義の DP を使う (無ければ大域変数 DP)。<strong>同じ gs と合わないもの</strong>: <code>TRCOD MVCOD</code>・<code>STNCOD</code> の値と、TRCOD の粒子数 (gs は 1000、v2 は NP)。この差は調査中。<code>TRCOD FIXCOD</code>・ORBITJITTER・ALIGN は同じ gs と比べていない。C の独立な基準 (閉軌道の式、固有エミッタンス、ビームサイズ) で誤りは見つからなかった。<code>TRCOD FIXCOD</code>・<code>MVCOD</code>・<code>STNCOD</code> の基準は REFERENCE と同じ参照光学に置いた (<code>measure._ref_rows</code> の 1 か所で替えられる)。<code>ALIGN</code> の対象は DECA DODECA MULT を含む (K64 は BEND QUAD SEXT OCT だけ。<code>measure._ALIGN_V2</code> を <code>_ALIGN_K64</code> にすれば K64 のとおり)。SOL・MONI は動かさない。区間に BEND を含む ALIGN は平行移動との一致が 4e-10 m まで。GETMEASURE の対象の関数 (DX・DY) は K64 の関数番号 32・34 から確定できず式から判断 (B103)。<strong>MEASURE の入口が DETR ≥ 1 の場合は未確認</strong> (gs は先頭の MARK の位置だけ動き、MARK の生の DETR が gs で効かない: B159)。TWAKE / LWAKE ON は z の分布を作る (K64 は全粒子 z = 0)。MEASURE の TRPT は追跡の間だけ ON にして戻す (K64 は戻さない)。MAIN の <code>TRACK TURNS=-1</code> は粒子種の語 (PROTON など) を見ない。TRGAUSS OFF の分布と表示の桁 (autofg) は gs の実出力と比べていない。TRCOD の途中の統計は出さない。周期解を matched 分布として 1 周追う試験は δ が大きいと崩れる (DP = 1e-3 で 40%)。QUIET の重心合わせ (B87) と TWAKE/LWAKE の z = 0 (B88) は K64 の誤りと判断して v2 で修正している (推定)。k64 の <code>FFS["MEASURE"]</code> の追加の規則 (先頭以外は無出力) は先頭の位置の実験 (4 つのリング) から決めた。TRCOD FIXCOD などの k64 の実装は無い。GETMEASURE・FIFO は未確認</td>
 <td>example/02_optics_cod/fn_PUTMEASURE_GETMEASURE.sad、02_optics_cod/flag_TRCOD_orbit.sad</td>
 </tr>
 <tr>
@@ -1173,7 +1179,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <tr>
 <td>UND の z の −dv·L (B334)</td>
 <td>両</td>
-<td><strong>v2 は足す</strong> (磁場なしの UND の z が DRIFT と 1e-14 以内)。k64 は gs と同じ (z が dv·L 違う)。限界: gs で確認できたのは磁場なしの UND (K64 は磁場を設定できない)・3 GeV/c と 10 MeV/c・L = 1 m。v2 の磁場つき UND は、磁場を 0 に近づけると DRIFT の z に合うことだけ確認 (磁場つきの z の絶対値は未確認)。放射つきは python 版が刻みごと、numba 版が最後に全長 (δ の損失の 2 次の差)</td>
+<td><strong>v2 は足す</strong> (磁場なしの UND の z が DRIFT と 1e-14 以内)。k64 は gs と同じ (z が dv·L 違う)。限界: gs で確認したのは磁場なしの UND・3 GeV/c と 10 MeV/c・L = 1 m (磁場つきの UND の z は gs と比べていない)。v2 の磁場つき UND は、磁場を 0 に近づけると DRIFT の z に合うことだけ確認 (磁場つきの z の絶対値は未確認)。放射つきは python 版が刻みごと、numba 版が最後に全長 (δ の損失の 2 次の差)</td>
 </tr>
 <tr>
 <td>BSTRL の光子エネルギーの逆引き表 (B335)</td>
@@ -1198,7 +1204,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <tr>
 <td>POL の B55・B56・B78・B125 の確度 (独立レビューの指摘)</td>
 <td>両</td>
-<td>B56 の <code>tbrote</code> は <strong>gs で確認</strong> (DROTATE = 0.05 の偏向磁石のあるリングの 1 周のスピン行列の直交性の欠陥が gs で 9.76e-3、v2 は 8.4e-8)。B55 は NaN を gs で再現済みで、原因 (<code>cerfc</code> の桁あふれ) は推定のまま (gs で内部関数を呼べない)。結合のない平面 FODO は gs が有限の 92.376 % を返す。B125 の「二重数え」は数値の依存性からの位置の特定のまま (gs で偏向磁石を 0.8 rad ロールしたリングの有限値 2.098e-4 % が v2 の 1.994 % と 1e4 倍違うことは確認、独立な値は未確認)。B78 (UND の <code>dpds</code> の二重) は K64 の UND に磁場のキーワードが無く gs では確認できない (ソースの読み + 刻み数を変えた pysad の数値実験のまま)。DX・DY・DZ・ROTATE・DROTATE のある偏向磁石・四極・MULT の 1 周のスピン行列は k64 が gs と 7 桁で一致 (24 セルの FODO リング・3 GeV)。BEND の CHI2 は pysad が読んでおらず gs と 2.8e-3 違った (翻訳の抜け、直した。下の行)。MULT (ANGLE = 0) の CHI1・CHI2 (gs の 1 周のスピン行列で 3.8e-4・2.9e-5 動く) は、追跡・CALC・Emittance[] に実装済み (下の <code>tsolrot</code> の行)。スピン行列の gs との比較は未確認</td>
+<td>B56 の <code>tbrote</code> は <strong>gs で確認</strong> (DROTATE = 0.05 の偏向磁石のあるリングの 1 周のスピン行列の直交性の欠陥が gs で 9.76e-3、v2 は 8.4e-8)。B55 は NaN を gs で再現済みで、原因 (<code>cerfc</code> の桁あふれ) は推定のまま (gs で内部関数を呼べない)。結合のない平面 FODO は gs が有限の 92.376 % を返す。B125 の「二重数え」は数値の依存性からの位置の特定のまま (gs で偏向磁石を 0.8 rad ロールしたリングの有限値 2.098e-4 % が v2 の 1.994 % と 1e4 倍違うことは確認、独立な値は未確認)。B78 (UND の <code>dpds</code> の二重) は <strong>gs で確認</strong> (2026-12-03。磁場のキーワードは <code>B0X</code>・<code>B0Y</code>。軸外の粒子の収束が SLICE に反比例し、直訳の <code>und.k_und</code> が gs と表示の全桁で一致: docs/19 §3.1・§3.3)。DX・DY・DZ・ROTATE・DROTATE のある偏向磁石・四極・MULT の 1 周のスピン行列は k64 が gs と 7 桁で一致 (24 セルの FODO リング・3 GeV)。BEND の CHI2 は pysad が読んでおらず gs と 2.8e-3 違った (翻訳の抜け、直した。下の行)。MULT (ANGLE = 0) の CHI1・CHI2 (gs の 1 周のスピン行列で 3.8e-4・2.9e-5 動く) は、追跡・CALC・Emittance[] に実装済み (下の <code>tsolrot</code> の行)。スピン行列の gs との比較は未確認</td>
 </tr>
 <tr>
 <td><code>tsolrot</code> の傾いた枝の更新の符号 (B337) と MULT の CHI1・CHI2 の符号</td>

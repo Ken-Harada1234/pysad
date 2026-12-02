@@ -260,7 +260,7 @@ iter 2   K1=.7234581138466938   Qx=6.999985309082413
 iter 3   K1=.7234592393465143   Qx=7.000000014999274
 </code></pre>
 <p><code>iter 3</code> で <code>Qx</code> が 7 に 1.5e-8 まで合い、<code>Break[]</code> で止まりました。</p>
-<p><strong>注意 (許容)</strong>: 許容を <code>1e-9</code> にすると、<code>Break[]</code> せずに <code>iter 3</code> のあとも繰り返し、チューンの計算の雑音 (約 1e-8。<code>CALC</code> の収束の許容と思われるが、原因は未確認) を割線法が拾って、<code>K1</code> が飛びました (<code>iter 6</code> で戻る。この実例の ラティスで確認)。Qx の変化より小さい K1 の差で割ると、雑音が増幅されます。許容は、<code>CALC</code> の精度 (約 1e-8) より、緩くします。</p>
+<p><strong>注意 (許容)</strong>: 許容を <code>1e-9</code> にすると、<code>Break[]</code> せずに <code>iter 3</code> のあとも繰り返し、チューンの計算の雑音 (約 1e-8。<code>CALC</code> の閉軌道の収束判定が緩く、出発点の取り方で光学がわずかに動くことが原因の候補: <a href="29_sad_quirks.html">29_sad_quirks.md</a> の A13。この例で確かめてはいない) を割線法が拾って、<code>K1</code> が飛びました (<code>iter 6</code> で戻る。この実例の ラティスで確認)。Qx の変化より小さい K1 の差で割ると、雑音が増幅されます。許容は、<code>CALC</code> の精度 (約 1e-8) より、緩くします。</p>
 <h3 id="53-結果を-python-に戻す-a-と-b-がつながる">5.3 結果を Python に戻す (A と B がつながる)</h3>
 <pre><code class="language-python"><span class="b">print</span>(<span class="s">'</span><span class="s">合った K1(QF) = </span><span class="s">%.10f</span><span class="s">   Qx = </span><span class="s">%.10f</span><span class="s">'</span> <span class="o">%</span> (sad<span class="o">.</span>value(<span class="s">'</span><span class="s">kc</span><span class="s">'</span>), sad<span class="o">.</span>value(<span class="s">'</span><span class="s">qc</span><span class="s">'</span>)))
 <span class="b">print</span>(<span class="s">'</span><span class="s">Python に残った記録:</span><span class="s">'</span>, <span class="b">len</span>(history), <span class="s">'</span><span class="s">行</span><span class="s">'</span>)

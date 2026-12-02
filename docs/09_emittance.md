@@ -203,7 +203,7 @@ pysad `FFS.print_emit` はこの全行を同じ書式で出す (docs/history/wor
 - **空洞**: ROTATE+DX+DY 付きの空洞を含む結合リングのスピンは、2026-11-16 に gs と比べて確認済み (偏極時間 13 桁、スピンチューン 1e-14、偏極ベクトル 1e-13)。ただし専用の pytest はまだ無い (gs の出力との手動比較)。
 - **MULT ANGLE≠0 (`tmultae`)** の POL スピン: 2026-11-16 に確認済み (偏極時間 14 桁、スピンチューン 1e-14。偏極ベクトルは平面リングなので 0,1,0 で、傾きのあるリングでの偏極ベクトルは見ていない)。**`tbrote`** (BEND の DROTATE+DX): 確認済み (偏極時間 14 桁、スピンチューン 1e-14、偏極ベクトル 1e-14)。
 - **Polarization2**: gs の `Emittance[]` は Polarization2 の値を返さず (`Polarization2/.em` が未評価のまま)、pysad も同じ (2026-11-16 確認)。
-- 未対応・未確認: `Polarization` (平衡偏極度) は K64 が NaN (B55)。**k64 モードは NaN のまま、v2 モードは有限値** (docs/16、下の「v2 モードで変わった放射・エミッタンス」)。`MAP` のスピン、SOL 内のスピン (`tsconv`) は未対応。
+- 未対応・未確認: `Polarization` (平衡偏極度) は K64 が NaN (B55)。**k64 モードは NaN のまま、v2 モードは有限値** (docs/16、下の「v2 モードで変わった放射・エミッタンス」)。`MAP` のスピンは未対応。(SOL の領域の端のずれ・傾きによるスピンの向きの回転 (K64 の `tsconv` が返す回転行列を `srot` に掛ける) は、両モードで対応している: docs/17 §1 の表と §5.4。)
   縦オフセットのある偏向磁石の `bsi2` の項は K64 では捨てられる (B58。v2 モードは入れる。下記)。POL ON は numba の速い経路を使えない (Python 経路)。v2 モードの POL では四極・MULT を細かく分割するので Emittance[] が遅くなる。
 - **TrackParticles のスピン追跡**は docs/10 §9 (POL かつ RAD ON のときだけ、`track6.py` の `sprot`、損失の処理なし)。
 
@@ -224,7 +224,7 @@ K64 の `tfemits`・`temits` ほか (`tevdif`・`tesolvd`・`tesumb` など) の
 | SOL (BOUND≠0 の領域) | `solemit.py` (領域内を K64 の `tsole1` の順に、写像は追跡カーネルの数値微分、放射は bz 付きの `_State.tradke(al, 0, bzh)`)。BZ=2 T・5 T の 12 セルのリングで確認 | docs/17_sol.md |
 | COORD | `emit6d._tcoord` (`piece`、z 行のシンプレクティック組み直しなし) | docs/19_other_elements.md |
 | TCAVI | `emit6d._ttcave` (tchge → 半ドリフト → キック → 半ドリフト [tradke] → tchge)。RFSW OFF はドリフト。**L=0 のみ K64 と比較できる**。L≠0 は K64 が壊れる (B36: EnergyLossU0 が NaN など) ので、pysad は NaN を再現せず自然な値を出す | docs/19_other_elements.md |
-| UND | k64 モード: 恒等 (K64 の `tturne` は `case default`)。K64 は磁場を設定できず磁場なしのドリフト (B37)。v2 モード: 磁場がなくても長さ L のドリフト、`FBX`・`FBY` つきは追跡のカーネルの数値微分と 1 周期 64 分割以上の `tradke`。v2 は K64 が磁場を設定できないので K64 との比較がなく、解析式で確認 | docs/19_other_elements.md |
+| UND | k64 モード: 恒等 (K64 の `tturne` は `case default`。磁場 `B0X`・`B0Y` つきでも同じ。gs では未確認)。v2 モード: 磁場がなくても長さ L のドリフト、磁場つき (`B0X`・`B0Y`、`FBX`・`FBY`) は追跡のカーネルの数値微分と 1 周期 64 分割以上の `tradke`。v2 のこの計算は K64 に無いので gs との比較がなく、解析式で確認 | docs/19_other_elements.md |
 | MAP | `emit6d._tmap` (`ExternalMap["EMIT", l, cod]` の `{cod1, trans[, dtrans, dbeam]}`)。定義がなければ恒等・長さ 0 | docs/19_other_elements.md |
 | MULT (ANGLE≠0) | `emit6d._tmulte` → `multae.emit` | docs/19_other_elements.md |
 

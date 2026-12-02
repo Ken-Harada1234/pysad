@@ -257,7 +257,7 @@ BX=  5.025185  EX=   .565228
 <tr>
 <td>UND</td>
 <td><code>case default</code></td>
-<td>恒等 (長さは幾何にだけ入る)。K64 の UND は磁場を設定できない。<strong>v2 モードは磁場なしでも長さ L のドリフトとして光学に入り、<code>FBX</code>・<code>FBY</code> の磁場つきの UND は追跡の写像の数値微分が入る</strong> (docs/19_other_elements.md)</td>
+<td>恒等 (長さは幾何にだけ入る。磁場 <code>B0X</code>・<code>B0Y</code> つきでも K64 のソースは <code>case default</code>。gs では未確認)。<strong>v2 モードは磁場なしでも長さ L のドリフトとして光学に入り、磁場つき (<code>B0X</code>・<code>B0Y</code>、<code>FBX</code>・<code>FBY</code>) の UND は追跡の写像の数値微分が入る</strong> (docs/19_other_elements.md)</td>
 <td>k64: 恒等。v2: 追跡のカーネルの数値微分</td>
 </tr>
 <tr>

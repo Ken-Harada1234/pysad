@@ -73,6 +73,8 @@ pysad の要素は、SAD のファイルの積分値を局所値に直して持�
 
 ## 4. 確認したこと
 
+**クロマティシティが合わないときの読み方**: 偏向磁石のあるリングのクロマティシティ (とくに垂直) は、コードの偏向磁石の模型によって値が変わります。pysad は、厳密な写像を使う MAD-X の PTC と elegant の `SBEN` に 2e-5 以内で一致します。MAD-X の通常の `twiss`・elegant の `CSBEND`・Xsuite・AT の既定の BEND とは差が出ますが、これは変換の誤りではなく模型の違いです (下の表。elegant の `CSBEND`・Xsuite の差の原因は未特定)。
+
 条件: Windows、MAD-X 5.09.01 (PTC つき)・elegant 2026.4.0 (WSL)・pyAT 0.9.0・Matlab AT 2.6 (Matlab R2026a、MEX は MinGW-w64 14.2.0 でコンパイル)・Ocelot 24.12.0・Xsuite 0.118.4 (WSL、CPU)。
 リング: FODO (3 GeV、周長 105.6 m、24 セル、QUAD + BEND)、ASTRID2 (0.58 GeV、45.7 m。30° の複合機能磁石)、PF (2.5 GeV、187.0 m)、KEK-LS v03_68 (3 GeV、570.7 m。ESRF 型の HMBA。勾配つき偏向磁石)。
 pysad のラティスを各形式で書き、各コードで光学を計算して、pysad (`twiss_table`・`chromaticity()`) と比べました。

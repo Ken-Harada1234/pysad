@@ -431,7 +431,7 @@ pysad <code>FFS.print_emit</code> はこの全行を同じ書式で出す (docs/
 <li><strong>空洞</strong>: ROTATE+DX+DY 付きの空洞を含む結合リングのスピンは、2026-11-16 に gs と比べて確認済み (偏極時間 13 桁、スピンチューン 1e-14、偏極ベクトル 1e-13)。ただし専用の pytest はまだ無い (gs の出力との手動比較)。</li>
 <li><strong>MULT ANGLE≠0 (<code>tmultae</code>)</strong> の POL スピン: 2026-11-16 に確認済み (偏極時間 14 桁、スピンチューン 1e-14。偏極ベクトルは平面リングなので 0,1,0 で、傾きのあるリングでの偏極ベクトルは見ていない)。<strong><code>tbrote</code></strong> (BEND の DROTATE+DX): 確認済み (偏極時間 14 桁、スピンチューン 1e-14、偏極ベクトル 1e-14)。</li>
 <li><strong>Polarization2</strong>: gs の <code>Emittance[]</code> は Polarization2 の値を返さず (<code>Polarization2/.em</code> が未評価のまま)、pysad も同じ (2026-11-16 確認)。</li>
-<li>未対応・未確認: <code>Polarization</code> (平衡偏極度) は K64 が NaN (B55)。<strong>k64 モードは NaN のまま、v2 モードは有限値</strong> (docs/16、下の「v2 モードで変わった放射・エミッタンス」)。<code>MAP</code> のスピン、SOL 内のスピン (<code>tsconv</code>) は未対応。
+<li>未対応・未確認: <code>Polarization</code> (平衡偏極度) は K64 が NaN (B55)。<strong>k64 モードは NaN のまま、v2 モードは有限値</strong> (docs/16、下の「v2 モードで変わった放射・エミッタンス」)。<code>MAP</code> のスピンは未対応。(SOL の領域の端のずれ・傾きによるスピンの向きの回転 (K64 の <code>tsconv</code> が返す回転行列を <code>srot</code> に掛ける) は、両モードで対応している: docs/17 §1 の表と §5.4。)
   縦オフセットのある偏向磁石の <code>bsi2</code> の項は K64 では捨てられる (B58。v2 モードは入れる。下記)。POL ON は numba の速い経路を使えない (Python 経路)。v2 モードの POL では四極・MULT を細かく分割するので Emittance[] が遅くなる。</li>
 <li><strong>TrackParticles のスピン追跡</strong>は docs/10 §9 (POL かつ RAD ON のときだけ、<code>track6.py</code> の <code>sprot</code>、損失の処理なし)。</li>
 </ul>
@@ -472,7 +472,7 @@ pysad <code>FFS.print_emit</code> はこの全行を同じ書式で出す (docs/
 </tr>
 <tr>
 <td>UND</td>
-<td>k64 モード: 恒等 (K64 の <code>tturne</code> は <code>case default</code>)。K64 は磁場を設定できず磁場なしのドリフト (B37)。v2 モード: 磁場がなくても長さ L のドリフト、<code>FBX</code>・<code>FBY</code> つきは追跡のカーネルの数値微分と 1 周期 64 分割以上の <code>tradke</code>。v2 は K64 が磁場を設定できないので K64 との比較がなく、解析式で確認</td>
+<td>k64 モード: 恒等 (K64 の <code>tturne</code> は <code>case default</code>。磁場 <code>B0X</code>・<code>B0Y</code> つきでも同じ。gs では未確認)。v2 モード: 磁場がなくても長さ L のドリフト、磁場つき (<code>B0X</code>・<code>B0Y</code>、<code>FBX</code>・<code>FBY</code>) は追跡のカーネルの数値微分と 1 周期 64 分割以上の <code>tradke</code>。v2 のこの計算は K64 に無いので gs との比較がなく、解析式で確認</td>
 <td>docs/19_other_elements.md</td>
 </tr>
 <tr>
