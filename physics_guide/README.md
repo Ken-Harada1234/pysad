@@ -152,6 +152,7 @@ py -3.12 physics_guide/scripts/ham_01_lorentz_potential.py      # 01a、付録 C
 | `bend_07_b1_estimate.py` | 05 | 付録 B-1 (CALC の tbedgemaxwell の COD の更新が因子 p を落とす疑い) の大きさの見積りと、差し替えの試験 (05_bend.md §9、付録 B-1) |
 | `bend_08_lprime_general.py` | 05 | BEND の章 (05_bend.md) §6.4 (5.43) の L' の補正を、一般の ψ1 ≠ ψ2・斜め入射・出口まで広げて確かめる (numpy・scipy・mpmath・sympy。pysad は使わない) |
 | `bend_09_algebra_steps.py` | 05 | BEND の章 (05_bend.md) で、紙の上で 1 段ずつ追う導出の各行を sympy・mpmath (40 桁) で確かめる (pysad は使わない) |
+| `bend_10_k1_bend_exact_and_fringe.py` | 05 | K1 ≠ 0 の偏向磁石 1 台の写像を、独立なローレンツ力の積分と比べる: 本体の合成、追跡の端の四極のフリンジ、v2 の CALC の写像と行列、F1 つきのときの K1 の配り方 (05_bend.md §8) |
 | `cav_02_derivations.py` | 10 | 空洞の章 (10_cavity.md) の補完 |
 | `cav_03_symplectic_proofs.py` | 10 | 空洞の章 (10_cavity.md) の補完: シンプレクティック性の議論に出る式の確認 |
 | `coll_02_touschek.py` | 17 | Touschek 効果の導出の確認 (17_collective.md §10) |
