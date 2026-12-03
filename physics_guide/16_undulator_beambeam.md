@@ -473,19 +473,19 @@ $$
 
 (`bbstrhl.f:184-201`。ここで `pz` は $1/p_z'$ を指す。$z'$ の式の $h_1$ は変換前の値。出口は逆の写像 (`:482-498`)。)
 
-**導出の構成**。(16.12) は、(1) 座標軸の回転、(2) 回した系の $x$ 方向の Lorentz boost、(3) 運動量の規格化の変更、(4) 変換後の面 ($s' = 0$) への直進、を順に行ったものとして再現できる。粒子は質量を無視する ($E = |p| = p_n$、$\beta\to1$。(16.12) には $\gamma$ が現れないので、K64 の式もこの近似である)。単位は設計運動量 $p_0$ (長さの単位は m、$E$ は $c$ を掛けて運動量と同じ単位)。事象は $(x, y, s, ct)$、運動量は $(p_x, p_y, p_s, E)$。$c = \cos\varphi_c$、$s = \sin\varphi_c$ (ここでの $s$ は角の正弦で、座標 $s$ ではない。座標は $S$ と書く) とする。
+**導出の構成**。(16.12) は、(1) 座標軸の回転、(2) 回した系の $x$ 方向の Lorentz boost、(3) 運動量の規格化の変更、(4) 変換後の面 ($s' = 0$) への直進、を順に行ったものとして再現できる。粒子は質量を無視する ($E = |p| = p_n$、$\beta\to1$。(16.12) には $\gamma$ が現れないので、K64 の式もこの近似である)。単位は設計運動量 $p_0$ (長さの単位は m、$E$ は $c$ を掛けて運動量と同じ単位)。事象は $(x, y, s, ct)$、運動量は $(p_x, p_y, p_s, E)$。角の余弦と正弦を $c_\varphi = \cos\varphi_c$、$s_\varphi = \sin\varphi_c$ と書く (光速 $c$、座標 $s$ と区別する。座標 $s$ は、下では $S$ と書く)。
 
 *運動量*:
 
-1. **座標軸の回転** (角 $\varphi_c$、$x$-$s$ 面): $p_{x1} = c\,p_x + s\,p_z$、$p_{s1} = c\,p_z - s\,p_x$、$p_y$ と $E = p_n$ は不変。
+1. **座標軸の回転** (角 $\varphi_c$、$x$-$S$ 面): $p_{x1} = c_\varphi\,p_x + s_\varphi\,p_z$、$p_{s1} = c_\varphi\,p_z - s_\varphi\,p_x$、$p_y$ と $E = p_n$ は不変。
 2. **boost** ($x_1$ 方向、$\beta = \sin\varphi_c$、$\gamma = 1/\cos\varphi_c$、$\gamma\beta = \tan\varphi_c$): $p_{x2} = \gamma(p_{x1} - \beta E)$、$E_2 = \gamma(E - \beta p_{x1})$、$p_{s2} = p_{s1}$、$p_{y2} = p_y$。代入して
-   $$p_{x2} = \frac{c\,p_x + s\,p_z - s\,p_n}{c} = p_x - t\,(p_n - p_z) = p_x - t\,h_1,\qquad
-   E_2 = \frac{p_n - s\,(c\,p_x + s\,p_z)}{c}.$$
-   また $E_2 - p_{s2} = \dfrac{p_n - s\,c\,p_x - s^2p_z - c^2p_z + s\,c\,p_x}{c} = \dfrac{p_n - p_z}{c} = \dfrac{h_1}{c}$ ($s^2 + c^2 = 1$)。
-3. **規格化の変更**: 設計粒子 ($p_x = p_y = 0$、$\delta = 0$、$p_z = p_n = 1$) は、回転後 $p_{x1} = s$、boost 後 $p_{x2} = \gamma(s - s) = 0$、$E_2 = \gamma(1 - s^2) = c$ になる。すなわち boost 後の系の設計運動量は $p_0' = p_0\cos\varphi_c$。新しい変数を $p_0'$ で規格化する: $1 + \delta' = E_2/c$、$p_x' = p_{x2}/c$、$p_y' = p_y/c$。
-   $$1 + \delta' = \frac{p_n - s\,c\,p_x - s^2p_z}{c^2} = p_n(1 + t^2) - t\,p_x - t^2p_z = p_n - t\,p_x + t^2(p_n - p_z)\ \Rightarrow\ \delta' = \delta - t\,p_x + t^2h_1,$$
-   $$p_x' = \frac{p_x - t\,h_1}{c},\qquad p_y' = \frac{p_y}{c}.$$
-   (16.12) の $\delta'$、$p_x'$、$p_y'$ と一致する ($1/c^2 = 1 + t^2$ を使った)。縦運動量は $p_s' = p_{s2}/c = (c\,p_z - s\,p_x)/c = p_z - t\,p_x$ で、質量殻の条件 $E_2^2 = p_{x2}^2 + p_y^2 + p_{s2}^2$ から $(1+\delta')^2 - p_x'^2 - p_y'^2 = p_s'^2$ なので、(16.12) の $p_z' = 1/\sqrt{(1+\delta')^2 - p_x'^2 - p_y'^2}$ は $1/p_s'$ である。また $(1+\delta') - p_s' = (E_2 - p_{s2})/c = h_1/c^2$ で、新しい系での $h_1' = h_1/\cos^2\varphi_c$。
+   $$p_{x2} = \frac{c_\varphi\,p_x + s_\varphi\,p_z - s_\varphi\,p_n}{c_\varphi} = p_x - t\,(p_n - p_z) = p_x - t\,h_1,\qquad
+   E_2 = \frac{p_n - s_\varphi\,(c_\varphi\,p_x + s_\varphi\,p_z)}{c_\varphi}.$$
+   また $E_2 - p_{s2} = \dfrac{p_n - s_\varphi\,c_\varphi\,p_x - s_\varphi^2p_z - c_\varphi^2p_z + s_\varphi\,c_\varphi\,p_x}{c_\varphi} = \dfrac{p_n - p_z}{c_\varphi} = \dfrac{h_1}{c_\varphi}$ ($s_\varphi^2 + c_\varphi^2 = 1$)。
+3. **規格化の変更**: 設計粒子 ($p_x = p_y = 0$、$\delta = 0$、$p_z = p_n = 1$) は、回転後 $p_{x1} = s_\varphi$、boost 後 $p_{x2} = \gamma(s_\varphi - s_\varphi) = 0$、$E_2 = \gamma(1 - s_\varphi^2) = c_\varphi$ になる。すなわち boost 後の系の設計運動量は $p_0' = p_0\cos\varphi_c$。新しい変数を $p_0'$ で規格化する: $1 + \delta' = E_2/c_\varphi$、$p_x' = p_{x2}/c_\varphi$、$p_y' = p_y/c_\varphi$。
+   $$1 + \delta' = \frac{p_n - s_\varphi\,c_\varphi\,p_x - s_\varphi^2p_z}{c_\varphi^2} = p_n(1 + t^2) - t\,p_x - t^2p_z = p_n - t\,p_x + t^2(p_n - p_z)\ \Rightarrow\ \delta' = \delta - t\,p_x + t^2h_1,$$
+   $$p_x' = \frac{p_x - t\,h_1}{c_\varphi},\qquad p_y' = \frac{p_y}{c_\varphi}.$$
+   (16.12) の $\delta'$、$p_x'$、$p_y'$ と一致する ($1/c_\varphi^2 = 1 + t^2$ を使った)。縦運動量は $p_s' = p_{s2}/c_\varphi = (c_\varphi\,p_z - s_\varphi\,p_x)/c_\varphi = p_z - t\,p_x$ で、質量殻の条件 $E_2^2 = p_{x2}^2 + p_y^2 + p_{s2}^2$ から $(1+\delta')^2 - p_x'^2 - p_y'^2 = p_s'^2$ なので、(16.12) の $p_z' = 1/\sqrt{(1+\delta')^2 - p_x'^2 - p_y'^2}$ は $1/p_s'$ である。また $(1+\delta') - p_s' = (E_2 - p_{s2})/c_\varphi = h_1/c_\varphi^2$ で、新しい系での $h_1' = h_1/\cos^2\varphi_c$。
 
 *位置*。変換前の面 $S = 0$ にいる粒子の事象は $(x, y, 0, ct)$ である。この $ct$ と $z$ の関係は [01 章](01_variables_and_conventions.md) (1.7) から**直接**出る:
 
@@ -494,33 +494,33 @@ $$
 
 これは座標の定義だけから決まり、(16.12) の結果を見て選んだものではない。逆の符号 $ct = +z$ を使うと、手順 4 の $x_2$ の $z$ の係数が $-\tan\varphi_c$ になり、(16.12) の $x'$ と符号が逆になる (すなわち $\varphi_c\to-\varphi_c$ の約束になる。sympy: [bb_04_gap_fills.out.txt](outputs/bb_04_gap_fills.out.txt) (e))。したがって (16.12) の $x'$ の $+\tan\varphi_c\,z$ は、$ct = -z$ と「弱ビームが $+\varphi_c$ の向きに走る」(下の (i)) という約束の下で一致する、**独立な確認**になっている。
 
-4. 回転: $x_1 = c\,x$、$S_1 = -s\,x$。boost: $x_2 = \gamma(x_1 - \beta\,ct) = x + t\,z$、$ct_2 = \gamma(ct - \beta x_1) = -z/c - s\,x$、$S_2 = S_1 = -s\,x$。この事象は新しい面 $S_2 = 0$ にはない。
-5. **直進**: 粒子は新しい運動量の向き $(p_{x2}, p_y, p_{s2})$、エネルギー $E_2$ で直進するので、$S_2 = 0$ に達するまでの経路は、$\Delta S = s\,x$ に対し、運動量に比例して $\Delta x = \Delta S\,p_{x2}/p_{s2}$、$\Delta y = \Delta S\,p_y/p_{s2}$、$\Delta(ct) = \Delta S\,E_2/p_{s2}$。$p_{x2}/p_{s2} = p_x'/p_s' = p_x'p_z'$ (規格化の因子 $c$ は約分) を使って
-   $$x' = x + t\,z + s\,x\,p_x'p_z' = t\,z + (1 + s\,p_x'p_z')\,x,\qquad y' = y + s\,p_y'p_z'\,x,$$
-   $$ct' = -\frac zc - s\,x + s\,x\,\frac{1+\delta'}{p_s'}\ \Rightarrow\ z' = -ct' = \frac zc - s\,x\,\frac{(1+\delta') - p_s'}{p_s'} = \frac zc - s\,x\,\frac{h_1}{c^2}\,p_z' = \frac{z}{c} - \frac tc\,h_1p_z'\,x.$$
-   (16.12) の $x'$、$y'$、$z'$ と一致する ($h_1$ は変換前の値、$s/c^2 = t/c$)。
+4. 回転: $x_1 = c_\varphi\,x$、$S_1 = -s_\varphi\,x$。boost: $x_2 = \gamma(x_1 - \beta\,ct) = x + t\,z$、$ct_2 = \gamma(ct - \beta x_1) = -z/c_\varphi - s_\varphi\,x$、$S_2 = S_1 = -s_\varphi\,x$。この事象は新しい面 $S_2 = 0$ にはない。
+5. **直進**: 粒子は新しい運動量の向き $(p_{x2}, p_y, p_{s2})$、エネルギー $E_2$ で直進するので、$S_2 = 0$ に達するまでの経路は、$\Delta S = s_\varphi\,x$ に対し、運動量に比例して $\Delta x = \Delta S\,p_{x2}/p_{s2}$、$\Delta y = \Delta S\,p_y/p_{s2}$、$\Delta(ct) = \Delta S\,E_2/p_{s2}$。$p_{x2}/p_{s2} = p_x'/p_s' = p_x'p_z'$ (規格化の因子 $c_\varphi$ は約分) を使って
+   $$x' = x + t\,z + s_\varphi\,x\,p_x'p_z' = t\,z + (1 + s_\varphi\,p_x'p_z')\,x,\qquad y' = y + s_\varphi\,p_y'p_z'\,x,$$
+   $$ct' = -\frac z{c_\varphi} - s_\varphi\,x + s_\varphi\,x\,\frac{1+\delta'}{p_s'}\ \Rightarrow\ z' = -ct' = \frac z{c_\varphi} - s_\varphi\,x\,\frac{(1+\delta') - p_s'}{p_s'} = \frac z{c_\varphi} - s_\varphi\,x\,\frac{h_1}{c_\varphi^2}\,p_z' = \frac{z}{c_\varphi} - \frac t{c_\varphi}\,h_1p_z'\,x.$$
+   (16.12) の $x'$、$y'$、$z'$ と一致する ($h_1$ は変換前の値、$s_\varphi/c_\varphi^2 = t/c_\varphi$)。
 
 **確認**: 上の 1〜5 をそのまま sympy で書き、(16.12) との差を記号計算で 0 にした (運動量・位置とも)。さらに、Fortran の式を逐語的に写した関数と、1〜5 の関数を、質量殻上の 5 点・40 桁で比べて差 $10^{-41}$ ([bb_02_crossing_angle.out.txt](outputs/bb_02_crossing_angle.out.txt) (1)〜(3))。
 
 **出口の写像**: 入口の逆写像である。逆 boost ($\beta\to-\beta$) と逆回転から、運動量は ($h_1'$ は出口に入る側の $h_1' = (1+\delta') - p_s'$)
 
 $$
-p_x = c\,p_x' + s\,c\,h_1',\qquad p_y = c\,p_y',\qquad \delta = \delta' + s\,p_x'
+p_x = c_\varphi\,p_x' + s_\varphi\,c_\varphi\,h_1',\qquad p_y = c_\varphi\,p_y',\qquad \delta = \delta' + s_\varphi\,p_x'
 $$
 
-(逆 boost で $E_2 = c(1+\delta')$、$p_{x2} = c\,p_x'$ から $p_{x1} = \gamma(p_{x2} + \beta E_2) = p_x' + s(1+\delta')$、$E = \gamma(E_2 + \beta p_{x2}) = 1 + \delta' + s\,p_x'$、逆回転 $p_x = c\,p_{x1} - s\,p_{s1}$ ($p_{s1} = c\,p_s'$) $= c\,p_x' + s\,c\,[(1+\delta') - p_s']$)。位置は、入口の $x'$、$z'$ の式を $x, z$ について解く。$z' = z/c - s\,h_1'p_z'\,x$ ($h_1 = c^2h_1'$ を代入) から $z = c\,z' + s\,c\,h_1'p_z'\,x$、これを $x' = t\,z + x + s\,p_x'p_z'x$ に入れて $x' - s\,z' = x\,[1 + s\,p_z'(p_x' + s\,h_1')]$。したがって
+(逆 boost で $E_2 = c_\varphi(1+\delta')$、$p_{x2} = c_\varphi\,p_x'$ から $p_{x1} = \gamma(p_{x2} + \beta E_2) = p_x' + s_\varphi(1+\delta')$、$E = \gamma(E_2 + \beta p_{x2}) = 1 + \delta' + s_\varphi\,p_x'$、逆回転 $p_x = c_\varphi\,p_{x1} - s_\varphi\,p_{s1}$ ($p_{s1} = c_\varphi\,p_s'$) $= c_\varphi\,p_x' + s_\varphi\,c_\varphi\,[(1+\delta') - p_s']$)。位置は、入口の $x'$、$z'$ の式を $x, z$ について解く。$z' = z/c_\varphi - s_\varphi\,h_1'p_z'\,x$ ($h_1 = c_\varphi^2h_1'$ を代入) から $z = c_\varphi\,z' + s_\varphi\,c_\varphi\,h_1'p_z'\,x$、これを $x' = t\,z + x + s_\varphi\,p_x'p_z'x$ に入れて $x' - s_\varphi\,z' = x\,[1 + s_\varphi\,p_z'(p_x' + s_\varphi\,h_1')]$。したがって
 
 $$
-x = \frac{x' - s\,z'}{1 + s\,(p_x' + s\,h_1')\,p_z'},\qquad y = y' - s\,p_y'p_z'\,x,\qquad z = c\,z' + s\,c\,h_1'p_z'\,x.
+x = \frac{x' - s_\varphi\,z'}{1 + s_\varphi\,(p_x' + s_\varphi\,h_1')\,p_z'},\qquad y = y' - s_\varphi\,p_y'p_z'\,x,\qquad z = c_\varphi\,z' + s_\varphi\,c_\varphi\,h_1'p_z'\,x.
 $$
 
-これが `bbstrhl.f:482-498` の出口の式 (`x = (x - sinx*z)/(1 + sinx*(px + sinx*h1)*pz)`、`y = y - sinx*py*pz*x`、`z = z*cosx + sinx*cosx*h1*pz*x`、`h1 = h1*cosx**2`、`px = xx*cosx + tanx*h1` ($= c\,p_x' + s\,c\,h_1'$)、`g = g + sinx*xx`) と一致する。出口 ∘ 入口が恒等であることを 40 桁で確認した (差 $10^{-43}$、(3))。
+これが `bbstrhl.f:482-498` の出口の式 (`x = (x - sinx*z)/(1 + sinx*(px + sinx*h1)*pz)`、`y = y - sinx*py*pz*x`、`z = z*cosx + sinx*cosx*h1*pz*x`、`h1 = h1*cosx**2`、`px = xx*cosx + tanx*h1` ($= c_\varphi\,p_x' + s_\varphi\,c_\varphi\,h_1'$)、`g = g + sinx*xx`) と一致する。出口 ∘ 入口が恒等であることを 40 桁で確認した (差 $10^{-43}$、(3))。
 
 **シンプレクティック性**: Lorentz 変換と回転は、拡張した位相空間 $(x, y, S, ct;\ p_x, p_y, p_s, -E)$ の点変換 (正準) で、その上で面 $S = 0$ から面 $S_2 = 0$ への写像を作ったものが上の写像である (面の間の写像は、時間の代わりに $S$ を独立変数にしたハミルトニアン系の標準的な手順で、シンプレクティックに保たれる)。ただし運動量を $p_0' = p_0\cos\varphi_c$ で規格化し直すので、入口の写像単独は共形シンプレクティックで、$J^\top SJ = S/\cos\varphi_c$ になる。実際、$\varphi_c = 0.0137$ の点で 6×6 ヤコビアンを sympy で評価した $\max|J^\top SJ - S/\cos\varphi_c|$ は $6\times10^{-46}$、$S$ との差は $1/\cos\varphi_c - 1 = 9.4\times10^{-5}$ ((4))。出口の写像は逆なので $J^\top SJ = \cos\varphi_c\,S$ で、入口 → (中間のシンプレクティックな写像) → 出口の全体は $S$ を保つ。これが §6.3 の確認 (b) の $1.5\times10^{-11}$ に反映される。
 
 **小振幅の極限**: 原点まわりの 1 次の係数 (ヤコビアン $J(0)$、行・列の順は $x, p_x, y, p_y, z, \delta$) は、sympy で $x' = x + \tan\varphi_c\,z$、$p_x' = p_x/\cos\varphi_c$、$y' = y$、$p_y' = p_y/\cos\varphi_c$、$z' = z/\cos\varphi_c$、$\delta' = \delta - \tan\varphi_c\,p_x$ ((5))。$h_1 = p_n - p_z = p_\perp^2/(p_n + p_z) = O(p_\perp^2)$ なので $h_1$ を含む項は 1 次に現れない。特に **$p_x'$ に $\delta$ の 1 次の項はなく、$p_x' = p_x/\cos\varphi_c + O(p_\perp^2)$、小角で $p_x' \approx p_x$** (数値: $p_x = 10^{-3}$ で $p_x' - p_x/\cos\varphi_c = -6.85\times10^{-9} = -\tan\varphi_c\,p_x^2/(2\cos\varphi_c)$。$\delta = 10^{-3}$、$p_x = 0$ では $p_x' = 0$ ((5)))。小角 $\varphi_c\to0$ で $x'\approx x + \varphi_cz$、$z'\approx z$、$\delta'\approx\delta - \varphi_cp_x$。この $J(0)$ は `beambeam.setup` が強ビームの包絡に掛ける $C$ (`C[0,4] = tanx`、`C[1,1] = C[3,3] = C[4,4] = 1/cos`、`C[5,1] = -tanx`) と一致する。強ビームの包絡も同じ線形写像で運ばれていることになる。
 
-**未導出・未確認の点**: (i) 幾何の読み。上の構成で、設計粒子は回転後 $p_{x1} = s$ (回した系の軸から $\varphi_c$ 傾く) になり、boost で $p_x' = 0$ になる。対向する強ビームは同じ boost で $x$ 方向の速度が 0 になる必要があるので、回した系の軸 (2 つのビームの二等分線) に対し、弱ビームが $+\varphi_c$、強ビームが $-\varphi_c$ の向きに走る配置、すなわち**全交差角が $2\varphi_c$ で XANGLE は半角**、という読みになる。ソースにも docs にもこの定義の記述はなく、(16.12) の構造からの逆算である。(ii) キックの係数 $c = Nr_e/\gamma$ (`ce`) には $\cos\varphi_c$ の因子がなく (`bbinit`: `ce = NP*re/gamma`)、boost 後の系で電荷分布 (密度、長さの収縮) がキックにどう入るかは導いていない。$\varphi_c = 10$ mrad で $\cos\varphi_c - 1 = 5\times10^{-5}$ の相対差。(iii) $E = |p|$ ($\beta = 1$) の近似の誤差 ($\gamma^{-2}$ の項)。($ct = -z$ の対応は (1.7) から導いたので、未確認の項目ではない。)
+**未導出・未確認の点**: (i) 幾何の読み。上の構成で、設計粒子は回転後 $p_{x1} = s_\varphi$ (回した系の軸から $\varphi_c$ 傾く) になり、boost で $p_x' = 0$ になる。対向する強ビームは同じ boost で $x$ 方向の速度が 0 になる必要があるので、回した系の軸 (2 つのビームの二等分線) に対し、弱ビームが $+\varphi_c$、強ビームが $-\varphi_c$ の向きに走る配置、すなわち**全交差角が $2\varphi_c$ で XANGLE は半角**、という読みになる。ソースにも docs にもこの定義の記述はなく、(16.12) の構造からの逆算である。(ii) キックの係数 $c = Nr_e/\gamma$ (`ce`) には $\cos\varphi_c$ の因子がなく (`bbinit`: `ce = NP*re/gamma`)、boost 後の系で電荷分布 (密度、長さの収縮) がキックにどう入るかは導いていない。$\varphi_c = 10$ mrad で $\cos\varphi_c - 1 = 5\times10^{-5}$ の相対差。(iii) $E = |p|$ ($\beta = 1$) の近似の誤差 ($\gamma^{-2}$ の項)。($ct = -z$ の対応は (1.7) から導いたので、未確認の項目ではない。)
 
 ## 9. ビームストラールング
 
