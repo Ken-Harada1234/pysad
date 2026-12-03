@@ -8,7 +8,10 @@
 - **v1 系: ソースに忠実な翻訳。** SAD (K64 版) のソースの動作を、そのまま Python に写すことを目的とします。K64 のバグや癖も、gs の実動作に合わせて再現します (癖は [`docs/11_sad_quirks.md`](docs/11_sad_quirks.md)、K64 側の不具合の記録は [`docs/21_sad_bug_report.md`](docs/21_sad_bug_report.md))。v1.x のマイナー・パッチは、翻訳の漏れの追加と、翻訳の誤りの修正です。
 - **v2 系: ソースのバグの修正と機能の追加。** K64 のバグを直し、ソースにない機能を加えた版です。gs と同じ結果にならない箇所が出てきます。v1 との違いは、リリースごとにここに書きます。
 
-## 未公開
+## v2.7.5 (2026-12-03)
+
+K64 を直した gs (epicsまわりが作った修正案を当てた複製) との照合で、実装と確認を進めた版。下の各項目に、gs との一致の程度と未確認を書いた。
+
 
 - **EPICS の監視 (`CaMonitor`) を実装した** (`pysad/epicsmon.py`): SAD の `Packages/CaSad2c.n` のクラスをそのまま使い、その下の組み込み関数 (`EPICS$CaOpen`・`EPICS$CaAddEvent` など) を pyepics で作った。`pysad.epicssad_readonly.install()` (または `epicssad.install()`) で `CaGet` などと一緒に登録される。値・接続の通知 (`ValueCommand`・`ConStatCommand`)・`WaitValue`・`Stop`/`Start`・PV のリスト・`CaMonitor@CheckConStat[]` が、偽の IOC (caproto) に対して K64 の gs (EPICS ありのビルド) と同じ台本で同じ出力。**画面の接点 (`PYSAD_GUI=1`) が要る** (`After`・`TkWait` が Tk の関数)。書き込み (`Put`) は対応しない。`CaOpenMonitor` は未実装。本物の制御系での確認はしていない。docs/38 §6.1。試験 `test_epics_monitor.py` (4 件)。
 - **Class の 3 つの動作を、K64 に合わせた** (`sadclass.py`・`sadscript.py`。`CaSad2c.n` を動かすのに必要だった): (1) クラスの本体の `If[インスタンス変数を含む条件, 定義, 定義]` は、インスタンスごと・呼ばれたときの値で選ぶ (これまでは、クラスの定義時に 1 回だけ評価していた)。(2) `x@メンバー[[i]] = 値` が使える。(3) `クラス@メソッド[]` (クラスに対するメソッドの呼び出し。メソッドが触るのはクラス変数だけ) が、インスタンスを作らずに動く (これまでは、インスタンスを作ってしまっていた)。試験 `test_sadclass.py` に 3 件。
