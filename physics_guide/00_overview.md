@@ -108,9 +108,9 @@ K64 のサブルーチンの名前は、頭の文字と接尾の文字で系統�
 | [03](03_symplectic_integrators.md) | シンプレクティックな分割 | THIN (OCT〜DODECA) の transformation | `tthin`、`tsolqu`、`tbendi` | `quadbody.py` |
 | [04](04_quad.md) | 四極 | QUAD の transformation | `tquad`、`tsolqu`、`tquade`、`tsolque`、`tqfrie` | `quadbody.py` |
 | [05](05_bend.md) | 偏向磁石 | BEND の transformation | `tbend`、`tbendi`、`tbende`、`tbfrie` | `lattice.py` |
-| [06](06_edge_fringe.md) | 端部 | FRINGE・DISFRIN、各要素 | `tbfrie`、`tqfrie`、`ttfrin`、`tsfrin` | |
+| [06](06_edge_fringe.md) | 端部 | FRINGE・DISFRIN、各要素 | `tbfrie`、`tqfrie`、`ttfrin`、`tsfrin` | `track6.py` (`_ttfrin4` ほか)、`lattice.py`・`elkern.py` (CALC の端) |
 | [07](07_thin_multipole.md) | 薄い多極 | SEXT〜DODECA の transformation | `tthin`、`tthine`、`ttfrin` | `elkern.py` |
-| [08](08_mult.md) | 多極 MULT | MULT、`multipole_with_nonzero_ANGLE` | `tmulti`、`tmulte`、`tmulta` | `multa.py`、`multae.py` |
+| [08](08_mult.md) | 多極 MULT | MULT、`multipole_with_nonzero_ANGLE` | `tmulti`、`tmulte`、`tmulta` | `track6n_ext.py` (ANGLE = 0 の追跡)、`multa.py`、`multae.py` (ANGLE ≠ 0) |
 | [09](09_solenoid.md) | ソレノイド | solution-H2・solution-dH | `tsol`、`tsolqu`、`tzparams` | `solmap.py`、`solemit.py` |
 | [10](10_cavity.md) | 加速空洞 | CAVI (ΔE の式、$H_f$) | `tcav`、`tcave`、`ttcav` | `tcav.py` |
 | [11](11_misalignment_and_coord.md) | 取り付け誤差・COORD | COORD、misalignments | `tcoord`、`tcoorde`、`tchge`、`tbrot` | `lattice.py` |
@@ -119,7 +119,7 @@ K64 のサブルーチンの名前は、頭の文字と接尾の文字で系統�
 | [14](14_emittance.md) | 平衡エミッタンス | equilibrium-beam-envelope | `temit`、`tecalc`、`tmulbs` | `emit6d.py` |
 | [15](15_spin.md) | スピン・偏極 | POL・RADPOL (式なし) | `sprot`、`tradke`、`spnorm`、`srequpol` | `spin.py` |
 | [16](16_undulator_beambeam.md) | UND・BEAMBEAM | **節なし** | `undulator.f`、`bbstrhl.f` | `und.py`、`beambeam.py` |
-| [17](17_collective.md) | 集団効果 (空間電荷・ウェイク・Touschek・IBS・CSR の自由空間の定常ウェイク・Haissinski 方程式を導出。メッシュの離散化・ダクトのインピーダンスなどは対応表だけ) | WSPAC・LWAKE・TWAKE・INTRA・Touschek (機能の説明だけ。式なし) | `tintrb`(`twspac`)、`txwake`、`tffswake`、`spkick`、`csrtrack` | `spch.py`、`wake.py`、`csr.py`、`touschek.py` |
+| [17](17_collective.md) | 集団効果 (空間電荷・ウェイク・Touschek・IBS・CSR の自由空間の定常ウェイク・Haissinski 方程式、ダクトの中の CSR の場を進める演算子を導出。メッシュの離散化・ダクトのインピーダンスの取り出しなどは対応表だけ) | WSPAC・LWAKE・TWAKE・INTRA・Touschek (機能の説明だけ。式なし) | `tintrb`(`twspac`)、`txwake`、`tffswake`、`spkick`、`csrtrack` | `spch.py`、`wake.py`、`csr.py`、`touschek.py` |
 | [18](18_nonlinear_bridge.md) | 非線形への橋渡し (1 周の写像のリー表現・共鳴駆動項・ADTS・正規形を導出。pysad との比較は docs/24〜26 からの転記) | — (式なし) | — | `resdrive.py`、`nform.py`、`rdttrack.py`、`adtsdirect.py` |
 | [C](C_poisson_lie.md) | ポアソン括弧とリー演算子 | — | — | — |
 

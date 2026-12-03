@@ -5,7 +5,7 @@
 読む順: 1 (何ができるか) → 2 (仕組み) → 3 (動く例) → 4 (オプション)。保存・図の出力は 5 (DRAW) と 6 (matplotlib)。実装を触る人は 10。
 用語: **Graphics[…]** は SAD の描画の式 (線・文字・箱の並び)。**`$DisplayFunction`** はその式を実際に描く関数 (`CanvasDrawer` = Tk のキャンバス、`Identity` = 描かず式を返す、`MatplotlibDrawer` = matplotlib)。**gs** は K64 (SAD のソース) から作った SAD の実行体。
 
-最終更新: 2026-12-02
+最終更新: 2026-12-03
 
 ## 1. 何ができるか
 

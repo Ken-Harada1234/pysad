@@ -44,7 +44,7 @@ SAD 自身の .n を pysad のインタプリタで動かす (同梱の SAD の�
 | `IF` | Fortran tfif.f | 実装 |
 | `INPUT(IN)` | Fortran tffile.f | 実装 |
 | `MATRIX(MAT)` | Fortran tffsa.f | 実装 (pysad/ffsextra.py、docs/04。表の書式は gs と同じ) |
-| `MEASURE(MEA)` | Fortran tffsa.f | v2 モードで実装 ([`pysad/measure.py`](../pysad/measure.py)。K64 のソースの読み。gs は無出力なので gs との比較は無い: B42。docs/03)。k64 モードは、先頭の MARK の位置の MEASURE だけ実装 (gs と統計が 4 桁一致。それ以外の位置は警告して無視。docs/31 §1a) |
+| `MEASURE(MEA)` | Fortran tffsa.f | v2 モードで実装 ([`pysad/measure.py`](../pysad/measure.py)。K64 のソースの読み。受け取ったままの gs は無出力 (B42)。呼び出しを直したビルドの gs とは、統計のブロックが表示の全桁で一致。先頭の MARK の DP を使う。docs/03)。k64 モードは、先頭の MARK の位置の MEASURE だけ実装 (gs と統計が 4 桁一致。それ以外の位置は警告して無視。docs/31 §1a) |
 | `ORG` | Fortran tffsa.f | 実装 |
 | `OUTPUT(OUT)` | Fortran phdrw.f,pstati.f,tffile.f | 実装 |
 | `PRINT(PRI)` | Fortran tffsa.f | 実装 |

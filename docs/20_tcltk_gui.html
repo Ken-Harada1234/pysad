@@ -259,7 +259,7 @@ TclEval[<span class="s">"update"</span>];
 <ul>
 <li><a href="../pysad/tests/script_tests/test_tclbridge.py"><code>pysad/tests/script_tests/test_tclbridge.py</code></a> (7 本): Tk の版と <code>$FontSystem</code>、簡単な部品、<code>KBMainFrame</code> のメニューバー、<code>KBFComponentFrame</code>、<code>Entry</code>・<code>ListBox</code> の Widget 値とメソッド、<code>Canvas$Widget</code> の UpValue。</li>
 <li><a href="../pysad/tests/script_tests/test_gui_lang.py"><code>pysad/tests/script_tests/test_gui_lang.py</code></a> (10 本): GUI を使わない言語機能 (<code>Sym::tag</code>、<code>f@@[x,{1}]</code>、<code>Null[]</code>、<code>0x33</code>、UpValue、SubValue、Hold 属性、<code>Difference</code>、<code>SwitchCases</code>、<code>StringFill</code>、<code>BaseForm</code> など)。<code>PYSAD_SAD_PACKAGES</code> が無くても走る。</li>
-<li><a href="../pysad/tests/script_tests/test_sadclass.py"><code>pysad/tests/script_tests/test_sadclass.py</code></a> (16 本): <code>Class</code> (§5)。</li>
+<li><a href="../pysad/tests/script_tests/test_sadclass.py"><code>pysad/tests/script_tests/test_sadclass.py</code></a> (19 本): <code>Class</code> (§5)。</li>
 <li><a href="../pysad/tests/script_tests/test_plot.py"><code>pysad/tests/script_tests/test_plot.py</code></a> (8 本): <code>ListPlot</code>、<code>OpticsPlot</code>、<code>HistoPlot</code>、<code>ListContourPlot</code>、<code>FitPlot</code>、<code>Plot</code>、<code>GeometryPlot</code>、<code>FitGaussian</code> のキャンバス。</li>
 </ul>
 <h2 id="4-実装の構成">4. 実装の構成</h2>
@@ -289,6 +289,7 @@ TclEval[<span class="s">"update"</span>];
 <h2 id="5-class-sadclasspy">5. Class (sadclass.py)</h2>
 <p>SADHelp の「Class」の節に沿った実装。<code>Class[親の列, クラス変数, インスタンス変数, メソッド…]</code>、<code>x = c[引数]</code> (規則 <code>a-&gt;1</code> はメンバーの初期値、他の規則は <code>Options</code>)、<code>Constructor</code> / <code>Destructor</code> (<code>x=.</code> で呼ぶ)、<code>x@メンバー</code>、<code>x@メソッド[引数]</code>、<code>x@メンバー = 値</code>、<code>This</code>、親クラスの継承 (子の同じ形の定義が親のものを置き換える)、<code>x = c1</code> の複写 (同じインスタンス)。
 「メンバーが出てきたら <code>This@メンバー</code> と読む」という規則は、メンバーの記号をインスタンスごとに一意な記号 (<code>c$i12</code>) に置き換えて実現している。メソッドの本体は普通の関数として評価され、ウィジェットの生成 (<code>c = Canvas[...]</code>) や <code>coords[0] = …</code> のように記号に定義を付ける処理も、そのままインスタンスごとの記号に対して働く。
+K64 に合わせてある動作 (SAD の <code>CaSad2c.n</code> を動かすのに要る): (1) クラスの本体の <code>If[インスタンス変数を含む条件, 定義, 定義]</code> は、インスタンスごとに、呼ばれたときの値で選ぶ。(2) <code>x@メンバー[[i]] = 値</code> が使える。(3) <code>クラス@メソッド[]</code> (クラスに対するメソッドの呼び出し。メソッドが触るのはクラス変数だけ) は、インスタンスを作らずに動く。
 未対応: <code>親</code> メンバーの書き方、上位値 (<code>h_[f_[arg___], b___] ^:= g</code>) の形のメソッド、<code>Members[]</code> / <code>Parents[]</code> などの問い合わせ。</p>
 <h2 id="6-k64-の癖">6. K64 の癖</h2>
 <p>pysad が合わせた K64 の挙動。</p>
@@ -365,7 +366,7 @@ TclEval[<span class="s">"update"</span>];
 </tr>
 </tbody>
 </table>
-<p>試験: <a href="../pysad/tests/script_tests/test_tclbridge.py"><code>test_tclbridge.py</code></a> 7、<a href="../pysad/tests/script_tests/test_sadclass.py"><code>test_sadclass.py</code></a> 16、<a href="../pysad/tests/script_tests/test_gui_lang.py"><code>test_gui_lang.py</code></a> 10、<a href="../pysad/tests/script_tests/test_plot.py"><code>test_plot.py</code></a> 8。リポジトリ全体の試験の通しの件数は <a href="27_benchmarks.html">27_benchmarks.md</a> §5.1 (ここには書かない)。gs との比較の詳細は <a href="history/20_tcltk_gui_validation.md">history/20_tcltk_gui_validation.md</a>。</p>
+<p>試験: <a href="../pysad/tests/script_tests/test_tclbridge.py"><code>test_tclbridge.py</code></a> 7、<a href="../pysad/tests/script_tests/test_sadclass.py"><code>test_sadclass.py</code></a> 19、<a href="../pysad/tests/script_tests/test_gui_lang.py"><code>test_gui_lang.py</code></a> 10、<a href="../pysad/tests/script_tests/test_plot.py"><code>test_plot.py</code></a> 8。リポジトリ全体の試験の通しの件数は <a href="27_benchmarks.html">27_benchmarks.md</a> §5.1 (ここには書かない)。gs との比較の詳細は <a href="history/20_tcltk_gui_validation.md">history/20_tcltk_gui_validation.md</a>。</p>
 <h3 id="71-ヘッドレスでの試験の実行">7.1 ヘッドレスでの試験の実行</h3>
 <ol>
 <li>環境変数は要らない (試験の <code>conftest.py</code> が <code>PYSAD_SAD_PACKAGES</code> の既定を同梱のコピーにする)。別の SAD の <code>Packages</code> で試すときは <code>PYSAD_SAD_PACKAGES=&lt;SAD のソース&gt;/Packages</code> を設定する。</li>

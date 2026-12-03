@@ -53,7 +53,7 @@
 | コマンド | `CALCULATE(CAL)` | Fortran tffsa.f | 実装 | 直接翻訳 |
 | コマンド | `CHROMATICITY(CHRO)` | Fortran tffsa.f | 実装 | 直接翻訳 |
 | コマンド | `EMITTANCE(EMIT)` | Fortran tffsa.f | 実装 | 直接翻訳 |
-| コマンド | `MEASURE(MEA)` | Fortran tffsa.f | v2 モードで実装 ([`pysad/measure.py`](../pysad/measure.py)。K64 のソースの読み。gs は無出力なので gs との比較は無い: B42。docs/03)。k64 モードは、先頭の MARK の位置の MEASURE だけ実装 (gs と統計が 4 桁一致。それ以外の位置は警告して無視。docs/31 §1a) | 直接翻訳 |
+| コマンド | `MEASURE(MEA)` | Fortran tffsa.f | v2 モードで実装 ([`pysad/measure.py`](../pysad/measure.py)。K64 のソースの読み。受け取ったままの gs は無出力 (B42)。呼び出しを直したビルドの gs とは、統計のブロックが表示の全桁で一致。先頭の MARK の DP を使う。docs/03)。k64 モードは、先頭の MARK の位置の MEASURE だけ実装 (gs と統計が 4 桁一致。それ以外の位置は警告して無視。docs/31 §1a) | 直接翻訳 |
 | コマンド | `ORG` | Fortran tffsa.f | 実装 | 直接翻訳 |
 | コマンド | `RADINT` | Fortran tffsa.f | 実装 | 直接翻訳 |
 | 関数 | `AccelerateParticles` | .n dapert.n | 実装 | Python で書き直し (.n) |

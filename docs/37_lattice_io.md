@@ -1,8 +1,11 @@
 # ラティスの読み書き (MAD-X・elegant・Ocelot・AT・SAD)
 
-他のコードのラティスを pysad に読み込み、pysad のラティスを他のコードの形式で書き出します。他のコードで同じラティスの光学を計算して比べる (互換チェック) ために使います。
+この文書で分かること: 他のコードのラティスを pysad に読み込み、pysad のラティスを他のコードの形式で書き出します。他のコードで同じラティスの光学を計算して比べる (互換チェック) ために使います。
 SAD の台本の関数 `ImportLattice[]`・`ExportLattice[]`、Python の `pysad.import_lattice()`・`export_lattice()`・`convert_lattice()`・`Lattice.export()`、コマンド `pysad-convert` が同じ機能です。
 実装は `pysad/latticeio.py` (入口) と `lio_model.py` (中立の表現)・`lio_madx.py`・`lio_elegant.py`・`lio_ocelot.py`・`lio_at.py`・`lio_sad.py` (形式ごと)。
+
+前提: pysad でラティスを読んで光学を計算できること ([`12_pysad_api.md`](12_pysad_api.md))。比べる相手のコード (MAD-X・elegant・AT・Ocelot・Xsuite) は、変換そのものには要りません (互換チェックを自分で走らせるときだけ要ります)。
+読む順: §1 (対応する形式) → §2 (使い方) → §3 (規約の違い: K1 の定義・単位・RF の位相) → §4 (確認したこと) → §5 (限界・未確認)。
 
 ## 1. 対応する形式
 

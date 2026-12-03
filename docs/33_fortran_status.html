@@ -177,7 +177,7 @@ calc6d / match6d / touschek / geo / track6n_ext / emit_extra はいずれも <co
 <td>tsolqu.f (tsolqu、tsolqum、tsolqur)、tsol.f (tsol:510)</td>
 <td>ソレノイド領域 (bz 分岐、tsolqur)</td>
 <td>track6 <code>_tsol_region</code>, <code>_tsolqu_bz_*</code>、track6n_ext.py (ほか <code>_tsolqur_ens</code>。n 版 <code>track6n.tsolqu1</code>、<code>track6n_ext.tsolqu_bz_all</code> (track6 と 4e-17)、<code>k_sol_*</code> (4e-17))</td>
-<td>翻訳済み・照合済み (領域内の DRIFT・QUAD・SOL・BEND・MULT (ANGLE=0)・CAVI・APERT、SOL のずれ・回転 (trots)・F1 (tradks)。k64 は gs と照合: docs/17 §5.4)。v2 モード: K64 と変えた部分 (領域内の BEND の扱い・刻み・空洞の TRPT 加速・wake・AUTOPHI) は、ローレンツ力の数値積分との一致で、gs との比較ではない (docs/17 §5.3)。v2 は tsolqur の bzp (B08)・tsolqum の dv 項 (B14) も直している。K64 は SOL (BOUND≠0) の長さを周長に入れない (B63) ので、追跡の <code>circ</code> も <code>emit6d._emit_circ</code> を使う</td>
+<td>翻訳済み・照合済み (領域内の DRIFT・QUAD・SOL・BEND・MULT (ANGLE=0)・CAVI・APERT、SOL のずれ・回転 (trots)・F1 (tradks)。k64 は gs と照合: docs/17 §5.4)。領域内の SEXT・OCT・DECA・DODECA は、K_n だけの MULT として追う (追跡。両モード。docs/17 §3)。v2 モード: K64 と変えた部分 (領域内の BEND の扱い・刻み・空洞の TRPT 加速・wake・AUTOPHI) は、ローレンツ力の数値積分との一致で、gs との比較ではない (docs/17 §5.3)。v2 は tsolqur の bzp (B08)・tsolqum の dv 項 (B14) も直している。K64 は SOL (BOUND≠0) の長さを周長に入れない (B63) ので、追跡の <code>circ</code> も <code>emit6d._emit_circ</code> を使う</td>
 <td>≤1.5e-10 (L9)。EPS≠1 は制限あり</td>
 </tr>
 <tr>

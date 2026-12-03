@@ -1,6 +1,6 @@
 # 13. ウェイク場 (WAKE): 追跡と光学
 
-最終更新: 2026-12-02
+最終更新: 2026-12-03
 
 **この文書で分かること**: バンチ内の粒子が互いに受ける縦・横のウェイクのキックを、粒子追跡 (`TrackParticles`) と光学計算 (`CALC` / `GO`) に入れる方法、そのときの物理と式、K64 との違い、限界。
 **前提**: SAD の台本 (FFS) の書き方 ([`docs/03_ffs_commands.md`](03_ffs_commands.md))、`TrackParticles` の基本 ([`docs/10_tracking.md`](10_tracking.md))。

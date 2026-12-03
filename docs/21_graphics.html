@@ -68,7 +68,7 @@ pre .o { opacity:.8; }
 前提: SAD の <code>Packages</code> が使えること (pysad に同梱した SAD のコピー <code>pysad/sad_copy/Packages</code>。別の SAD を使うときは <code>PYSAD_SAD_PACKAGES</code>)。窓を開く GUI は <code>PYSAD_GUI=1</code> か <code>PYSAD_SAD_PACKAGES</code> があるときだけ有効。GUI (Tk) の土台は <a href="20_tcltk_gui.html">20_tcltk_gui.md</a>。SADScript の評価器は <a href="05_sadscript.html">05_sadscript.md</a>。
 読む順: 1 (何ができるか) → 2 (仕組み) → 3 (動く例) → 4 (オプション)。保存・図の出力は 5 (DRAW) と 6 (matplotlib)。実装を触る人は 10。
 用語: <strong>Graphics[…]</strong> は SAD の描画の式 (線・文字・箱の並び)。<strong><code>$DisplayFunction</code></strong> はその式を実際に描く関数 (<code>CanvasDrawer</code> = Tk のキャンバス、<code>Identity</code> = 描かず式を返す、<code>MatplotlibDrawer</code> = matplotlib)。<strong>gs</strong> は K64 (SAD のソース) から作った SAD の実行体。</p>
-<p>最終更新: 2026-12-02</p>
+<p>最終更新: 2026-12-03</p>
 <h2 id="1-何ができるか">1. 何ができるか</h2>
 <ul>
 <li>SAD 自身の <code>.n</code> (<code>Packages/ListPlot.n</code>、<code>Plots.n</code>、<code>Canvas.n</code>、<code>OpticsPlot.n</code>、<code>GeometryPlot.n</code>、<code>Fit.n</code>) を <strong>書き直さず</strong>、pysad のインタプリタで SADScript のまま実行する。

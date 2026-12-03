@@ -336,7 +336,7 @@
    "summary": "Usage: MEA [end-component] [OUT file plot-spaces]",
    "sad_source": "Fortran tffsa.f",
    "status": "v2",
-   "note": "モードで実装 ([`pysad/measure.py`](../pysad/measure.py)。K64 のソースの読み。gs は無出力なので gs との比較は無い: B42。docs/03)。k64 モードは、先頭の MARK の位置の MEASURE だけ実装 (gs と統計が 4 桁一致。それ以外の位置は警告して無視。docs/31 §1a",
+   "note": "モードで実装 ([`pysad/measure.py`](../pysad/measure.py)。K64 のソースの読み。受け取ったままの gs は無出力 (B42)。呼び出しを直したビルドの gs とは、統計のブロックが表示の全桁で一致。先頭の MARK の DP を使う。docs/03)。k64 モードは、先頭の MARK の位置の MEASURE だけ実装 (gs と統計が 4 桁一致。それ以外の位置は警告して無視。docs/31 §1a",
    "docs": [
     "03_ffs_commands.md",
     "31_unimplemented_and_unverified.md"

@@ -1,6 +1,6 @@
 # 16. スピンと偏極 (POL)
 
-最終更新: 2026-12-02
+最終更新: 2026-12-03
 
 **この文書で分かること**: 電子リングの偏極 (Sokolov-Ternov 偏極時間、スピンチューン、偏極ベクトル、スピン歳差行列、平衡偏極度) を `POL` フラグと `Emittance[]`・`EMIT` で計算する方法と、`TrackParticles` でスピンを追跡する方法。物理と式、K64 との違い、限界。
 **前提**: `Emittance[]` の基本 ([`docs/09_emittance.md`](09_emittance.md))、`TrackParticles` の基本 ([`docs/10_tracking.md`](10_tracking.md))。スピンの基礎 (Thomas-BMT 方程式、スピンチューン aγ) は既知とする。

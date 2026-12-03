@@ -141,7 +141,7 @@ TclEval["update"];
 
 - [`pysad/tests/script_tests/test_tclbridge.py`](../pysad/tests/script_tests/test_tclbridge.py) (7 本): Tk の版と `$FontSystem`、簡単な部品、`KBMainFrame` のメニューバー、`KBFComponentFrame`、`Entry`・`ListBox` の Widget 値とメソッド、`Canvas$Widget` の UpValue。
 - [`pysad/tests/script_tests/test_gui_lang.py`](../pysad/tests/script_tests/test_gui_lang.py) (10 本): GUI を使わない言語機能 (`Sym::tag`、`f@@[x,{1}]`、`Null[]`、`0x33`、UpValue、SubValue、Hold 属性、`Difference`、`SwitchCases`、`StringFill`、`BaseForm` など)。`PYSAD_SAD_PACKAGES` が無くても走る。
-- [`pysad/tests/script_tests/test_sadclass.py`](../pysad/tests/script_tests/test_sadclass.py) (16 本): `Class` (§5)。
+- [`pysad/tests/script_tests/test_sadclass.py`](../pysad/tests/script_tests/test_sadclass.py) (19 本): `Class` (§5)。
 - [`pysad/tests/script_tests/test_plot.py`](../pysad/tests/script_tests/test_plot.py) (8 本): `ListPlot`、`OpticsPlot`、`HistoPlot`、`ListContourPlot`、`FitPlot`、`Plot`、`GeometryPlot`、`FitGaussian` のキャンバス。
 
 ## 4. 実装の構成
@@ -176,6 +176,7 @@ TclEval["update"];
 
 SADHelp の「Class」の節に沿った実装。`Class[親の列, クラス変数, インスタンス変数, メソッド…]`、`x = c[引数]` (規則 `a->1` はメンバーの初期値、他の規則は `Options`)、`Constructor` / `Destructor` (`x=.` で呼ぶ)、`x@メンバー`、`x@メソッド[引数]`、`x@メンバー = 値`、`This`、親クラスの継承 (子の同じ形の定義が親のものを置き換える)、`x = c1` の複写 (同じインスタンス)。
 「メンバーが出てきたら `This@メンバー` と読む」という規則は、メンバーの記号をインスタンスごとに一意な記号 (`c$i12`) に置き換えて実現している。メソッドの本体は普通の関数として評価され、ウィジェットの生成 (`c = Canvas[...]`) や `coords[0] = …` のように記号に定義を付ける処理も、そのままインスタンスごとの記号に対して働く。
+K64 に合わせてある動作 (SAD の `CaSad2c.n` を動かすのに要る): (1) クラスの本体の `If[インスタンス変数を含む条件, 定義, 定義]` は、インスタンスごとに、呼ばれたときの値で選ぶ。(2) `x@メンバー[[i]] = 値` が使える。(3) `クラス@メソッド[]` (クラスに対するメソッドの呼び出し。メソッドが触るのはクラス変数だけ) は、インスタンスを作らずに動く。
 未対応: `親` メンバーの書き方、上位値 (`h_[f_[arg___], b___] ^:= g`) の形のメソッド、`Members[]` / `Parents[]` などの問い合わせ。
 
 ## 6. K64 の癖
@@ -208,7 +209,7 @@ pysad が合わせた K64 の挙動。
 | `Entry`・`ListBox`・`Scale`・`RadioButton`・`Canvas`・`TextEditor` (単体) | 作成し `Pack` して `update` (2026-11-16) | エラー無しで作成された (木のクラス名のみ確認) |
 | `Button` の `Command` | Tcl から `invoke` | SAD の式が評価された (`n = 5`) |
 
-試験: [`test_tclbridge.py`](../pysad/tests/script_tests/test_tclbridge.py) 7、[`test_sadclass.py`](../pysad/tests/script_tests/test_sadclass.py) 16、[`test_gui_lang.py`](../pysad/tests/script_tests/test_gui_lang.py) 10、[`test_plot.py`](../pysad/tests/script_tests/test_plot.py) 8。リポジトリ全体の試験の通しの件数は [27_benchmarks.md](27_benchmarks.md) §5.1 (ここには書かない)。gs との比較の詳細は [history/20_tcltk_gui_validation.md](history/20_tcltk_gui_validation.md)。
+試験: [`test_tclbridge.py`](../pysad/tests/script_tests/test_tclbridge.py) 7、[`test_sadclass.py`](../pysad/tests/script_tests/test_sadclass.py) 19、[`test_gui_lang.py`](../pysad/tests/script_tests/test_gui_lang.py) 10、[`test_plot.py`](../pysad/tests/script_tests/test_plot.py) 8。リポジトリ全体の試験の通しの件数は [27_benchmarks.md](27_benchmarks.md) §5.1 (ここには書かない)。gs との比較の詳細は [history/20_tcltk_gui_validation.md](history/20_tcltk_gui_validation.md)。
 
 ### 7.1 ヘッドレスでの試験の実行
 

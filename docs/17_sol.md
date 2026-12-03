@@ -1,6 +1,6 @@
 # 17. ソレノイド (SOL)
 
-最終更新: 2026-12-02
+最終更新: 2026-12-03
 
 **この文書で分かること**: ソレノイド領域 (SOL ... SOL) の置き方と、領域内で使える要素。Twiss (CALC)・Emittance[]・EMIT・追跡 (TrackParticles)・幾何 (S・GX・GZ) ・POL のスピンがそれぞれどこまで使えるか。物理、K64 の癖、k64 と v2 の違い、限界。
 **前提**: SAD の台本の書き方 ([`docs/03_ffs_commands.md`](03_ffs_commands.md))、`CALC`・`Emittance[]` の基本 ([`docs/07_calc_optics.md`](07_calc_optics.md)、[`docs/09_emittance.md`](09_emittance.md))。

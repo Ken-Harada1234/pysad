@@ -249,7 +249,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <td>コマンド</td>
 <td><code>MEASURE(MEA)</code></td>
 <td>Fortran tffsa.f</td>
-<td>v2 モードで実装 (<a href="../pysad/measure.py"><code>pysad/measure.py</code></a>。K64 のソースの読み。gs は無出力なので gs との比較は無い: B42。docs/03)。k64 モードは、先頭の MARK の位置の MEASURE だけ実装 (gs と統計が 4 桁一致。それ以外の位置は警告して無視。docs/31 §1a)</td>
+<td>v2 モードで実装 (<a href="../pysad/measure.py"><code>pysad/measure.py</code></a>。K64 のソースの読み。受け取ったままの gs は無出力 (B42)。呼び出しを直したビルドの gs とは、統計のブロックが表示の全桁で一致。先頭の MARK の DP を使う。docs/03)。k64 モードは、先頭の MARK の位置の MEASURE だけ実装 (gs と統計が 4 桁一致。それ以外の位置は警告して無視。docs/31 §1a)</td>
 <td>直接翻訳</td>
 </tr>
 <tr>
