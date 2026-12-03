@@ -140,7 +140,7 @@ s=RadiationSpectrum[{f[1],f[3]},{0.001,1,0.001}*3e-7];
 3. 位置は straight (`dphi=0`) の積み上げで、BEND で向きが変わらない。
 4. 時刻は `t = gt − z/(v0·(1−dv+dvfs))`。点は粒子ごとに保持され、損失した粒子の扱いは未確認 (損失のない試験だけ)。
 5. 同じ位置の点が 2 つ並ぶことがある (区間の始めの点と、直前の要素の後の点。試験の S2 で 7.8 が 2 回出る)。**複数区間 (複数周) の軌道では区間の始めの点が重なり (t が同じ点が 2 つ)、そのままでは `RadiationField` が `x must be strictly increasing sequence` で失敗する** (両モード: 完全に同じ点を除く。時刻が戻る・同じ時刻で位置が違う点は SADError)。gs は `RadiationField` が SIGSEGV するので比較できない。
-6. `RadiationField` は **gs (この K64 ビルド) で SIGSEGV する** (どの引数でも。`tlcalc` の `loc_sad(ktfaddr(ka)-3,dl)` が不正な番地を指すとみられる。B49)。そのため、受け取ったままの K64 の gs では `RadiationField` の参照は取れない。
+6. `RadiationField` は **gs (この K64 ビルド) で SIGSEGV する** (どの引数でも。`tlcalc` の `loc_sad(ktfaddr(ka)-3,dl)` が不正な番地を指すとみられる。B49)。そのため、受け取ったままの K64 の gs では `RadiationField` の参照は取れない。`tlcalc` のこの番地の計算を 1 行直した gs とは、ドリフトだけの軌道 (1 GeV、1e-5 m 刻み) で、観測時刻 τ が全点で一致し、場は内部の全点で相対 1e-6 以内で一致する (軌道の両端の数点は、スプラインの端の効果で大きな値になる。gs も pysad も同じ)。gs の `CHARGE` の既定は +1 で、pysad の Python の関数 `radiation_field` の既定は −1 なので、Python から比べるときは符号をそろえる。
    `tlcalc` のこの 1 行の `-3` を除いてビルドし直した gs (pysad の外の別の作業) の出力とは、1 例で比べた (2026-12-03。保存された gs の出力と `radfield.radiation_field` を同じ軌道で比べた): 1 GeV の電子、ドリフトだけの軌道 1059 点 (中央の 1000 点は 1e-5 m 刻み)、観測点は軌道から 0.1 m。観測時刻 τ は全点で一致し、Ey の差の最大は、内部の 1000 点の Ey の最大値の 9.8e-7 倍。
    未確認: BEND を含む軌道・v2 の 3 次元の軌道での gs との比較、`RadiationSpectrum` まで通した比較。この条件では、場の中心部は打ち消し合う項の桁落ちで 1e-13 V/m 程度の雑音になり (gs も pysad も同じ。K64 の計算法の限界)、点列の両端の数点はスプラインの端の効果で大きくなる。
    **符号の注意**: FFS の `CHARGE` の既定は +1 で、台本の `RadiationField` は gs も pysad もこれを使う。Python から直接呼ぶ `radfield.radiation_field` の既定は `charge=-1.0` なので、gs の値と比べるときは `charge=1.0` を渡す。

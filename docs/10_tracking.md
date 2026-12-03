@@ -348,7 +348,7 @@ K64 の `tlinit`・`tlstore`・`tlresult` の直訳で、gs と差 0 (2 粒子�
 | B10 NaN の期待光子数 | anp が NaN だと 10000 回まわり乱数を 20001 個引く | anp が NaN・±Inf なら光子を出さず、乱数は 1 個 | 有限の anp では K64 と同じ乱数列 |
 | B34 BEAMBEAM の傾き | cost = sin(傾き角)、sint = 傾き角 (回転にならない) | (cos t, sin t) の回転 | 回転に対する共変性 (t = 0.3 で 1e-9)。強ビームに x-y 結合 (R1..R4 など) があるときだけ結果が変わる |
 | B78 UND の磁場つきの追跡 (B37 は名前の取り違えで、K64 の誤りではない) | dpds の二重掛け (軸外の収束が刻み幅に比例して弱い)。光学は恒等、放射なし | dpds は 1 回。`FBX`・`FBY` も受ける。光学・放射に入る (docs/19) | 平面アンジュレータの解析式 |
-| B38 PHSROT | 行列がすべて 0 で粒子の座標が 0 | 意図された写像 M = N·Rot(2πPX, 2πPY, 2πPZ)·(1−D)·N⁻¹ + 拡散 (docs/16 の PHSROT) | M0 のシンプレクティック性 1e-13、固有値 = exp(±2πi P) |
+| B38 PHSROT | 行列がすべて 0 で粒子の座標が 0 | 意図された写像 M = N·Rot(2πPX, 2πPY, 2πPZ)·(1−D)·N⁻¹ + 拡散 (docs/16 の PHSROT) | M0 のシンプレクティック性 1e-13、固有値 = exp(±2πi P)。位相の回転の追跡は、K64 の行列の積を直した gs と全桁で一致 (docs/30 §7) |
 | B35 SOL 領域内の未対応の要素 (COORD・BEAMBEAM など) | SIGSEGV (pysad は NotImplementedError) | `SolRegionError` (K64 の tsol.f が出すはずの文 `Only DRIFT, BEND, … are supported within SOL`)。SEXT・OCT・DECA・DODECA は、両モードで K_n だけの MULT として追う (docs/17 §3) | tsol.f の select case の case default |
 | SOL 領域内の BEND・CAVI・放射つきの四極 | K64 の式と癖のまま (BEND は tdrift、CAVI は電圧が効かない、放射つきの四極は本体が恒等。gs と合う: docs/17 §5.4) | BEND はソレノイドの軸の座標のままの一様な双極磁場、CAVI は電圧が効く、四極は効く (docs/17 §5.3) | ローレンツ力の数値積分と 1e-14〜1e-10 |
 | SOL のずれ・回転・F1 | 対応 (K64 の式。入口の座標変換の z は K64 のまま。gs と全桁: docs/17 §5.1・§5.4) | 対応 (入口の z にも −dv·DZ を入れる。docs/17 §5.3) | 実験室系の合成と 2e-12〜1e-8 |

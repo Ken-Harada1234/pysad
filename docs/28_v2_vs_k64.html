@@ -683,7 +683,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 </tr>
 <tr>
 <td>PHSROT</td>
-<td>意図された写像 M = N·Rot(2πPX, 2πPY, 2πPZ)·(1−D)·N⁻¹ + 拡散 (RAD・FLUC)。PX・PY・PZ を指定できる</td>
+<td>意図された写像 M = N·Rot(2πPX, 2πPY, 2πPZ)·(1−D)·N⁻¹ + 拡散 (RAD・FLUC)。PX・PY・PZ を指定できる (K64 の名前 <code>PSIX</code>・<code>PSIY</code>・<code>PSIZ</code> は読まない: docs/31 §4)。位相の回転の追跡は、K64 の行列の積を直した gs と全桁で一致 (docs/30 §7)</td>
 <td>行列がすべて 0 で粒子の座標が 0 になる。追跡は NotImplementedError、光学は恒等</td>
 <td>B38・B79</td>
 </tr>
@@ -713,7 +713,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 </tr>
 <tr>
 <td>MEASURE・TRCOD・LOGMEASURE・MAIN の <code>TRACK TURNS=-1</code></td>
-<td>K64 のソースの意図どおりに動く。MEASURE の間だけ TRPT を ON にして戻す。追跡を通す (種を戻す)。gs との比較は無い</td>
+<td>K64 のソースの意図どおりに動く。MEASURE の間だけ TRPT を ON にして戻す。追跡を通す (種を戻す)。受け取ったままの gs とは比べられない。追跡の呼び出しを直した gs とは、MEASURE の統計が表示の全桁で一致する (docs/30 §7)</td>
 <td>MEASURE は無出力、TRCOD は SIGSEGV、MAIN の TRACK は落ちる (gs)。k64 は MEASURE・TRCOD を未対応 (無視)、先頭の位置だけ (種を戻さない)、TURNS=-1 は 1 周のリングの追跡</td>
 <td>B42</td>
 </tr>

@@ -672,7 +672,7 @@ K64 の <code>tlinit</code>・<code>tlstore</code>・<code>tlresult</code> の�
 <td>B38 PHSROT</td>
 <td>行列がすべて 0 で粒子の座標が 0</td>
 <td>意図された写像 M = N·Rot(2πPX, 2πPY, 2πPZ)·(1−D)·N⁻¹ + 拡散 (docs/16 の PHSROT)</td>
-<td>M0 のシンプレクティック性 1e-13、固有値 = exp(±2πi P)</td>
+<td>M0 のシンプレクティック性 1e-13、固有値 = exp(±2πi P)。位相の回転の追跡は、K64 の行列の積を直した gs と全桁で一致 (docs/30 §7)</td>
 </tr>
 <tr>
 <td>B35 SOL 領域内の未対応の要素 (COORD・BEAMBEAM など)</td>

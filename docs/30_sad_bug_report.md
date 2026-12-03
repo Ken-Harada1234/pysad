@@ -58,7 +58,7 @@
 | B35 | TRPT で SOL 領域 (SOL BOUND=1 の間) に SEXT・COORD・BEAMBEAM など対応外の要素があると SIGSEGV (本来はメッセージを出して無視する分岐) 〔詳細〕 | tsol.f:798 (case default 付近) | 落ちる | 中 | 確定 (デバッグビルドで特定、メッセージの write を消しても落ちる。原因は未特定) | v2 は `SolRegionError`、k64 は NotImplementedError。SEXT・OCT・DECA・DODECA は両モードで MULT として追う (docs/17 §3) |
 | B36 | L≠0 の TCAVI を含むリングの Emittance[] で EnergyLossU0 が NaN、縦チューン 0、エミッタンスが桁違い (K0=0 でも。ドリフトなら正常) | ttcave.f (tdrife0 に krad を渡す第 2 ドリフト付近。RAD=1 でも NaN なので原因未特定) | 結果が壊れる | 中 | 確定 (gs で再現)、原因は未特定 | 変更なし (pysad は自然な値。L=0 は gs と一致) |
 | B37 | K64 の誤りではない (キーワードの名前の取り違え): UND の磁場のキーワードは `B0X`・`B0Y` [T] で、gs で磁場が働く。`FBX` `FBY` `BX` `BY` は Undefined keyword 〔詳細〕 | initb1.f (名前表の `B0X`・`B0Y`) | なし (名前を取り違えやすい) | — | gs で確認 (磁場が働くこと) | 両モードで `B0X`・`B0Y` を受ける。v2 は `FBX`・`FBY` も同じ意味で受け、磁場つきの UND が CALC・Emittance[]・EMIT・放射に入る |
-| B38 | PHSROT 要素は動作しない: phsinit の行列がどんな入力でもすべて 0 になり、追跡で粒子の座標が 0 になる。PX PY PZ (位相) のキーワードも名前表に未登録 〔詳細〕 | phsrot.f (phsinit、phsrot)、initb1.f (kwPX 等) | 機能が使えない | 低 | 確定 (gs で再現、行列の原因は未特定) | v2 で意図された写像を実装 (追跡・CALC・Emittance[]。PX PY PZ も指定できる)。k64 モードは追跡が NotImplementedError、Twiss・Emittance[] は恒等 |
+| B38 | PHSROT 要素は動作しない: phsinit の行列がどんな入力でもすべて 0 になり、追跡で粒子の座標が 0 になる。位相のキーワードの名前は `PSIX`・`PSIY`・`PSIZ` (`PX`・`PY`・`PZ` では指定できない) 〔詳細〕 | phsrot.f (phsinit、phsrot)、initb1.f (kwPX 等) | 機能が使えない | 低 | 確定 (gs で再現、行列の原因は未特定) | v2 で意図された写像を実装 (追跡・CALC・Emittance[]。PX PY PZ も指定できる)。k64 モードは追跡が NotImplementedError、Twiss・Emittance[] は恒等 |
 | B39 | tradke (ソレノイド内、bzh≠0) の dbeam(8) (px・py の共分散) の式の beam(10) は、beam(9) の誤記に見える 〔詳細〕 | photons.f tradke | SOL 領域内の放射のビーム行列 (px-py 結合) | 低 (bzh=0 では効かない) | 疑い (beam(9) に直しても Emittance[] の ε は全桁同じで、試験では区別できない) | v2 で修正 (B12 − B34 + b·B13。k64 モードは K64 の式: `perfkern.tradke_db`) |
 | B40 | DELCOR (tcorr.f) が MARK に DX・DY の一つ手前の添字 (DETR・DPX) を書く。CAVI も書く先と読む先の添字が食い違う 〔詳細〕 | tcorr.f | MARK への DELCOR は初期条件の DETR・DPX を変える (DX・DY は変わらない)。CAVI は不定 | 低 | 確定 (MARK は gs で再現、CAVI は読みのみ)。CAVI の枝の符号は観測できない | v2 で修正 (MARK・CAVI も DX・DY に書く)。k64 モードは再現 (MARK は DETR・DPX の欄、CAVI は HARM・PHI) |
 | B41 | ttinit.f (MEASURE の初期分布) が、軌道の揺らぎ JDX..JDPY (添字 34..37) を添字 26..29 (ZPX ZY ZPY DP) から読む 〔詳細〕 | ttinit.f | MEASURE の初期の py の揺らぎが DP·tgauss になり、乱数も 4 回余分に消費する | 低 | 確定 (読解。MEASURE が出力しないため gs では未確認) | v2 で MEASURE を実装し、JDX JDPX JDY JDPY を読む (gs では確認できない)。k64 モードは MEASURE を無視 |
@@ -579,7 +579,8 @@ B20〜B30 は、重要度が低いもの・調査中のもの。B31 以降は、
 
 ### B38 PHSROT 要素は動作しない
 
-- 現象: PHSROT 要素は動作しない: phsinit の行列 (PtoN など) がどんな入力でもすべて 0 になり、追跡で粒子の座標が 0 になる。さらに PX PY PZ (位相) のキーワードは名前表に未登録で指定できず、`i_p0` が未定義の整数変数 (=0) でその dv の更新は blist(1)・blist(2) を使う。
+- 現象: PHSROT 要素は動作しない: phsinit の行列 (PtoN など) がどんな入力でもすべて 0 になり、追跡で粒子の座標が 0 になる。さらに、位相のキーワードの名前は `PSIX`・`PSIY`・`PSIZ` で (`initb1.f` の名前表)、`PX`・`PY`・`PZ` では指定できず、`i_p0` が未定義の整数変数 (=0) でその dv の更新は blist(1)・blist(2) を使う。
+- K64 を直した gs との照合 (§7): `matrix.f` の行列の積 (出力の配列が入力と重なる) を直すと、gs の PHSROT の追跡が値を返す。位相の回転だけの PHSROT (βx = βy = 10 m、βz = 100 m、位相 0.1・0.15・0.01、4 粒子) で、v2 の追跡の x・px・y・py・δ は、直した gs と表示の全桁 (16〜17 桁) で一致する (gs は `PSIX`・`PSIY`・`PSIZ`、pysad は `PX`・`PY`・`PZ` で同じ値を与えた)。直した gs でも、CALC・Emittance[] は PHSROT を無視する。
 
 ### B39 tradke (ソレノイド内) の dbeam(8) の beam(10) は beam(9) の誤記に見える
 
@@ -600,7 +601,8 @@ B20〜B30 は、重要度が低いもの・調査中のもの。B31 以降は、
 ### B42 MEASURE は先頭の位置でだけ出力し、TRCOD は SIGSEGV
 
 - 現象: gs の 10-19 ビルドは MEASURE を出力する (先頭の要素 = 入口の MARK の位置だけ。それ以外は無出力、TRCOD は SIGSEGV)。詳しくは B151。
-- pysad での扱い: v2 で MEASURE・TRCOD・LOGMEASURE・MAIN の `TRACK TURNS=-1` を実装 (ソースの読み + 解析式・pysad の独立な経路で確認。v2 の追跡を通した値は gs と比べられない)。k64 は先頭の位置の MEASURE・TRCOD・LOGMEASURE を gs と同じ統計 (4 桁) で実装した (B151・B152・B154)。先頭以外は無出力・警告。
+- pysad での扱い: v2 で MEASURE・TRCOD・LOGMEASURE・MAIN の `TRACK TURNS=-1` を実装 (ソースの読み + 解析式・pysad の独立な経路で確認。v2 の追跡を通した値は、受け取ったままの gs とは比べられない。K64 を直した gs との照合は下)。k64 は先頭の位置の MEASURE・TRCOD・LOGMEASURE を gs と同じ統計 (4 桁) で実装した (B151・B152・B154)。先頭以外は無出力・警告。
+- K64 を直した gs との照合 (§7): `tracke.f`・`trcoda.f`・`ttinit.f` の追跡の呼び出しを直すと、gs の MEASURE が先頭以外の位置でも出力し、TRCOD が落ちなくなる。MEASURE の統計のブロックは、v2 と表示の全桁で一致する (1 GeV の輸送路。途中の位置の 500 粒子と、`$$$` の 20000 粒子。`test_measure_gs_fixed.py`)。`TRCOD FIXCOD` の DX・RDX (−4.68118e-4。解析式 −θ√(β1β2) sin(ψ2−ψ1) と同じ) も一致する。TRCOD だけの統計は合わない (gs は 1000 粒子、v2 は NP = 500 粒子。調査中: docs/31 §2)。MAIN の `TRACK` (B01) は、直した gs でも動かない。
 
 ### B53 Bessel・Fresnel・Airy が大きい引数で不正確
 
@@ -646,6 +648,7 @@ B20〜B30 は、重要度が低いもの・調査中のもの。B31 以降は、
 - 現象: `FindRoot` に複素の初期値を与えると壊れた結果になる (`FindRoot[z^2+1==0,{z,1.+1.*I}]` が `{z->Restrict[(.25+I),-Infinity,Infinity],Residual->0}`、`Exp[z]==2` も同様)。
 - 場所: tffindroot.f:tfsetupvars (352-435。初期値は実数だけ受け付ける作りで、:414-418 が複素に `General::wrongval` を出す経路。`Restrict[…]` が返る理由は未調査)。
 - 影響: 複素の根が求まらない (実数の初期値なら正常: `FindRoot[x^2-2==0,{x,1.}]` は gs と pysad が 1e-14 で一致)。
+- K64 を直した gs との照合 (§7): `Packages/Fit.n` の `FR$Newton` に複素の Newton 法を足した gs と、v2 の根は一致する (z² + 1 = 0 は初期値 1 + i から i、−0.3 − 2i から −i で、gs の収束の精度 1e-11 の範囲。連立 z² + w = 1・w − z = 2i は z = 0.8432228562332 − 0.7444781000856 i で 13 桁)。
 
 ### B62 DELCOR の corlength≠0 の枝が cv(n) を設定しない。CAVI への DELCOR は HARM・PHI に書く
 
@@ -703,11 +706,13 @@ B63〜B70 は [`docs/history/work_unimpl.md`](history/work_unimpl.md) と docs/2
 ### B70 MessageName[f,"usage"] (関数形) が f を無視する
 
 - 補足: gs で `MessageName[Sin,"usage"]` が `Undefined MessageName General::"usage"` を返すことを 2026-11-17 に再確認 (原因は未調査)。
+- K64 を直した gs との照合 (§7): `Packages/MessageName.n` に 1 行 (文字列の tag をシンボルに直す規則) を足した gs は、`MessageName[myf,"usage"]` が本文を返し、v2 と同じになる。細部は合わない所がある (`General::narg` などの組み込みの本文、未定義のときの表示、変数の tag: docs/31 §4)。
 
 ### B71 組み込みの For が本体を実行しない
 
 - 現象: 組み込みの `For[ini,cond,incr,body]` は 4 番目の引数 (本体) を実行せず、3 番目 (incr) だけを繰り返す (`For[i=0,i<3,i++,Print[i]]` は何も印字せず i=3)。`Packages/functions.n` の定義 `For[`ini_,`cond_,`incr_,`body_]:=(ini;While[cond,body;incr];)` は本体を実行するはずで、同じ式を別名 (For2) で定義すると gs も実行する。3 引数の `For` は未評価のまま。
 - 補足: gs で `For[i=0,i<3,i++,Print[i]]` が何も印字せず `i` は 3 になることを 2026-11-17 に再確認 (pysad は 0 1 2 を印字して i=3)。`Packages/functions.n:34` の定義は本体を実行する形なので、組み込みの `For` が先に評価されると思われるが、原因は未特定。
+- K64 を直した gs との照合 (§7): `Packages/functions.n` の `For` の定義から、パターン名のバッククォートを除いた gs (1 行) は本体を実行し、4 引数の `For` の動作 (本体の実行、終了後の変数の値、`Break`) が v2 と一致する。3 引数の `For` は、直した gs でも未評価のまま (v2 は本体なしのループ)。
 
 ### B72 以降 作業で新しく見つけたもの (元の記録の場所)
 
@@ -746,6 +751,7 @@ B72 以降は、表 (§0) に要点を、この節の B 番号ごとの項 (表�
 
 - 影響: 磁場 (`B0X`・`B0Y`) つきの UND で、軸外の粒子の収束力が刻み幅に比例して弱くなる (gs で確認、2026-12-03: 3 GeV、L = 1 m、POLE = 1.5、B0X = 2 T、y = 1 mm の粒子の出口の py が、SLICE = 250・500・1000・2000 で −7.99e-8・−3.99e-8・−2.00e-8・−9.99e-9。平面アンジュレータの解析式 −(e B0/p)²/2·L·y は −2.00e-5)。軸上の粒子の軌道には効かない。
 - 確度の根拠: 確定 (gs で再現。`undulator.f` の直訳 `und.k_und` が gs と表示の全桁で一致し、dpds を 1 回にした式は解析式と一致)。
+- K64 を直した gs との照合 (§7): dpds を 1 回にした gs (2 行) と、v2 の軸外の粒子 (3 GeV、`B0X` = 2 T、y = 1 mm) の出口の y・py・x は、10 桁の表示で一致する (L・`B0X`・POLE・SLICE を変えた 6 例。x の 1 例だけ 10 桁目が 1 違う)。
 
 ### B80 ソレノイド + 双極の中の放射が、らせんの回転角が大きいと小さく出る
 
@@ -992,6 +998,7 @@ B72 以降は、表 (§0) に要点を、この節の B 番号ごとの項 (表�
 
 - 現象: `MEASURE`・`TRCOD` の追跡 (`tracker` の `tturn`) が、先頭の要素より後ろを通ると全粒子を落とす: 出力が出るのは位置が先頭の要素 (入口の MARK) のときだけ。それ以外の MEASURE は無出力 (`FFS["MEASURE"]` は np = 1)、TRCOD は SIGSEGV (B42 の更新: 先頭の MARK の位置は動く)。
 - 確度の根拠: 確定 (gs の 10-19 ビルドで、小さな FODO・大きなリング A・PF・ASTRID2、エネルギー・エミッタンス・フラグを変えて再現。落ちる原因は未特定)。
+- K64 を直した gs との照合 (§7): B42 の項。
 
 ### B153 入れ替わりをまたぐ 90 度回転の位相の跳びが丸め誤差の符号で決まる
 
@@ -1567,3 +1574,24 @@ B72 以降は、表 (§0) に要点を、この節の B 番号ごとの項 (表�
 - pysad 側の誤りだったもの: fmincube の `m_euler` (SAD はオイラー定数 γ、pysad がネイピア数 e を入れていた)、MASS の既定値、`MINCOUP` の既定値、`Cavity.PHI` の既定値、`lattice._tbendebody0_mat` の z 行の符号。
   作業で見つかった pysad 自身の不具合 (MULT のスキュー成分、`CalculateOptics` の TRPT、加速区間の分散、`LegendreP` の符号、EMITDIV ほか) の v2 の動作は、[`28_v2_vs_k64.md`](28_v2_vs_k64.md) の表にある。
 - 仕様・癖: docs/29_sad_quirks.md の A1〜A60 のうち上記 (B63〜B71 ほか、各行に B 番号を付けたもの) 以外、B1〜B7、C1〜C28、D1〜D5。
+
+## 7. K64 を直した gs で確かめた項目
+
+受け取ったままの gs が落ちる・無出力・誤るために、pysad の v2 の動作を gs と比べられない項目がある。そのうち次の項目は、K64 の側の原因を直した実行ファイルを別に作り、その gs と比べた。K64 の側の修正 (patch)・再現の台本・修正前後の出力は、pysad のリポジトリには入れていない (K64 の作者への報告のために、別に保管している)。受け取った K64 は書き換えていない。
+
+| 項目 (B 番号) | K64 の側で直したこと | pysad と比べた結果 | 合わない・比べていないこと |
+|---|---|---|---|
+| wake の SIGSEGV (B31・B32) | wake の表の有無の判定と、SOL 領域の始点のウェイクの呼び出しの順 (`history/sad_patch/wake_sigsegv_fixes.patch`) | 始点だけのウェイクでも、領域内との併用でも、追跡が 10 桁以上一致 | — |
+| SOL 領域内の SEXT・OCT (B35) | `tsol` の呼び出しの引数と、領域内の SEXT・OCT の枝 | SEXT・OCT、BZ = 0 と 0.8、3 GeV、4 粒子の追跡で、k64 は 1e-15、v2 は 1e-6 以内 (docs/17 §3) | COORD・BEAMBEAM は直した gs でも未対応 |
+| PHSROT (B38) | `matrix.f` の行列の積 (出力が入力と重なる) | 位相の回転だけの PHSROT の追跡 (4 粒子) が、v2 と表示の全桁で一致 | キーワードの名前 (K64 は `PSIX`・`PSIY`・`PSIZ`)。CALC・Emittance[] (K64 は PHSROT を無視する)、RAD・FLUC |
+| MEASURE・TRCOD (B42・B151) | 追跡の呼び出し (3 ファイル) | MEASURE の統計が v2 と表示の全桁で一致 (2 例)。`TRCOD FIXCOD` の DX・RDX も一致 | TRCOD だけの統計 (粒子数が gs 1000・v2 500)、`MVCOD`・`STNCOD` の値。MAIN の `TRACK` (B01) は未修正 |
+| `RadiationField` (B49) | `tlcalc` の番地の計算 (1 行) | ドリフトだけの軌道で、観測時刻が全点で一致、`RadiationField` の場が相対 1e-6 以内 (docs/18 §5.1) | BEND を含む軌道 |
+| 複素の `FindRoot` (B61) | `Fit.n` の `FR$Newton` に複素の Newton 法 | 複素の初期値の根が一致 (1 変数 2 例は 1e-11 以内、2 変数 1 例は 13 桁) | 正則でない式 |
+| `MessageName` の関数形 (B70) | `MessageName.n` に 1 行 | 関数形 `MessageName[f,"usage"]` が本文を返す点が v2 と同じ | 組み込みの本文・未定義のときの表示・変数の tag (docs/31 §4) |
+| `For` の本体 (B71) | `functions.n` の `For` の定義 (1 行) | 4 引数の `For` の動作が v2 と一致 | 3 引数の `For` (直した gs は未評価、v2 はループ) |
+| UND の軸外の収束 (B78) | `undulator.f` の dpds の二重掛け (2 行) | 軸外の粒子の出口の y・py・x が v2 と 10 桁で一致 (6 例) | 光学・放射 (K64 は UND を光学で恒等にする) |
+| WSPAC の最後のスライス (B127) | (修正ではなく、`tintrb.f` の複製に出力を足して再ビルド) | 一周の最後のスライスだけレンズが 8.0 倍になることを確認 | — |
+
+- v2 で直した誤りのうち 18 件 (B02・B290、B323、B324、B326、B340、特殊関数の B43〜B47・B53・B54・B118・B119・B158 の一部) は、同じ修正を K64 に当てた gs が v2 と一致することも確かめてある。v2 と K64 の修正は同じ分析から書いたので、これは独立な証明ではなく照合の 1 つで、独立な根拠は各項の「確度の根拠」にある。
+- EPICS の関数 (`CaGet`・`CaPut`・`CaMonitor` など。B 番号は付けていない): EPICS ありでビルドしたままの K64 は、`CaGet` が最初の読み出しで落ちる。EPICS の部分の 4 ファイルを直したビルドの gs と pysad を、同じ偽の IOC・同じ台本で比べた (docs/38 §6.1)。
+- 直した gs と比べても、基準が K64 の式そのものである点は変わらない。物理として正しいかの根拠は、各項の解析式・数値積分との比較である。

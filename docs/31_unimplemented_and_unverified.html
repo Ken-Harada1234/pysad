@@ -224,13 +224,13 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <tr>
 <td><code>PHSROT</code></td>
 <td>追跡は NotImplementedError、光学は恒等 (K64 で動作しない: B38)</td>
-<td>実装 (意図された写像。固有値・シンプレクティック性・平衡エミッタンスで確認)</td>
+<td>実装 (意図された写像。固有値・シンプレクティック性・平衡エミッタンスで確認。位相の回転の追跡は、K64 の行列の積を直した gs と全桁で一致: docs/30 §7)</td>
 <td>example/01_lattice_elements/elem_PHSROT.sad</td>
 </tr>
 <tr>
 <td>UND の磁場つきの計算 (<code>B0X</code>・<code>B0Y</code>。v2 は <code>FBX</code>・<code>FBY</code> も)</td>
 <td>追跡は <code>undulator.f</code> の直訳 (dpds の二重掛け B78 まで gs と全桁一致)。光学は恒等、放射なし (K64 のソースと同じ。gs では未確認)</td>
-<td>実装 (解析式で確認。軸上の変位は gs と全桁一致。軸外の収束は B78 を直したので gs と違う)。磁場がなくても光学にドリフトとして入る (要判断: K64 の「光学では恒等」を仕様と見るなら磁場つきのときだけにする選択もある)</td>
+<td>実装 (解析式で確認。軸上の変位は gs と全桁一致。軸外の収束は B78 を直したので、受け取ったままの gs と違う。dpds を 1 回にした gs とは 10 桁で一致: docs/30 §7)。磁場がなくても光学にドリフトとして入る (要判断: K64 の「光学では恒等」を仕様と見るなら磁場つきのときだけにする選択もある)</td>
 <td>example/01_lattice_elements/elem_UND.sad</td>
 </tr>
 <tr>
@@ -513,7 +513,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <tr>
 <td>MEASURE・TRCOD (v2)</td>
 <td>v2</td>
-<td><strong>受け取ったままの gs とは比べられない</strong> (MEASURE が無出力・先頭の MARK 以外の位置で追跡が全粒子を落とす: B42・B151)。<code>tracke.f</code>・<code>trcoda.f</code>・<code>ttinit.f</code> の呼び出しを直したビルドの gs とは、MEASURE の統計のブロック (重心・分散行列・ε・Twiss・ビームサイズ) が表示の全桁で一致 (1 GeV の輸送路、途中の位置 (NP = 500) と、MARK に DP = 0 と書いた <code>$$$</code> (NP = 20000)。<code>test_measure_gs_fixed.py</code>)。MEASURE は先頭の MARK の定義の DP を使う (無ければ大域変数 DP)。<strong>同じ gs と合わないもの</strong>: <code>TRCOD MVCOD</code>・<code>STNCOD</code> の値と、TRCOD の粒子数 (gs は 1000、v2 は NP)。この差は調査中。<code>TRCOD FIXCOD</code>・ORBITJITTER・ALIGN は同じ gs と比べていない。</td>
+<td><strong>受け取ったままの gs とは比べられない</strong> (MEASURE が無出力・先頭の MARK 以外の位置で追跡が全粒子を落とす: B42・B151)。<code>tracke.f</code>・<code>trcoda.f</code>・<code>ttinit.f</code> の呼び出しを直したビルドの gs とは、MEASURE の統計のブロック (重心・分散行列・ε・Twiss・ビームサイズ) が表示の全桁で一致 (1 GeV の輸送路、途中の位置 (NP = 500) と、MARK に DP = 0 と書いた <code>$$$</code> (NP = 20000)。<code>test_measure_gs_fixed.py</code>)。MEASURE は先頭の MARK の定義の DP を使う (無ければ大域変数 DP)。<strong>同じ gs と合わないもの</strong>: <code>TRCOD MVCOD</code>・<code>STNCOD</code> の値と、TRCOD の粒子数 (gs は 1000、v2 は NP)。この差は調査中。<code>TRCOD FIXCOD</code> は、ステアリングのあとの DX・RDX (−4.68118e-4。解析式と同じ) が同じ gs と一致する。ORBITJITTER・ALIGN は同じ gs と比べていない。</td>
 <td>example/02_optics_cod/fn_PUTMEASURE_GETMEASURE.sad、02_optics_cod/flag_TRCOD_orbit.sad</td>
 </tr>
 <tr>
@@ -751,7 +751,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <tr>
 <td>v2 モードの機能全般</td>
 <td>v2</td>
-<td>値の根拠は解析式・独立な数値計算で、gs との比較は無い (上の §1a・§2)。特に MEASURE・TRCOD (K64 のソースの読みのみ)、SOL 領域内の BEND・MULT・CAVI・ずれ・F1 (ローレンツ力の積分)、UND・PHSROT、<code>Polarization</code> の有限値 (線形の軌道 + 厳密なスピン回転の MC と FLUC つきのスピン追跡)、領域内の AUTOPHI (gs と一致するのは TRPT の場合だけ)、RADLIGHT の 3 次元の軌道、修正の値 (B111・B114〜B117・B125〜B127・B130 ほか: 独立な式・厳密な幾何で確認し、gs とは k64 モードの再現だけ比べた)</td>
+<td>値の根拠は解析式・独立な数値計算で、受け取ったままの gs とは比べられない (上の §1a・§2)。K64 の側を直した gs と比べた項目は docs/30 §7 (MEASURE・PHSROT・UND・<code>For</code>・<code>FindRoot</code>・<code>MessageName</code>・<code>RadiationField</code>)。直した gs とも比べていないのは、TRCOD の一部 (K64 のソースの読み)、SOL 領域内の BEND・MULT・CAVI・ずれ・F1 (ローレンツ力の積分)、UND・PHSROT、<code>Polarization</code> の有限値 (線形の軌道 + 厳密なスピン回転の MC と FLUC つきのスピン追跡)、領域内の AUTOPHI (gs と一致するのは TRPT の場合だけ)、RADLIGHT の 3 次元の軌道、修正の値 (B111・B114〜B117・B125〜B127・B130 ほか: 独立な式・厳密な幾何で確認し、gs とは k64 モードの再現だけ比べた)</td>
 <td>example/01_lattice_elements〜16_spin_polarization の機能別フォルダ</td>
 </tr>
 <tr>
@@ -1161,6 +1161,16 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <td>K1≠0 の BEND の K1 の定義 (B160)</td>
 <td>両</td>
 <td>誤りではなく K1 の暗黙の定義 ((1 + hx)∂b/∂x 一様)。B' 一様の elegant・MAD とは K2 = +hK1 の差。SAD → 他コードは K2 = −hK1 を足す。直さない。要判断は上の K1 の暗黙の定義の行 (docs/29 A59、<code>history/v23_U1.md</code>)</td>
+</tr>
+<tr>
+<td>PHSROT の位相のキーワードの名前</td>
+<td>両</td>
+<td>K64 の名前は <code>PSIX</code>・<code>PSIY</code>・<code>PSIZ</code> (<code>initb1.f</code> の名前表)。pysad は <code>PX</code>・<code>PY</code>・<code>PZ</code> だけを読み、<code>PSIX</code>・<code>PSIY</code>・<code>PSIZ</code> を書いた PHSROT は、警告なしで位相 0 (恒等) になる。K64 の台本をそのまま読むと結果が違う</td>
+</tr>
+<tr>
+<td><code>MessageName</code> の細部</td>
+<td>両</td>
+<td>gs と違う点が 4 つある (受け取ったままの gs で確認): (1) <code>General::narg</code> などの組み込みのメッセージの本文を pysad は持たず、<code>Undefined MessageName General::"narg"</code> を返す (gs は本文)。(2) 未定義の <code>f::usage</code> の表示が、gs は <code>General::usage</code>、pysad は <code>General::"usage"</code>。(3) tag に変数を渡した <code>MessageName[f, tag]</code> は、gs が tag を保持して <code>General::tag</code>、pysad は変数の値を使う。(4) 第 1 引数が文字列の <code>MessageName["f","usage"]</code> は、gs が <code>"f"::"usage"</code>、pysad は Undefined の文</td>
 </tr>
 </tbody>
 </table>
