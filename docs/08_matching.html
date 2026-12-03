@@ -275,6 +275,13 @@ qu(:,kc) = (ddf1 − ddf2)/2/dvkc/wvar(kc)
 <p>pysad では条件を (id, idp) のキーで持つ辞書なので、tffsddf は <code>dfs[cid] − dfs1.get(cid, dfs[cid])</code> で同じ結果になる。
 解析微分と数値微分の違いは「反復の経路」に出る (7 節)。</p>
 <h2 id="4-反復制御-tffsmatchf">4. 反復制御 (tffsmatch.f)</h2>
+<p>流れの要約 (下の擬似コードは、K64 の <code>tffsmatch</code> の制御をそのまま書いたもの。先にこの 4 行を読むと追いやすい):</p>
+<ol>
+<li>今の変数の値で光学を計算し、残差 r を出す (<code>tffscalc</code>)。r が収束の基準以下なら <code>Matched.</code> で終わる。</li>
+<li>r がこれまでの最良値 <code>rbest</code> より良ければ、その点を最良として覚え、歩幅の係数 <code>fact</code> を大きくする (NEWTON は 4 倍、DESCEND は 2 倍。上限は 1)。そして微分 <code>qu</code> を計算し直し、新しい方向へ進む。</li>
+<li>r が悪くなったら、方向は変えずに歩幅だけを縮めてやり直す (直線探索。NEWTON は 3 次の補間 <code>fmincube</code> で <code>fact</code> を選び、DESCEND は半分にする)。</li>
+<li>歩幅が小さくなりすぎた (<code>smallf</code>)、改善の率が悪い (<code>badcnv</code>)、反復の終わりが近いのに改善が中くらい (<code>alate</code> と <code>amedcv</code>)、のどれかになったら、最良の点に戻り、NEWTON (線形化した条件を SVD で解く) と DESCEND (最急降下) を入れ替える。DESCEND の側は、改善が十分に大きくなったとき (<code>aimprv</code>) も NEWTON に戻る。DESCEND で入れ替えの回数 (<code>nretry</code>) が尽きるか、反復が 10·itmax を超えると <code>Residual =</code> で終わる。</li>
+</ol>
 <p>定数 (module match): flim=(−4,−3), aimp=(−1.8,−0.8), badc=(−3.5,−2.5), amedc=(−2.3,−1.3), alit=0.75, wlmin=0.009,
 rtol1=1.02, tstol=1e-6, amtol=1e-9。<code>fuzz(x,a,b)=max(0,min(1,(x−a)/(b−a)))</code>。</p>
 <pre><code>bestval=valvar; chgmod=T; newton=T; fact=1; rbest=(1e300,10000); nretry=1 (CELL) / 0 (INS)

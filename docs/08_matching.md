@@ -178,6 +178,13 @@ pysad では条件を (id, idp) のキーで持つ辞書なので、tffsddf は 
 
 ## 4. 反復制御 (tffsmatch.f)
 
+流れの要約 (下の擬似コードは、K64 の `tffsmatch` の制御をそのまま書いたもの。先にこの 4 行を読むと追いやすい):
+
+1. 今の変数の値で光学を計算し、残差 r を出す (`tffscalc`)。r が収束の基準以下なら ` Matched.` で終わる。
+2. r がこれまでの最良値 `rbest` より良ければ、その点を最良として覚え、歩幅の係数 `fact` を大きくする (NEWTON は 4 倍、DESCEND は 2 倍。上限は 1)。そして微分 `qu` を計算し直し、新しい方向へ進む。
+3. r が悪くなったら、方向は変えずに歩幅だけを縮めてやり直す (直線探索。NEWTON は 3 次の補間 `fmincube` で `fact` を選び、DESCEND は半分にする)。
+4. 歩幅が小さくなりすぎた (`smallf`)、改善の率が悪い (`badcnv`)、反復の終わりが近いのに改善が中くらい (`alate` と `amedcv`)、のどれかになったら、最良の点に戻り、NEWTON (線形化した条件を SVD で解く) と DESCEND (最急降下) を入れ替える。DESCEND の側は、改善が十分に大きくなったとき (`aimprv`) も NEWTON に戻る。DESCEND で入れ替えの回数 (`nretry`) が尽きるか、反復が 10·itmax を超えると ` Residual =` で終わる。
+
 定数 (module match): flim=(−4,−3), aimp=(−1.8,−0.8), badc=(−3.5,−2.5), amedc=(−2.3,−1.3), alit=0.75, wlmin=0.009,
 rtol1=1.02, tstol=1e-6, amtol=1e-9。`fuzz(x,a,b)=max(0,min(1,(x−a)/(b−a)))`。
 
