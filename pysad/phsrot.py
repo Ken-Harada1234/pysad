@@ -57,8 +57,8 @@ def matrices(params, rad=False, fluc=False):
         S[2 * i + 1, 2 * i] = -1.0
     Ninv = -S @ N.T @ S                       # m_sym_inv_6d (シンプレクティック行列の逆)
     rot = np.zeros((6, 6))
-    for i, k in enumerate(('PX', 'PY', 'PZ')):
-        a = 2.0 * math.pi * _g(p, k)
+    for i, k in enumerate(('PSIX', 'PSIY', 'PSIZ')):             # K64 の名前表のキーワードは PSIX・PSIY・PSIZ (initb1.f)。PX・PY・PZ も受ける (これまでの名前)
+        a = 2.0 * math.pi * (_g(p, k) if k in p else _g(p, k[0] + k[-1]))
         c, s = math.cos(a), math.sin(a)
         sg = 1.0 if i < 2 else -1.0
         rot[2 * i, 2 * i] = rot[2 * i + 1, 2 * i + 1] = c
