@@ -366,7 +366,7 @@ K64 の `tlinit`・`tlstore`・`tlresult` の直訳で、gs と差 0 (2 粒子�
 | B131 SOL 領域内の CAVI のスピン | 歳差しない (`krad = .false.`) | 放射・スピンの刻みに通す | Thomas-BMT と 1e-9 台 |
 | SOL 領域内の DRIFT の刻み | 1 刻み (bz = 9 で放射が 1.7 倍外れ、スピンが 1e-2) | ndiv = 1 + int(\|bz·al\|/0.02) | Thomas-BMT と 2.3e-7〜8.9e-7、らせんの放射損失と 1e-4 |
 | B83 (N8) スピンの刻みの角 (補足) | example/07 の 500 周のスピン角 0.8794 rad は刻みの誤差の積算 | 厳密な θ (1.1516 rad) | EPS=1E-5 で gs と v2 が 1e-8 (A2) |
-| B76 K1≠0 の BEND の放射 | rhoe を入口の値のまま | rhoe = rhob·(1+δ) を更新 | 減衰の和 Jx+Jy+Je = 4 (docs/09) |
+| B76 K1≠0 の BEND の放射 | rhoe を入口の値のまま | rhoe = rhob·(1+δ) を更新 | 減衰の和 Jx+Jy+Je = 4 (docs/09)。FLUC ON の量子励起の横の成分 (k64 は磁石の中の分が出ない。物理ガイド 13 章 §6.4) |
 | B58 K1≠0 の BEND のスピン (tbendi) | 端の縦磁場に y/ρ がなく k·x·y を全スライスで足す | 入口で +(y/ρ + k x y)、出口で −(…) | docs/09 |
 | 空間電荷 (SPAC・PSPAC・WSPAC) | 追跡に入らない | `TrackParticles` に入る (9.7 (c)) | 解析式 |
 | RADLIGHT の軌道 (B65) | 横方向の座標が入らず、BEND の中を記録しない | 3 次元の軌道、BEND の中も記録 | docs/18 |

@@ -244,7 +244,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <tr>
 <td>K1≠0 の BEND の追跡の曲率半径</td>
 <td>スライスごとの放射のあとに rhoe = rhob·(1+δ) を更新</td>
-<td>入口の値のまま (減衰の和が 4 にならない)</td>
+<td>入口の値のまま (減衰の和が 4 にならない。FLUC ON では、磁石の中で出た光子が横の運動を励起しない: 1 周の共分散が Emittance[] の励起の行列と 9〜31% 違う。ASTRID2)</td>
 <td>B76</td>
 </tr>
 <tr>
@@ -311,7 +311,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <td><code>EMITDIV</code> の既定</td>
 <td>4 (<code>compat.emitdiv_default()</code>、環境変数 <code>PYSAD_EMITDIV_DEFAULT</code>)。台本が与えればその値。EMITDIVB・EMITDIVQ は 1。POL ON のスピンの計算では 16</td>
 <td>1</td>
-<td>(B 番号なし。K64 のバグではなく v2 の既定の選択。放射の刻みが 1 では粗く、εx が +1e-3〜+2e-2 大きいため。<code>pysad/compat.py</code> の記述による)</td>
+<td>(B 番号なし。K64 のバグではなく v2 の既定の選択。放射の刻みが 1 では粗く、εx が +1e-3〜+2e-2 大きいため。<strong>4 でも刻みの誤差は残る</strong>: 大きなリング A で +2.7e-3、PF で +1.4e-4 (収束値との差。<code>EMITDIV=16</code> で 2.2e-4・9e-6。物理ガイド 13 章 §6.4、<code>physics_guide/scripts/rad_09_emitdiv_convergence_ring.py</code>))</td>
 </tr>
 <tr>
 <td>CALC・Emittance[] の BEND (K1≠0) の行列の dk</td>

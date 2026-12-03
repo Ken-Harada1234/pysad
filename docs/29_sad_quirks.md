@@ -120,12 +120,20 @@
 | B5 | **NPARA の既定は Packages/init.n で 4** (initb1.f の 1 ではない)。TrackParticles は粒子 9 個以上 (npparamin=9) で fork し乱数列が分かれる。NPARA>1 だと子プロセスが出力を重複して書く | Packages/init.n:219、tftrack.f。Level 16 | 参照値は `NPARA=1;` を入れて取る。pysad の既定は `NPARA` 1。**`NPARA=n;` を FFS で設定すると gs の分け方を再現する** (子の乱数の種 = 親の種 + 2k、np ≥ 13 で分かれる。有効な並列数 = min(NPARA, np/9 + 1, ne·np/3000 + 1)。RAD + FLUC の追跡だけ)。「δ の rms が gs 4.21e-4、pysad 4.52e-4」の差の原因はこれ (NPARA=4 と 1 の比較)。NPARA=1 と 4 とも gs と全桁一致 (FODO・PF リング) |
 | B6 | **損失粒子の NaN/inf と乱数**: 粒子が落ちる周は発散中の値が NaN/inf/巨大値のまま tradkfn が光子の乱数を引く。 詳細は表の下の「B6 の詳細」 | drndsr.f, photons.f (tradkfn), tsol.f (tsolrot), tbend.f (tbendcore の asinz)。bench_level16f/16l/20 small | track6n: `sqrt1`/`pxy2dpz`/`asinz`/`norm2_3`/`gfloor`/`rot1`、`Prog.la_count`。 |
 | B7 | **DynamicApertureSurvey の粒子スロット順** は trackd と同じ (i=1..n1p, j=51→1)、損失時は末尾の生きている粒子と入れ替える (tapert)。損失判定は最初の要素、以後 15 要素ごと、周末。n1 の上限は 200 (help の 256 ではない)、ntloss は 51 点 (help の 50 ではない)、DAPWIDTH はグローバル変数 | trackd.f、tapert.f、tfdapert.f:56。Level 16 | dapert.py + track6n.k_apert。NORAD の DA は地図 153 文字一致 |
+| B8 | **乱数の周期は 2³⁰ ≈ 1.07×10⁹ で、数列は 2 本だけ**。乗数 48828125 (= 5¹¹、8 で割って 5 余る) の乗算型の合同法 (mod 2³²) なので、奇数の種は、8 で割った余りが 1・5 の列か 3・7 の列のどちらかを回る (どちらも長さ 2³⁰)。種を変えても、列の中の出発点が変わるだけ。FLUC ON の追跡は 1 刻み・1 粒子ごとに乱数を 1 個 (光子が出れば 3 個) 引くので、K1 ≠ 0 の偏向磁石 (1 mrad の刻み) の多いリングでは周期をすぐ使い切る: ASTRID2 (偏向磁石 12 台、1 周 6288 刻み) は、**16.7 万粒子・1 周 (167 粒子・1000 周) で周期 1 回ぶん**。その先は同じ数列の繰り返しで、統計の精度は上がらない。表の下の「B8 の詳細」 | random_plugin_sad.c:17。周期は数えて確認 (`physics_guide/scripts/rad_11_k64_random_generator_fluc_statistics.py`)。gs では確かめていない (pysad の直訳の発生器で確認。数列は gs と一致: B1) | 同じ発生器を使う (両モード。乱数列を gs と合わせるため)。FLUC の追跡の統計を 1% より細かく比べるときは、引く乱数の数を 10⁹ 以下にし、2 本の列の種を両方使う |
 
 ### B6 の詳細
 
 - **現象**: **損失粒子の NaN/inf と乱数**: 粒子が落ちる周は発散中の値が NaN/inf/巨大値のまま tradkfn が光子の乱数を引く。θ=π/2 (有限の巨大値) なら anp≈94 で約 100 個、ppa が NaN (inf の 2 成分の norm2) なら θ=−π/2 → anp<0 で 1 個、anp=NaN (g=NaN など) なら tdusrn が 10000 回ループして 20001 個。gfortran -Ofast の max/min の NaN の返り値はサイトごとに違う (tradkfn の `max(gmin, g+dg)` は NaN で gmin、asinz の `max(-1,x)` は −1、sqrt1 の `max(1e-200,·)` は後者)。tsolrot は chi3=0 なら回さない (0·inf=NaN を作らない)。発散中の分岐は丸めの 1 ulp で逆になるので、自由走行の最終 seed は SAD と一致しない (SAD 自身も 1e-16 の摂動で変わる)
 - **根拠**: drndsr.f, photons.f (tradkfn), tsol.f (tsolrot), tbend.f (tbendcore の asinz)。bench_level16f/16l/20 small
 - **pysad での扱い**: track6n: `sqrt1`/`pxy2dpz`/`asinz`/`norm2_3`/`gfloor`/`rot1`、`Prog.la_count`。SAD デバッグ版との再同期テストで 30 周 seed 一致 (history/work_loss_rng.md, history/work_loss_rng2.md)
+
+### B8 の詳細
+
+- **現象**: 乱数だけを取り出して、追跡の FLUC と同じ手順 (刻みごとに p を 1 個、光子ごとにエネルギーと位置の 2 個) で光子を抽出し、連続した 6288 刻み (ASTRID2 の 1 周にあたる。1 刻みの期待光子数 0.0119) の光子のエネルギーの和の分散を、理想的な値 (期待光子数 × ⟨x²⟩) と比べると、列 A (種を 8 で割った余りが 1・5) では 0.993〜0.997、列 B (3・7) では 0.999〜1.003 になる。周期の 1.8 倍・3.6 倍を引いても、この値は動かない (理想的な乱数なら、個数を増やすと 1 に近づく)。光子数の平均と、光子 1 個のエネルギーの平均・2 乗平均は、周期 1 回で式と 5 桁合う (全部の値を 1 回ずつ使うため)。
+- **追跡での現れ方**: ASTRID2 の 1 周の FLUC の追跡 (v2) の ⟨δ²⟩ を、Emittance[] の励起の行列で割った値は、16 万粒子 (周期の 0.96 倍) で列 A 1.000・列 B 1.003、30 万粒子 (1.8 倍) で 0.998・1.000、50 万粒子 (3 倍) で 0.993・1.004。粒子数を増やしても 1 に近づかず、50 万粒子での 2 本の列の差 1.1% は、独立な標本の統計の誤差 (差で ±0.28%) の約 4 倍。追跡は乱数を「要素ごとに全粒子」の順 (B4) で引くので、上の乱数だけの試験の値がそのまま出るわけではない。
+- **使い方への影響**: (1) FLUC の追跡で、粒子数 × 周回数 × 1 周の刻み数が 10⁹ を超えると、同じ光子の列を繰り返し使う。平衡のビームの大きさを FLUC の追跡で出す計算 (数千粒子 × 数千周) は、K1 ≠ 0 の偏向磁石や放射つきの四極・MULT の多いリングでは、これに当たる。(2) 種を変えた計算の間のばらつきは、周期を超えて引いた場合、統計の誤差の目安にならない。(3) `GaussRandom[]` (誤差の設定など) は引く数が少ないので、この限界には当たらない。
+- **確認の範囲**: 乱数だけの試験と、ASTRID2 (0.58 GeV) の 1 周の追跡。数字は [`physics_guide/outputs/rad_11_k64_random_generator_fluc_statistics.out.txt`](../physics_guide/outputs/rad_11_k64_random_generator_fluc_statistics.out.txt) と [`rad_12_fluc_tracking_beyond_rng_period.out.txt`](../physics_guide/outputs/rad_12_fluc_tracking_beyond_rng_period.out.txt)。説明は物理ガイド [13 章 §6.4](../physics_guide/13_radiation.md)。周期を超えて引いたときに、平衡のエミッタンスがどれだけ変わるかは調べていない。
 
 ## C. FFS / SADScript の仕様 (スクリプトの書き方に効くもの)
 

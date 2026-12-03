@@ -548,7 +548,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <tr>
 <td>RADINT・Emittance[]・EMIT (v2): 分割数 EMITDIV と RADINT との比較</td>
 <td>v2</td>
-<td>K64 と同じ分割 (EMITDIV=1。v2 の既定は 4) では Emittance[] の εx が低エミッタンスのリング (大きなリング A) で 2.1% 大きく Jx が 1.5e-3 大きい (<code>EMITDIV=5</code> で εx 8e-5、<code>EMITDIV=20</code> で 6e-6・Jx 1e-4)。Jx・Je・τ・σδ は EMITDIV を上げても U0/E のオーダーの差が残る (RADINT は U0/E の 1 次の理論)。<strong>v2 の Emittance[] と RADINT が矩形磁石で 1.4e-3 違う</strong> (SP8 (大きなリング B): v2 6.9651e-9、RADINT 6.9554e-9、k64 は 1e-4 で整合)。この矩形磁石の 1.4e-3 は<strong>v2 の誤りではない</strong>: EMITDIV の既定 (1) の離散化の誤差 (+1.4e-3。扇形でも k64 でも同じ。EMITDIV = 2 で 9e-5、4 で 6e-6) で、v2 は EMITDIV = 16 の収束値が独立な平面リングの放射積分 (I1〜I5・Jx・Je を 3x3 の行列で計算) と 1.3e-6 で一致する (SP8 (大きなリング B))。k64 の「1e-4 の一致」は離散化 +1.3e-3 と端の項が 2 倍の誤り (B75) −1.3e-3 の偶然の相殺。<strong>RADINT との比較には EMITDIV ≥ 2 (できれば 4) を使う</strong>。</td>
+<td>K64 と同じ分割 (EMITDIV=1。v2 の既定は 4) では Emittance[] の εx が低エミッタンスのリング (大きなリング A) で 2.2% 大きく Jx が 1.5e-3 大きい。<strong>v2 の既定 (EMITDIV=4) でも εx の差が残る</strong>: 大きなリング A +2.7e-3、PF +1.4e-4 (収束値との差。刻みの 2 次で減り、<code>EMITDIV=16</code> で 2.2e-4・9e-6、<code>64</code> で 1.4e-5・6e-7。2026-12-04 の測定)。EMITDIV と EMITDIVB は積で効く。Jx は <code>EMITDIV=20</code> で 1e-4。原因は、Emittance[] の経路が 1 刻みの励起を刻みの終わりに足すこと (要素 1 台の励起の行列は刻みの 1 次で小さい: K64 の既定の分割の勾配なしの偏向磁石で −14〜−43%、v2 の既定で −4〜−13%。リング 1 周の εx では 1 次の項が打ち消し合う。物理ガイド 13 章 §6.4)。励起を刻みの中の輸送つきで足す方法は入れていない。Jx・Je・τ・σδ は EMITDIV を上げても U0/E のオーダーの差が残る (RADINT は U0/E の 1 次の理論)。<strong>v2 の Emittance[] と RADINT が矩形磁石で 1.4e-3 違う</strong> (SP8 (大きなリング B): v2 6.9651e-9、RADINT 6.9554e-9、k64 は 1e-4 で整合)。この矩形磁石の 1.4e-3 は<strong>v2 の誤りではない</strong>: EMITDIV の既定 (1) の離散化の誤差 (+1.4e-3。扇形でも k64 でも同じ。EMITDIV = 2 で 9e-5、4 で 6e-6) で、v2 は EMITDIV = 16 の収束値が独立な平面リングの放射積分 (I1〜I5・Jx・Je を 3x3 の行列で計算) と 1.3e-6 で一致する (SP8 (大きなリング B))。k64 の「1e-4 の一致」は離散化 +1.3e-3 と端の項が 2 倍の誤り (B75) −1.3e-3 の偶然の相殺。<strong>RADINT との比較には EMITDIV ≥ 2 (できれば 4) を使う</strong>。</td>
 <td></td>
 </tr>
 <tr>
@@ -1068,9 +1068,14 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <td>1e-4〜1e-3 ずれる。<strong>意図した差</strong> (tradke の符号の修正。B111。k64 は全桁一致)。大きなリング A (RADCOD) の εx +1.9e-4、ダンピング率 +2e-4、U0 +1e-7 <strong>v2 側が正しいと確定した</strong> (放射反作用つきのローレンツ力の積分と v2 の tradke が 6 桁一致。1 台の偏向磁石・既定の EMITDIV = 1 で k64 は Δpx が 9% 違う。B111)</td>
 </tr>
 <tr>
+<td>FLUC の追跡の統計の精度の上限 (乱数の周期)</td>
+<td>両</td>
+<td>K64 の乱数 (pysad も同じ発生器) は周期が 2³⁰ ≈ 1.07e9 で、数列が 2 本だけ (docs/29 の B8)。FLUC の追跡は 1 刻み・1 粒子ごとに 1 個引くので、ASTRID2 (K1 ≠ 0 の偏向磁石 12 台) では 16.7 万粒子・1 周で周期を使い切り、その先は同じ光子の列の繰り返しになる (1 周の ⟨δ²⟩ の、励起の行列との比は、50 万粒子でも列 A 0.993・列 B 1.004 で、1 に近づかない)。種を変えた計算の間のばらつきは、周期を超えて引いた場合、誤差の目安にならない。平衡のエミッタンスへの影響は調べていない。別の発生器に切り替える手段は入れていない</td>
+</tr>
+<tr>
 <td>v2 の Emittance[] と RADINT (矩形磁石)</td>
 <td>v2</td>
-<td><strong>対応</strong> (EMITDIV の既定の誤差と確定。v2 の既定を EMITDIV = 4 にし、独立な 4 次元の写像とも 3e-5 で確認。<code>history/v24_RAD.md</code> §3)</td>
+<td><strong>対応</strong> (EMITDIV の既定の誤差と確定。v2 の既定を EMITDIV = 4 にし、独立な 4 次元の写像とも 3e-5 で確認 (EMITDIV = 20)。<code>history/v24_RAD.md</code> §3。既定の 4 で残る差は上の「分割数 EMITDIV と RADINT との比較」の行)</td>
 </tr>
 <tr>
 <td>PSPAC の gs との x と y の 16% の非対称</td>

@@ -204,6 +204,11 @@ py -3.12 physics_guide/scripts/ham_01_lorentz_potential.py      # 01a、付録 C
 | `rad_05_edge_angle_damping.py` | 13 | 端の角のある偏向磁石の、放射積分 $I_4$ の端の項と減衰分配 $J_x$。v2 は式と 5e-5、k64 は端の項を 2 倍にした値と 3e-4 (13_radiation.md §4.8) |
 | `rad_06_quad_f1_tracking_vs_emit.py` | 13 | F1 つきの QUAD 1 台の放射損失を、追跡と `Emittance[]` の経路で比べる (両方とも F1 による減りが無い。docs/30 の B344) |
 | `rad_07_photon_sampler_moments.py` | 13 | 追跡の量子励起の光子の抽出: エネルギーの抽出の式のモーメント (厳密な値と 5 桁)、偏向磁石 1 台の FLUC の追跡の平均の損失と励起 (13_radiation.md §4.9。docs/30 の B347) |
+| `rad_08_bend_excitation_matrix_closed_form.py` | 13 | 扇形の偏向磁石 1 台の励起の行列の閉じた式と、`Emittance[]` の経路 (刻みの 1 次の偏り)・追跡の統計 (v2・k64) の比較 (13_radiation.md §6.4。docs/30 の B76) |
+| `rad_09_emitdiv_convergence_ring.py` | 13 | リングの `Emittance[]` の εx の EMITDIV への依存 (刻みの 2 次)。v2 の既定で残る差 (13_radiation.md §6.4) |
+| `rad_10_one_turn_excitation_tracking_vs_emit.py` | 13 | リング 1 周の追跡 (FLUC ON) の共分散と `Emittance[]` の励起の行列。v2・k64・gs (13_radiation.md §6.4) |
+| `rad_11_k64_random_generator_fluc_statistics.py` | 13 | K64 の乱数の周期 (2^30、数列 2 本) と、追跡と同じ手順で抽出した光子のエネルギーの和の統計 (13_radiation.md §6.4 の (8)。docs/29 の B8) |
+| `rad_12_fluc_tracking_beyond_rng_period.py` | 13 | FLUC ON の 1 周の追跡の ⟨δ²⟩ を、粒子数と乱数の列を変えて比べる (周期を超えると精度が上がらない。13_radiation.md §6.4 の (8)) |
 | `sol_03_derivations.py` | 09 | ソレノイドの章 (09_solenoid.md) の展開の補完 |
 | `sol_04_rotation_branches.py` | 09 | 領域と座標の切替 (09_solenoid.md §8、11_misalignment_and_coord.md §7) の式の確認 |
 | `sol_05_gaps.py` | 09 | 09 章 (09_solenoid.md) の途中式の確認 (本文に書いた中間式を 1 つずつ確かめる) |

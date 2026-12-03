@@ -1486,6 +1486,11 @@ py -3.12 -m pytest pysad/tests/script_tests/test_wake.py -q  (1 ファイルだ�
 <td>追跡の量子励起 (FLUC ON) の光子数のポアソン抽出の打ち切り (B347): v2 は打ち切らず光子数の期待値が期待光子数どおり (N = 0.002〜2)、k64 は K64 のまま (N &lt; 0.0141 で 1 − e^{−N})。偏向磁石 1 台の追跡の平均の損失と励起を、Emittance[] の経路の値と比べる (v2 は統計の範囲で 1、k64 は 0.6%・1% 小さい)</td>
 </tr>
 <tr>
+<td><a href="test_v2_bend_quantum_excitation_matrix.py"><code>test_v2_bend_quantum_excitation_matrix.py</code></a></td>
+<td>7</td>
+<td>扇形の偏向磁石 1 台の量子励起の行列の閉じた式 (物理ガイド 13 章 §6.4) との比較: Emittance[] の経路の刻みの 1 次の偏り (勾配つき 524 刻み、勾配なしは EMITDIV に比例して 7・26・101・401 刻み。v2・k64 とも)、追跡 (FLUC ON) の共分散が v2 で閉じた式と合うこと、k64 は勾配つきの偏向磁石の中で横の成分が出ないこと (B76)。ASTRID2 の偏向磁石 (0.58 GeV)。追跡の統計は 5〜10 万粒子で、許容は 2〜3%</td>
+</tr>
+<tr>
 <td><a href="test_epicssad_readonly.py"><code>test_epicssad_readonly.py</code></a></td>
 <td>10</td>
 <td>EPICS の関数の読み取り専用版 (<code>pysad/epicssad_readonly.py</code>): 元との一致・書き込みの処理が無いこと・どの設定でも書けないこと</td>
