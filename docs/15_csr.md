@@ -219,7 +219,7 @@ r=s@OYStability[aw,nj,nphi];                     (* {安定か, 成長率, 固�
 
 - `ScanTrack`・`OYStability`・`OYScan`・`GuessOYStability*`・`ScanBL`・`TrackAnimate` (画像の生成は pysad では不可、上記)・`SetupZL`・`GetZL`・`CSRStability` のコンストラクタ・`ReadWake`・`MakeEz` の長い流れは、gs と照合していない (pysad での完走の試験もない)。`OYStability` は B60 により gs では参照が取れない。
 - 描画 (`WLPlot` `ZLPlot` `PipePlot` `EzPlot` `Er0Plot`) の出力は確認していない。
-- `CSROYMatrix` の値は、手で作った入力 (nr=64、nj=3、nphi=2) で gs と一致、`CSRSetupOY` の出力から作ったものは gs が作れず未照合。nj・nphi が大きい手作りの入力、`OYStability`・`OYScan` の gs との比較は未確認。
+- `CSROYMatrix` の値は、手で作った入力 (nr=64、nj=3、nphi=2) で gs と一致、`CSRSetupOY` の出力から作ったものは、受け取ったままの gs が作れない。`tfcsroysetup` を直した gs とは、`CSRSetupOY` の出力が v2 と 14 桁、インピーダンス 0 の `CSROYMatrix` の対角が全桁で一致する (docs/30 §7)。インピーダンスが 0 でないときの行列の値は、直した gs と比べていない。nj・nphi が大きい手作りの入力、`OYStability`・`OYScan` の gs との比較は未確認。
 - 抵抗壁 (`Resistive->True`、`ResDamp`) と `Adaptive->True` の経路は gs と照合していない。
 - 中心がダクトの中央でない (`Center≠PipeWidth/2`) 場合、`PipeFun` が定数でない断面、`MeshRatio` が 1 でない場合の一致は、`MakeZL` の 1 例 (`Center=0.02`、`PipeWidth=0.04`、`MeshRatio->{2,2}`、一定の高さ) 以外は未確認。
 - `CSRMatrix` mode 1000 は小さな断面 2 例のみ。{4,4,4,4} など gs が落ちる断面は参照がない。

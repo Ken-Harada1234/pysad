@@ -411,7 +411,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <tr>
 <td>TCAVI</td>
 <td>両</td>
-<td><code>RANKICK</code>・<code>RANPHASE</code> は <strong>追跡に実装</strong> (tturn.f icTCAV: 1 周ごとに tgauss を 2 回、ak = K0 + RANKICK·g、ph = PHI + RANPHASE·g。gs の 8 粒子・6 周と 1e-14)。<code>Emittance[]</code> は L=0 のみ gs と一致 (L≠0 は gs が壊れる: B36。pysad は有限値を出す)。<strong>RFSW ON の 4 次元の CALC は対応</strong> (K0 のキックが閉軌道・分散に効く。gs と COD 6e-8・チューン 4e-8〜6e-7。放射つきと残差の原因は未確認。docs/19 §2)</td>
+<td><code>RANKICK</code>・<code>RANPHASE</code> は <strong>追跡に実装</strong> (tturn.f icTCAV: 1 周ごとに tgauss を 2 回、ak = K0 + RANKICK·g、ph = PHI + RANPHASE·g。gs の 8 粒子・6 周と 1e-14)。<code>Emittance[]</code> は、L=0 が gs と一致。L≠0 は、受け取ったままの gs が壊れる (B36) が、K64 を直した gs とは、k64 モードが U0 1e-10・εx ほか 1e-9 以内で一致する (docs/30 §7。v2 は比べていない)。<strong>RFSW ON の 4 次元の CALC は対応</strong> (K0 のキックが閉軌道・分散に効く。gs と COD 6e-8・チューン 4e-8〜6e-7。放射つきと残差の原因は未確認。docs/19 §2)</td>
 <td></td>
 </tr>
 <tr>
@@ -775,7 +775,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <tr>
 <td><code>CSROYMatrix</code>・<code>OYStability</code>・<code>OYScan</code></td>
 <td>両</td>
-<td><code>CSROYMatrix</code> の行列そのものは、手で作った入力 (nr=64、nj=3、nphi=2) で gs と 4e-20 で一致。gs で <code>CSRSetupOY</code> の出力から作ると wrongtype (原因は特定: <code>tfcsroysetup</code> が zj の実数リストを head から書く。B60)。<strong><code>OYStability</code> の後半 (CSROYMatrix → Eigensystem → 成長率) を pysad の <code>CSRSetupOY</code> の出力を台本に書き込んで gs に通し、18 × 18 の行列・固有値・成長率が 1e-12 で一致</strong> (安定 gr = −1e-4、不安定 0.027279622602。nr = 256、nj = 6、nphi = 3)。<code>OYStability</code>・<code>OYScan</code> の通し (CSRStability の構築・ZL の用意。MakeZL は 7 分) は gs が完走せず比較なし。実用の物理 (閾値の強度) の独立な基準 (Vlasov 方程式の既知の解など) は作っていない。</td>
+<td><code>CSROYMatrix</code> の行列そのものは、手で作った入力 (nr=64、nj=3、nphi=2) で gs と 4e-20 で一致。受け取ったままの gs で <code>CSRSetupOY</code> の出力から作ると wrongtype (原因は特定: <code>tfcsroysetup</code> が zj の実数リストを head から書く。B60)。これを直した gs とは、<code>CSRSetupOY</code> の出力が v2 と 14 桁、インピーダンス 0 の行列の対角が全桁で一致する (docs/30 §7。インピーダンスが 0 でないときの行列の値は、直した gs と比べていない)。<strong><code>OYStability</code> の後半 (CSROYMatrix → Eigensystem → 成長率) を pysad の <code>CSRSetupOY</code> の出力を台本に書き込んで gs に通し、18 × 18 の行列・固有値・成長率が 1e-12 で一致</strong> (安定 gr = −1e-4、不安定 0.027279622602。nr = 256、nj = 6、nphi = 3)。<code>OYStability</code>・<code>OYScan</code> の通し (CSRStability の構築・ZL の用意。MakeZL は 7 分) は gs が完走せず比較なし。実用の物理 (閾値の強度) の独立な基準 (Vlasov 方程式の既知の解など) は作っていない。</td>
 <td>06_collective/fn_CSRInit_CSRTrack、13_packages/fn_CSROYMatrix.sad</td>
 </tr>
 <tr>

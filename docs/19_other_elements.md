@@ -85,7 +85,7 @@ RFSW OFF (CALC の既定) では長さ L のドリフト (tturn、ttcave とも)
 
 ### K64 の癖・不具合
 
-- **L≠0 の TCAVI を含むリングの Emittance[] は gs が壊れる** ([30_sad_bug_report.md](30_sad_bug_report.md) B36)。K0=0 でも EnergyLossU0 が NaN、縦のチューンが 0、エミッタンスが桁違い (K0=1e-6 で 1.3e-13 など) になる。ドリフトに置き換えると正常。`ttcave` の 2 番目のドリフトが `tdrife0` に放射の旗 `krad` を渡し、長さ 0 の放射 (alr=0) で `tradke` を呼ぶことが疑わしいが、RAD=1 でも NaN が出るので、原因は特定できていない。pysad は gs の NaN を再現せず、物理として自然な値を出す (ドリフトと同じ結果から K0 の効果が加わる)。L=0 は gs と一致する。
+- **L≠0 の TCAVI を含むリングの Emittance[] は gs が壊れる** ([30_sad_bug_report.md](30_sad_bug_report.md) B36)。K0=0 でも EnergyLossU0 が NaN、縦のチューンが 0、エミッタンスが桁違い (K0=1e-6 で 1.3e-13 など) になる。ドリフトに置き換えると正常。`ttcave` の 2 番目のドリフトが `tdrife0` に放射の旗 `krad` を渡し、長さ 0 の放射 (alr=0) で `tradke` を呼ぶのが原因で、この長さを直した gs は有限の値を返す。pysad は gs の NaN を再現せず、有限の値を出す。その値は、K64 を直した gs と、k64 モードで U0 が 1e-10、εx・エネルギー広がり・バンチ長・チューン・運動量圧縮因子が 1e-9 以内で一致する (3 GeV、12 セル、L = 0.4・K0 = 1e-4・PHI = 0.1 ほか 5 例。[`test_tcav_emit_fixed_gs.py`](../pysad/tests/script_tests/test_tcav_emit_fixed_gs.py)。v2 は EMITDIV の既定の違いで εx が 0.2% 違い、比べていない。FLUC と、ずれ・ROTATE つきは未確認)。L=0 は、受け取ったままの gs と一致する。
 - 追跡は RAD と FLUC の両方 (`rad .and. RAD_TCAV==0`) のときだけ放射する。Emittance[] は `RAD_TCAV==0` だけを見る (NORAD でも TCAVI は放射の旗が立つ)。pysad は Emittance[] の `enarad` に従う。
 
 ### 限界

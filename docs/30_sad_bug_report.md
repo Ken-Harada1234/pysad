@@ -56,7 +56,7 @@
 | B33 | TRPT で、最初の `tapert` の時点で LOSSAMPL の外にいる粒子があると SIGSEGV 〔詳細〕 | tapert.f:184 (`idtypec(l_track)`、l_track=0) | 落ちる | 高 | 確定 | v2 で修正 (最初の tapert で落とす。k64 モードは再現: `TrackRun.l_track0`) |
 | B34 | BEAMBEAM の傾き回転 (tilt) が cost=sin(傾き角)、sint=傾き角を使う (bbinit は xangle(6)=sin、(7)=cos を書く) | bbstrhl.f:beambeam (sint=colb%xangle(5)、cost=colb%xangle(6)) | 強ビームに x-y 結合があると座標がほぼ 0 に潰れる | 高 | 確定 (gs で再現) | v2 で修正 ((cos t, sin t) の回転。k64 モードは再現) |
 | B35 | TRPT で SOL 領域 (SOL BOUND=1 の間) に SEXT・COORD・BEAMBEAM など対応外の要素があると SIGSEGV (本来はメッセージを出して無視する分岐) 〔詳細〕 | tsol.f:798 (case default 付近) | 落ちる | 中 | 確定 (デバッグビルドで特定、メッセージの write を消しても落ちる。原因は未特定) | v2 は `SolRegionError`、k64 は NotImplementedError。SEXT・OCT・DECA・DODECA は両モードで MULT として追う (docs/17 §3) |
-| B36 | L≠0 の TCAVI を含むリングの Emittance[] で EnergyLossU0 が NaN、縦チューン 0、エミッタンスが桁違い (K0=0 でも。ドリフトなら正常) | ttcave.f (tdrife0 に krad を渡す第 2 ドリフト付近。RAD=1 でも NaN なので原因未特定) | 結果が壊れる | 中 | 確定 (gs で再現)、原因は未特定 | 変更なし (pysad は自然な値。L=0 は gs と一致) |
+| B36 | L≠0 の TCAVI を含むリングの Emittance[] で EnergyLossU0 が NaN、縦チューン 0、エミッタンスが桁違い (K0=0 でも。ドリフトなら正常) | ttcave.f (キックの後のドリフト `tdrife0` に渡す放射の長さが 0 で、`tradke` が長さ 0 で呼ばれる) | 結果が壊れる | 中 | 確定 (gs で再現。この 1 行を直した gs は有限の値を返す) | 変更なし (L=0 は gs と一致。L≠0 は、K64 を直した gs と k64 モードが U0 1e-10・εx ほか 1e-9 以内で一致: §7) |
 | B37 | K64 の誤りではない (キーワードの名前の取り違え): UND の磁場のキーワードは `B0X`・`B0Y` [T] で、gs で磁場が働く。`FBX` `FBY` `BX` `BY` は Undefined keyword 〔詳細〕 | initb1.f (名前表の `B0X`・`B0Y`) | なし (名前を取り違えやすい) | — | gs で確認 (磁場が働くこと) | 両モードで `B0X`・`B0Y` を受ける。v2 は `FBX`・`FBY` も同じ意味で受け、磁場つきの UND が CALC・Emittance[]・EMIT・放射に入る |
 | B38 | PHSROT 要素は動作しない: phsinit の行列がどんな入力でもすべて 0 になり、追跡で粒子の座標が 0 になる。位相のキーワードの名前は `PSIX`・`PSIY`・`PSIZ` (`PX`・`PY`・`PZ` では指定できない) 〔詳細〕 | phsrot.f (phsinit、phsrot)、initb1.f (kwPX 等) | 機能が使えない | 低 | 確定 (gs で再現、行列の原因は未特定) | v2 で意図された写像を実装 (追跡・CALC・Emittance[]。位相は `PSIX`・`PSIY`・`PSIZ`。`PX`・`PY`・`PZ` も受ける)。k64 モードは追跡が NotImplementedError、Twiss・Emittance[] は恒等 |
 | B39 | tradke (ソレノイド内、bzh≠0) の dbeam(8) (px・py の共分散) の式の beam(10) は、beam(9) の誤記に見える 〔詳細〕 | photons.f tradke | SOL 領域内の放射のビーム行列 (px-py 結合) | 低 (bzh=0 では効かない) | 疑い (beam(9) に直しても Emittance[] の ε は全桁同じで、試験では区別できない) | v2 で修正 (B12 − B34 + b·B13。k64 モードは K64 の式: `perfkern.tradke_db`) |
@@ -633,6 +633,7 @@ B20〜B30 は、重要度が低いもの・調査中のもの。B31 以降は、
 ### B59 CSRSetupOY が dpjn を zjn と同じ記憶域に割り当てる
 
 - 現象: `CSRSetupOY` (tfcsroysetup) は dpjn を zjn と同じ記憶域に割り当てる (`c_f_pointer(c_loc(rlist(kazjn)),dpjn,…)` が 2 回、dpjn 用の `kadpjn` を使わない)。`zjn(k,i)=z` の直後に `dpjn(k,i)=p` が同じ場所を上書きするので、返す 4 番目の表 (zj) は z ではなく dp の値になり、5 番目 (dpj) は書かれない (0 のまま)。続く `CSROYMatrix` は zj を位置として使うので行列が狂う。`csrfindc` は見つけた値を返した後の `csrfindc=0.d0` で常に 0 を返す (未使用)。`csrjasign` は `rho` がしきい値以上の点が無いと `i1` が未初期化。
+- K64 を直した gs との照合 (§7): `tfcsroysetup` の zj・dpj の配列の先頭の位置を直した gs の `CSRSetupOY` の出力 (J・ω・ρ_J・zj の先頭 5 点。nr = 64、nj = 2、nphi = 2) は、v2 と 14 桁で一致する。k64 モードは K64 の取り違えのままなので、zj・dpj が直した gs と違う (J・ω・ρ_J は同じ)。
 
 ### B60 CSROYMatrix に CSRSetupOY の出力を渡すと General::wrongtype
 
@@ -642,6 +643,7 @@ B20〜B30 は、重要度が低いもの・調査中のもの。B31 以降は、
 - 影響: `CSRSetupOY` の出力から `CSROYMatrix` を作れない。`OYStability`・`OYScan` は gs で完走しない。
 - 確度の根拠: 確定 (gs で再現し、`CSRSetupOY` の出力の各要素の `Head` を調べて原因を特定: zj の Head が実数 1.2952814481588496e-5)。
 - pysad での扱い: pysad の `CSROYMatrix` は両モードで動く (`CSRSetupOY` の出力も受ける: gs の wrongtype は再現しない。直していない: 要判断)。手で作った入力 (nr=64、nj=3、nphi=2) の 6x6 の行列 (36 要素) は gs と相対 4e-20 で一致。
+- K64 を直した gs との照合 (§7): 同じ修正で、gs の `CSROYMatrix` が `CSRSetupOY` の出力から 4×4 の行列を作る。インピーダンス 0 の例は、ω (0.10000041704853799) と行列の対角 ((nω)² = 0.010000083409881526・0.040000333639526105) が pysad の両モードと全桁で一致し、非対角は 0。インピーダンスが 0 でないときの行列の値と、`OYStability` の成長率は、直した gs と比べていない。
 
 ### B61 FindRoot に複素の初期値を与えると壊れた結果になる
 
@@ -1589,6 +1591,8 @@ B72 以降は、表 (§0) に要点を、この節の B 番号ごとの項 (表�
 | 複素の `FindRoot` (B61) | `Fit.n` の `FR$Newton` に複素の Newton 法 | 複素の初期値の根が一致 (1 変数 2 例は 1e-11 以内、2 変数 1 例は 13 桁) | 正則でない式 |
 | `MessageName` の関数形 (B70) | `MessageName.n` に 1 行 | 関数形 `MessageName[f,"usage"]` が本文を返す点が v2 と同じ | 組み込みの本文・未定義のときの表示・変数の tag (docs/31 §4) |
 | `For` の本体 (B71) | `functions.n` の `For` の定義 (1 行) | 4 引数の `For` の動作が v2 と一致 | 3 引数の `For` (直した gs は未評価、v2 はループ) |
+| L≠0 の TCAVI の Emittance[] (B36) | `ttcave.f` のキックの後のドリフトに渡す放射の長さ (1 行) | k64 モードの U0 が 1e-10、εx・エネルギー広がり・バンチ長・チューン・運動量圧縮因子が 1e-9 以内で一致 (3 GeV、12 セル、L = 0.4 ほか 5 例。`test_tcav_emit_fixed_gs.py`) | v2 (EMITDIV の既定の違いで εx が 0.2% 違う)。FLUC、ずれ・ROTATE つきの TCAVI |
+| `CSRSetupOY`・`CSROYMatrix` (B59・B60) | `tfcsroysetup` の zj・dpj の配列の先頭の位置 (2 行) | `CSRSetupOY` の出力 (J・ω・ρ_J・zj) が v2 と 14 桁で一致。インピーダンス 0 の `CSROYMatrix` の対角 ((nω)²) は両モードで全桁一致 | インピーダンスが 0 でないときの行列の値、`OYStability` の成長率。k64 モードの zj・dpj は K64 の取り違え (B59) のままで、直した gs とは違う |
 | UND の軸外の収束 (B78) | `undulator.f` の dpds の二重掛け (2 行) | 軸外の粒子の出口の y・py・x が v2 と 10 桁で一致 (6 例) | 光学・放射 (K64 は UND を光学で恒等にする) |
 | WSPAC の最後のスライス (B127) | (修正ではなく、`tintrb.f` の複製に出力を足して再ビルド) | 一周の最後のスライスだけレンズが 8.0 倍になることを確認 | — |
 
