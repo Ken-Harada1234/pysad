@@ -423,7 +423,7 @@ $$
 
 数値 (3 GeV、$V = 3$ MV、$h = 64$、$C = 41.6$ m、$\varphi_s = 0.89728$ rad): $\delta_{\max} = 1.5583\times10^{-3}$ ($\alpha_p = I_1/C = 0.39857$)、$1.5598\times10^{-3}$ (`calc6d` の $\alpha_p = 0.39780$)、`tecalc` の `bh` は $1.5598\times10^{-3}$ (一致。[emit_02_syncbeta.out.txt](outputs/emit_02_syncbeta.out.txt) (D)、[emit_04_gaps.out.txt](outputs/emit_04_gaps.out.txt) (f))。**写像でも確認した**: 上の 1 周の写像を、$\varphi = 0$ から $\delta_0 = 0.8, 0.95, 0.99\,\delta_{\max}$ で 6 万周回しても有界で、$1.02, 1.1\,\delta_{\max}$ では 30 周ほどで $|\varphi| > 12$ に逃げる (セパラトリクスの内外が $\delta_{\max}$ で切り替わる。同出力 (f))。
 
-**18 章 (18.44) との対応**: 18 章は $\Delta\psi = \kappa\delta$、$\Delta\delta = -a[\sin(\varphi_s + \psi) - \sin\varphi_s]$ ($\kappa = 2\pi h\alpha_p$) と書く。これは本節の $H$ を $-H$ とした (18 章の $H = \tfrac12\kappa\delta^2 + a[-\cos(\varphi_s + \psi) - \psi\sin\varphi_s]$ が $-H$ に当たる、$\psi = \varphi$) もので、流れの向きが逆 (時間反転 $n\to-n$) だが、等高線は同じ。したがってセパラトリクスと $\delta_{\max}$ の式 (18.45) は本節と同じである。
+**18 章 (18.44) との対応**: 18 章は、同じ写像を $\Delta\psi = -\kappa\delta$、$\Delta\delta = +a[\sin(\varphi_s + \psi) - \sin\varphi_s]$ ($\psi = \varphi$、$\kappa = 2\pi h\alpha_p$、$a = V/E$) と書く。18 章の $H = -\tfrac12\kappa\delta^2 + a[\cos(\varphi_s + \psi) + \psi\sin\varphi_s]$ は本節の $H$ と同じもの (同じ符号の約束) で、セパラトリクスと $\delta_{\max}$ の式 (18.45) も本節と同じである。
 
 **RFSW OFF**: 縦運動は閉じない。`rx(6,1:5) = 0`、`rx(6,6) = 1` として $\delta$ の変化を止める。`synchm` が偽のとき、$\alpha_p = -R_{56}\cdot\omega_0\,h_0/(2\pi c\,p_0)$ (`rx(5,6)` から。$h_0/p_0 = 1/\beta_0$ が、$z$ と経路長の差の換算)、`omegaz` は RF の電圧から (`sqrt(abs(alphap*...))`)。縦のエミッタンスは `beam(iaidx(5,1:6)) = 0` として扱わない (同期運動がないので $\varepsilon_z$ は定義されない)。
 

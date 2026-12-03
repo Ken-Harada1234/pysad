@@ -660,14 +660,14 @@ nl_02 (F) の確認: Hann 窓の $|S|/|S(0)|$ は $2.4\times10^{-2}$ ($\Delta = 
 
 **周波数マップ**: 追跡の前半・後半の各面の信号に NAFF をかけてチューン $\nu_1$、$\nu_2$ を求め、$D = \log_{10}\sqrt{(\nu_{x2} - \nu_{x1})^2 + (\nu_{y2} - \nu_{y1})^2}$。規則的な運動 ($\nu$ が一定) では $\Delta\nu$ は NAFF の誤差で、$D$ は小さい (FODO の線形な運動で $D\approx-11$、docs/26 §3.1)。共鳴・カオスで $\nu$ が周回とともに動くと $D$ が上がる。ADTS (§3.8) は $\nu$ が $J$ に依ることを意味し、RDT (§3.5) で $J$ が周回とともに変動すると、ADTS を通じてチューンが周回ごとに動き、前後半のずれ ($D$) になる (定性的な説明。定量的な関係は docs/26 §9.1)。「周波数マップが結果の地図、RDT と ADTS が原因の係数」という位置づけである。
 
-**局所運動量アクセプタンス (LMA) の RF バケットの限界**: 縦方向を、1 周あたり $\Delta\psi = \kappa\,\delta$、$\Delta\delta = -a\left[\sin(\varphi_s + \psi) - \sin\varphi_s\right]$ の写像 ($\psi$ は同期位相からの位相のずれ、$\kappa = 2\pi h\alpha_p$ ($= kC\alpha_p$、14 章の $2\pi h\alpha_p$ と同じ大きさ。符号の約束は下の段落)、$a = V/(pc/e)$ ($V$ は 1 周の電圧、$\sin\varphi_s = U_0/V$)) とし、1 周を連続の時間とみなすと、ハミルトニアン
+**局所運動量アクセプタンス (LMA) の RF バケットの限界**: 縦方向を、1 周あたり $\Delta\psi = -\kappa\,\delta$、$\Delta\delta = +a\left[\sin(\varphi_s + \psi) - \sin\varphi_s\right]$ の写像 ($\psi = kz$ は同期位相からの位相のずれで、$z$ は先行が正 (SAD・pysad の約束。`lmabucket` の docstring、14 章 §5 と同じ)、$\kappa = 2\pi h\alpha_p$ ($= kC\alpha_p$)、$a = V/(pc/e)$ ($V$ は 1 周の電圧、$\sin\varphi_s = U_0/V$)) とし、1 周を連続の時間とみなすと、ハミルトニアン
 
 $$
-H(\psi, \delta) = \tfrac12\kappa\,\delta^2 + a\left[-\cos(\varphi_s + \psi) - \psi\sin\varphi_s\right]
+H(\psi, \delta) = -\tfrac12\kappa\,\delta^2 + a\left[\cos(\varphi_s + \psi) + \psi\sin\varphi_s\right]
 \tag{18.44}
 $$
 
-($-\partial H/\partial\psi = -a[\sin(\varphi_s + \psi) - \sin\varphi_s]$ が $\Delta\delta$ を与える。$\kappa a\cos\varphi_s > 0$ で $\psi = 0$ が安定。$\kappa > 0$ を仮定。) 力が 0 の点は $\sin(\varphi_s + \psi) = \sin\varphi_s$ から $\psi = 0$ (安定) と $\psi_u = \pi - 2\varphi_s$ (不安定)。分離線は不安定固定点を通る等高線で、$\psi = 0$ での $\delta_{\rm rf}$ は
+($\partial H/\partial\delta = -\kappa\delta$ が $\Delta\psi$ を、$-\partial H/\partial\psi = +a[\sin(\varphi_s + \psi) - \sin\varphi_s]$ が $\Delta\delta$ を与える。$\psi = 0$ の近くでは $\psi'' = -\kappa a\cos\varphi_s\,\psi$ なので、$\kappa a\cos\varphi_s > 0$ で $\psi = 0$ が安定。$\kappa > 0$ を仮定。) 力が 0 の点は $\sin(\varphi_s + \psi) = \sin\varphi_s$ から $\psi = 0$ (安定) と $\psi_u = \pi - 2\varphi_s$ (不安定)。分離線は不安定固定点を通る等高線 $H(0, \delta_{\rm rf}) = H(\psi_u, 0)$ で、$\psi = 0$ での $\delta_{\rm rf}$ は
 
 $$
 \tfrac12\kappa\,\delta_{\rm rf}^2 = a\left[2\cos\varphi_s - (\pi - 2\varphi_s)\sin\varphi_s\right]
@@ -675,9 +675,9 @@ $$
 \tag{18.45}
 $$
 
-($H(\psi_u, 0) - H(0, 0) = a[-\cos(\pi - \varphi_s) - (\pi - 2\varphi_s)\sin\varphi_s + \cos\varphi_s] = a[2\cos\varphi_s - (\pi - 2\varphi_s)\sin\varphi_s]$。sympy で一致。) pysad の `lmabucket.rf_bucket_analytic` の式 ($A = V/E_0$ ($E_0 = p_0c$)、$\kappa = kC\alpha$ ($kC = 2\pi h$) と置いた形。ソースの docstring) と同じ形で、14 章 §5 の `bh` とも同じ式 ($a = V/p$。符号の約束の対応は下の段落)。減衰・$\alpha_p$ の 2 次を含まない理想化した式で、docs/26 の LMA の値は追跡で求める。docs/26 の `zlimit` $= (\pi + 2|\varphi_s|)/k$ は、力が 0 になる 2 つの不安定点 $\psi = \pi - 2\varphi_s$、$-\pi - 2\varphi_s$ の外側の値で、分離線が $\delta = 0$ と交わる反対側の位相 ($\varphi_s > 0$ ではこれより内側。(18.44) の線形項 $-a\psi\sin\varphi_s$ のため) とは別である。判定の端としての妥当性は本章では確認していない。
+($H(0, \delta_{\rm rf}) = -\tfrac12\kappa\delta_{\rm rf}^2 + a\cos\varphi_s$、$H(\psi_u, 0) = a[\cos(\pi - \varphi_s) + (\pi - 2\varphi_s)\sin\varphi_s] = a[-\cos\varphi_s + (\pi - 2\varphi_s)\sin\varphi_s]$ を等しいと置く。sympy で一致。) pysad の `lmabucket.rf_bucket_analytic` の式 ($A = V/E_0$ ($E_0 = p_0c$)、$\kappa = kC\alpha$ ($kC = 2\pi h$) と置いた形。ソースの docstring) と同じ形で、14 章 §5 の `bh` とも同じ式 ($a = V/p$)。減衰・$\alpha_p$ の 2 次を含まない理想化した式で、docs/26 の LMA の値は追跡で求める。docs/26 の `zlimit` $= (\pi + 2|\varphi_s|)/k$ は、力が 0 になる 2 つの不安定点 $\psi = \pi - 2\varphi_s$、$-\pi - 2\varphi_s$ の外側の値で、分離線が $\delta = 0$ と交わる反対側の位相 ($\varphi_s > 0$ ではこれより内側。(18.44) の線形項 $+a\psi\sin\varphi_s$ のため) とは別である。判定の端としての妥当性は本章では確認していない。
 
-**14 章 §5 との符号の約束の対応**: (18.44) は、SAD・pysad の約束 ($\psi = \varphi_s + kz$、$z$ は先行が正、`lmabucket` の docstring) の写像 $\Delta\psi = -\kappa\delta$、$\Delta\delta = +a[\sin(\varphi_s + \psi) - \sin\varphi_s]$ ($H_{\rm SAD} = -\tfrac12\kappa\delta^2 + a[\cos(\varphi_s + \psi) + \psi\sin\varphi_s]$) の**両式の右辺の符号を同時に反転した** ($H = -H_{\rm SAD}$、時間を逆向きにたどる) ものである。軌道の曲線 (等高線)・固定点・安定性・分離線は同じで、(18.45) の $\delta_{\rm rf}$ も同じ ($H_{\rm SAD}$ では、分離線の条件 $-\tfrac12\kappa\delta_{\rm rf}^2 + a\cos\varphi_s = a[-\cos\varphi_s + (\pi - 2\varphi_s)\sin\varphi_s]$ から (18.45) が出る)。14 章 §5 も同じ約束で、$\varphi = 2\pi hz/C$ ($\psi$ と同じ向きの位相。01 章 (1.7)・10 章 (10.4) から導いたもの)、$d\delta/dn = +(V/E)[\sin(\varphi_s + \varphi) - \sin\varphi_s]$、$d\varphi/dn = -2\pi h\alpha_p\delta$ と書く。これは上の SAD の約束の写像そのもの ($\varphi = \psi$、$H_{14} = H_{\rm SAD}$) である。したがって 14 章の $\cos\varphi_s$ は本章の $\cos\varphi_s$ と同じ符号で、安定性の条件は 14 章の $\alpha_p\cos\varphi_s > 0$ と本章の $\kappa a\cos\varphi_s > 0$ で同じ内容になる。(18.44) は 14 章 §5 の式を時間反転したもの (流れの向きだけ逆) で、等高線・分離線 ((18.45) と 14 章の $\delta_{\max}$) は同じである。
+**14 章 §5 との対応**: (18.44) は、14 章 §5 のハミルトニアンと同じものである (同じ符号の約束)。14 章 §5 は、$\varphi = 2\pi hz/C$ ($\psi$ と同じ向きの位相。01 章 (1.7)・10 章 (10.4) から導いたもの) で、$d\delta/dn = +(V/E)[\sin(\varphi_s + \varphi) - \sin\varphi_s]$、$d\varphi/dn = -2\pi h\alpha_p\delta$ と書く。$\varphi = \psi$、$V/E = a$、$2\pi h\alpha_p = \kappa$ と読み替えると、上の写像そのものになる。したがって、$\cos\varphi_s$ の符号、安定性の条件 (14 章の $\alpha_p\cos\varphi_s > 0$ と本章の $\kappa a\cos\varphi_s > 0$)、分離線の高さ ((18.45) と 14 章の $\delta_{\max}$) は、2 つの章で同じ式である。
 
 ## 4. 追跡の写像から取り出す
 
