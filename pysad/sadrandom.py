@@ -153,6 +153,7 @@ def tdusrn(rng: SadRandom, anp: float):
     if compat.v2() and not math.isfinite(anp):
         rng.tran()              # v2 (B10): 非有限の anp では光子を出さない (K64 は NaN で 10000 回まわる)
         return 0.0, 0.0, 0.0, 0.0
+    v2 = compat.v2()
     p0 = math.exp(-anp)
     pn = p0
     p = rng.tran()
@@ -169,7 +170,9 @@ def tdusrn(rng: SadRandom, anp: float):
         r = rng.tran()
         r1 += r * dph1
         r2 += r * r * dph1
-        if pn > _CUTOFF:
+        # v2 (B347): 打ち切りを外す。K64 は、光子を 1 個足したあと累積確率 pn が 0.9999 を超えると止めるので、期待光子数 anp が小さい刻み
+        # (anp < 0.0141 では 1 刻みに最大 1 個) で、光子数の平均が anp (1 − anp/2) に減り、放射の損失と量子励起が最大 0.7%・1% 小さくなる
+        if pn > _CUTOFF and not v2:
             break
     if r1 != 0.0:
         r2 = r2 / r1 * 0.5
@@ -185,6 +188,7 @@ def tdusrnpl(rng: SadRandom, anp: float):
     if compat.v2() and not math.isfinite(anp):
         rng.tran()
         return 0.0, 0.0, 0.0, 0.0, [], []
+    v2 = compat.v2()
     p0 = math.exp(-anp)
     pn = p0
     p = rng.tran()
@@ -205,7 +209,9 @@ def tdusrnpl(rng: SadRandom, anp: float):
         r2 += r * r * dph1
         dpr.append(dph1)
         rph.append(r)
-        if pn > _CUTOFF:
+        # v2 (B347): 打ち切りを外す。K64 は、光子を 1 個足したあと累積確率 pn が 0.9999 を超えると止めるので、期待光子数 anp が小さい刻み
+        # (anp < 0.0141 では 1 刻みに最大 1 個) で、光子数の平均が anp (1 − anp/2) に減り、放射の損失と量子励起が最大 0.7%・1% 小さくなる
+        if pn > _CUTOFF and not v2:
             break
     if r1 != 0.0:
         r2 = r2 / r1 * 0.5

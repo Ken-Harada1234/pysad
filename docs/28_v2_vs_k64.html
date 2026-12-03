@@ -332,6 +332,12 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <td>B346</td>
 </tr>
 <tr>
+<td>追跡の FLUC の光子数のポアソン抽出 (<code>tdusrn</code>)</td>
+<td>打ち切らない (光子数の平均が期待値どおり。上限 10000 個の安全弁だけ)。平均の損失が FLUC OFF と −1e-4 ± 2e-4 で合う</td>
+<td>累積確率が 0.9999 を超えると打ち切る (K64 のまま)。1 刻みの期待光子数 N &lt; 0.0141 で、平均の損失が N/2、励起が 0.73 N 小さい (0.58 GeV の K1≠0 の BEND で 0.6%・0.9%)。乱数の列も K64 と同じ</td>
+<td>B347</td>
+</tr>
+<tr>
 <td>四極の本体の積分 (CALC・Emittance[]・追跡)</td>
 <td>4 次の合成 (<code>pysad/quadbody.py</code>)。軌道がずれたとき CALC・Emittance[] の四極の行列が 1e-7〜1e-6 変わる</td>
 <td>K64 の 2 次の Strang 分割 (<code>quadbody.set_scheme(0)</code> と同じ)</td>

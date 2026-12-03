@@ -213,6 +213,7 @@ def tdusrn(rs, anp):
         # 乱数は通常の「光子なし」と同じく 1 個だけ引く
         tran(rs)
         return 0.0, 0.0, 0.0, 0.0
+    v2 = rs.shape[0] > 1 and rs[1] != 0
     p0 = math.exp(-anp)
     pn = p0
     p = tran(rs)
@@ -232,7 +233,9 @@ def tdusrn(rs, anp):
         r = tran(rs)
         r1 += r * dph1
         r2 += r * r * dph1
-        if pn > 0.9999:
+        # v2 (B347): 打ち切りを外す。K64 は、光子を 1 個足したあと累積確率 pn が 0.9999 を超えると止めるので、期待光子数 anp が小さい刻み
+        # (anp < 0.0141 では 1 刻みに最大 1 個) で、光子数の平均が anp (1 − anp/2) に減り、放射の損失と量子励起が最大 0.7%・1% 小さくなる
+        if pn > 0.9999 and not v2:
             break
     if r1 != 0.0:
         r2 = r2 / r1 * 0.5

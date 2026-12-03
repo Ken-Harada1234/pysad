@@ -203,6 +203,7 @@ tradk(np, …, al, phi0):  al ≠ 0 なら  rfluct ? tradkfn : tradkn
 - **基準点 (setr0)**: 各要素ルーチンが入口で `pxr0 = px, pyr0 = py, zr0 = z` を置き、`tradk` の最後に更新する。放射のキックは「基準点からの角度変化」から計算するので、スライスごとに `tradk` を呼ぶ構造と一体。pysad は `_Particle.setr0()` / track6n の S[:,7:10]。
 - `ndivrad(phi, ak, bz, eps)` = `int(1 + h0/100·aka)` (TRPT なら ×10)、`aka = (|phi| + hypot(ak,bz)·0.02)/eps` (tffs.f:641)。
 - `tdusrn` (drndsr.f): `p = tran()` を 1 回引き、`p ≤ pn` になるまで光子を 1 個ずつ加える (ポアソン分布の累積)。光子ごとに `drndsr()` (横谷の逆関数近似、tran 1 回) と `r = tran()` を引く。光子 0 個でも p は消費する。`pn > 0.9999` で打ち切り。
+- **打ち切り (`cutoff = 0.9999`)**: 光子を足したあと累積確率 `pn` が 0.9999 を超えると、`p` がまだ `pn` より大きくても止める。期待光子数 `anp` が 0.0141 より小さい刻みでは 1 個足しただけで超えるので、光子は最大 1 個になり、平均の損失が anp/2、励起が 0.73 anp だけ小さくなる (docs/30 の B347。K1 ≠ 0 の BEND の 0.69 GeV 以下で 0.6%・0.9%)。**v2 は打ち切らない**。k64 は K64 のまま。
 - **NaN の粒子**: `anp` が NaN だと `p ≤ pn` も `pn > cutoff` も偽なので `npmax = 10000` 回ループし、1 粒子で 20001 個の乱数を消費する。落ちる粒子の乱数消費 (§7) に関係する。
 - `max(gmin, g + dg)` は SAD のコンパイル結果では g+dg が NaN のとき gmin を返す。pysad は `gfloor` でこれに合わせる (g=NaN のままだと次の要素の tdusrn が 20001 個の乱数を引いて SAD とずれる)。
 
