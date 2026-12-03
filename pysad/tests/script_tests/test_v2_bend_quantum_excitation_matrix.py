@@ -182,3 +182,64 @@ def test_tracking_k1_zero_bend_same_in_both_modes():
         cov = _track_cov(st, loc, 60000, (20261205, 20261207))
         for i, j in ((1, 1), (0, 5), (1, 5)):
             assert cov[i, j] / (W * Bw[i, j]) == pytest.approx(1.0, abs=3e-2), (mode, i, j)
+
+
+_H = np.array([1e-7, 1e-7, 1e-7, 1e-7, 1e-6, 1e-7])
+
+
+def _decrements(mode):
+    """追跡 (RAD ON・NOFLUC) の 1 周の写像の閉軌道でのヤコビアンと、Emittance[] の経路の T + D から、−ln|λ| を (z, y, x) の順に"""
+    compat.set_mode(mode)
+    src = io.open(LAT, encoding='utf8', errors='replace').read()
+    st, ffs = TrackSetup.from_source(src, 'RING', rad=True, rfsw=True, fluc=False, alost=0.1)
+    ph = _Phys(float(ffs.momentum()), float(st.circ))
+
+    def turn(c0):
+        c = np.tile(c0, (13, 1))
+        for k in range(6):
+            c[1 + 2 * k, k] += _H[k]
+            c[2 + 2 * k, k] -= _H[k]
+        tr = st.make_run(c, alost=1e30, zlost=1e30)
+        with np.errstate(all='ignore'):
+            tr.segment(1, len(st.els) + 1)
+        S = state_out(tr.S, tr.n)[:, :6].copy()
+        return S, np.array([(S[1 + 2 * k] - S[2 + 2 * k]) / (2 * _H[k]) for k in range(6)]).T
+
+    c0 = np.zeros(6)
+    for _ in range(10):
+        S, J = turn(c0)
+        d = np.linalg.solve(J - np.eye(6), -(S[0] - c0))
+        c0 = c0 + d
+        if np.abs(d).max() < 1e-14:
+            break
+    S, J = turn(c0)
+    s6 = C6._turn(list(st.els), c0.copy(), ph, trf0=float(st.trf0), rfsw=True, radcod=True, radiation=True)
+    M = np.array(s6.T) + np.array(s6.D)
+
+    def dec(A):
+        return sorted((math.atan2(v.imag, v.real), -math.log(abs(v))) for v in np.linalg.eigvals(A) if v.imag > 0)
+    return [a for _, a in dec(J)], [a for _, a in dec(M)], float(np.abs(J - M).max())
+
+
+def test_tracking_damping_decrements_match_emit_v2():
+    """v2: 追跡の 1 周の写像の減衰 −ln|λ| は Emittance[] の経路 (T + D) と 1e-5 で合う。分配数は Jx = 1.375、Jz = 1.625、和 4"""
+    dt, de, dj = _decrements('v2')
+    assert dj < 2e-8
+    for a, b in zip(dt, de):
+        assert a == pytest.approx(b, rel=1e-5)
+    tot = sum(de)
+    assert tot == pytest.approx(2.12645e-5, rel=1e-4)
+    assert 4 * dt[2] / tot == pytest.approx(1.3751, abs=2e-4)
+    assert 4 * dt[0] / tot == pytest.approx(1.6249, abs=2e-4)
+    assert sum(dt) == pytest.approx(tot, rel=1e-5)
+
+
+def test_tracking_damping_k64_horizontal_is_smaller():
+    """k64 (B76): 追跡の水平の減衰は Emittance[] の 0.727 倍 (gs の追跡のヤコビアンからも 5.315e-6)。y・z は合い、分配数の和は 3.62"""
+    dt, de, dj = _decrements('k64')
+    assert dt[2] / de[2] == pytest.approx(0.72694, abs=5e-4)
+    assert dt[2] == pytest.approx(5.315143e-06, rel=5e-4)          # 受け取ったままの gs の 13 粒子の追跡から出した値
+    assert dt[1] == pytest.approx(de[1], rel=1e-4)
+    assert dt[0] == pytest.approx(de[0], rel=1e-4)
+    assert 4 * sum(dt) / sum(de) == pytest.approx(3.6245, abs=2e-3)
+

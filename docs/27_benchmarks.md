@@ -185,8 +185,8 @@ py -3.12 -u pysad/tests/regression_tests/run_regression.py 3b 12 13a            
 - 回帰 (`QUICK=1 PYTHONIOENCODING=utf-8 py -3.12 -u pysad/tests/regression_tests/run_regression.py`): **50 ベンチで FAIL 0** (2026-12-04 の未明の実行。190 秒。ほかの計算 1 本と同時。単独では 127 秒)。`run_regression.py` の `BENCHES` は 50 キー (1, 2, 3a〜3d, 4〜11, 12/12t/12f, 13a, 13b, 14a, 16a, 22e, 24a〜24f, 26a〜26d, 27a/27b, 28a〜28d/28f, 29a〜29e/29a2, 30a/30b, 31a/31b)。
   `QUICK=1` は遅いもの (7, 12t, 13a, 16a) を SKIP する。その 4 件も単独で実行すると PASS (最大差: 7 が 5.0e-11、12t が 3.5e-11、13a が 4.3e-21、16a が 1.4e-31。2026-11-17 の単独実行の値)。
   KNOWN (PASS*) は §4 の 3 件 (14A の EMIT dz、16A の損失周数 1 個、13A-2 の TWB)。
-- 全試験 (pytest。`py -3.12 -m pytest pysad/tests -q --ignore=pysad/tests/script_tests/test_bend_feeddown.py --ignore=pysad/tests/script_tests/test_coord.py --ignore=pysad/tests/script_tests/test_sext_radiation.py`): **3244 通過・35 skip・失敗 0** (2026-12-04 の未明の通し。合計 3279 件・`test_*.py` 252 ファイル。遅い 1 本の 12 件は含まない: 下)。
-  - **走らせ方**: ファイルを 2 組に分けた 2 並列: 1 組目は 1513 通過・21 skip (59 分)、2 組目は 1638 通過・12 skip (42 分)。組の一覧を作った後に足された試験ファイル 17 本は別に走らせ、93 通過・2 skip (うち 1 本・7 件は、通しの後に足した量子励起の行列の試験)。遅い `test_v2_P5_micado_fitp_oy.py` (12 件、約 30 分) は、この通しでは走らせていない (2026-12-03 の午前の通しで 12 通過。その後の変更は、ラティスの読み書きの RF の位相、`Emittance[]` の BEND の F1 の放射、CALC・`Emittance[]` の K1 ≠ 0 の BEND の端のフリンジと K1 の配り方、追跡の FLUC の光子数の打ち切り)。ほかの計算が同じ計算機で動いていたので、時間は目安。
+- 全試験 (pytest。`py -3.12 -m pytest pysad/tests -q --ignore=pysad/tests/script_tests/test_bend_feeddown.py --ignore=pysad/tests/script_tests/test_coord.py --ignore=pysad/tests/script_tests/test_sext_radiation.py`): **3246 通過・35 skip・失敗 0** (2026-12-04 の未明の通し。合計 3281 件・`test_*.py` 252 ファイル。遅い 1 本の 12 件は含まない: 下)。
+  - **走らせ方**: ファイルを 2 組に分けた 2 並列: 1 組目は 1513 通過・21 skip (59 分)、2 組目は 1638 通過・12 skip (42 分)。組の一覧を作った後に足された試験ファイル 17 本は別に走らせ、95 通過・2 skip (うち 1 本・9 件は、通しの後に足した量子励起の行列と減衰率の試験)。遅い `test_v2_P5_micado_fitp_oy.py` (12 件、約 30 分) は、この通しでは走らせていない (2026-12-03 の午前の通しで 12 通過。その後の変更は、ラティスの読み書きの RF の位相、`Emittance[]` の BEND の F1 の放射、CALC・`Emittance[]` の K1 ≠ 0 の BEND の端のフリンジと K1 の配り方、追跡の FLUC の光子数の打ち切り)。ほかの計算が同じ計算機で動いていたので、時間は目安。
   - **この通しで落ちた試験は無い**。通しは、追跡の FLUC の光子数の打ち切り (B347) を直した後のコードで走らせた。その前の通し (B345・B346 の修正の直後) で期待値を直した 4 件 (`test_v23_U2_bend_k1_def.py`・`test_v24_H3_qcod_robust.py`・`test_v2_P2_rad.py`・`test_v2_bend_f1_emit_radiation.py`) は、[history/doc_review_20261202.md](history/doc_review_20261202.md) に書いた。
   - **試験を起動する台本の注意**: 試験を `pytest.main()` で起動する台本は、`if __name__ == '__main__':` の中で呼ぶ (無いと、並列の試験 `test_frequency_map_workers_agree` の子プロセスが台本を読み直して止まる。試験と pysad の問題ではない)。
   - **skip の理由**: skip 35 件の理由は、今回も取り直していない。 2026-11-30 の通し (2992 通過・34 skip) で理由を確かめたのは 24 件: IPython・nbformat・ipykernel・ipywidgets が通しの環境に無いために skip する notebook 系の 17 件 (`test_notebook_magic.py`・`test_notebook_convenience.py`・`test_python_in_sad.py`。この 3 ファイルは、IPython などのある Python 3.12 と 3.9 の環境で別に通した)、`PYSAD_SLOW=1` が要る 2 件、`PYSAD_ERR_LATTICE` が要る 2 件、POSIX だけの 1 件、`ezdxf` が無い 1 件、pyepics・caproto が無いために skip する `test_epics_pyepics.py` の 1 件 (この 24 件は、pyepics・caproto のある環境で別に通した) (残りの 10 件は個別には確かめていない))。
@@ -292,7 +292,7 @@ SAD のレベル別ベンチ (§3) とは別に、要素・機能ごとに gs (W
 
 ### 7.1 量子励起: 追跡 (FLUC ON) の統計と、Emittance[] の励起の行列
 
-行列 (決定論的な部分) とは別に、量子励起 (ビーム行列への寄与) を、3 つの間で比べた: (i) 扇形の偏向磁石 1 台の励起の行列の閉じた式 (物理ガイド [13 章 §6.4](../physics_guide/13_radiation.md) の (13.7d))、(ii) Emittance[] の経路の励起の行列 B、(iii) 追跡 (RAD ON・FLUC ON) の粒子の共分散。条件は ASTRID2 (0.58 GeV、周長 45.7 m。偏向磁石 12 台が K1 ≠ 0) とその偏向磁石 1 台 (L = 0.85 m、30°)、設計軌道、RFSW ON。スクリプトと出力は `physics_guide/scripts/rad_08〜rad_12`。
+行列 (決定論的な部分) とは別に、量子励起 (ビーム行列への寄与) を、3 つの間で比べた: (i) 扇形の偏向磁石 1 台の励起の行列の閉じた式 (物理ガイド [13 章 §6.4](../physics_guide/13_radiation.md) の (13.7d))、(ii) Emittance[] の経路の励起の行列 B、(iii) 追跡 (RAD ON・FLUC ON) の粒子の共分散。条件は ASTRID2 (0.58 GeV、周長 45.7 m。偏向磁石 12 台が K1 ≠ 0) とその偏向磁石 1 台 (L = 0.85 m、30°)、設計軌道、RFSW ON。スクリプトと出力は `physics_guide/scripts/rad_08〜rad_13`。
 
 | 比較 | v2 | k64 |
 |---|---|---|
@@ -302,8 +302,10 @@ SAD のレベル別ベンチ (§3) とは別に、要素・機能ごとに gs (W
 | ASTRID2 の 1 周: 追跡の共分散 / B (8 成分。16 万粒子、乱数の 2 本の列で 1 回ずつ) | 0.976〜1.012 (⟨x²⟩ 0.994・0.999、⟨px²⟩ 0.995・0.999、⟨δ²⟩ 1.000・1.003、⟨z²⟩ 0.998・1.006) | ⟨x²⟩ 1.092、⟨x px⟩ 1.31、⟨px²⟩ 1.12、⟨x δ⟩ 0.855、⟨z²⟩ 0.86、⟨δ²⟩ 0.996・0.987 |
 | 同じ 1 周: 水平のモードの不変量の、1 周あたりの増加 (追跡 / B) | 0.995・0.999 | 1.109・1.110 |
 | 受け取ったままの K64 の gs の 1 周の追跡 (20 万粒子) / pysad の k64 の追跡 | — | 0.969〜1.019 (8 成分。統計の範囲) |
+| 減衰: 追跡 (RAD ON・NOFLUC) の 1 周の写像のヤコビアンの固有値の −ln\|λ\| / Emittance[] の T + D の固有値 (x・y・z) | 1.00000・1.00000・1.00000 (x で 3e-6。ヤコビアンと T + D の差 2.9e-9) | **0.727**・1.00000・1.00001 (分配数の和 3.62)。gs の追跡の値 (13 粒子) も同じ (x 5.315e-6、k64 モード 5.314e-6) |
+| 追跡で作る平衡の水平エミッタンス / Emittance[] (励起の比 / 減衰の比。計算値) | 0.997 | 1.53 |
 
-- **v2 の追跡は、閉じた式・励起の行列と統計の誤差の範囲 (16 万粒子の分散で ±0.36%) で合う**。
+- **v2 の追跡は、閉じた式・励起の行列と統計の誤差の範囲 (16 万粒子の分散で ±0.36%) で合い、減衰は Emittance[] と 6 桁合う**。
 - **K64 の追跡 (k64・gs) は、K1 ≠ 0 の偏向磁石の中で出た光子が横の運動を励起しない** (docs/30 の B76。v2 は修正済み)。Emittance[] の経路は影響を受けない。
 - **Emittance[] の励起の行列は、要素 1 台では刻みの 1 次で小さい** (1 刻みの励起を刻みの終わりに足すため。K64 と同じ足し方)。リング 1 周の εx では 1 次の項が打ち消し合って、刻みの 2 次で収束する: v2 の既定 (EMITDIV = 4) で残る差は、大きなリング A で +2.7e-3、PF で +1.4e-4 (`EMITDIV = 16` で 2.2e-4・9e-6。`rad_09`)。
 - **統計の精度の上限**: K64 の乱数は周期が 2³⁰ で数列が 2 本だけ (docs/29 の B8)。ASTRID2 では 16.7 万粒子・1 周で周期を使い切り、それ以上粒子を増やしても精度は上がらない (50 万粒子の 1 周の ⟨δ²⟩/B は、列 A 0.993・列 B 1.004)。上の 1 周の比較は、周期より少ない数で、2 本の列を 1 回ずつ使って取った。
