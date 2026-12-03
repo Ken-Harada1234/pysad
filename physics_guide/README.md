@@ -196,6 +196,7 @@ py -3.12 physics_guide/scripts/ham_01_lorentz_potential.py      # 01a、付録 C
 | `quad_10_gaps.py` | 04 | 04_quad.md の第 2 回の監査で足した途中式 (Q-01〜Q-12) を sympy・mpmath で確かめる |
 | `rad_02_derivations.py` | 13 | 放射の章 (13_radiation.md) の補完 |
 | `rad_03_gaps.py` | 13 | 放射の章 (13_radiation.md) の途中式の確認 (本文の各式を 1 行ずつ確かめる) |
+| `rad_04_fringe_f1_ramp.py` | 13 | フリンジ F1 のある BEND・QUAD の放射。線形の立ち上がりの模型の式と、pysad の追跡・`Emittance[]` の比較 (13_radiation.md §4.7)。図 `figures/rad_fringe_f1_u0.png` |
 | `sol_03_derivations.py` | 09 | ソレノイドの章 (09_solenoid.md) の展開の補完 |
 | `sol_04_rotation_branches.py` | 09 | 領域と座標の切替 (09_solenoid.md §8、11_misalignment_and_coord.md §7) の式の確認 |
 | `sol_05_gaps.py` | 09 | 09 章 (09_solenoid.md) の途中式の確認 (本文に書いた中間式を 1 つずつ確かめる) |

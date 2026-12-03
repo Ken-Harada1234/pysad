@@ -29,6 +29,7 @@
    - [§4.4 どんな要素でも同じ式](#44-どんな要素でも同じ式): ずれた四極で確認する。
    - [§4.5 FLUC](#45-fluc-tradktradkf1): ポアソン分布の抽選と `drndsr`。規格化定数 $3/(5\pi)$。
    - [§4.6 分割: $N_\gamma \lesssim 1$](#46-分割-n_gamma-lesssim-1): 偏向磁石の分割数の式。
+   - [§4.7 フリンジ F1 のある磁石の放射](#47-フリンジ-f1-のある磁石の放射-線形の立ち上がりの模型): 線形の立ち上がりの積分 (13.6a)、BEND の損失 (13.6b)、リングの $U_0$・$\sigma_E$ (13.6c)。追跡と `Emittance[]` の食い違い。
 4. [§5 運動量の縮みと RADCOD](#5-運動量の縮みと-radcod): 概要のみ。
 5. [§6 CALC の励起 (`tradke`)](#6-calc-の励起-tradke-d-と-b):
    - [§6.1 平均損失](#61-平均損失): 追跡との違い。
@@ -37,7 +38,7 @@
 6. [§7 放射積分](#7-放射積分-radint): (13.8)。
 7. [§8 Fortran の対応](#8-fortran-の対応)、[§9 確認スクリプト](#9-確認スクリプト)、[§10 未確認・限界・使った条件](#10-未確認限界使った条件)。
 
-式の連鎖: (13.1) → (13.2) → (13.3) → (13.4)。追跡の補正は (13.5) → (13.6)。CALC は (13.4) → (13.7)。
+式の連鎖: (13.1) → (13.2) → (13.3) → (13.4)。追跡の補正は (13.5) → (13.6)。フリンジ F1 の放射は (13.6a) → (13.6b)・(13.6c)。CALC は (13.4) → (13.7)。
 
 **読み方**: 先に [01_variables_and_conventions.md](01_variables_and_conventions.md) ($p$・$\delta$・$dv$、§8 の変数名の規約) と [10_cavity.md](10_cavity.md) ($z$ の更新で時間を保つ)。まず §1 → §3 → §4 → §6 を追えばよい。§3.1 の Gamma 関数による計算、§6.3 の微分の細部、付録 C の変数表は飛ばしてよい。平衡エミッタンスは [14_emittance.md](14_emittance.md)。
 
@@ -273,6 +274,89 @@ $$
 
 ($\mathrm{nrad} = 1 + \mathrm{int}\bigl(|a_0\rho_{bc}/\mathtt{epsr1}\cdot\mathtt{crad}\,(h_0b)^2|\bigr)$。) `epsr1` $=$ `epsrad` $= 10^{-6}$ (`toplvl.f:291` の parameter。EPS の指定があればその倍)、`EMITDIV`・`EMITDIVB` の既定は 1 (`initb1.f:1703-1706`)。したがって**第 3 項は $1 + \mathrm{int}(N_\gamma)$** ($N_\gamma = \phi_bh_0\,\mathtt{anrad}$ は偏向 1 台の光子数 (13.3))、すなわち 1 刻みあたり $N_\gamma \lesssim 1$。第 2 項 `nrad` は、`crad` $= r_{\rm classic}(c/\mathtt{amass})^2/p_0/1.5$ ($\tfrac1{1.5} = \tfrac23$。Liénard の $\tfrac23r_e$ の係数) と $(h_0b)^2$ から、1 台の相対損失を `epsrad` で割った数に当たると読める (1 刻みの相対損失を $10^{-6}$ 以下にする)。例 (3 GeV、1.2 m の偏向、$N_\gamma = 24.28$): 第 3 項は 25 ([rad_02_derivations.out.txt](outputs/rad_02_derivations.out.txt) (e))、追跡の相対損失 $4.885 \times 10^{-5}$ を $10^{-6}$ で割ると 48.9 で、第 2 項はこれに近い数 (約 50) になるはず。`crad` の単位まで含めた実際の値の計算、`tsolque.f:622-623`・`tsteee.f:79-82` の同じ形の式の確認、実際の分割数の確認は行っていない (**未確認**)。
 
+### 4.7 フリンジ F1 のある磁石の放射: 線形の立ち上がりの模型
+
+磁石の端で磁場が有限の長さで立ち上がると、端の付近では磁場が弱いぶん放射が減る。SAD の `F1` (BEND・QUAD) を「端を中心に、幅 F1 で 0 から 1 へ線形に立ち上がる」形とみなすと、損失と励起の変化は、形状関数の積分 3 つで書ける。この節は、その式を導き、pysad の追跡と `Emittance[]` がそれに合うかを確かめる。K64 と main trunk の違いは [docs/39_k64_vs_main_trunk.md](../docs/39_k64_vs_main_trunk.md) §3.3・§3.5。
+
+**模型**。磁石の入口の硬い端を $s = 0$、出口を $s = L$ とする。磁場 (BEND) または勾配 (QUAD) を、設計値 × 形状関数 $g(s)$ と書く。$g$ は、入口では
+
+$$
+g(s) = \frac12 + \frac{s}{F_1}\qquad\left(-\frac{F_1}2 \le s \le \frac{F_1}2\right)
+$$
+
+で 0 から 1 に上がり、$F_1/2 \le s \le L - F_1/2$ で 1、出口では同じ形で 1 から 0 に下がる ($F_1 < L$ とする)。$F_1 = 0$ が硬い端である。
+
+**形状関数の積分 (1 段ずつ)**。入口の立ち上がり 1 つについて、$u = \tfrac12 + s/F_1$ と置くと $ds = F_1\,du$、$u$ は 0 から 1 まで動くので
+
+$$
+\int_{-F_1/2}^{F_1/2} g^n\,ds = F_1\int_0^1 u^n\,du = \frac{F_1}{n+1}.
+$$
+
+磁石全体は、平らな部分 (長さ $L - F_1$) と、立ち上がり 2 つの和で
+
+$$
+\int g^n\,ds = (L - F_1) + \frac{2F_1}{n+1}
+\quad\Longrightarrow\quad
+\int g\,ds = L,\qquad \int g^2\,ds = L - \frac{F_1}3,\qquad \int g^3\,ds = L - \frac{F_1}2.
+\tag{13.6a}
+$$
+
+$\int g\,ds = L$ は、曲げ角 (BEND)・積分した強さ (QUAD) が硬い端のときと変わらないことを表す。
+
+**BEND の損失**。§3.1 の古典のパワー $P = \tfrac23 r_emc^2\gamma^4c/\rho^2$ ($\beta \to 1$) から、長さ $ds$ を進む間 (時間 $ds/c$) に失うエネルギーは $\tfrac23 r_emc^2\gamma^4\,ds/\rho^2$。設計運動量の粒子 ($\gamma = \gamma_0$) では、エネルギー $\gamma_0mc^2$ で割って $d\delta = -\tfrac23 r_e\gamma_0^3\,ds/\rho^2$。曲率は $1/\rho = (\theta/L)\,g(s)$ ($\theta$ = ANGLE) なので、(13.6a) の $n = 2$ を使って
+
+$$
+\Delta\delta = -\frac23\,r_e\gamma_0^3\left(\frac\theta L\right)^2\int g^2\,ds
+= -\frac23\,r_e\gamma_0^3\,\frac{\theta^2}{L}\left(1 - \frac{F_1}{3L}\right).
+\tag{13.6b}
+$$
+
+損失は硬い端のときの $(1 - F_1/3L)$ 倍になる。
+
+**リングの U0 と σE**。同じ BEND だけが放射するリングでは、$U_0 \propto I_2 = \oint(1/\rho)^2ds$、量子励起は $I_3 = \oint|1/\rho|^3ds$ に比例する。BEND 1 台あたり、(13.6a) から $I_2 \propto L - F_1/3$、$I_3 \propto L - F_1/2$。エネルギー幅は $\sigma_E^2 \propto I_3/(2I_2 + I_4)$ で、$I_4$ の変化を無視すると
+
+$$
+\frac{U_0(F_1)}{U_0(0)} = 1 - \frac{F_1}{3L},\qquad
+\frac{\sigma_E(F_1)}{\sigma_E(0)} \simeq \sqrt{\frac{1 - F_1/2L}{1 - F_1/3L}}.
+\tag{13.6c}
+$$
+
+**確認 (BEND)**。3 GeV、$L = 1$ m、$\theta = \pi/24$。(13.6b) の硬い端の値は $\tfrac23 r_e\gamma_0^3\theta^2/L = 6.51361\times10^{-6}$ ($\gamma_0 = 5870.85$)。追跡は BEND 1 台 (RAD、FLUC なし、軸上の粒子)、`Emittance[]` は、この BEND 24 台と四極のリング ([rad_04_fringe_f1_ramp.out.txt](outputs/rad_04_fringe_f1_ramp.out.txt) (b)(c))。
+
+| $F_1$ [m] | (13.6b) の $-\Delta\delta$ | 追跡 (k64・v2 とも) | 追跡 / 式 | $U_0$ [eV]: (13.6c) | `Emittance[]` の $U_0$ (k64・v2 とも) | `Emittance[]` / 式 |
+|---|---|---|---|---|---|---|
+| 0 | $6.51361\times10^{-6}$ | $6.51356\times10^{-6}$ | 0.999993 | 468979.7 | 468979.7 | 1.0000 |
+| 0.1 | $6.29649\times10^{-6}$ | $6.29649\times10^{-6}$ | 1.000000 | 453347.1 | 438764.6 | 0.9678 |
+| 0.2 | $6.07937\times10^{-6}$ | $6.07949\times10^{-6}$ | 1.000020 | 437714.4 | 408554.2 | 0.9334 |
+
+![F1 つきの偏向磁石のリングの U0](figures/rad_fringe_f1_u0.png)
+
+- **追跡は式に合う**: 損失は、$F_1 = 0.2$ まで (13.6b) と $2\times10^{-5}$ 以内。BEND 1 台の損失を 24 倍して $p_0c$ を掛けた値 (453347.0・437723.0 eV) も、(13.6c) の $U_0$ に合う。
+- **`Emittance[]` の $U_0$ は式に合わない**: 減り方が約 2 倍で、$F_1/L = 0.1$ で 3.2%、0.2 で 6.7% 小さい。v2 と k64 で同じ値で、K64 の gs の EMIT とも同じである。つまり、**pysad (と K64) は、F1 つきの BEND で、追跡の放射損失と `Emittance[]` の $U_0$ が食い違う**。式と追跡が合うので、`Emittance[]` (K64 の `trade.f` の系統) の側の誤りとみられるが、どの式が原因かは特定していない。v2 でも直していない。
+- $\sigma_E$: (13.6c) は、$F_1 = 0.1$・0.2 で $9.1535\times10^{-4}$・$9.0670\times10^{-4}$ ($F_1 = 0$ の値 $9.2334\times10^{-4}$ から)。`Emittance[]` (v2) は $9.2224\times10^{-4}$・$9.2095\times10^{-4}$ で、減り方が足りない。
+
+**QUAD の損失**。軸からずれた粒子は、四極の中で曲率 $1/\rho = k\,g(s)\sqrt{x^2 + y^2}$ ($k = K_1/L$。SAD の `K1` は積分した強さ) の磁場を受ける (§4.4)。運動量のずれ $\delta$ の粒子では、$\gamma = \gamma_0(1+\delta)$、曲率は $1/(1+\delta)$ 倍なので、$d\delta/ds = -\tfrac23 r_e\gamma_0^3(1+\delta)^2\,k^2g(s)^2\,(x^2 + y^2)$。これを、傍軸の軌道 $x'' = -k\,g\,x/(1+\delta)$、$y'' = +k\,g\,y/(1+\delta)$ に沿って数値積分する (端の縦磁場 $b_s = K'xy$ は速度にほぼ平行なので、放射には入れない)。QUAD ($L = 0.4$ m、`K1` = 0.8、前後に 0.2 m のドリフト) の 3 粒子 ([rad_04_fringe_f1_ramp.out.txt](outputs/rad_04_fringe_f1_ramp.out.txt) (d)):
+
+| | 粒子 1 ($\delta = 0$) | 粒子 2 ($\delta = +10^{-2}$) | 粒子 3 ($\delta = -5\times10^{-3}$) |
+|---|---|---|---|
+| 式 (硬い端) | $1.22476\times10^{-9}$ | $2.68190\times10^{-9}$ | $2.77993\times10^{-9}$ |
+| 追跡 (F1 なし、v2) / 式 | 0.9998 | 0.9998 | 0.9997 |
+| 追跡 (F1 なし、k64) / 式 | 0.9993 | 0.9994 | 0.9988 |
+| 式 ($F_1 = 0.1$ の立ち上がり) | $1.12223\times10^{-9}$ | $2.46045\times10^{-9}$ | $2.54355\times10^{-9}$ |
+| 追跡 (FRINGE = 3、F1 = 0.1、v2) / 式 | 1.0910 | 1.0884 | 1.0938 |
+| 追跡 (同、k64) / 式 | 1.0905 | 1.0879 | 1.0929 |
+
+- 硬い端では、追跡は式と 0.03% (v2)・0.1% (k64) で合う。
+- **F1 つきの QUAD の追跡は、放射の損失に F1 による減りが入っていない**: 損失は F1 なしのときとほぼ同じで、線形の立ち上がりの式より約 9% 大きい (v2・k64 とも。K64 の gs も同じ)。
+
+**限界・未確認**。
+
+- `F1` が「端を中心にした、幅 F1 の線形の立ち上がり」であることは、BEND の追跡が (13.6b) に合うこと (上の表) と、四極の線形フリンジの $F_1 = \ell$ ([04_quad.md](04_quad.md) §7.4 の (i)) からの読みである。SAD のヘルプに、放射に使う場の形の記述は無い。
+- 立ち上がりが隣の要素と重ならない場合 ($F_1/2$ がドリフトより短い) だけを確かめた。
+- (13.6c) の $\sigma_E$ は $I_4$ の変化を無視している。$\varepsilon_x$ ($I_5$) の変化は導いていない。
+- QUAD の式は傍軸で、粒子 3 個だけ。端の縦磁場の寄与は見積もっていない。
+- `Emittance[]` の BEND の F1 と、追跡の QUAD の F1 の放射は、pysad の課題として [docs/31](../docs/31_unimplemented_and_unverified.md) §4 に載せてある。
+
 ## 5. 運動量の縮みと RADCOD
 
 放射で $p$ が縮むと、リングでは RF が補う。`radcod` (RADCOD ON) は、閉軌道を求めるとき放射の損失を含めて固定点を探す (12 章 §3)。放射のないとき、閉軌道の $z$ は RF の同期位相で決まる。
@@ -423,6 +507,7 @@ SAD の RADINT は kinematical method (本体のずれた四極なども含め�
 |---|---|---|
 | `rad_02_derivations.py` | (a) (13.1) のメリン変換、(b) $dg$ の導出と ODE、(c) $dv$ の分母、(d) `tradke` の連鎖律 (sympy)、(e) 分割数 | [rad_02_derivations.out.txt](outputs/rad_02_derivations.out.txt) |
 | `rad_03_gaps.py` | (a) $dv$ の式の差 (40 桁)、(b) Liénard のパワーとスペクトルの規格化、(c) 複合ポアソンの分散、(d) $3/(5\pi)$、(e) $\gamma\propto p$ の補正、(f) `tradke` の微分 (中心差分)、(g) (13.7) の途中式と `dbeam(8)`、(h) 薄い偏向磁石の FLUC の共分散 | [rad_03_gaps.out.txt](outputs/rad_03_gaps.out.txt) |
+| `rad_04_fringe_f1_ramp.py` | フリンジ F1 のある磁石の放射 (§4.7): (a) 線形の立ち上がりの積分 (13.6a)、(b) BEND 1 台の追跡の損失と (13.6b)、(c) 偏向磁石 24 台のリングの `Emittance[]` の $U_0$・$\sigma_E$ と (13.6c)、(d) QUAD の追跡の損失と、立ち上がる勾配の中の古典放射の積分。図 | [rad_04_fringe_f1_ramp.out.txt](outputs/rad_04_fringe_f1_ramp.out.txt) |
 | `rad_01_kinematical.py` | (a) 定数の対応、(b) 放射スペクトルのモーメント (13.1)(13.2)、(c) `drndsr` のモーメント、(d) 偏向磁石 1 台の平均・分散、(e) ずれた四極の損失、(f) 横運動量・位置の補正 (13.6)、(g) $U_0 = C_\gamma E^4I_2/2\pi$、(h) $\delta$ の分散 | [rad_01_kinematical.out.txt](outputs/rad_01_kinematical.out.txt) |
 
 実行: リポジトリのルートから `py -3.12 physics_guide/scripts/rad_01_kinematical.py` (数秒〜十数秒)。
