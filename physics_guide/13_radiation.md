@@ -286,7 +286,20 @@ $$
 - **横運動量の反作用の符号**: `tradke` は `ddpx = +.5*dpx*dg` (`photons.f:1417`)、追跡は `ddpx = -.5*dpx*dg` ($dg < 0$)。§4.3 の導出 (運動量が縮むと同じ磁場が運動量の小さい粒子をより強く曲げるので $-\tfrac12dp_x\,dg$) は追跡の符号を支持し、**`tradke` の符号が K64 の誤り** ([docs/30_sad_bug_report.md](../docs/30_sad_bug_report.md) の B111。RADCOD ON の閉軌道が追跡で閉じない。v2 は `tradke` の符号を反転して修正、k64 モードは K64 のまま)。
 - 微分 (減衰の行列) の節に 4 点の誤り・近似がある (B138、§6.3)。SOL 内の `dbeam(8)` の添字の誤記 (B39、§6.2)。
 
-以下は式の構造の説明で、**K64 の `tradke` の式をそのまま写したものではなく、上の符号は追跡と §4.3 の導出に合わせた形**で書く。
+以下は式の構造の説明で、**K64 の `tradke` の式をそのまま写したものではなく、上の符号は追跡と §4.3 の導出に合わせた形**で書く。式ごとの対応は次のとおり。
+
+| 式 (この節) | K64 の `tradke` | この章の書き方 |
+|---|---|---|
+| 平均損失 $dg = -\mathtt{cave}\,N_\gamma u_c$ (§6.1) | 同じ | K64 と同じ |
+| 励起 (13.7) と `dbeam(21)`・`(17)`・`(19)`・`(3)`・`(10)` (§6.2) | 同じ | K64 と同じ |
+| `dbeam(8)` の $b$ の項 (§6.2) | `beam(9)` を `beam(10)` と書く (B39。$b_{zh} = 0$ では効かない) | 正しい式と K64 の式を並べて書く |
+| 横運動量の反作用 $\Delta p_x' = \sigma\,\tfrac12dp_x\,dg$ の符号 $\sigma$ (§6.3) | $\sigma = +1$ (B111) | $\sigma$ を残して書く。追跡と v2 の `tradke` は $\sigma = -1$ |
+| $dg$ の微分 `ddg`・`danp`・`duc` の連鎖律 (§6.3) | 同じ | K64 と同じ |
+| $dx_{pa}$ の第 1 項の分母 (§6.3) | $x_{pa}p_r^2$ (B138 の (4)) | 正しい式 ($x_{pa}p_r^4$) |
+| $d(\Delta p_x')$ の第 2 項 (§6.3) | `ddpx*ddg` (B138 の (2)) | 正しい式 ($dp_x\,d(dg)$) |
+| `tr1` を使う座標 (始点・終点)、$c_1$ の微分 | B138 の (1)・(3) | この章では導いていない (docs/30 の記述による) |
+
+v2 は、表の右の列の形 (B111・B138・B39 を直した形) で計算する。k64 モードは K64 のまま。
 
 ### 6.1 平均損失
 
@@ -370,10 +383,10 @@ $$
 
 ($|\vec x_p| = x_{pa}p_r^2$ を使った。) 外積の成分の微分は $\vec x_p = (p_yp_{z0} - p_zp_{yi},\ p_zp_{xr0} - p_xp_{z0},\ p_xp_{yi} - p_yp_{xr0})$ (Fortran `xpx, xpy, xpz`、`photons.f:1401-1403`) の積の微分で、$dp_z = (p_r\,dp_r - p_x\,dp_x - p_y\,dp_y)/p_z$ ($p_z = \sqrt{p_r^2 - p_x^2 - p_y^2}$ の微分)。数値 (中心差分との比較、[rad_03_gaps.out.txt](outputs/rad_03_gaps.out.txt) (f)、$p_{xi} = 0.012$、$p_{yi} = -0.004$、$p_x = 0.017$、$p_y = 0.006$、$p_r = 0.997$): $\partial x_{pa}/\partial p_{xi} = +0.982727973$ (中心差分と $6\times10^{-12}$ 差)、$\partial/\partial p_x = -0.982809560$、$\partial/\partial p_r = +4.42501855\times10^{-3}$ (差 $3\times10^{-11}$) など 5 つの変数すべてで $3\times10^{-11}$ 以内。K64 の式 ($x_{pa}p_r^2$ で割る) では $p_r \ne 1$ で $\partial/\partial p_r$ が $2.07\times10^{-3}$ と大きくずれる (上の (4))。
 
-**横運動量の更新の微分**。$\Delta p_x' = \tfrac12dp_x\,dg$ (符号は上のとおり) の中の $dp_x$ は、スライスの**出口の $p_x$** (コードの `px`、`cod(2) + bzh*cod(3)`) から**入口の運動量を断面の回転角 $\varphi$ ($c_p = \cos\varphi$、$s_p = \sin\varphi$) だけ回した $p_{xr0}$** を引いたもの: `dpx = px - pxr0`、`pxr0 = cp*pxi + sp*pz00` (`photons.f:1394, 1399`、$p_{z00}$ は入口の $p_z$)。$p_{xr0}$ の微分は `dpxr0 = cp*dpxi + sp*dpz00` で、$dp_{z00} = (-p_{xi}\,dp_{xi} - p_{yi}\,dp_{yi} + p_r\,dp_r)/p_{z00}$ (`photons.f:1445-1447`)。出口の $p_x$ の微分は伝搬の行列 `tr2` の 2 行目 `tr2(2,:)`。したがって $dp_x$ の微分は $d(dp_x) = \texttt{tr2(2,:)} - dp_{xr0}$ (**この $dp_x^{\rm end}$ は `tr2(2,:)`、$dp_{xr0}$ は `dpxr0`**)、積の微分で
+**横運動量の更新の微分**。$\Delta p_x' = \sigma\,\tfrac12dp_x\,dg$ ($\sigma = -1$ が追跡と v2 の `tradke`、$\sigma = +1$ が K64 の `tradke`: B111。pysad の変数は `rsgn`) の中の $dp_x$ は、スライスの**出口の $p_x$** (コードの `px`、`cod(2) + bzh*cod(3)`) から**入口の運動量を断面の回転角 $\varphi$ ($c_p = \cos\varphi$、$s_p = \sin\varphi$) だけ回した $p_{xr0}$** を引いたもの: `dpx = px - pxr0`、`pxr0 = cp*pxi + sp*pz00` (`photons.f:1394, 1399`、$p_{z00}$ は入口の $p_z$)。$p_{xr0}$ の微分は `dpxr0 = cp*dpxi + sp*dpz00` で、$dp_{z00} = (-p_{xi}\,dp_{xi} - p_{yi}\,dp_{yi} + p_r\,dp_r)/p_{z00}$ (`photons.f:1445-1447`)。出口の $p_x$ の微分は伝搬の行列 `tr2` の 2 行目 `tr2(2,:)`。したがって $dp_x$ の微分は $d(dp_x) = \texttt{tr2(2,:)} - dp_{xr0}$ (**この $dp_x^{\rm end}$ は `tr2(2,:)`、$dp_{xr0}$ は `dpxr0`**)、積の微分で
 
 $$
-d(\Delta p_x') = \tfrac12\bigl[d(dp_x)\,dg + dp_x\,d(dg)\bigr] = \tfrac12\bigl[(dp_x^{\rm end} - dp_{xr0})\,dg + dp_x\,d(dg)\bigr]
+d(\Delta p_x') = \tfrac\sigma2\bigl[d(dp_x)\,dg + dp_x\,d(dg)\bigr] = \tfrac\sigma2\bigl[(dp_x^{\rm end} - dp_{xr0})\,dg + dp_x\,d(dg)\bigr]
 $$
 
 K64 の `dddpx` (`photons.f:1467`) は第 2 項が `ddpx*ddg` ($= \tfrac12dp_x\,dg\,d(dg)$) で、$dg$ が余計にかかる (誤りの (2))。

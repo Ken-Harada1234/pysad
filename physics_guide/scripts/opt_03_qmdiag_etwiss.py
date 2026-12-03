@@ -231,7 +231,7 @@ def etwiss2ri(r1, r2, r3, r4, bx, ax, by, ay, bz, az_, hx, hy):
 
 
 def help_V(r1, r2, r3, r4, bx, ax, by, ay, bz, az_, hx, hy):
-    """ヘルプの V = B R6 H (位相の P なし)。(12.10)"""
+    """ヘルプの V = B R6 H (位相の P なし)。(12.13)"""
     detr = r1 * r4 - r2 * r3
     mu_ = math.sqrt(1 - detr)
     r = np.array([[r1, r2], [r3, r4]])
@@ -262,7 +262,7 @@ for _ in range(5):
     V1 = etwiss2ri(*r, bx, ax, by, ay, bz, az_, hx, hy)
     V2 = help_V(*r, bx, ax, by, ay, bz, az_, hx, hy)
     mxd = max(mxd, np.abs(V1 - V2).max())
-print('  etwiss2ri (K64) - V = B R6 H (ヘルプ (12.10) の式から作ったもの) の最大 = %.1e  (5 組のランダムなパラメータ、P なし)' % mxd)
+print('  etwiss2ri (K64) - V = B R6 H (ヘルプ (12.13) の式から作ったもの) の最大 = %.1e  (5 組のランダムなパラメータ、P なし)' % mxd)
 Vs = V1
 print('  この V はシンプレクティック: |V^T J6 V - J6| = %.1e (J6 = diag(J, J, J))' % np.abs(Vs.T @ np.kron(np.eye(3), J2) @ Vs - np.kron(np.eye(3), J2)).max())
 

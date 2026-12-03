@@ -118,7 +118,7 @@ tab2 = lat.twiss_table(delta=0.01)            # DP0=0.01 のオフモメンタ�
 ```python
 from pysad.emit6d import emittance6d
 em = emittance6d(lat, 3.0e9, rfsw=True)      # 3563 要素で約 1.6 s
-em['emittance_x'], em['momentum_spread'], em['bunch_length']   # 1.549e-10, 6.947e-4, 3.773e-3
+em['emittance_x'], em['momentum_spread'], em['bunch_length']   # v2 (既定): 1.521e-10, 6.946e-4, 3.773e-3。k64: 1.549e-10, 6.947e-4, 3.773e-3
 ```
 
 下位 API: `closed_orbit6d(els, ph, rfsw, radcod, close_z=True, norf_trf0=False) -> (cod, trf0, found, st_full)` (temit の tcod 部分。`emittance6d` と `calc6d._closed_orbit` が共用)、
@@ -305,15 +305,17 @@ print(buf.getvalue())                        # SAD と同じ書式の GO 表・E
 I.get('EMITX'), ffs.flags['RFSW'], ffs.twiss_value('BX', ffs.nlat), ffs.rows[-1].betx
 ```
 
-出力の抜粋 (SAD と同じ書式):
+出力の抜粋 (SAD と同じ書式。v2 = 既定のモードの値):
 
 ```
  Matched. (  0.000    ) DP = 0.01000  DP0 = 0.00000  ExponentOfResidual = 2.0  OffMomentumWeight =   1.000  CALEXP
 $$$         AX    #######  #  -2.08E-14 $$$         BX    #######  #   4.643203 $$$         NX    #######  #  47.580034
-NX = 47.580034238511544  BX at MKC: 1.0923652872679401
+NX = 47.580034238511544  BX at MKC: 1.0923652872679281
 Energy loss per turn U0 =  .2960749 MV  Effective voltage    Vc = 1.4000000 MV
-Emittance X            = 1.5494E-10 m   Emittance Y            = 1.2747E-21 m
+Emittance X            = 1.5087E-10 m   Emittance Y            =  .00000000 m
 ```
+
+k64 モードでは、最後の行が `Emittance X = 1.5367E-10 m` になる (gs は 1.5367E-10 m で、`EMITX` は 12 桁まで同じ。gs の `Emittance Y` は 2.7071E-34 m、pysad は 0)。エミッタンスは、`go` で NX・NY を合わせた後の値である (合わせる前の `emittance6d` の値は §4)。
 
 ### run_sad.py (<repo> 直下) — コマンドライン
 

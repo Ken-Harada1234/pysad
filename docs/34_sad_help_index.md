@@ -8,6 +8,8 @@
 
 出典: ローカル `<SAD>\Documents\SADHelp.html` (1.4.4.2k64 Updated: 10/19/2026。CERN の https://hep-project-sad.web.cern.ch/SADHelp/SADHelp.html は 1.4.0.0k64 2025-07-14 の同系統)。各行は見出しと、その説明の最初の行 (Usage があればその形)。括弧内は最短の省略形。pysad での対応状況は、docs/35_pysad_vs_sadhelp.md (名前ごとの対応表。2026-11-16 に更新)、docs/36_sadhelp_purpose_policy.md (分類と方針)、docs/03_ffs_commands.md §7、docs/05_sadscript.md を参照。
 
+**表の読み方**: 節の見出しの括弧の数は、その節の下位の項目の数である。説明は、最初の行を約 130 字で切ってある (切られた説明は 561 行のうち 130 行ほど)。行の途中で終わっている説明には続きがある (全文は `pysad-help 名前 --full` か SADHelp)。`constants`・`physical-constants` の節は、下位の項目が無いので (0) と出るが、本文はある (`physical-constants` の本文は、SADHelp の式の記法 `EquAlign[...]` の文字列のまま)。
+
 ## 1. FFS コマンド (56)
 
 | コマンド | 説明 (最初の行) |

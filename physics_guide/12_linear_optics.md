@@ -11,7 +11,7 @@
 **この章で分かること**
 
 - 何を導くか: 要素ごとの写像と行列から、リングの光学関数 (閉軌道、分散、x–y 結合の分解、Twiss パラメータ、色収差、6 次元の拡張 Twiss) をどう計算するか。
-- 主な結果: 閉軌道の Newton 法 $(T - 1)\Delta = c - f(c)$ (12.1) は 2 次収束 ($r_{k+1} \simeq 250\,r_k^2$、§3.2)。分散 $\eta = (1 - M_4)^{-1}m_6$ (12.2)。結合の分解 $R$ (12.3) の閉じた解 (12.6)・(12.7)。Twiss の伝搬 (12.9)。厚い四極の色収差 $\xi = -\frac1{4\pi}\oint K\beta\,ds$ (12.11)。拡張 Twiss の $H$ (12.10) のシンプレクティック性。
+- 主な結果: 閉軌道の Newton 法 $(T - 1)\Delta = c - f(c)$ (12.1) は 2 次収束 ($r_{k+1} \simeq 250\,r_k^2$、§3.2)。分散 $\eta = (1 - M_4)^{-1}m_6$ (12.2)。結合の分解 $R$ (12.3) の閉じた解 (12.6)・(12.7)。Twiss の伝搬 (12.9)。厚い四極の色収差 $\xi = -\frac1{4\pi}\oint K\beta\,ds$ (12.10)。拡張 Twiss の $H$ (12.13) のシンプレクティック性。
 - 対応するコード: Fortran は `tcod` (閉軌道)、`qmdiag` (結合の分解)、`qcell`・`qtwiss` (周期解・伝搬)、`tfchro` (色収差)、`etwiss2ri`・`tfetwiss` (拡張 Twiss)。pysad は `emit6d._tcod_radcod`・`optics.periodic_r`・`lattice.twiss`・`lattice.chromaticity` など ([§9](#9-fortran-の対応)、[§12](#12-この章で使う-fortran-の変数名))。
 - 確かめ方: sympy (行列の積、2×2 の恒等式、$H$ の全ブロック)、追跡との数値比較、独立な厳密ハミルトニアンの写像 (DOP853)、gs の `Twiss["NX",-1]`、ソースの読み。
 - K64 の誤り: 確定は厚い 6 極の CALC (`tthine`、2 次の分割) が追跡 (4 次) とずれること (B326、v2 は修正)。`CHROMATICITY` コマンドが QUAD・SEXT・MULT だけを数えるのは仕様で、誤りではない。B325 は K64 でなく pysad 独自の `lat.chromaticity()` の問題 (修正済み)。疑い・取り下げは無い ([付録 B](#付録-b-k64-の実装の癖疑い-別枠))。ヘルプの誤りと確定したものは無い ([付録 A](#付録-a-ヘルプの記述k64-との違い))。
@@ -30,11 +30,11 @@
 5. [§6 Twiss パラメータ](#6-twiss-パラメータ):
    - [§6.1 2×2 の安定な行列](#61-22-の安定な行列): (12.8) と $BAB^{-1} = P(\mu)$ を成分ごとに確かめる。
    - [§6.2 伝搬](#62-伝搬): (12.9) と位相の進みを導く。
-6. [§7 色収差](#7-色収差): 薄いレンズの $\xi$ から厚い四極の積分 (12.11) へ。四極内の $\beta$ の平均 (12.12) と端の平均の差 (12.13) が、追跡との 4% の差を説明する。偏向磁石のあるリングの比較 (B325) と厚い 6 極 (B326)。
-7. [§8 6 次元の拡張 Twiss](#8-6-次元の拡張-twiss): (12.10) の $H$ のシンプレクティック性を代数的に示し、`etwiss2ri`・`tfetwiss` と対応させる。
+6. [§7 色収差](#7-色収差): 薄いレンズの $\xi$ から厚い四極の積分 (12.10) へ。四極内の $\beta$ の平均 (12.11) と端の平均の差 (12.12) が、追跡との 4% の差を説明する。偏向磁石のあるリングの比較 (B325) と厚い 6 極 (B326)。
+7. [§8 6 次元の拡張 Twiss](#8-6-次元の拡張-twiss): (12.13) の $H$ のシンプレクティック性を代数的に示し、`etwiss2ri`・`tfetwiss` と対応させる。
 8. [§9 Fortran の対応](#9-fortran-の対応)、[§10 確認スクリプト](#10-確認スクリプト)、[§12 変数名](#12-この章で使う-fortran-の変数名): 参照用の表。
 
-式の連鎖: (12.1) → (12.2) (閉軌道から分散)。結合は (12.3) → (12.4) → (12.5) → (12.6) → (12.7)。Twiss は (12.8) → (12.9)。色収差は (12.11) → (12.12) → (12.13)。
+式の連鎖: (12.1) → (12.2) (閉軌道から分散)。結合は (12.3) → (12.4) → (12.5) → (12.6) → (12.7)。Twiss は (12.8) → (12.9)。色収差は (12.10) → (12.11) → (12.12)。
 
 **読み方**: 先に 02〜11 章の要素の写像 ([04_quad.md](04_quad.md)・[05_bend.md](05_bend.md) など) を読む。まず §3 → §5 → §6 を追えばよい。§5.3 の恒等式の証明、特別な場合の分岐の表、§8 の 36 成分の確認は、細部の検算が目的なので飛ばしてよい。記号の規約は 01 章 §8。放射を含む平衡は [14_emittance.md](14_emittance.md)。
 
@@ -353,7 +353,7 @@ $\xi = d\nu/d\delta$。1 周の行列から: $\cos\mu(\delta) = \mathrm{tr}A(\de
 
 $$
 \xi = -\frac1{4\pi}\oint K(s)\,\beta(s)\,ds
-\tag{12.11}
+\tag{12.10}
 $$
 
 薄いレンズの式は、この積分を「$\beta$ は四極の中で一定で、両端の値の平均」と近似したもの。(ここの $K$ は pysad の `el.K1` ($=$ SAD の入力の積分強度 `K1` を長さ $L$ で割ったもの [1/m²])。表の QF は SAD の `K1`=0.35 [1/m]、$L$=0.3 m で $K = 1.1667$ [1/m²]。垂直面は $K \to -K$。)
@@ -368,7 +368,7 @@ $$
 
 $$
 \bar\beta = \beta_0\Bigl(\frac12 + \frac{\sin2\phi}{4\phi}\Bigr) - \alpha_0L\Bigl(\frac{\sin\phi}{\phi}\Bigr)^2 + \gamma_0L^2\,\frac{1}{\phi^2}\Bigl(\frac12 - \frac{\sin2\phi}{4\phi}\Bigr)
-\tag{12.12}
+\tag{12.11}
 $$
 
 ($K < 0$ は $\phi \to i|\phi|$ で $\sin \to \sinh$。) 一方、薄いレンズの式の $(\beta_0 + \beta_1)/2$ ($\beta_1 = \beta(L)$)。$L$ で展開すると ($\sin2\phi = 2\phi - \tfrac{(2\phi)^3}{6} + \tfrac{(2\phi)^5}{120} - \cdots$ を $4\phi$ で割った $\sin2\phi/4\phi = \tfrac12 - \tfrac{\phi^2}{3} + \tfrac{\phi^4}{15} - \cdots$ を使う。下の式に効くのは $\phi^2$ の項まで。展開は sympy でも確認):
@@ -384,21 +384,21 @@ $$
 
 $$
 \bar\beta - \tfrac12(\beta_0 + \beta_1) = -\tfrac16(\gamma_0 - K\beta_0)\,L^2 - \tfrac13K\alpha_0\,L^3 + O(L^4)
-\tag{12.13}
+\tag{12.12}
 $$
 
 **結論 (厚みの補正の大きさ)**: $O(L)$ の項 ($-\alpha_0L$) は両者で同じで消える。最初に残るのは $L^2$ の項で、$K\beta_0L^2/6 = \phi^2\beta_0/6$ を主要項として (γ0 の項は $\gamma_0/(K\beta_0)$ だけ小さい)、相対的な大きさ $\dfrac{\bar\beta - (\beta_0 + \beta_1)/2}{\beta_0} \simeq \dfrac{\phi^2}{6}\Bigl(1 - \dfrac{\gamma_0}{K\beta_0}\Bigr)$。小さいパラメータは $L/\beta$ でなく $\phi^2 = KL^2$ (四極の位相の 2 乗) で、1 次ではなく 2 次。例のリングの四極 ($L = 0.3$ m、$|K| \simeq 1.1$、$\phi^2 \simeq 0.1$) では 1 台あたり $\pm1.7$〜1.8% の補正で、符号は $K\beta$ の符号 (QF の水平 $\bar\beta$ は端の平均より大きく、QD の水平は小さい) による。
 
-| 面・四極 | $K$ [1/m²] | $\phi^2$ | $\beta_0$ [m] | $\alpha_0$ | 端の平均 [m] | $\bar\beta$ (12.12) [m] | 比 $\bar\beta/$端の平均 | $1 + \frac{\phi^2}{6}(1 - \frac{\gamma_0}{K\beta_0})$ |
+| 面・四極 | $K$ [1/m²] | $\phi^2$ | $\beta_0$ [m] | $\alpha_0$ | 端の平均 [m] | $\bar\beta$ (12.11) [m] | 比 $\bar\beta/$端の平均 | $1 + \frac{\phi^2}{6}(1 - \frac{\gamma_0}{K\beta_0})$ |
 |---|---|---|---|---|---|---|---|---|
 | x、QF | 1.1667 | 0.105 | 8.762 | −1.530 | 8.762 | 8.916 | 1.0176 | 1.0169 |
 | x、QD | −1.1000 | −0.099 | 3.741 | 0.653 | 3.741 | 3.676 | 0.9827 | 0.9820 |
 | y、QF | −1.1667 | −0.105 | 4.389 | 0.796 | 4.389 | 4.310 | 0.9820 | 0.9812 |
 | y、QD | 1.1000 | 0.099 | 10.021 | −1.653 | 10.021 | 10.187 | 1.0166 | 1.0159 |
 
-([opt_04_gaps.out.txt](outputs/opt_04_gaps.out.txt) (D)。$\beta_0$ は入口の値。このリングの四極は入口と出口で $\beta$ が等しい (中央に対称) ので、端の平均 $= \beta_0$。$\bar\beta$ は数値積分と (12.12) が 5 桁で一致。)
+([opt_04_gaps.out.txt](outputs/opt_04_gaps.out.txt) (D)。$\beta_0$ は入口の値。このリングの四極は入口と出口で $\beta$ が等しい (中央に対称) ので、端の平均 $= \beta_0$。$\bar\beta$ は数値積分と (12.11) が 5 桁で一致。)
 
-**4〜4.5% の理由**: $\sum K L\,\beta$ では QF の項が正、QD の項が負で、差を取っている。水平: 薄いレンズの式 QF $= 0.35 \times 8.7618 = 3.0666$、QD $= -0.33\times3.7408 = -1.2345$、和 $1.8321$ (1 セルあたり)。厚い四極は QF $= 0.35\times8.9159 = 3.1206$、QD $= -0.33\times3.6759 = -1.2130$、和 $1.9076$。QF は大きく、QD は小さい絶対値に補正される (どちらも和を増やす向き) うえ、補正が 1.7% でも 2 つの大きな項の差なので、和では $1.9076/1.8321 = 1.041$ ($4.1\%$) に拡大される。この 8 セルの和は薄いレンズの式 $-1.1664$ に対し、(12.11) を $\bar\beta$ で積分した値は $-1.2144$ (水平)、垂直は $-1.1273 \to -1.1799$ で、**追跡の Jacobian $(-1.2144,\ -1.1799)$ と 4 桁で一致する** (opt_04 (D))。したがって薄いレンズの式との差は、(12.11) の積分を薄い近似にした分で、全部説明できる。
+**4〜4.5% の理由**: $\sum K L\,\beta$ では QF の項が正、QD の項が負で、差を取っている。水平: 薄いレンズの式 QF $= 0.35 \times 8.7618 = 3.0666$、QD $= -0.33\times3.7408 = -1.2345$、和 $1.8321$ (1 セルあたり)。厚い四極は QF $= 0.35\times8.9159 = 3.1206$、QD $= -0.33\times3.6759 = -1.2130$、和 $1.9076$。QF は大きく、QD は小さい絶対値に補正される (どちらも和を増やす向き) うえ、補正が 1.7% でも 2 つの大きな項の差なので、和では $1.9076/1.8321 = 1.041$ ($4.1\%$) に拡大される。この 8 セルの和は薄いレンズの式 $-1.1664$ に対し、(12.10) を $\bar\beta$ で積分した値は $-1.2144$ (水平)、垂直は $-1.1273 \to -1.1799$ で、**追跡の Jacobian $(-1.2144,\ -1.1799)$ と 4 桁で一致する** (opt_04 (D))。したがって薄いレンズの式との差は、(12.10) の積分を薄い近似にした分で、全部説明できる。
 
 **偏向磁石のあるリング** (例のリング。3 GeV、周長 41.6 m、8 セル、偏向磁石 16 台): 閉軌道が $\delta$ で分散のぶん動き、偏向磁石の端面と本体を動いた軌道が通るので、実効の端面角 ($e + \eta'\delta$) や本体の弱収束の $\delta$ 依存が色収差に入る。$d\nu/d\delta$ ($\delta = \pm10^{-4}$) を、独立な方法と `lat.chromaticity()`・gs・`CHROMATICITY` コマンドで比べた ([opt_02_chromaticity.out.txt](outputs/opt_02_chromaticity.out.txt)、[opt_01_linear_optics.out.txt](outputs/opt_01_linear_optics.out.txt) (e))。
 
@@ -431,12 +431,12 @@ H = \begin{pmatrix}
 \dfrac{H_yJ_2H_x^\top J_2}{1+a} & \left(1 - \dfrac{\det H_y}{1+a}\right)I & -H_y\\[2mm]
 -J_2H_x^\top J_2 & -J_2H_y^\top J_2 & a\,I
 \end{pmatrix}
-\tag{12.10}
+\tag{12.13}
 $$
 
 ($a^2 + \det H_x + \det H_y = 1$、$b^2 + \det R = 1$ ($b$ は (12.3) の $\mu$)、$P$、$B$ は各モードの (12.8) の回転と $B$。) 分散は $\begin{pmatrix}\mathtt{ZX}&\mathtt{EX}\\ \mathtt{ZPX}&\mathtt{EPX}\\ \mathtt{ZY}&\mathtt{EY}\\ \mathtt{ZPY}&\mathtt{EPY}\end{pmatrix} = R\begin{pmatrix}H_x\\ H_y\end{pmatrix}$ で定義される (EX・EPX・EY・EPY が分散、ZX 以下は $z$ モードとの結合 (synchro-beta))。同期ベータ結合がなければ、通常の Twiss と一致すると、ヘルプは書く。
 
-**$H$ がシンプレクティックであることの代数的な導出**。記号: $u \equiv 1 + a$、$d_x \equiv \det H_x$、$d_y \equiv \det H_y$ ($a^2 + d_x + d_y = 1$)、$p_x \equiv 1 - d_x/u$、$p_y \equiv 1 - d_y/u$、2×2 のバー $\bar X = JX^\top J$ (§2。$\bar X^\top = JXJ$、$\det\bar X = \det X$、§5.2)。(12.10) の各ブロックは $H_{11} = p_xI$、$H_{12} = H_x\bar H_y/u$、$H_{13} = -H_x$、$H_{21} = H_y\bar H_x/u$、$H_{22} = p_yI$、$H_{23} = -H_y$、$H_{31} = -\bar H_x$、$H_{32} = -\bar H_y$、$H_{33} = aI$ ($H_xJ_2H_y^\top J_2 = H_x\bar H_y$ による)。$J_6 = \mathrm{diag}(J, J, J)$ に対して $(H^\top J_6H)_{ij} = \sum_kH_{ki}^\top JH_{kj}$ なので、$(H^\top J_6H)_{ij} = \delta_{ij}J$ の各ブロックを示す。2×2 の恒等式 $X^\top JX = \det X\cdot J$ (§5.2 と同じ) を使う。
+**$H$ がシンプレクティックであることの代数的な導出**。記号: $u \equiv 1 + a$、$d_x \equiv \det H_x$、$d_y \equiv \det H_y$ ($a^2 + d_x + d_y = 1$)、$p_x \equiv 1 - d_x/u$、$p_y \equiv 1 - d_y/u$、2×2 のバー $\bar X = JX^\top J$ (§2。$\bar X^\top = JXJ$、$\det\bar X = \det X$、§5.2)。(12.13) の各ブロックは $H_{11} = p_xI$、$H_{12} = H_x\bar H_y/u$、$H_{13} = -H_x$、$H_{21} = H_y\bar H_x/u$、$H_{22} = p_yI$、$H_{23} = -H_y$、$H_{31} = -\bar H_x$、$H_{32} = -\bar H_y$、$H_{33} = aI$ ($H_xJ_2H_y^\top J_2 = H_x\bar H_y$ による)。$J_6 = \mathrm{diag}(J, J, J)$ に対して $(H^\top J_6H)_{ij} = \sum_kH_{ki}^\top JH_{kj}$ なので、$(H^\top J_6H)_{ij} = \delta_{ij}J$ の各ブロックを示す。2×2 の恒等式 $X^\top JX = \det X\cdot J$ (§5.2 と同じ) を使う。
 - **(3,3) ブロック** ($k = 1, 2, 3$ の 3 項): $H_{13}^\top JH_{13} + H_{23}^\top JH_{23} + H_{33}^\top JH_{33} = H_x^\top JH_x + H_y^\top JH_y + a^2J = (d_x + d_y + a^2)J = J$。
 - **(1,1) ブロック**: $H_{11}^\top JH_{11} = p_x^2J$。$H_{21}^\top JH_{21} = \dfrac{1}{u^2}(H_y\bar H_x)^\top J(H_y\bar H_x) = \dfrac{\det(H_y\bar H_x)}{u^2}J = \dfrac{d_xd_y}{u^2}J$。$H_{31}^\top JH_{31} = \bar H_x^\top J\bar H_x = d_xJ$。和の $J$ の係数に $u^2$ をかけると
   $$(u - d_x)^2 + d_xd_y + d_xu^2 = u^2 + d_x\,(d_x + d_y + u^2 - 2u) = u^2 + d_x\,(d_x + d_y + a^2 - 1) = u^2$$
@@ -445,15 +445,15 @@ $$
 - **(1,2) ブロック**: $H_{11}^\top JH_{12} = \dfrac{p_x}{u}JH_x\bar H_y$。$H_{21}^\top JH_{22} = \dfrac{p_y}{u}(H_y\bar H_x)^\top J = \dfrac{p_y}{u}\bar H_x^\top H_y^\top J$。$H_y^\top J = J^{-1}(JH_y^\top J) = -J\bar H_y$ を使うと $= -\dfrac{p_y}{u}(JH_xJ)J\bar H_y = +\dfrac{p_y}{u}JH_x\bar H_y$。$H_{31}^\top JH_{32} = (-\bar H_x)^\top J(-\bar H_y) = (JH_xJ)J\bar H_y = -JH_x\bar H_y$。和は $JH_x\bar H_y\bigl[(p_x + p_y)/u - 1\bigr]$、$p_x + p_y = 2 - (d_x + d_y)/u = 2 - (1 - a^2)/(1 + a) = 2 - (1 - a) = u$ なので 0。
 - **(2,2)、(2,3) ブロック**: 上の (1,1)、(1,3) で $H_x \leftrightarrow H_y$、ブロックの第 1 と第 2 を入れ替えたものと同じ ($H$ は、この入れ替えで $H_{12} \leftrightarrow H_{21}$ が互いに移る形)。(2,1)、(3,1)、(3,2) ブロックは $H^\top J_6H$ が反対称 ($J_6^\top = -J_6$) であることから従う。
 
-以上で $H^\top J_6H = J_6$ ($a^2 + d_x + d_y = 1$ のもとで代数的に)。各中間式の sympy の確認 (中間式は差が 0) と、6 ブロックすべての記号計算 ($H_y$ の 1 成分を $a^2 + d_x + d_y = 1$ から消去)、有理数 30 組 ($a = 3/5$) での全 36 成分の厳密な確認: [opt_04_gaps.out.txt](outputs/opt_04_gaps.out.txt) (F)。浮動小数点では、$a^2 + \det H_x + \det H_y = 1$ を満たす 5 組のランダムな $H_x, H_y$ で最大 $|H^\top J_6H - J_6| = 2.2\times10^{-16}$ ([opt_01_linear_optics.out.txt](outputs/opt_01_linear_optics.out.txt) (f))。**この導出は (12.10) の $H$ について**で、ヘルプの $V = PBR_6H$ 全体がシンプレクティックなことは、$P$、$B$、$R_6$ (§5.2) がそれぞれシンプレクティックなことから従う (未確認: ヘルプにある $V$ の他の主張 ($V$ が 6 次元の固有ベクトルとして 1 周行列を正規形にする、など) は導いていない)。
+以上で $H^\top J_6H = J_6$ ($a^2 + d_x + d_y = 1$ のもとで代数的に)。各中間式の sympy の確認 (中間式は差が 0) と、6 ブロックすべての記号計算 ($H_y$ の 1 成分を $a^2 + d_x + d_y = 1$ から消去)、有理数 30 組 ($a = 3/5$) での全 36 成分の厳密な確認: [opt_04_gaps.out.txt](outputs/opt_04_gaps.out.txt) (F)。浮動小数点では、$a^2 + \det H_x + \det H_y = 1$ を満たす 5 組のランダムな $H_x, H_y$ で最大 $|H^\top J_6H - J_6| = 2.2\times10^{-16}$ ([opt_01_linear_optics.out.txt](outputs/opt_01_linear_optics.out.txt) (f))。**この導出は (12.13) の $H$ について**で、ヘルプの $V = PBR_6H$ 全体がシンプレクティックなことは、$P$、$B$、$R_6$ (§5.2) がそれぞれシンプレクティックなことから従う (未確認: ヘルプにある $V$ の他の主張 ($V$ が 6 次元の固有ベクトルとして 1 周行列を正規形にする、など) は導いていない)。
 
-**K64 との対応** (`tffs.f` の `etwiss2ri`、`tfetwiss`)。`tecalc` は $V$ を (12.10) のように組み立てず、1 周の 6×6 行列の固有ベクトルを数値で求め (`teigenc`・`tnorm`・`tsymp`)、その行列 `ri` から `tfetwiss` が $(\beta, \alpha, \nu, R, H_x, H_y, \ldots)$ を分解して取り出す ((12.10) の逆)。逆に `etwiss2ri` は、パラメータから 6×6 行列を作る (位相 $P$ なし)。
-- `etwiss2ri` (`tffs.f:2569`) の変数: `hx11`〜`hy22` は $H_x$、$H_y$ の成分 ($h_{x,11}$ など。分散 `ex` などから `hx11 = amu*zx - r2*zpy + r4*zy`、`hx12 = amu*ex - r2*epy + r4*ey` のように作る。$R\,[H_x; H_y]$ の逆)、`dethx` $= h_{x11}h_{x22} - h_{x21}h_{x12} = \det H_x$ (`dethy` も同様)、`azz` $= \sqrt{1 - \mathtt{dethx} - \mathtt{dethy}}$ ($= a$。(12.10) の $a$。$a^2 + \det H_x + \det H_y = 1$ から)、`aa` $= 1/(1 + \mathtt{azz})$ (`qmdiag.f` の `aa` とは別の変数。$1/(1 + a)$ を毎回割らずに済ませる)、`amux` $= 1 - \mathtt{dethx}\cdot\mathtt{aa}$ (`amuy` も同様)、`h(4,6)` は $H$ の上 4 行 (x・y モードの行)、`ria(6,6)` は関数 `etwiss2ri` の戻り値の 6×6 行列 (パラメータから作った行列。位相 $P$ なし。名前の `ri` の由来は未確認)。`ria(5:6, :)` が $z$ モードの行。`amu` $= \sqrt{1 - \mathtt{detr}}$ は (12.3) の $\mu$。
-- `etwiss2ri` の `h(1,1)` $=$ `amux` $= 1 - \det H_x/(1 + a)$、`h(1,3)`・`h(1,4)` $= (H_xJ_2H_y^\top J_2)_{1\cdot}/(1 + a)$ (例: `h(1,3)` $= (h_{x12}h_{y21} - h_{x11}h_{y22})/(1 + a)$)、`h(1,5)`・`h(1,6)` $= -(h_{x11}, h_{x12})$、`ria(5,1:2)` $= (h_{x22}, -h_{x12})$ $= (-J_2H_x^\top J_2)_{1\cdot}$、`ria(5,5)` $= a$ と、(12.10) の $H$ の成分が 1 つずつ対応する。`br` は $B$ と $R$ の積 ($\mu/\sqrt{\beta_x}$ など)。
-- `tfetwiss` (`tffs.f:2413`) の変数: 入力 `r(6,6)` は 1 周の行列の固有ベクトルの行列 (`tecalc` の結果)、`az` $= \sqrt{r_{55}r_{66} - r_{65}r_{56}}$ ($z$ モードの 2×2 ブロックの行列式の平方根。ブロックを行列式 1 にそろえる規格化の係数)、`uz11`・`uz12`・`uz21`・`uz22` $= r_{55}/\mathtt{az}$、$r_{56}/\mathtt{az}$、$r_{65}/\mathtt{az}$、$r_{66}/\mathtt{az}$ (行列式 1 に規格化した $z$ ブロック $U_z$。`az` は (12.10) の $a$ に当たる: $z$ モードのブロックは (12.10) で $a\times$(行列式 1 の 2×2) の形で、行列式が $a^2$ になるため。$H$ の $z$ 列の成分は、$x$、$y$ の行の $z$ 成分に $U_z^{-1}$ 相当の組合せをかけて取り出す)。続いて `f` $= 1/(1 + \mathtt{az})$、`ax` $= 1 - (h_{x11}h_{x22} - h_{x21}h_{x12})\,\mathtt{f}$ ($= $ `etwiss2ri` の `amux`、`ay` は `amuy`) と `hi` (上の `etwiss2ri` の `h` に当たる行列) を作る。
+**K64 との対応** (`tffs.f` の `etwiss2ri`、`tfetwiss`)。`tecalc` は $V$ を (12.13) のように組み立てず、1 周の 6×6 行列の固有ベクトルを数値で求め (`teigenc`・`tnorm`・`tsymp`)、その行列 `ri` から `tfetwiss` が $(\beta, \alpha, \nu, R, H_x, H_y, \ldots)$ を分解して取り出す ((12.13) の逆)。逆に `etwiss2ri` は、パラメータから 6×6 行列を作る (位相 $P$ なし)。
+- `etwiss2ri` (`tffs.f:2569`) の変数: `hx11`〜`hy22` は $H_x$、$H_y$ の成分 ($h_{x,11}$ など。分散 `ex` などから `hx11 = amu*zx - r2*zpy + r4*zy`、`hx12 = amu*ex - r2*epy + r4*ey` のように作る。$R\,[H_x; H_y]$ の逆)、`dethx` $= h_{x11}h_{x22} - h_{x21}h_{x12} = \det H_x$ (`dethy` も同様)、`azz` $= \sqrt{1 - \mathtt{dethx} - \mathtt{dethy}}$ ($= a$。(12.13) の $a$。$a^2 + \det H_x + \det H_y = 1$ から)、`aa` $= 1/(1 + \mathtt{azz})$ (`qmdiag.f` の `aa` とは別の変数。$1/(1 + a)$ を毎回割らずに済ませる)、`amux` $= 1 - \mathtt{dethx}\cdot\mathtt{aa}$ (`amuy` も同様)、`h(4,6)` は $H$ の上 4 行 (x・y モードの行)、`ria(6,6)` は関数 `etwiss2ri` の戻り値の 6×6 行列 (パラメータから作った行列。位相 $P$ なし。名前の `ri` の由来は未確認)。`ria(5:6, :)` が $z$ モードの行。`amu` $= \sqrt{1 - \mathtt{detr}}$ は (12.3) の $\mu$。
+- `etwiss2ri` の `h(1,1)` $=$ `amux` $= 1 - \det H_x/(1 + a)$、`h(1,3)`・`h(1,4)` $= (H_xJ_2H_y^\top J_2)_{1\cdot}/(1 + a)$ (例: `h(1,3)` $= (h_{x12}h_{y21} - h_{x11}h_{y22})/(1 + a)$)、`h(1,5)`・`h(1,6)` $= -(h_{x11}, h_{x12})$、`ria(5,1:2)` $= (h_{x22}, -h_{x12})$ $= (-J_2H_x^\top J_2)_{1\cdot}$、`ria(5,5)` $= a$ と、(12.13) の $H$ の成分が 1 つずつ対応する。`br` は $B$ と $R$ の積 ($\mu/\sqrt{\beta_x}$ など)。
+- `tfetwiss` (`tffs.f:2413`) の変数: 入力 `r(6,6)` は 1 周の行列の固有ベクトルの行列 (`tecalc` の結果)、`az` $= \sqrt{r_{55}r_{66} - r_{65}r_{56}}$ ($z$ モードの 2×2 ブロックの行列式の平方根。ブロックを行列式 1 にそろえる規格化の係数)、`uz11`・`uz12`・`uz21`・`uz22` $= r_{55}/\mathtt{az}$、$r_{56}/\mathtt{az}$、$r_{65}/\mathtt{az}$、$r_{66}/\mathtt{az}$ (行列式 1 に規格化した $z$ ブロック $U_z$。`az` は (12.13) の $a$ に当たる: $z$ モードのブロックは (12.13) で $a\times$(行列式 1 の 2×2) の形で、行列式が $a^2$ になるため。$H$ の $z$ 列の成分は、$x$、$y$ の行の $z$ 成分に $U_z^{-1}$ 相当の組合せをかけて取り出す)。続いて `f` $= 1/(1 + \mathtt{az})$、`ax` $= 1 - (h_{x11}h_{x22} - h_{x21}h_{x12})\,\mathtt{f}$ ($= $ `etwiss2ri` の `amux`、`ay` は `amuy`) と `hi` (上の `etwiss2ri` の `h` に当たる行列) を作る。
 - `tfetwiss` は、$H_x$ の成分を `r(5..6, 1..4)` の行 (5・6 行目は $z$ モードの行) から `hx11 = r(6,2)*uz11 - r(5,2)*uz21` のように取り出す。分散は `twiss(mfitex) = axy*hx12 - r22*hy12 + r12*hy22` で、これは $R = \begin{pmatrix}\mu I & Jr^\top J\\ r & \mu I\end{pmatrix}$ の第 1 行と $[H_x; H_y]$ の第 2 列の積 $\mu h_{x12} + (-R_4h_{y12} + R_2h_{y22})$ である。すなわち **EX、EPX、EY、EPY は $R\,[H_x; H_y]$ の第 2 列、ZX、ZPX、ZY、ZPY は第 1 列**。
 
-**確認** ([opt_03_qmdiag_etwiss.out.txt](outputs/opt_03_qmdiag_etwiss.out.txt) (c)): Fortran の `etwiss2ri` を numpy に写して作った 6×6 行列は、(12.10) の $B\,R_6\,H$ (ヘルプの式から作ったもの) と 5 組のランダムなパラメータで $1.1 \times 10^{-16}$ で一致し、シンプレクティック ($1.1 \times 10^{-16}$)。`tfetwiss` を写して `etwiss2ri` の出力に作用させると、$\beta_{x,y}$、$\alpha_{x,y}$、$R$ が $10^{-15}$ で戻り、EX、EPX、EY、EPY、ZX、ZPX、ZY、ZPY が $R\,[H_x; H_y]$ の第 2 列・第 1 列と $1.4 \times 10^{-17}$ で一致する。したがって、(12.10) と K64 の `etwiss2ri` は同じ行列で、$H_x$ の成分と分散の対応は上のとおり。`tecalc` が固有ベクトルからこの形の行列を得る手続き (正規化 `tnorm`、シンプレクティック化 `tsymp`) は、ここでは確認していない。
+**確認** ([opt_03_qmdiag_etwiss.out.txt](outputs/opt_03_qmdiag_etwiss.out.txt) (c)): Fortran の `etwiss2ri` を numpy に写して作った 6×6 行列は、(12.13) の $B\,R_6\,H$ (ヘルプの式から作ったもの) と 5 組のランダムなパラメータで $1.1 \times 10^{-16}$ で一致し、シンプレクティック ($1.1 \times 10^{-16}$)。`tfetwiss` を写して `etwiss2ri` の出力に作用させると、$\beta_{x,y}$、$\alpha_{x,y}$、$R$ が $10^{-15}$ で戻り、EX、EPX、EY、EPY、ZX、ZPX、ZY、ZPY が $R\,[H_x; H_y]$ の第 2 列・第 1 列と $1.4 \times 10^{-17}$ で一致する。したがって、(12.13) と K64 の `etwiss2ri` は同じ行列で、$H_x$ の成分と分散の対応は上のとおり。`tecalc` が固有ベクトルからこの形の行列を得る手続き (正規化 `tnorm`、シンプレクティック化 `tsymp`) は、ここでは確認していない。
 
 ## 9. Fortran の対応
 
@@ -471,8 +471,8 @@ $$
 | スクリプト | 確認すること | 出力 |
 |---|---|---|
 | `opt_02_chromaticity.py` | 偏向磁石のあるリングの色収差: 厳密な $H$ の写像、pysad の追跡、`lat.chromaticity()` の比較、単独の偏向磁石の追跡と厳密な $H$ の差 | [opt_02_chromaticity.out.txt](outputs/opt_02_chromaticity.out.txt) |
-| `opt_03_qmdiag_etwiss.py` | (12.6) の代数的な証明に使う恒等式、`qmdiag` の特別な場合、`etwiss2ri`・`tfetwiss` と (12.10)、(12.9) と位相の進み・薄いレンズの色収差 (sympy) | [opt_03_qmdiag_etwiss.out.txt](outputs/opt_03_qmdiag_etwiss.out.txt) |
-| `opt_04_gaps.py` | 導出の途中式の確認: (A) $BAB^{-1}$ の行列の積 (§6.1)、(B) $A_2 = TA_1T^{-1}$ の成分と $\alpha_2$ (§6.2)、(C) 2×2 の恒等式と (F1)〜(F5) (§5.2・§5.3)、(D) 厚い四極の $\bar\beta$ (12.12) と端の平均との差 (12.13)・例のリングの数値 (§7)、(E) Newton 法の収束係数 $C \simeq 250$ (§3.2)、(F) $H$ のシンプレクティック性の手計算の中間式・全ブロックの記号計算と有理数での確認 (§8)、(G) `qmdiag` の $\det N \ne 0$、$= 0$ の分岐の式が $X_fN^{-1}$、$Y_f(\cdots)$ であること (§5.3) | [opt_04_gaps.out.txt](outputs/opt_04_gaps.out.txt) |
+| `opt_03_qmdiag_etwiss.py` | (12.6) の代数的な証明に使う恒等式、`qmdiag` の特別な場合、`etwiss2ri`・`tfetwiss` と (12.13)、(12.9) と位相の進み・薄いレンズの色収差 (sympy) | [opt_03_qmdiag_etwiss.out.txt](outputs/opt_03_qmdiag_etwiss.out.txt) |
+| `opt_04_gaps.py` | 導出の途中式の確認: (A) $BAB^{-1}$ の行列の積 (§6.1)、(B) $A_2 = TA_1T^{-1}$ の成分と $\alpha_2$ (§6.2)、(C) 2×2 の恒等式と (F1)〜(F5) (§5.2・§5.3)、(D) 厚い四極の $\bar\beta$ (12.11) と端の平均との差 (12.12)・例のリングの数値 (§7)、(E) Newton 法の収束係数 $C \simeq 250$ (§3.2)、(F) $H$ のシンプレクティック性の手計算の中間式・全ブロックの記号計算と有理数での確認 (§8)、(G) `qmdiag` の $\det N \ne 0$、$= 0$ の分岐の式が $X_fN^{-1}$、$Y_f(\cdots)$ であること (§5.3) | [opt_04_gaps.out.txt](outputs/opt_04_gaps.out.txt) |
 | `opt_01_linear_optics.py` | (a) 閉軌道の Newton 法 (2 次収束)、(b) 分散 (12.2) と追跡の差分・pysad の Twiss、(c) $BAB^{-1} = P(\mu)$ と (12.9) (sympy)・ドリフトでの伝搬、(d) `qmdiag` の式 (12.6)(12.7) の確認 (ブロック対角、Riccati 式)、(e) 色収差 (偏向あり)、(e2) 四極だけのリングの色収差、(f) ヘルプの $H$ のシンプレクティック性 | [opt_01_linear_optics.out.txt](outputs/opt_01_linear_optics.out.txt) |
 
 実行: リポジトリのルートから `py -3.12 physics_guide/scripts/opt_01_linear_optics.py` (十数秒)。
@@ -486,8 +486,8 @@ $$
 - 偏向磁石のあるリングの色収差: 垂直の追跡と厳密な $H$ の写像の 0.045 の差の内訳 (§7)。CALC の厚い 6 極の 4 次の分割 (v2、B326) を他のエネルギー・分散の大きい所の強い 6 極・8 極以上で測っていない (k64 は 2 次)。2 次以上の $\delta$ 依存、他のエネルギー・リング。
 - `tecalc` が固有ベクトルから $V$ を得る手続き (`tnorm`・`tsymp`)。$V$ と $H$ の対応は `etwiss2ri`・`tfetwiss` で確認した (§8)。
 - 閉軌道: RADCOD・RADTAPER の分岐 ($dz$ を `trf0` に移す部分、`dptaper`) の導出と確認。Newton 法の収束係数 $C \simeq 250$ (§3.2) を、$f''$ と $(T^* - 1)^{-1}$ から独立に計算して比べてはいない (2 次収束の式と、残差の列から読んだ値の一致のみ)。
-- 色収差の厚い四極 (§7): (12.11)〜(12.13) と数値は偏向のない四極だけのリングの 1 例 (3 GeV、$L = 0.3$ m、$\phi^2 \simeq 0.1$) での確認。偏向磁石の端面・分散に由来する寄与 (偏向磁石のあるリング) は (12.11) の範囲外で、以前の `lat.chromaticity()` と追跡の差はそこにあった (§7。現在の `lat.chromaticity()` は追跡・gs と一致)。
-- 拡張 Twiss (§8): (12.10) の $H$ のシンプレクティック性は代数的に示したが、ヘルプの $V = PBR_6H$ が固有ベクトルとして 1 周行列を正規形にするという主張、`tecalc` の手続きは導いていない。
+- 色収差の厚い四極 (§7): (12.10)〜(12.12) と数値は偏向のない四極だけのリングの 1 例 (3 GeV、$L = 0.3$ m、$\phi^2 \simeq 0.1$) での確認。偏向磁石の端面・分散に由来する寄与 (偏向磁石のあるリング) は (12.10) の範囲外で、以前の `lat.chromaticity()` と追跡の差はそこにあった (§7。現在の `lat.chromaticity()` は追跡・gs と一致)。
+- 拡張 Twiss (§8): (12.13) の $H$ のシンプレクティック性は代数的に示したが、ヘルプの $V = PBR_6H$ が固有ベクトルとして 1 周行列を正規形にするという主張、`tecalc` の手続きは導いていない。
 - 結合の強いとき ($\det r$ が大きい) の整数共鳴・和共鳴の近くの挙動。作動点の整数・半整数共鳴は、(12.2) の逆行列で確認する (例のリングは整数共鳴から 0.03〜0.06 離れており、分散が大きい)。
 
 ## 12. この章で使う Fortran の変数名
@@ -512,9 +512,9 @@ $$
 | `r1`〜`r4`、`c` | $r$ の成分 (R1〜R4)、$\mu$ | `qmdiag.f` の出力 | `optics.periodic_r` の `R`、`a` |
 | `amu` | $\sqrt{1 - \det r}$ ((12.3) の $\mu$) | `tffs.f:2588` (`etwiss2ri`) | (内部) |
 | `dethx`、`dethy` | $\det H_x$、$\det H_y$ | `tffs.f:2626` | (内部) |
-| `azz` | $a = \sqrt{1 - \det H_x - \det H_y}$ ((12.10)) | `tffs.f:2628` | (内部) |
+| `azz` | $a = \sqrt{1 - \det H_x - \det H_y}$ ((12.13)) | `tffs.f:2628` | (内部) |
 | `aa` (`etwiss2ri`) | $1/(1 + a)$ | `tffs.f:2629` | (内部) |
-| `amux`、`amuy` | $1 - \det H_x/(1 + a)$、$1 - \det H_y/(1 + a)$ ((12.10) の対角) | `tffs.f:2630` | (内部) |
+| `amux`、`amuy` | $1 - \det H_x/(1 + a)$、$1 - \det H_y/(1 + a)$ ((12.13) の対角) | `tffs.f:2630` | (内部) |
 | `ria` | `etwiss2ri` の戻り値の 6×6 行列 (パラメータから作る。位相なし) | `tffs.f:2569` | (内部) |
 | `az` | $z$ モードのブロックの行列式の平方根 ($= a$) | `tffs.f:2430` (`tfetwiss`) | (内部) |
 | `uz11`〜`uz22` | 行列式 1 に規格化した $z$ ブロック | `tffs.f:2431` | (内部) |
@@ -528,7 +528,7 @@ $$
 |---|---|
 | x-y-coupling の $R$、$R^{-1}$、$\mu^2 + \det r = 1$ | **原文で確認** (TeX 版・平文版とも同じ。成分表示も TeX 版に有る)。K64 の `qmdiag` と対応 (§5)。 |
 | $\det r \ge 1$ の別の形と DETR | **原文で確認**: TeX 版は「$\det r \ge 1$」、「$\det r \ge 0.625$ で別の形」、「DETR は $a - \det r$、$a = 1.375$」と、同じ文の中で $1$ と $0.625$ の 2 つの閾値が出てくる。平文版も同じ。通常の形の $\mu$ が実数であるには $\det r \le 1$ でよいので、0.625 は DETR の見かけ上の切り替えの閾値とみられる (未確認)。 |
-| extended-Twiss の定義 | **原文で確認**: (12.10)、TeX 版と平文版は同じ式 (記号のみ違う)。 |
+| extended-Twiss の定義 | **原文で確認**: (12.13)、TeX 版と平文版は同じ式 (記号のみ違う)。 |
 | ヘルプに無いもの | (1) 閉軌道の Newton 法 (§3)。(2) 周期解と分散の式 (12.2)。(3) `qmdiag` の閉じた式 (12.6)。(4) Twiss の伝搬 (12.9)。 |
 
 ## 付録 B. K64 の実装の癖・疑い (別枠)

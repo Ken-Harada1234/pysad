@@ -83,6 +83,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <strong>読む順</strong>: 項目の意味を引くときは本文 (この文書)、pysad で使えるかは docs/35_pysad_vs_sadhelp.md、翻訳の方針は docs/36_sadhelp_purpose_policy.md。</p>
 <p><strong>もとにした版</strong>: SADHelp は 1.4.4.2k64 Updated: 10/19/2026 (抜き出したのは 2026-11-17)。この文書は SADHelp.html の機械的な抽出で、pysad の状態は含まない。K64 版 <code>Documents/SADHelp.html</code> の項目数 (FFS コマンド 56)。KEK 公式の SAD ヘルプは別の SAD なので見ていない。</p>
 <p>出典: ローカル <code>&lt;SAD&gt;\Documents\SADHelp.html</code> (1.4.4.2k64 Updated: 10/19/2026。CERN の https://hep-project-sad.web.cern.ch/SADHelp/SADHelp.html は 1.4.0.0k64 2025-07-14 の同系統)。各行は見出しと、その説明の最初の行 (Usage があればその形)。括弧内は最短の省略形。pysad での対応状況は、docs/35_pysad_vs_sadhelp.md (名前ごとの対応表。2026-11-16 に更新)、docs/36_sadhelp_purpose_policy.md (分類と方針)、docs/03_ffs_commands.md §7、docs/05_sadscript.md を参照。</p>
+<p><strong>表の読み方</strong>: 節の見出しの括弧の数は、その節の下位の項目の数である。説明は、最初の行を約 130 字で切ってある (切られた説明は 561 行のうち 130 行ほど)。行の途中で終わっている説明には続きがある (全文は <code>pysad-help 名前 --full</code> か SADHelp)。<code>constants</code>・<code>physical-constants</code> の節は、下位の項目が無いので (0) と出るが、本文はある (<code>physical-constants</code> の本文は、SADHelp の式の記法 <code>EquAlign[...]</code> の文字列のまま)。</p>
 <h2 id="1-ffs-コマンド-56">1. FFS コマンド (56)</h2>
 <table>
 <thead>

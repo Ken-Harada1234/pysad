@@ -691,12 +691,16 @@ gs は使っていません。gs で比べるときは台本に `NORFSW;`、time
 - R. Bartolini and F. Schmidt, "Normal Form via Tracking or Beam Data", Part. Accel. 59, 93 (1998). 追跡やビームデータの周波数解析からハミルトニアンの係数を求める方法。(書誌は検索結果の記載による。CERN の記録の報告書番号は LHC-Project-Report-132。SL/Note 97-62 という番号は確認できませんでした。)
 - J. Bengtsson, "The Sextupole Scheme for the Swiss Light Source (SLS): An Analytic Approach", SLS Note 9/97 (PSI、1997 年 3 月)。6 極による共鳴駆動項・ADTS の解析式 ([PDF](https://www.classe.cornell.edu/~critten/chessu/ms_sextupoles/sls0997.pdf))。§4 の薄い 6 極の式の符号の比較に使った文献はこの系統ですが、**原文は読んでいません** (式の形は記憶による)。
 
-記憶に基づく (未確認。書誌の細部が違うかもしれません):
+書誌 (著者・題・誌名・巻・ページ・年) を検索で確かめたもの (本文は読んでいません。内容の紹介は、一般に知られている範囲です):
 
-- A. J. Dragt and J. M. Finn, "Lie series and invariant functions for analytic symplectic maps", J. Math. Phys. 17, 2215 (1976)。Lie 変換。
-- J. Laskar, "Frequency analysis for multi-dimensional systems", Physica D 67, 257 (1993)、および J. Laskar, C. Froeschlé, A. Celletti, Physica D 56, 253 (1992)。NAFF と周波数マップ。
-- J. Laskar, Icarus 88, 266 (1990)。NAFF の原型 (太陽系の安定性)。
-- J. Laskar and D. Robin, Part. Accel. 54, 183 (1996)。加速器への周波数解析の適用。
+- A. J. Dragt and J. M. Finn, "Lie series and invariant functions for analytic symplectic maps", J. Math. Phys. 17, 2215–2227 (1976)。Lie 変換。
+- J. Laskar, "The chaotic motion of the solar system: A numerical estimate of the size of the chaotic zones", Icarus 88, 266–291 (1990)。NAFF の原型 (太陽系の安定性)。
+- J. Laskar, C. Froeschlé and A. Celletti, "The measure of chaos by the numerical analysis of the fundamental frequencies. Application to the standard mapping", Physica D 56, 253–269 (1992)。NAFF と周波数マップ。
+- J. Laskar, "Frequency analysis for multi-dimensional systems. Global dynamics and diffusion", Physica D 67, 257–281 (1993)。同上。
+- J. Laskar and D. Robin, "Application of frequency map analysis to the ALS", Part. Accel. 54, 183–192 (1996)。加速器への周波数解析の適用。
+
+書誌を確かめていないもの (記憶による):
+
 - A. W. Chao, "Physics of Collective Beam Instabilities in High Energy Accelerators" (Wiley, 1993)。クロマティシティの一般論 (この文書は直接は使っていません)。
 - Touschek 寿命の局所運動量アクセプタンスへの依存は、SAD の Touschek の実装と docs/26 §4.4 を参照。
 

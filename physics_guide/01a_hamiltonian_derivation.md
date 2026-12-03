@@ -62,10 +62,10 @@ $$
 - **一般化運動量 (正準運動量)** は $\vec p = \partial L/\partial\vec v = \gamma m_0 \vec v + e\vec A$。機械的な運動量 $\gamma m_0\vec v$ とは $e\vec A$ だけ違う。SAD の $p_x, p_y$ は正準運動量の方 (§3.3)。
 - **ハミルトニアン**は $H = c\sqrt{(\vec p - e\vec A)^2 + m_0^2c^2} + e\phi$ (式 (1a.34))。
 - **Frenet–Serret 座標**への変換は、母関数 $F_3(\vec p, \vec Q) = -\vec p\cdot\vec r(\vec Q)$ の正準変換で、$\vec P = (p_x,\,p_y,\,(1 + X/\rho)\,p_z)$ (§7)。
-- **独立変数を $t$ から $s$ に替える**には、$s$ を座標から独立変数に、$t$ を独立変数から座標に、**入れ替える**。$t$ に共役な運動量は $-H$ で、新しいハミルトニアンは $H' = -P_s$ (§8)。結果は
+- **独立変数を $t$ から $s$ に替える**には、$s$ を座標から独立変数に、$t$ を独立変数から座標に、**入れ替える**。$t$ に共役な運動量は $-H$ で、新しいハミルトニアンは $\tilde H = -P_s$ (§8)。結果は
 
 $$
-H' = -eA_s - \left(1 + \frac{X}{\rho}\right)\sqrt{p_{\rm m}^2 - (P_X - eA_X)^2 - (P_Y - eA_Y)^2}
+\tilde H = -eA_s - \left(1 + \frac{X}{\rho}\right)\sqrt{p_{\rm m}^2 - (P_X - eA_X)^2 - (P_Y - eA_Y)^2}
 \tag{1a.2}
 $$
 
@@ -590,7 +590,7 @@ $$
 \tag{1a.43}
 $$
 
-$\vec p\cdot\vec n$ などは、運動量の各方向 (水平・垂直・進行方向) の成分で、これを $(p_n, p_b, p_t)$ (Frenet 基底の成分) と書けば $\vec P = (p_n, p_b, (1 + X/\rho)p_t)$。**$s$ 方向の正準運動量だけ、因子 $(1 + X/\rho)$ が付く** (内側と外側で、同じ $ds$ の弧の長さが違うため)。
+$\vec p\cdot\vec n$ などは、運動量の各方向 (水平・垂直・進行方向) の成分で、これを $(p_n, p_b, p_t)$ (Frenet 基底の成分。この $p_t$ は接線方向の成分で、時刻 $t$ に共役な運動量 ([01 章](01_variables_and_conventions.md) と §8 の末尾の母関数 $G(p_t, z; s)$ の $p_t$) とは別の量) と書けば $\vec P = (p_n, p_b, (1 + X/\rho)p_t)$。**$s$ 方向の正準運動量だけ、因子 $(1 + X/\rho)$ が付く** (内側と外側で、同じ $ds$ の弧の長さが違うため)。
 
 ベクトルポテンシャルも、$\vec p$ と同じ変換則 (共変ベクトル) に従う。理由: ラグランジアンの $e\vec A\cdot\vec v$ の項を新しい座標で書く。$\vec v = \dot{\vec r} = \sum_i(\partial\vec r/\partial Q_i)\dot Q_i$ から $e\vec A\cdot\vec v = \sum_i e\,(\vec A\cdot\partial\vec r/\partial Q_i)\,\dot Q_i$。$\dot Q_i$ の係数が $eA_i$ (新しい座標の成分) で、正準運動量は $P_i = \partial L/\partial\dot Q_i$ = (機械的運動量の成分) $+ eA_i$。これは (1a.41) の $\vec P = \vec p\cdot\partial\vec r/\partial\vec Q$ ($\vec p = \vec\pi + e\vec A$) と同じ形で、$A_i = \vec A\cdot\partial\vec r/\partial Q_i$。すなわち $A_X = \vec A\cdot\vec n$、$A_Y = \vec A\cdot\vec b$、$A_s = (1 + X/\rho)\,\vec A\cdot\vec t$ ((1a.42) を使う)。したがって
 
@@ -771,7 +771,7 @@ $t$ の運動 ($dt/ds = \partial\tilde H/\partial P_t$) を、粒子の「バン
 
 ### 9.1 $P_0$ と $\delta$ による規格化
 
-加速器では、設計運動量 $P_0$ で割った量を使う。$H'$ ($= \tilde H$) を $P_0$ で割り、運動量を $p_x = P_X/P_0$、$p_y = P_Y/P_0$、$a_s = eA_s/P_0$ とする。$A_X = A_Y = 0$ (進行方向の磁場はない) として
+加速器では、設計運動量 $P_0$ で割った量を使う。$\tilde H$ を $P_0$ で割り、運動量を $p_x = P_X/P_0$、$p_y = P_Y/P_0$、$a_s = eA_s/P_0$ とする。$A_X = A_Y = 0$ (進行方向の磁場はない) として
 
 $$
 H = \frac{\tilde H}{P_0} = -a_s - \left(1 + \frac{X}{\rho}\right)\sqrt{\left(\frac{p_{\rm m}}{P_0}\right)^2 - p_x^2 - p_y^2}

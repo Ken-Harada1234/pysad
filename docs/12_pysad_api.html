@@ -422,7 +422,7 @@ tab2 <span class="o">=</span> lat<span class="o">.</span>twiss_table(delta<span 
 <p><code>rfsw=True</code> が SAD の <code>RFSW; emit</code>。<code>radcod=True</code> は RADCOD (放射込みの閉軌道)。<code>trf0</code> は追跡 (<code>track_particles</code> の <code>trf0</code>) に渡す。下位関数 <code>tturne(elements, cod0, ph, trf0, rfsw, radcod)</code> と <code>tecalc(state, circ, rfsw)</code> も公開。</p>
 <pre><code class="language-python"><span class="k">from</span> pysad.emit6d <span class="k">import</span> emittance6d
 em <span class="o">=</span> emittance6d(lat, <span class="m">3.0e9</span>, rfsw<span class="o">=</span><span class="k">True</span>)      <span class="c"># 3563 要素で約 1.6 s</span>
-em[<span class="s">'</span><span class="s">emittance_x</span><span class="s">'</span>], em[<span class="s">'</span><span class="s">momentum_spread</span><span class="s">'</span>], em[<span class="s">'</span><span class="s">bunch_length</span><span class="s">'</span>]   <span class="c"># 1.549e-10, 6.947e-4, 3.773e-3</span>
+em[<span class="s">'</span><span class="s">emittance_x</span><span class="s">'</span>], em[<span class="s">'</span><span class="s">momentum_spread</span><span class="s">'</span>], em[<span class="s">'</span><span class="s">bunch_length</span><span class="s">'</span>]   <span class="c"># v2 (既定): 1.521e-10, 6.946e-4, 3.773e-3。k64: 1.549e-10, 6.947e-4, 3.773e-3</span>
 </code></pre>
 <p>下位 API: <code>closed_orbit6d(els, ph, rfsw, radcod, close_z=True, norf_trf0=False) -&gt; (cod, trf0, found, st_full)</code> (temit の tcod 部分。<code>emittance6d</code> と <code>calc6d._closed_orbit</code> が共用)、
 <code>_tcod_radcod(els, ph, cod, rfsw)</code> (tcod.f の直訳、RADCOD ON)、<code>beam_tilt_sizes(beam_matrix) -&gt; (tilt, sigx, sigy)</code> (EMIT の Beam tilt / Beam size)、<code>tturne(..., want_db=True, want_jac=True)</code>
@@ -766,13 +766,14 @@ ffs, I <span class="o">=</span> run_sad_string(script, out<span class="o">=</spa
 <span class="b">print</span>(buf<span class="o">.</span>getvalue())                        <span class="c"># SAD と同じ書式の GO 表・EMIT 報告・Print の出力</span>
 I<span class="o">.</span>get(<span class="s">'</span><span class="s">EMITX</span><span class="s">'</span>), ffs<span class="o">.</span>flags[<span class="s">'</span><span class="s">RFSW</span><span class="s">'</span>], ffs<span class="o">.</span>twiss_value(<span class="s">'</span><span class="s">BX</span><span class="s">'</span>, ffs<span class="o">.</span>nlat), ffs<span class="o">.</span>rows[<span class="o">-</span><span class="m">1</span>]<span class="o">.</span>betx
 </code></pre>
-<p>出力の抜粋 (SAD と同じ書式):</p>
+<p>出力の抜粋 (SAD と同じ書式。v2 = 既定のモードの値):</p>
 <pre><code> Matched. (  0.000    ) DP = 0.01000  DP0 = 0.00000  ExponentOfResidual = 2.0  OffMomentumWeight =   1.000  CALEXP
 $$$         AX    #######  #  -2.08E-14 $$$         BX    #######  #   4.643203 $$$         NX    #######  #  47.580034
-NX = 47.580034238511544  BX at MKC: 1.0923652872679401
+NX = 47.580034238511544  BX at MKC: 1.0923652872679281
 Energy loss per turn U0 =  .2960749 MV  Effective voltage    Vc = 1.4000000 MV
-Emittance X            = 1.5494E-10 m   Emittance Y            = 1.2747E-21 m
+Emittance X            = 1.5087E-10 m   Emittance Y            =  .00000000 m
 </code></pre>
+<p>k64 モードでは、最後の行が <code>Emittance X = 1.5367E-10 m</code> になる (gs は 1.5367E-10 m で、<code>EMITX</code> は 12 桁まで同じ。gs の <code>Emittance Y</code> は 2.7071E-34 m、pysad は 0)。エミッタンスは、<code>go</code> で NX・NY を合わせた後の値である (合わせる前の <code>emittance6d</code> の値は §4)。</p>
 <h3 id="run_sadpy--直下--コマンドライン">run_sad.py (<repo> 直下) — コマンドライン</h3>
 <pre><code>cd &quot;&lt;repo&gt;&quot;
 PYTHONIOENCODING=utf-8 python -u run_sad.py &lt;試験用ラティス&gt;.lat &lt;台本ファイル&gt;
