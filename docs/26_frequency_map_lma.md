@@ -252,7 +252,16 @@ dσ/dΩ = (4 r0²/k⁴) (4/sin⁴θ − 3/sin²θ) で、散乱で δ が a+ を
 検証 (`example/15_lma_touschek/touschek_elegant/touschek_formula*`、[`docs/history/v23_T2.md`](history/v23_T2.md)): 3 次元の一般の積分と実験室系の対のモンテカルロ (厳密な相対論の運動学) に 0.3% 以内、elegant (全要素を 8 分割した標本化) と −1.3〜+0.1%、K64 の表は −14〜+21%。
 elegant の `touschekLifetime` は要素の出口だけを標本化するので、粗いリングでは寿命が +1〜+5% 長く出る。
 
-**バンチ内の δ の分布 (B200)**: **v2 の `TouschekLifetimeLMA[]`・`TouschekLifetime[INF, INF, nz]` (Piwinski 型) と `lma.touschek_lifetime_local_piwinski` は既定で BunchDelta・BunchQs つき (`->False` で切る)。k64 は δ_c = 0 の基準。δ_old = 0 の基準 (K64・Piwinski・elegant) はバンチ内の δ の分布を無視する近似なので、elegant との比較の値は「δ_c = 0 の基準との差」である (比較の値自体は `touschek_piwinski` を直接呼ぶので変わらない)。** 台本 `TouschekLifetimeLMA[BunchDelta->True]`・`lma.touschek_lifetime_local_piwinski(bunch_delta=True)`・`touschek_bunch.touschek_piwinski_bunch`。散乱後の粒子の δ は δ_c + Δ (δ_c = 対の重心の δ ~ N(0, σδ²/2)、Δ は相対運動量の散乱だけで決まる) なので、受容を a ∓ δ_c にして平均する。受容が σδ の 8〜14 倍のとき損失率は ASTRID2 で +1.3〜+2.7%、KEK-LS で +1.8〜+4.3% 増える (寿命が短くなる)。実験室系の 2 粒子の対のモンテカルロ (厳密な相対論の運動学) で δ_c の効果が 2% 以内で再現される。相対運動量の縦成分 q_s の効果 (MC で通常の kick の判定より損失率が ASTRID2 で 2%・KEK-LS で 0.5% 小さい、つまり絶対値の判定との差がその分大きい) は `BunchDelta->True` だけでは入らない。**`BunchQs->True` を足すと q_s の効果も入る** (3 次元の積分 `touschek_bunch.qs_ratio`。絶対値 / kick の損失率の比が MC と ASTRID2 +4.81・+2.22% (MC +4.84・+2.22%)、KEK-LS +4.5・+1.7% (MC +4.5・+1.8%) で 0.3% 以内。12 スライスで求めて補間するので全周で 70 秒。ASTRID2 全周で a/σδ = 9・14・23 の寿命が δ_c = 0 に対し δ_c だけ −2.5・−1.2・−0.5%、q_s も入れて −4.1〜−4.3・−1.9・−0.7% (補間の不確かさ ±0.3%))。elegant・K64・Piwinski の式は kick の基準を δ_old = 0 とし、elegant の `touschekLifetime` には δ の分布を入れる機能が無い。a ≲ 3σδ では使えない (警告)。詳細・限界は `pysad/touschek_bunch.py` の冒頭と `docs/history/v24_A.md` §A3、検証は `example/15_lma_touschek/touschek_elegant/touschek_bunch_mc.py`。
+**バンチ内の δ の分布 (B200)**
+
+- **既定**: v2 の `TouschekLifetimeLMA[]`・`TouschekLifetime[INF, INF, nz]` (Piwinski 型) と `lma.touschek_lifetime_local_piwinski` は、既定で BunchDelta・BunchQs つき (`->False` で切る)。k64 は δ_c = 0 の基準。台本は `TouschekLifetimeLMA[BunchDelta->True]`、Python は `lma.touschek_lifetime_local_piwinski(bunch_delta=True)`・`touschek_bunch.touschek_piwinski_bunch`。
+- **BunchDelta が入れるもの**: 散乱後の粒子の δ は δ_c + Δ (δ_c = 対の重心の δ ~ N(0, σδ²/2)、Δ は相対運動量の散乱だけで決まる) なので、受容を a ∓ δ_c にして平均する。δ_old = 0 の基準 (K64・Piwinski・elegant) は、バンチ内の δ の分布を無視する近似である。
+- **効果の大きさ**: 受容が σδ の 8〜14 倍のとき、損失率は ASTRID2 で +1.3〜+2.7%、KEK-LS で +1.8〜+4.3% 増える (寿命が短くなる)。実験室系の 2 粒子の対のモンテカルロ (厳密な相対論の運動学) で、δ_c の効果が 2% 以内で再現される。
+- **BunchQs が入れるもの**: 相対運動量の縦成分 q_s の効果 (MC で通常の kick の判定より損失率が ASTRID2 で 2%・KEK-LS で 0.5% 小さい、つまり絶対値の判定との差がその分大きい) は、`BunchDelta->True` だけでは入らない。**`BunchQs->True` を足すと q_s の効果も入る** (3 次元の積分 `touschek_bunch.qs_ratio`。絶対値 / kick の損失率の比が MC と ASTRID2 +4.81・+2.22% (MC +4.84・+2.22%)、KEK-LS +4.5・+1.7% (MC +4.5・+1.8%) で 0.3% 以内。12 スライスで求めて補間するので全周で 70 秒)。
+- **全周の寿命への効果**: ASTRID2 全周で a/σδ = 9・14・23 の寿命が、δ_c = 0 に対し、δ_c だけで −2.5・−1.2・−0.5%、q_s も入れて −4.1〜−4.3・−1.9・−0.7% (補間の不確かさ ±0.3%)。
+- **elegant との比較の読み方**: elegant・K64・Piwinski の式は kick の基準を δ_old = 0 とし、elegant の `touschekLifetime` には δ の分布を入れる機能が無い。したがって、elegant との比較の値は「δ_c = 0 の基準との差」である (比較の値自体は `touschek_piwinski` を直接呼ぶので変わらない)。
+- **使えない範囲**: a ≲ 3σδ では使えない (警告)。
+- 詳細・限界は `pysad/touschek_bunch.py` の冒頭と `docs/history/v24_A.md` §A3、検証は `example/15_lma_touschek/touschek_elegant/touschek_bunch_mc.py`。
 
 ### 4.5 信頼して使うための条件と警告 (`pysad/lma.py`・`pysad/lmabucket.py`)
 

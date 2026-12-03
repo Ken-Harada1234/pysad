@@ -69,7 +69,18 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <li>k64 モードの基準: 1e-10 以下の差、表示の桁、丸めカオス後の乱数 seed は追わない。「計算が完走し、物理量が SAD と有意に一致する」ことを基準にする。</li>
 <li>翻訳の範囲: Fortran/C の物理計算は直接翻訳する。<code>Packages/*.n</code> は SADScript のまま pysad のインタプリタで実行するか、Python で書き直す。ファイル・リスト・GUI・描画は Python のライブラリで代替し翻訳しない (<a href="36_sadhelp_purpose_policy.html">36_sadhelp_purpose_policy.md</a>)。</li>
 <li>実行環境: Python 3.12 (<code>py -3.12</code>) に numba / scipy / pytest。<code>PYTHONIOENCODING=utf-8</code>。参照値 (gs) は WSL Ubuntu の <code>bin/gs</code> で取る (<code>NPARA=1;</code> を入れる)。長い計算は優先度を下げて 1 本ずつ流す。</li>
-<li>対象外: EPICS (本物の EPICS との接続は未確認。台本の <code>CaGet</code>・<code>CaPut</code> を pyepics に置き換える使い方は <a href="38_sad_and_python.html">38_sad_and_python.md</a>)、SAD 側の Python ブリッジ <code>PySad.c</code> の翻訳 (非コンパイル。代わりに、Python の関数を SAD の関数として登録する <code>sad.register</code> を pysad に足した)。<code>System[]</code> は既定で実行しない (環境変数 <code>PYSAD_ALLOW_SYSTEM=1</code> で許可。<a href="05_sadscript.html">05_sadscript.md</a>)。Tcl/Tk の GUI と描画 (<code>ListPlot</code>・<code>Plot</code>・<code>OpticsPlot</code> など) は、SAD 自身の <code>Packages/*.n</code> を pysad のインタプリタで解釈して tkinter に表示する方式で対応している (<a href="20_tcltk_gui.html">20_tcltk_gui.md</a>、<a href="21_graphics.html">21_graphics.md</a>)。見た目 (色・大きさ・フォント)・操作の動作は SAD と比べておらず、<code>Canvas3D*</code> は未対応。既知の差: 最初の <code>Window[]</code> の親が、gs では Toplevel、pysad ではルート窓。<code>Options[g]</code> は gs が全オプションを返し、pysad は <code>{}</code>。<code>OpticsPlot</code> の text 項目数は Tk のフォントによる <code>RemoveOverlap</code> の差で違う。<code>w=Window[]</code>・<code>e=Entry[w]</code> は <code>Widget[…]</code> 値になり、<code>e[Insert]</code>・<code>e[Get]</code>・<code>e[Delete]</code> は gs と同じく働く。</li>
+<li>対象外・既定で実行しないもの:<ul>
+<li>EPICS の C・Fortran の接点の翻訳。代わりに、台本の <code>CaGet</code>・<code>CaPut</code> などを pyepics で動かす (<a href="38_sad_and_python.html">38_sad_and_python.md</a>)。本物の制御系で確かめたのは読み取りだけで、書き込みは確かめていない。</li>
+<li>SAD 側の Python ブリッジ <code>PySad.c</code> の翻訳 (非コンパイル。代わりに、Python の関数を SAD の関数として登録する <code>sad.register</code> を pysad に足した)。</li>
+<li><code>System[]</code> は既定で実行しない (環境変数 <code>PYSAD_ALLOW_SYSTEM=1</code> で許可。<a href="05_sadscript.html">05_sadscript.md</a>)。</li>
+</ul>
+</li>
+<li>GUI と描画: Tcl/Tk の GUI と描画 (<code>ListPlot</code>・<code>Plot</code>・<code>OpticsPlot</code> など) は、SAD 自身の <code>Packages/*.n</code> を pysad のインタプリタで解釈して tkinter に表示する方式で対応している (<a href="20_tcltk_gui.html">20_tcltk_gui.md</a>、<a href="21_graphics.html">21_graphics.md</a>)。<ul>
+<li>見た目 (色・大きさ・フォント)・操作の動作は SAD と比べておらず、<code>Canvas3D*</code> は未対応。</li>
+<li>既知の差: 最初の <code>Window[]</code> の親が、gs では Toplevel、pysad ではルート窓。<code>Options[g]</code> は gs が全オプションを返し、pysad は <code>{}</code>。<code>OpticsPlot</code> の text 項目数は Tk のフォントによる <code>RemoveOverlap</code> の差で違う。</li>
+<li><code>w=Window[]</code>・<code>e=Entry[w]</code> は <code>Widget[…]</code> 値になり、<code>e[Insert]</code>・<code>e[Get]</code>・<code>e[Delete]</code> は gs と同じく働く。</li>
+</ul>
+</li>
 <li>扱う要素: DRIFT / BEND / QUAD / SEXT / OCT / DECA / DODECA / MULT (ANGLE≠0 を含む) / SOL / CAVI / TCAVI / UND / COORD / MAP / BEAMBEAM / MARK / MONI / APERT / INS。PHSROT は K64 で動作しない (行列が 0、B38) ため、k64 モードでは追跡が NotImplementedError、v2 モードは意図された写像を実装した (<a href="10_tracking.html">10_tracking.md</a> §9.7)。SPCH は K64 の <code>tturn.f:521</code> の <code>case (icSPCH)</code> が PSPAC フラグのとき <code>tpspac</code> (粒子のメッシュによる空間電荷) を呼ぶ要素で、<strong>v2 モードでは SPAC・PSPAC・WSPAC が <code>TrackParticles</code> に入る</strong> (k64 モードは PSPAC だけが入る。K64 の形状関数まで写した <code>spch_k64.py</code>。SPAC・WSPAC は k64 モードの追跡に入らない)。PROF は K64 のソースに現れず、parser が読むだけ。要素別の状況は <a href="19_other_elements.html">19_other_elements.md</a> ほか各文書。</li>
 <li>未対応・未確認の唯一の一覧は <a href="31_unimplemented_and_unverified.html">31_unimplemented_and_unverified.md</a>。</li>
 </ul>

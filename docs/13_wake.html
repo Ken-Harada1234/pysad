@@ -375,14 +375,8 @@ pysad はこの 2 つを、直した SAD の動作として実装している (�
 <ul>
 <li><code>ffscmd._wake_table</code>: 要素ごとに <code>WakeFunction[Longitudinal|Transverse, 要素名]</code> を評価し、<code>{位置: (縦, 横, dx, dy, theta)}</code> を作る (LWAKE・TWAKE が OFF の側は None)。CAVI と VOLT≠0 の MULT は dx=dy=theta=0、SOL 領域は DX・DY・ROTATE、普通の要素は dy=ROTATE。</li>
 <li><code>ffscmd.fn_track</code>: <code>wake_on = (LWAKE or TWAKE) and TRPT</code> のとき表を作り、<code>kick_factor</code> で <code>fw</code> を出して <code>tr.set_wake(WakeKick, 表)</code>。高速追跡 (TrackRun) で扱えない要素の並びなら <code>SADError</code>。</li>
-<li><code>wake.WakeKick.apply</code>: txwake の本体 (numba)。<code>track6n.turn</code> が要素の前後で呼ぶ。</li>
-<li>
-<p>光学: <code>ffscmd.initial_orbits</code>、<code>ini_optics</code>、<code>_wake_opt_tables</code> (LWAKE/TWAKE の ON/OFF はキック側で見る) から <code>wakeopt.wake_orbits</code>。<code>match6._optics_ini</code> が InitialOrbits を使う。</p>
-</li>
-<li>
-<p><code>WakeKick.apply</code> が <code>track6n.turn</code> から要素の前後で呼ばれる。txwake の z の整列は <code>wake._spsort</code> (K64 の不安定なクイックソートの直訳)。</p>
-</li>
-<li>光学では <code>wakeopt._Kicker.kick</code> が <code>tffswakekick</code> の直訳。</li>
+<li><code>wake.WakeKick.apply</code>: txwake の本体 (numba)。<code>track6n.turn</code> が要素の前後で呼ぶ。txwake の z の整列は <code>wake._spsort</code> (K64 の不安定なクイックソートの直訳)。</li>
+<li>光学: <code>ffscmd.initial_orbits</code>、<code>ini_optics</code>、<code>_wake_opt_tables</code> (LWAKE/TWAKE の ON/OFF はキック側で見る) から <code>wakeopt.wake_orbits</code>。<code>match6._optics_ini</code> が InitialOrbits を使う。キックは <code>wakeopt._Kicker.kick</code> (<code>tffswakekick</code> の直訳)。</li>
 </ul>
 <h2 id="9-関連文書">9. 関連文書</h2>
 <ul>

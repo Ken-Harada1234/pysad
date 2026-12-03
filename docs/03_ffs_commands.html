@@ -409,7 +409,24 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <li><code>CAL_CULATE [FUN|FUN-]…</code> (tfcalc.f): 表示に関数を追加/削除 (<code>txcalc</code>) してから計算。</li>
 </ul>
 <h3 id="33-free--fix-tffsfreefixf">3.3 FREE / FIX (tffsfreefix.f)</h3>
-<p><code>FREE pat [KEY] pat …</code>: <code>tfgetlineps(mode 0)</code> で要素位置を集め、<code>.</code> を含まない名前は <strong>ファミリー先頭 (klp==k) だけ</strong> を変数にする。<code>KEY</code> (次の語) が要素型のキーワード (<code>tfkwrd</code>) なら ivvar にそれを、無ければ既定キーワード <code>nelvx%ival</code> (tfinit.f: DRIFT は L (ival=1, 下限 vlim(1)=0.1)、BEND/QUAD/SEXT/OCT/DECA/DODECA/SOL/CAVI/TCAV は 2 番目のキーワード (ANGLE/K1/K2/K3/…/BZ/VOLT)、MULT は K1、MARK/MONI は 0 → <code>Can't use as variable</code>)。<code>BXI</code> 等の <code>nlistI</code> は先頭 MARK の初期値を変数にする (it=41)。<code>QF.2</code> のように成分を指定すると <code>ivcomp</code> 付き (<code>Info-Component … is coupled to</code>)。<code>valvar = 値/errk</code> で保持。<strong>成分ごとの FREE</strong> (<code>tffsfreefix.f</code>・<code>tfsetv.f</code>・<code>tffsa.f</code> の <code>tfvcomp</code> と gs の実測。両モード): 語に <code>.</code> があれば成分の変数。(a) 既定のキー (QUAD の K1 など) の変数は要素全体の値で、成分は先頭の成分に結合する。先頭の成分 (<code>QF.1</code>) は要素全体と同じ (結合先を <code>???-FFS-Info-Component QF.2 is coupled to QF.1 .</code> で知らせる)。<strong>先頭でない成分 (<code>QF.3</code>) の既定のキーの変数は値を持たず効かない</strong> (K1 は動かない。gs は変数の数に数え、pysad は作らない: 反復の行の最後の数が 1 つ違い、その変数だけで GO すると pysad は <code>?No variable.</code>)。(b) 既定でないキー (BEND の K1、ROTATE) の変数は、その成分だけの値 (<code>tfsetv</code> の <code>ievar2</code>)。(c) 同じ要素の変数は、後から FREE したものが先 (<code>LOOP_I_2</code>)。(d) 要素全体の変数がある所へ成分、成分がある所へ要素全体を FREE するとエラー (<code>A component has been already used as variable: B.6</code>)。(e) <code>tfvcomp</code> は (b) の変数があれば真で、NOKEEPEXP の CALC・GO は展開しない (NOCALEXP)。(f) FIX: <code>FIX B.3</code> は成分、<code>FIX B</code> は成分に触れない、<code>FIX B*</code>・<code>FIX *</code> は成分も消す。<code>VAR</code> の Couple の欄は既定のキーだけ <code>&lt;--</code>、制限値は既定のキー ±1e10、ほかは ±1e99。gs と一致を確認している (小さな FODO、大きなリング A。検証の節)。未確認: COUPLE で結合した要素の成分、<code>USE NOEXPAND</code> の展開済みの成分の値の保存。例 <a href="../example/03_matching/flag_FREE_component.sad"><code>example/03_matching/flag_FREE_component.sad</code></a>。<code>FIX pat [KEY]</code> は一致する変数を削除。ワイルドカード (<code>%*&lt;{|</code>) があれば複数語を続けて読む。</p>
+<p><strong><code>FREE pat [KEY] pat …</code></strong></p>
+<ul>
+<li><strong>対象の集め方</strong>: <code>tfgetlineps(mode 0)</code> で要素位置を集め、<code>.</code> を含まない名前は <strong>ファミリー先頭 (klp==k) だけ</strong> を変数にする。ワイルドカード (<code>%*&lt;{|</code>) があれば複数語を続けて読む。</li>
+<li><strong>変数にするキーワード</strong>: <code>KEY</code> (次の語) が要素型のキーワード (<code>tfkwrd</code>) なら ivvar にそれを、無ければ既定キーワード <code>nelvx%ival</code> (tfinit.f: DRIFT は L (ival=1, 下限 vlim(1)=0.1)、BEND/QUAD/SEXT/OCT/DECA/DODECA/SOL/CAVI/TCAV は 2 番目のキーワード (ANGLE/K1/K2/K3/…/BZ/VOLT)、MULT は K1、MARK/MONI は 0 → <code>Can't use as variable</code>)。<code>BXI</code> 等の <code>nlistI</code> は先頭 MARK の初期値を変数にする (it=41)。<code>valvar = 値/errk</code> で保持。</li>
+<li><strong>成分の指定</strong>: <code>QF.2</code> のように成分を指定すると <code>ivcomp</code> 付き (<code>Info-Component … is coupled to</code>)。</li>
+</ul>
+<p><strong>成分ごとの FREE</strong> (<code>tffsfreefix.f</code>・<code>tfsetv.f</code>・<code>tffsa.f</code> の <code>tfvcomp</code> と gs の実測。両モード)。語に <code>.</code> があれば成分の変数。</p>
+<ul>
+<li>(a) 既定のキー (QUAD の K1 など) の変数は要素全体の値で、成分は先頭の成分に結合する。先頭の成分 (<code>QF.1</code>) は要素全体と同じ (結合先を <code>???-FFS-Info-Component QF.2 is coupled to QF.1 .</code> で知らせる)。<strong>先頭でない成分 (<code>QF.3</code>) の既定のキーの変数は値を持たず効かない</strong> (K1 は動かない。gs は変数の数に数え、pysad は作らない: 反復の行の最後の数が 1 つ違い、その変数だけで GO すると pysad は <code>?No variable.</code>)。</li>
+<li>(b) 既定でないキー (BEND の K1、ROTATE) の変数は、その成分だけの値 (<code>tfsetv</code> の <code>ievar2</code>)。</li>
+<li>(c) 同じ要素の変数は、後から FREE したものが先 (<code>LOOP_I_2</code>)。</li>
+<li>(d) 要素全体の変数がある所へ成分、成分がある所へ要素全体を FREE するとエラー (<code>A component has been already used as variable: B.6</code>)。</li>
+<li>(e) <code>tfvcomp</code> は (b) の変数があれば真で、NOKEEPEXP の CALC・GO は展開しない (NOCALEXP)。</li>
+<li>(f) FIX: <code>FIX B.3</code> は成分、<code>FIX B</code> は成分に触れない、<code>FIX B*</code>・<code>FIX *</code> は成分も消す。</li>
+<li><code>VAR</code> の Couple の欄は既定のキーだけ <code>&lt;--</code>、制限値は既定のキー ±1e10、ほかは ±1e99。</li>
+<li>確認: gs と一致を確認している (小さな FODO、大きなリング A。検証の節)。未確認: COUPLE で結合した要素の成分、<code>USE NOEXPAND</code> の展開済みの成分の値の保存。例 <a href="../example/03_matching/flag_FREE_component.sad"><code>example/03_matching/flag_FREE_component.sad</code></a>。</li>
+</ul>
+<p><strong><code>FIX pat [KEY]</code></strong> は一致する変数を削除。</p>
 <h3 id="34-go-の解法微分フック-tffsmatchf">3.4 GO の解法・微分・フック (tffsmatch.f)</h3>
 <ul>
 <li><strong>tsvd (tfsolv → tsolva)</strong>: 2 重対角化の後、対角の最小値 &gt; <code>anorm*eps</code> なら特異値を落とさず直接解く (quick path)。そうでなければ暗黙 QR + 滑らかな減衰。pysad は <a href="../pysad/tsvd.py"><code>pysad/tsvd.py</code></a> (直訳)。J の条件数が 1e6 以上のとき (INS のフィット) numpy の硬い打ち切りと解が大きく違う。<code>PYSAD_TSVD_NUMPY=1</code> で numpy 版に切り替え。</li>

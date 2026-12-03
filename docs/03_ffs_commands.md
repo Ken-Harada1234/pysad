@@ -106,7 +106,24 @@ FFS は `getwrd` で語 (word) を 1 つ取り、次の順で「誰かが受け�
 
 ### 3.3 FREE / FIX (tffsfreefix.f)
 
-`FREE pat [KEY] pat …`: `tfgetlineps(mode 0)` で要素位置を集め、`.` を含まない名前は **ファミリー先頭 (klp==k) だけ** を変数にする。`KEY` (次の語) が要素型のキーワード (`tfkwrd`) なら ivvar にそれを、無ければ既定キーワード `nelvx%ival` (tfinit.f: DRIFT は L (ival=1, 下限 vlim(1)=0.1)、BEND/QUAD/SEXT/OCT/DECA/DODECA/SOL/CAVI/TCAV は 2 番目のキーワード (ANGLE/K1/K2/K3/…/BZ/VOLT)、MULT は K1、MARK/MONI は 0 → `Can't use as variable`)。`BXI` 等の `nlistI` は先頭 MARK の初期値を変数にする (it=41)。`QF.2` のように成分を指定すると `ivcomp` 付き (`Info-Component … is coupled to`)。`valvar = 値/errk` で保持。**成分ごとの FREE** (`tffsfreefix.f`・`tfsetv.f`・`tffsa.f` の `tfvcomp` と gs の実測。両モード): 語に `.` があれば成分の変数。(a) 既定のキー (QUAD の K1 など) の変数は要素全体の値で、成分は先頭の成分に結合する。先頭の成分 (`QF.1`) は要素全体と同じ (結合先を `???-FFS-Info-Component QF.2 is coupled to QF.1 .` で知らせる)。**先頭でない成分 (`QF.3`) の既定のキーの変数は値を持たず効かない** (K1 は動かない。gs は変数の数に数え、pysad は作らない: 反復の行の最後の数が 1 つ違い、その変数だけで GO すると pysad は `?No variable.`)。(b) 既定でないキー (BEND の K1、ROTATE) の変数は、その成分だけの値 (`tfsetv` の `ievar2`)。(c) 同じ要素の変数は、後から FREE したものが先 (`LOOP_I_2`)。(d) 要素全体の変数がある所へ成分、成分がある所へ要素全体を FREE するとエラー (`A component has been already used as variable: B.6`)。(e) `tfvcomp` は (b) の変数があれば真で、NOKEEPEXP の CALC・GO は展開しない (NOCALEXP)。(f) FIX: `FIX B.3` は成分、`FIX B` は成分に触れない、`FIX B*`・`FIX *` は成分も消す。`VAR` の Couple の欄は既定のキーだけ `<--`、制限値は既定のキー ±1e10、ほかは ±1e99。gs と一致を確認している (小さな FODO、大きなリング A。検証の節)。未確認: COUPLE で結合した要素の成分、`USE NOEXPAND` の展開済みの成分の値の保存。例 [`example/03_matching/flag_FREE_component.sad`](../example/03_matching/flag_FREE_component.sad)。`FIX pat [KEY]` は一致する変数を削除。ワイルドカード (`%*<{|`) があれば複数語を続けて読む。
+**`FREE pat [KEY] pat …`**
+
+- **対象の集め方**: `tfgetlineps(mode 0)` で要素位置を集め、`.` を含まない名前は **ファミリー先頭 (klp==k) だけ** を変数にする。ワイルドカード (`%*<{|`) があれば複数語を続けて読む。
+- **変数にするキーワード**: `KEY` (次の語) が要素型のキーワード (`tfkwrd`) なら ivvar にそれを、無ければ既定キーワード `nelvx%ival` (tfinit.f: DRIFT は L (ival=1, 下限 vlim(1)=0.1)、BEND/QUAD/SEXT/OCT/DECA/DODECA/SOL/CAVI/TCAV は 2 番目のキーワード (ANGLE/K1/K2/K3/…/BZ/VOLT)、MULT は K1、MARK/MONI は 0 → `Can't use as variable`)。`BXI` 等の `nlistI` は先頭 MARK の初期値を変数にする (it=41)。`valvar = 値/errk` で保持。
+- **成分の指定**: `QF.2` のように成分を指定すると `ivcomp` 付き (`Info-Component … is coupled to`)。
+
+**成分ごとの FREE** (`tffsfreefix.f`・`tfsetv.f`・`tffsa.f` の `tfvcomp` と gs の実測。両モード)。語に `.` があれば成分の変数。
+
+- (a) 既定のキー (QUAD の K1 など) の変数は要素全体の値で、成分は先頭の成分に結合する。先頭の成分 (`QF.1`) は要素全体と同じ (結合先を `???-FFS-Info-Component QF.2 is coupled to QF.1 .` で知らせる)。**先頭でない成分 (`QF.3`) の既定のキーの変数は値を持たず効かない** (K1 は動かない。gs は変数の数に数え、pysad は作らない: 反復の行の最後の数が 1 つ違い、その変数だけで GO すると pysad は `?No variable.`)。
+- (b) 既定でないキー (BEND の K1、ROTATE) の変数は、その成分だけの値 (`tfsetv` の `ievar2`)。
+- (c) 同じ要素の変数は、後から FREE したものが先 (`LOOP_I_2`)。
+- (d) 要素全体の変数がある所へ成分、成分がある所へ要素全体を FREE するとエラー (`A component has been already used as variable: B.6`)。
+- (e) `tfvcomp` は (b) の変数があれば真で、NOKEEPEXP の CALC・GO は展開しない (NOCALEXP)。
+- (f) FIX: `FIX B.3` は成分、`FIX B` は成分に触れない、`FIX B*`・`FIX *` は成分も消す。
+- `VAR` の Couple の欄は既定のキーだけ `<--`、制限値は既定のキー ±1e10、ほかは ±1e99。
+- 確認: gs と一致を確認している (小さな FODO、大きなリング A。検証の節)。未確認: COUPLE で結合した要素の成分、`USE NOEXPAND` の展開済みの成分の値の保存。例 [`example/03_matching/flag_FREE_component.sad`](../example/03_matching/flag_FREE_component.sad)。
+
+**`FIX pat [KEY]`** は一致する変数を削除。
 
 ### 3.4 GO の解法・微分・フック (tffsmatch.f)
 

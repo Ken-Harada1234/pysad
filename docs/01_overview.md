@@ -20,7 +20,14 @@ pysad は、加速器コード SAD (K64 版) の計算 (光学・エミッタン
 - k64 モードの基準: 1e-10 以下の差、表示の桁、丸めカオス後の乱数 seed は追わない。「計算が完走し、物理量が SAD と有意に一致する」ことを基準にする。
 - 翻訳の範囲: Fortran/C の物理計算は直接翻訳する。`Packages/*.n` は SADScript のまま pysad のインタプリタで実行するか、Python で書き直す。ファイル・リスト・GUI・描画は Python のライブラリで代替し翻訳しない ([36_sadhelp_purpose_policy.md](36_sadhelp_purpose_policy.md))。
 - 実行環境: Python 3.12 (`py -3.12`) に numba / scipy / pytest。`PYTHONIOENCODING=utf-8`。参照値 (gs) は WSL Ubuntu の `bin/gs` で取る (`NPARA=1;` を入れる)。長い計算は優先度を下げて 1 本ずつ流す。
-- 対象外: EPICS (本物の EPICS との接続は未確認。台本の `CaGet`・`CaPut` を pyepics に置き換える使い方は [38_sad_and_python.md](38_sad_and_python.md))、SAD 側の Python ブリッジ `PySad.c` の翻訳 (非コンパイル。代わりに、Python の関数を SAD の関数として登録する `sad.register` を pysad に足した)。`System[]` は既定で実行しない (環境変数 `PYSAD_ALLOW_SYSTEM=1` で許可。[05_sadscript.md](05_sadscript.md))。Tcl/Tk の GUI と描画 (`ListPlot`・`Plot`・`OpticsPlot` など) は、SAD 自身の `Packages/*.n` を pysad のインタプリタで解釈して tkinter に表示する方式で対応している ([20_tcltk_gui.md](20_tcltk_gui.md)、[21_graphics.md](21_graphics.md))。見た目 (色・大きさ・フォント)・操作の動作は SAD と比べておらず、`Canvas3D*` は未対応。既知の差: 最初の `Window[]` の親が、gs では Toplevel、pysad ではルート窓。`Options[g]` は gs が全オプションを返し、pysad は `{}`。`OpticsPlot` の text 項目数は Tk のフォントによる `RemoveOverlap` の差で違う。`w=Window[]`・`e=Entry[w]` は `Widget[…]` 値になり、`e[Insert]`・`e[Get]`・`e[Delete]` は gs と同じく働く。
+- 対象外・既定で実行しないもの:
+  - EPICS の C・Fortran の接点の翻訳。代わりに、台本の `CaGet`・`CaPut` などを pyepics で動かす ([38_sad_and_python.md](38_sad_and_python.md))。本物の制御系で確かめたのは読み取りだけで、書き込みは確かめていない。
+  - SAD 側の Python ブリッジ `PySad.c` の翻訳 (非コンパイル。代わりに、Python の関数を SAD の関数として登録する `sad.register` を pysad に足した)。
+  - `System[]` は既定で実行しない (環境変数 `PYSAD_ALLOW_SYSTEM=1` で許可。[05_sadscript.md](05_sadscript.md))。
+- GUI と描画: Tcl/Tk の GUI と描画 (`ListPlot`・`Plot`・`OpticsPlot` など) は、SAD 自身の `Packages/*.n` を pysad のインタプリタで解釈して tkinter に表示する方式で対応している ([20_tcltk_gui.md](20_tcltk_gui.md)、[21_graphics.md](21_graphics.md))。
+  - 見た目 (色・大きさ・フォント)・操作の動作は SAD と比べておらず、`Canvas3D*` は未対応。
+  - 既知の差: 最初の `Window[]` の親が、gs では Toplevel、pysad ではルート窓。`Options[g]` は gs が全オプションを返し、pysad は `{}`。`OpticsPlot` の text 項目数は Tk のフォントによる `RemoveOverlap` の差で違う。
+  - `w=Window[]`・`e=Entry[w]` は `Widget[…]` 値になり、`e[Insert]`・`e[Get]`・`e[Delete]` は gs と同じく働く。
 - 扱う要素: DRIFT / BEND / QUAD / SEXT / OCT / DECA / DODECA / MULT (ANGLE≠0 を含む) / SOL / CAVI / TCAVI / UND / COORD / MAP / BEAMBEAM / MARK / MONI / APERT / INS。PHSROT は K64 で動作しない (行列が 0、B38) ため、k64 モードでは追跡が NotImplementedError、v2 モードは意図された写像を実装した ([10_tracking.md](10_tracking.md) §9.7)。SPCH は K64 の `tturn.f:521` の `case (icSPCH)` が PSPAC フラグのとき `tpspac` (粒子のメッシュによる空間電荷) を呼ぶ要素で、**v2 モードでは SPAC・PSPAC・WSPAC が `TrackParticles` に入る** (k64 モードは PSPAC だけが入る。K64 の形状関数まで写した `spch_k64.py`。SPAC・WSPAC は k64 モードの追跡に入らない)。PROF は K64 のソースに現れず、parser が読むだけ。要素別の状況は [19_other_elements.md](19_other_elements.md) ほか各文書。
 - 未対応・未確認の唯一の一覧は [31_unimplemented_and_unverified.md](31_unimplemented_and_unverified.md)。
 
