@@ -245,7 +245,7 @@ MON / MCOD / TCOD はこの SAD ビルドでは何もしない (式として評�
 
 **試験とベンチ**:
 
-- テストは [`pysad/tests/`](../pysad/tests/) (`test_*.py`)。2026-11-30 の通しは、収集 3026 件、**2992 通過・34 skip・失敗 0** (`test_*.py` は 230 ファイル。skip の内訳は README.md の一致度の節)。その後に試験が増え、2026-12-03 に数えた収集は 3187 件・`test_*.py` 242 ファイル (収集だけを数えた。この時点の通しは、この文書の作業では走らせていない)。v2 の試験は `test_v2_*.py` (77 ファイル・1122 件) で `compat.set_mode('v2')` を明示する。その他は gs との比較なので k64 モードで走る ([`conftest.py`](../pysad/tests/script_tests/conftest.py))。
+- テストは [`pysad/tests/`](../pysad/tests/) (`test_*.py`)。2026-12-03 の通しは、**3162 通過・35 skip・失敗 0** (合計 3197 件。下の `--ignore` の 3 本を除く `test_*.py` 241 ファイル。走らせ方と skip の内訳は [27_benchmarks.md](27_benchmarks.md) §5.1)。通しのあとに足された `test_phsrot_psi.py` (1 件) は単独で通過。v2 の試験は `test_v2_*.py` (77 ファイル・1122 件) で `compat.set_mode('v2')` を明示する。その他は gs との比較なので k64 モードで走る ([`conftest.py`](../pysad/tests/script_tests/conftest.py))。
 - 実行:
 
   ```

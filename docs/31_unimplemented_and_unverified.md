@@ -227,7 +227,7 @@ v2 モードの実装は、特記がなければ**gs と比べていない** (gs
 
 | 項目 | 状況 |
 |---|---|
-| `For` | gs は 4 番目の引数 (本体) を実行しない (B71)。k64 モードの pysad は gs と同じ (本体を実行しない)、v2 モードは本体を実行する |
+| `For` | gs は 4 番目の引数 (本体) を実行しない (B71)。k64 モードの pysad は gs と同じ (本体を実行しない)、v2 モードは本体を実行する (定義を 1 行直した gs と、4 引数の動作が一致: docs/30 §7) |
 | Bessel・HermiteH・Ei などの一部 | gs が誤った値を返す (`BesselJ`(100) など。B43〜B47、B53、B54)。pysad は scipy の値 (真値)。`InverseErf` だけ k64 モードが K64 の値、v2 モードが真値 (B47) |
 | 複素の `PolyLog`・`HypergeometricU`・`HurwitzZeta` | gs が誤る点がある (B118〜B120: 非整数次の PolyLog の Re z < 0・Im z ≤ 0・\|z\| > 1、HypergeometricU の b が整数、HurwitzZeta の複素の s で a の畳み方によって誤る)。pysad は両モードで真値 |
 | gs が落ちる | `RadiationField` の SIGSEGV (B49。ほかの引数の渡し方でも落ちる。`tlcalc` の 1 行を直した gs との 1 例の比較は docs/18 §5.1 の 6)、`TRCOD` の SIGSEGV と MEASURE の無出力・MAIN の TRACK (B42。先頭の MARK の位置だけ動く: B151)・`ON FOURIER` の TRACK の SIGSEGV (`tinip`)、`TCAVI` の L≠0 (B36)、PSPAC の既定 (`PSPACNZ=1`、B93)、`SPAC` で粒子数が少ない (2〜33 個などで SIGSEGV・NaN。**原因は粒子数が少ないことで RADIUS の大きさではない**: spkick.f の spmesh の添字。B98)、BEAMBEAM が SOL 領域内にある配置 (B35)、`RenumberElement` (B51)、`BYE ALL` (SIGSEGV)。**`SynchroBeta` の結合ラティスでは gs が落ちない** (24 セル FODO + skew 四極で gs は落ちず k64 と 7 桁一致。SOL・強い結合で落ちるかは未確認) |
