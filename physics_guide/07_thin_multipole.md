@@ -68,7 +68,7 @@ $$
 
 | 量 | SAD (台本・ヘルプ) | K64 の Fortran | pysad |
 |---|---|---|---|
-| 多極の次数 $k$ ($V \propto (x - iy)^{k+1}$。四極 1、6 極 2、…) | `SEXT`・`OCT`・`DECA`・`DODECA` | `kord = nord/2 - 1` (`tthin`、`tthine`)。`nord` = 6 (6 極)、8、10、12 | `kord`。`_THIN_KEY` (`track6.py:895`) |
+| 多極の次数 $k$ ($V \propto (x - iy)^{k+1}$。四極 1、6 極 2、…) | `SEXT`・`OCT`・`DECA`・`DODECA` | `kord = nord/2 - 1` (`tthin`、`tthine`)。`nord` = 6 (6 極)、8、10、12 | `kord`。`_THIN_KEY` (`track6.py:919`) |
 | 積分強度 $K_kL$ [1/m$^{k-1}$] | `K2`・`K3`・`K4`・`K5` | `ak` | `ak = K*L` (`L ≠ 0`)、`ak = K` (`L = 0`)。要素の属性 `K2` は長さあたり |
 | 長さ $L$ [m] | `L` | `al` | `L` |
 | $K_k/k!$ | | `aki = ak/fact(kord)`。`fact` は `multa` の階乗の表 | `aki` |
@@ -547,6 +547,8 @@ $$
 
 ## 9. 端部の非線形フリンジ
 
+(変数名の注意: この節に出てくる Fortran の `kord`・`aki`・`cx`・`d` は `ttfrin` の中の変数で、§6 の `tthin` の同じ名前とは別の量である。`kord` は、`tthin` では $k$、`ttfrin` では $m = k + 1$。`cx` は、`tthin` では $(x - iy)^k$、`ttfrin` では $w = x + iy$。`aki` は、`tthin` では `akf/pr` (補正キックの中は `akf/pr*2`)、`ttfrin` では `ak/al/fact(kord)/4/pr`。`d` は `ttfrin` だけにあり、$\det J$ を表す。一覧は §15 の表。)
+
 ### 9.1 Maxwell 方程式から
 
 長さ $L \neq 0$ の多極の端 ($s = 0$) で、強さが $\kappa(s)$ ($0 \to \kappa_0$) と変わるとき、磁場は Maxwell 方程式から縦成分と高次の項が決まる ([04_quad.md](04_quad.md) §7.2 の四極の場合の一般化)。$2m$ 極 ($m = k + 1$。四極 $m = 2$、6 極 $m = 3$) の、**法線成分の多極**のスカラーポテンシャル ($\vec b = \nabla\Phi$、$w = x + iy$) の主要部は $\Phi_0 = \kappa(s)\,\mathrm{Im}\,w^m/m!$。中面の磁場は $b_y(y = 0) = \partial_y\Phi_0 = \kappa\,\mathrm{Im}(i\,m\,x^{m-1})/m! = \kappa\,x^{m-1}/(m - 1)! = \kappa\,x^k/k!$ で、(7.6) の定義と一致する。
@@ -692,14 +694,14 @@ $$
 
 | 内容 | pysad の関数 (ファイル:行) | 対応する Fortran | 注意 |
 |---|---|---|---|
-| 追跡の 6 極 ($k = 2$) | `track6._tthin_sext` (`track6.py:898`) | `tthin` | `ak = K*L` ($L \neq 0$)、$L = 0$ は `ak = K`。係数は `_TT_ALPHA` など (`:889-892`) |
-| 追跡の 8 極以上 ($k = 3, 4, 5$) | `track6._tthin_gen` (`:746`) | `tthin` の一般 `kord` | `f1`〜`f5` の一般式 (`:776-786`。`kord == 1` の分岐も持つ) |
-| 追跡の非線形フリンジ | `track6._ttfrin6` (`:821`、$m = 3$)、`_ttfrin_gen` (`:1938`、$m \geq 4$)、`_ttfrin_n` (`:1960`) | `ttfrin` | `a`、`ca`、`cx1`、`d`、`cp1`。`z -= (ca*cp1).real` |
-| 追跡 (numba) | `track6n.k_thin` (`track6n.py:643`)、`ttfrin6_1` (`:582`)、`ttfrin_gen_1` (`:603`) | 同上 | |
-| CALC の COD の写像 | `lattice._tthine_cod` (`lattice.py:1755`)、`elkern._tthine_map` (`elkern.py:360`) | `tthine` | 正準運動量のキック |
-| CALC のヤコビアン | `elkern._jac_thin` (`elkern.py:330`)、`_jac_kick` (`:302`)、`emit6d._jac_thin` (`emit6d.py:469`) | `tthine` | 式 (7.13) |
-| CALC (Emittance[]) の全体 | `emit6d._tthine` (`emit6d.py:1778`)、`_tthine_gen` (`:1794`)、`elkern.k_thin` (`:558`) | `tturne.f:592` | v2 は非線形フリンジ (`_lat._thin_fringe_flag`、`lattice.py:1783`) と、$L \neq 0$ の放射 (`krad`) を足す。k64 は K64 のまま (入れない) |
-| 共鳴駆動項 (6 極の項) | `resdrive._thin_funcs` (`resdrive.py:277`) | — | [18_nonlinear_bridge.md](18_nonlinear_bridge.md) |
+| 追跡の 6 極 ($k = 2$) | `track6._tthin_sext` (`track6.py:922`) | `tthin` | `ak = K*L` ($L \neq 0$)、$L = 0$ は `ak = K`。係数は `_TT_ALPHA` など (`:889-892`) |
+| 追跡の 8 極以上 ($k = 3, 4, 5$) | `track6._tthin_gen` (`:770`) | `tthin` の一般 `kord` | `f1`〜`f5` の一般式 (`:776-786`。`kord == 1` の分岐も持つ) |
+| 追跡の非線形フリンジ | `track6._ttfrin6` (`:845`、$m = 3$)、`_ttfrin_gen` (`:1997`、$m \geq 4$)、`_ttfrin_n` (`:2019`) | `ttfrin` | `a`、`ca`、`cx1`、`d`、`cp1`。`z -= (ca*cp1).real` |
+| 追跡 (numba) | `track6n.k_thin` (`track6n.py:656`)、`ttfrin6_1` (`:595`)、`ttfrin_gen_1` (`:616`) | 同上 | |
+| CALC の COD の写像 | `lattice._tthine_cod` (`lattice.py:1830`)、`elkern._tthine_map` (`elkern.py:472`) | `tthine` | 正準運動量のキック |
+| CALC のヤコビアン | `elkern._jac_thin` (`elkern.py:440`)、`_jac_kick` (`:303`)、`emit6d._jac_thin` (`emit6d.py:534`) | `tthine` | 式 (7.13) |
+| CALC (Emittance[]) の全体 | `emit6d._tthine` (`emit6d.py:1855`)、`_tthine_gen` (`:1871`)、`elkern.k_thin` (`:683`) | `tturne.f:592` | v2 は非線形フリンジ (`_lat._thin_fringe_flag`、`lattice.py:1783`) と、$L \neq 0$ の放射 (`krad`) を足す。k64 は K64 のまま (入れない) |
+| 共鳴駆動項 (6 極の項) | `resdrive._thin_funcs` (`resdrive.py:280`) | — | [18_nonlinear_bridge.md](18_nonlinear_bridge.md) |
 
 ## 13. 確認スクリプトと出力
 

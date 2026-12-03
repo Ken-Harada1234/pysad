@@ -747,13 +747,13 @@ $$
 
 | 関数 | 対応する Fortran | 注意 |
 |---|---|---|
-| `track6._sprot` (`track6.py:134`) | `sprot` | 粒子ごとのスピン (`_Particle.s`)。K64 は弦 $2\sin(\theta/2)$。v2 は $\theta$ ($\arcsin$ で直す、B83)。`p.bpar` (SOL・UND) があるときは縦成分を運動量の向きに分けて足す (v2) |
-| `spin.tradke_spin` (`spin.py:70`) | `tradke` のスピン部 | $\partial g/\partial x$ は解析式。添字は 0 始まり。`srot` は `st` (3×9) |
+| `track6._sprot` (`track6.py:136`) | `sprot` | 粒子ごとのスピン (`_Particle.s`)。K64 は弦 $2\sin(\theta/2)$。v2 は $\theta$ ($\arcsin$ で直す、B83)。`p.bpar` (SOL・UND) があるときは縦成分を運動量の向きに分けて足す (v2) |
+| `spin.tradke_spin` (`spin.py:112`) | `tradke` のスピン部 | $\partial g/\partial x$ は解析式。添字は 0 始まり。`srot` は `st` (3×9) |
 | `spin.tchge_rotate_spin`、`tbrote_spin`、`tchge_spin` | `tchge`、`tbrote` | ずれ・ROTATE・CHI2 の座標の回転。K64 は行を逐次更新 (B56)。v2 は行列積 |
-| `spin.spnorm` (`spin.py:395`) | `spnorm` | `PolarizationVector`、`SpinTune`、`sdamp` |
-| `spin.srequpol` (`:592`) | `srequpol` | k64: NaN。v2: `slim_depolarization` (`:793`) |
-| `spin.sideband_depolarization` (`:623`) | (K64 にない) | 側帯の項。準モンテカルロ (Sobol 列) |
-| `spin.spin_results` (`:897`) | `tecalc` の末尾 | `equpol`、`depol_rate`、`taudep`、`spin_orbit` (入口の $N$) |
+| `spin.spnorm` (`spin.py:458`) | `spnorm` | `PolarizationVector`、`SpinTune`、`sdamp` |
+| `spin.srequpol` (`:657`) | `srequpol` | k64: NaN。v2: `slim_depolarization` (`:870`) |
+| `spin.sideband_depolarization` (`:689`) | (K64 にない) | 側帯の項。準モンテカルロ (Sobol 列) |
+| `spin.spin_results` (`:982`) | `tecalc` の末尾 | `equpol`、`depol_rate`、`taudep`、`spin_orbit` (入口の $N$) |
 
 SAD スクリプトでは、`POL` を有効にして `Emittance[]` の `PolarizationTime`、`SpinTune`、`NominalSpinTune`、`Polarization`、`PolarizationVector`、`SpinPrecessionMatrix` を見る。追跡は `TrackParticles` を 9〜11 列 (7 列目 = 歳差の角、8 列目 = $s_y/|s|$) で呼ぶ ([docs/16_spin_pol.md](../docs/16_spin_pol.md) §2)。
 

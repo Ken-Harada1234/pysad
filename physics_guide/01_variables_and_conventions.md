@@ -259,8 +259,8 @@ $$
 | `h0` | $\gamma_0 = \sqrt{1 + p_0^2}$ | `tmacro` | `emit6d._Phys.h0` |
 | `p1`、`h1` | $p_1 = p_0\,p$、$h_1 = \sqrt{1 + p_1^2}$ (= `p2h(p1)`。`p2h` は `tfloor.f:463`。$p_1 > 10^3$ では級数) | `tconvm.f`、`tturne.f:869` | (式の内部) |
 | `dv` | $dv = 1 - v/v_0$ (式 (1.9))。`tconvm.f` では `-g*(1.d0+pr)/h1/(h1+pr*h0) + dvfs`、`tgetdv` では `-(pr+1.d0)/h1/(h1+pr*h0)*dp + dvfs` | `tconvm.f`、`tturne.f:879` | `_Particle.dv`、`_Phys.dv()` |
-| `dvfs` | RF 周波数のずらしによる $dv$ への足し込み。`tsetdvfs` が `dvfs = FSHIFT` (RFSW ON のとき)、`0` (そうでないとき) とする | `tturne.f:859-866` (`tsetdvfs`、`dvfs=merge(rgetgl1('FSHIFT'),0.d0,rfsw)`)。使用は `tconvm.f`、`tturne.f:879` | `ph.dvfs` (`calc6d.py:533`) |
-| `dvdp` | $-\partial dv/\partial\delta$ = `h0/h1**3` (`tturne.f:880`。符号に注意、§4)。$\delta = 0$ で $1/\gamma_0^2$ | `tgetdv` | `_dvz` (`elkern.py:112`、`emit6d.py:427`) |
+| `dvfs` | RF 周波数のずらしによる $dv$ への足し込み。`tsetdvfs` が `dvfs = FSHIFT` (RFSW ON のとき)、`0` (そうでないとき) とする | `tturne.f:859-866` (`tsetdvfs`、`dvfs=merge(rgetgl1('FSHIFT'),0.d0,rfsw)`)。使用は `tconvm.f`、`tturne.f:879` | `ph.dvfs` (`calc6d.py:538`) |
+| `dvdp` | $-\partial dv/\partial\delta$ = `h0/h1**3` (`tturne.f:880`。符号に注意、§4)。$\delta = 0$ で $1/\gamma_0^2$ | `tgetdv` | `_dvz` (`elkern.py:113`、`emit6d.py:427`) |
 | `cod(1..6)` | CALC の閉軌道 ($x, p_x, y, p_y, z, \delta$) の配列 | `tturne.f` など | `c[0..5]` (0 始まり) |
 | `akk` | $K1/L$ (長さあたりの四極強度、K1 は積分強度 `ak`) | `tsolqu.f:52` (`akk = ak/al`) | `akk` |
 | `al` | 要素の長さ $L$ [m] (`tsolqu`・`tsolque`・`tdrife1` などの引数) | `tsolqu.f:49` (`aln0=al/ndiv`)、`tsolqu.f:52` | `L` |

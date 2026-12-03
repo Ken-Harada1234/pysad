@@ -180,7 +180,7 @@ y(i) = y(i) + py(i)*al1
 z(i) = z(i) + dpz*al1 - dv(i)*al   ! z += (ζ-1)/ζ L - dv L
 ```
 
-(2.7) の $-(1 - \zeta)/\zeta = (\zeta - 1)/\zeta = $ `dpz*al1/al` なので一致。pysad の `track6._tdrift_free` (`track6.py:407`) と numba 版 `track6n.drift1` (`track6n.py:317`) は、これをそのまま書いてある。まとめて
+(2.7) の $-(1 - \zeta)/\zeta = (\zeta - 1)/\zeta = $ `dpz*al1/al` なので一致。pysad の `track6._tdrift_free` (`track6.py:431`) と numba 版 `track6n.drift1` (`track6n.py:327`) は、これをそのまま書いてある。まとめて
 
 $$
 x \to x + q\,\mathrm{al1},\quad y \to y + r\,\mathrm{al1},\quad z \to z + \mathrm{dpz}\cdot\mathrm{al1} - dv\,L
@@ -375,13 +375,13 @@ $$
 
 | 内容 | pysad の関数 (ファイル:行) | 対応する Fortran | 注意 |
 |---|---|---|---|
-| 追跡のドリフト (python) | `track6._tdrift_free` (`track6.py:407`) | `tdrift_free` | `c[1]`、`c[3]` は規格化した運動量。`_pxy2dpz` は `_sqrt1(-(px²+py²))` |
-| 追跡のドリフト (numba) | `track6n.drift1` (`track6n.py:317`)、`k_drift` (`:327`) | 同上 | `S[i,6]` が $dv$ |
-| 行列 (2.13)・COD の更新 (CALC) | `lattice._tdrife1_mat` (`lattice.py:2103`)、`_tdrife1_cod` (`:2005`) | `tdrife1` | `dvdp` は引数。`pzi = pr*sqrt(1-a/pr²)` |
-| 行列 (Emittance[]、numba) | `elkern._jac_drift` (`elkern.py:236`)、`k_drift` (`:457`)、`emit6d._jac_drift` (`emit6d.py:434`) | `tdrife1` を `tdrife0` から呼ぶ | `k = L/pz³`、`J[4,5] = k(px²+py²) + dvz·L`、`_dvz` $= h_0/h_1^3$ |
-| COD が 0 のドリフトの 4×4 (旧 API の線形部) | `lattice._drift_matrix_at_cod` (`lattice.py:1697`) | `qtwiss.f:205-240` | $z$ の行を持たない (x, y の行だけ) |
-| 旧 API (要素クラス) | `Drift.transfer_matrix` (`elements.py:103`)、`tracking.track_drift_exact` (`tracking.py:97`) | `tdrift_free` の一部 | `transfer_matrix` は $L/(1+\delta)$ の $x, y$ だけで、$z$ の行を持たない。`track_drift_exact` は $z$ に $dv$ の項が無い。K64 の `tdrift_free`・`tdrife1` とは別実装 (使用箇所は未確認) |
-| $dv$ | `emit6d._Phys.dv` (`emit6d.py:193`)、`elkern._dv` (`elkern.py:103`)、`_dvz` (`:112`) | `tgetdv` | `dvdp` = `_dvz` = $h_0/h_1^3$ |
+| 追跡のドリフト (python) | `track6._tdrift_free` (`track6.py:431`) | `tdrift_free` | `c[1]`、`c[3]` は規格化した運動量。`_pxy2dpz` は `_sqrt1(-(px²+py²))` |
+| 追跡のドリフト (numba) | `track6n.drift1` (`track6n.py:327`)、`k_drift` (`:337`) | 同上 | `S[i,6]` が $dv$ |
+| 行列 (2.13)・COD の更新 (CALC) | `lattice._tdrife1_mat` (`lattice.py:2204`)、`_tdrife1_cod` (`:2099`) | `tdrife1` | `dvdp` は引数。`pzi = pr*sqrt(1-a/pr²)` |
+| 行列 (Emittance[]、numba) | `elkern._jac_drift` (`elkern.py:237`)、`k_drift` (`:581`)、`emit6d._jac_drift` (`emit6d.py:450`) | `tdrife1` を `tdrife0` から呼ぶ | `k = L/pz³`、`J[4,5] = k(px²+py²) + dvz·L`、`_dvz` $= h_0/h_1^3$ |
+| COD が 0 のドリフトの 4×4 (旧 API の線形部) | `lattice._drift_matrix_at_cod` (`lattice.py:1703`) | `qtwiss.f:205-240` | $z$ の行を持たない (x, y の行だけ) |
+| 旧 API (要素クラス) | `Drift.transfer_matrix` (`elements.py:105`)、`tracking.track_drift_exact` (`tracking.py:97`) | `tdrift_free` の一部 | `transfer_matrix` は $L/(1+\delta)$ の $x, y$ だけで、$z$ の行を持たない。`track_drift_exact` は $z$ に $dv$ の項が無い。K64 の `tdrift_free`・`tdrife1` とは別実装 (使用箇所は未確認) |
+| $dv$ | `emit6d._Phys.dv` (`emit6d.py:193`)、`elkern._dv` (`elkern.py:104`)、`_dvz` (`:113`) | `tgetdv` | `dvdp` = `_dvz` = $h_0/h_1^3$ |
 | `DISKIN` | `sadkw.py` の要素のキーワード表のみ | `tturn.f:296` | 追跡で使わない (未実装。§7.2) |
 
 ## 13. 確認スクリプトと出力

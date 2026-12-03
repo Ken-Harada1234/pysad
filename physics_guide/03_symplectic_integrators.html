@@ -1406,7 +1406,7 @@ M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <tr>
 <td>四極の Strang の構造 (<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mtext> </mtext><mi>B</mi><mtext> </mtext><mi>D</mi></mrow><annotation encoding="application/x-tex">D\,B\,D</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">D</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">D</span></span></span></span>、隣り合う <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi></mrow><annotation encoding="application/x-tex">D</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">D</span></span></span></span> を 1 つに)</td>
 <td><code>tsolqu.f:61-95</code> (本章の範囲では刻みの構造だけ読んだ。式は 04 章)</td>
-<td><code>quadbody.group</code> (<code>quadbody.py:76</code>)、<code>ngroup</code></td>
+<td><code>quadbody.group</code> (<code>quadbody.py:80</code>)、<code>ngroup</code></td>
 </tr>
 <tr>
 <td>Yoshida の係数</td>
@@ -1416,7 +1416,7 @@ M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <tr>
 <td>方式の選択 (k64 は Strang、v2 は Yoshida)</td>
 <td>—</td>
-<td><code>quadbody.scheme()</code>、<code>set_scheme</code> (<code>quadbody.py:45</code>)、<code>scheme</code> (<code>:53</code>)</td>
+<td><code>quadbody.scheme()</code>、<code>set_scheme</code> (<code>quadbody.py:45</code>)、<code>scheme</code> (<code>:54</code>)</td>
 </tr>
 <tr>
 <td>力勾配型の係数</td>
@@ -1426,17 +1426,17 @@ M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <tr>
 <td>力勾配型の本体 (追跡)</td>
 <td><code>tquad.f:118-</code> (<code>tthin</code>)。<code>ala = al*alpha1</code>、<code>alb = al*alpha</code> (<code>:173-174</code>)。補正キックは <code>kord = 2</code> が <code>:208-</code>、<code>kord = 1</code> が <code>:239-</code>、一般の <code>kord</code> が <code>:261-</code></td>
-<td><code>track6._tthin_sext</code> (<code>track6.py:898</code>)、<code>_tthin_gen</code> (<code>:746</code>)</td>
+<td><code>track6._tthin_sext</code> (<code>track6.py:922</code>)、<code>_tthin_gen</code> (<code>:770</code>)</td>
 </tr>
 <tr>
 <td>CALC の 2 次の分割</td>
 <td><code>tthine.f:36-87</code> (<code>ala = al/6</code>、<code>alb = al/1.5</code>)</td>
-<td><code>lattice._tthine_cod</code> (<code>lattice.py:1755</code>)、<code>elkern._tthine_map</code> (<code>:360</code>)</td>
+<td><code>lattice._tthine_cod</code> (<code>lattice.py:1830</code>)、<code>elkern._tthine_map</code> (<code>:472</code>)</td>
 </tr>
 <tr>
 <td>刻みの数の式</td>
 <td>§10</td>
-<td><code>quadbody.ndiv</code>・<code>ndiv_calc</code> (<code>quadbody.py:59</code>・<code>:65</code>)</td>
+<td><code>quadbody.ndiv</code>・<code>ndiv_calc</code> (<code>quadbody.py:67</code>・<code>:65</code>)</td>
 </tr>
 </tbody>
 </table>
@@ -1546,7 +1546,7 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <td><code>ndivrad</code></td>
 <td>放射による分割数 (§10)</td>
 <td><code>tffs.f:641</code></td>
-<td><code>track6._ndivrad</code> (<code>track6.py:549</code>)</td>
+<td><code>track6._ndivrad</code> (<code>track6.py:573</code>)</td>
 </tr>
 </tbody>
 </table>

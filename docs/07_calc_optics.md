@@ -40,7 +40,7 @@ NX=  6.696329  NY=  4.906056
 BX=  5.025185  EX=   .565228
 ```
 
-数字の意味: `Twiss["NX","$$$"]` は 1 周の位相進み [rad] を 2π で割ったチューンで、(νx, νy) = (6.696, 4.906)。`BX` は先頭 (ORIGIN) での水平ベータ関数 5.03 m、`EX` は水平分散 0.565 m (結合がなければ物理分散と同じ。結合があるときはモード座標の分散で、物理分散は `PEX`。§3)。24 セル全体で偏向角が 2π になり、1 セルの位相進みは水平 0.279 (= 6.696/24) の周期。偏向磁石 15 度 ×24 のリングで分散が 0.5 m 台なのは、BEND の曲率半径 4.58 m と偏向角の大きさから見て妥当な大きさである (定量的な照合はしていない)。
+数字の意味: `Twiss["NX","$$$"]` は 1 周の位相進み [rad] を 2π で割ったチューンで、(νx, νy) = (6.696, 4.906)。`BX` は先頭 (ORIGIN) での水平ベータ関数 5.03 m、`EX` は水平分散 0.565 m (結合がなければ物理分散と同じ。結合があるときはモード座標の分散で、物理分散は `PEX`。§3)。24 セル全体で偏向角が 2π になり、1 セルの位相進みは水平 0.279 (= 6.696/24) の周期。偏向磁石 15 度 ×24 のリングで分散が 0.5 m 台なのは、収束を一様とみなした見積もりと同じ大きさである: 一様な収束では分散の式が η″ + (νx/R)² η = 1/R (R = 周長/2π) で、定数の解は η = R/νx²。R = 105.6/2π = 16.81 m、νx = 6.696 で 0.375 m になる。実際の `EX` はリングの中で 0.309〜0.619 m の間を動き (`Twiss["EX", Range[LINE["LENGTH"]]]` の最小と最大。pysad で確認)、ORIGIN (QF のすぐ手前) は最大に近い。
 
 ![FODO リングの 1 セルの β 関数・分散・ラティス](figures/07_calc_optics_fodo_cell.svg)
 
@@ -189,7 +189,7 @@ pysad `ffscmd.row_frac`: `L·fr`, `ANGLE·fr`, `E1` はそのまま, `E2=0` の�
 | 伝搬 (qtwiss1) | 要素に入る前に βx, βy > 0 でなければ over: 直前の正常な行のコピーで以降を埋め stabx=staby=偽 | `twiss(sad_stab=)` の伝搬 (`_transport_twiss(clamp=False)`) |
 | 伝搬後の再判定 (`qcell.f:351-397`) | lb と終点の Twiss から trace=x11+x22 を作り直し、CELL では再び INTRES/HALFRES 判定 (`fam` では判定しない。立っていなければ trace=4/trace)、最後に `stab .and. (codfnd .or. fam)` | `twiss(sad_stab=)` (`Lattice._qstat` の tracex, tracey, stabx, staby) |
 | 不安定の表示 | `tffsa.f:1229-1247`: 全 idp の optstat に偽があれば `Horizontal` / `Vertical` / `Horizontal/Vertical` + ` Unstable.`。CALC/GO の条件表に `1/$$$ BMAGX/BMAGY` が加わる (tfshow: cellstab が偽)。nstab は残差が 0 でない idp ごとに偽を数える (条件が何もなければ 0 で `Matched.`) | `FFSState.print_unstable`、`print_fit_table`、`Matcher._tffscalc` (`cellstab`, `last_stab`) |
-| 整数共鳴帯をまたぐ (`tffscalc.f:196-213`) | オフモメンタム点で `aint(NX/2π)` (INTRES)、`aint(NX/π)` (HALFRES)、`aint((NX+NY)/2π)` (SUMRES)、`floor((NX−NY)/2π)` (DIFFRES) が中心運動量と違えば unstable | `match6.py:405-432` に直訳 (既定 INTRES/HALFRES/SUMRES=T, DIFFRES=F) |
+| 整数共鳴帯をまたぐ (`tffscalc.f:196-213`) | オフモメンタム点で `aint(NX/2π)` (INTRES)、`aint(NX/π)` (HALFRES)、`aint((NX+NY)/2π)` (SUMRES)、`floor((NX−NY)/2π)` (DIFFRES) が中心運動量と違えば unstable | `match6.py` の `Matcher._optics_idp` に直訳 (既定 INTRES/HALFRES/SUMRES=T, DIFFRES=F) |
 
 安定時のみ (全 idp が安定のとき) `twmov(…,.false.)` で第1要素に書き戻すので、次の CALC は最後に安定だった解から始まる。pysad も `_cod_prev` と `_mark_init` を安定時だけ更新する。詳細・ベンチ (Level 28) は docs/history/work_unstable.md。
 

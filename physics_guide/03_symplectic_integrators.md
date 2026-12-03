@@ -648,13 +648,13 @@ $$
 
 | 内容 | Fortran (ファイル:行) | pysad |
 |---|---|---|
-| 四極の Strang の構造 ($D\,B\,D$、隣り合う $D$ を 1 つに) | `tsolqu.f:61-95` (本章の範囲では刻みの構造だけ読んだ。式は 04 章) | `quadbody.group` (`quadbody.py:76`)、`ngroup` |
+| 四極の Strang の構造 ($D\,B\,D$、隣り合う $D$ を 1 つに) | `tsolqu.f:61-95` (本章の範囲では刻みの構造だけ読んだ。式は 04 章) | `quadbody.group` (`quadbody.py:80`)、`ngroup` |
 | Yoshida の係数 | (K64 に無い) | `_W1`、`_W0` (`quadbody.py:37-38`)、`QB_BW` (`:40`) |
-| 方式の選択 (k64 は Strang、v2 は Yoshida) | — | `quadbody.scheme()`、`set_scheme` (`quadbody.py:45`)、`scheme` (`:53`) |
+| 方式の選択 (k64 は Strang、v2 は Yoshida) | — | `quadbody.scheme()`、`set_scheme` (`quadbody.py:45`)、`scheme` (`:54`) |
 | 力勾配型の係数 | `tquad.f:131-135` (`alpha`、`beta`、`gamma`、`alpha1`) | `track6._TT_ALPHA`・`_TT_ALPHA1`・`_TT_BETA`・`_TT_GAMMA` |
-| 力勾配型の本体 (追跡) | `tquad.f:118-` (`tthin`)。`ala = al*alpha1`、`alb = al*alpha` (`:173-174`)。補正キックは `kord = 2` が `:208-`、`kord = 1` が `:239-`、一般の `kord` が `:261-` | `track6._tthin_sext` (`track6.py:898`)、`_tthin_gen` (`:746`) |
-| CALC の 2 次の分割 | `tthine.f:36-87` (`ala = al/6`、`alb = al/1.5`) | `lattice._tthine_cod` (`lattice.py:1755`)、`elkern._tthine_map` (`:360`) |
-| 刻みの数の式 | §10 | `quadbody.ndiv`・`ndiv_calc` (`quadbody.py:59`・`:65`) |
+| 力勾配型の本体 (追跡) | `tquad.f:118-` (`tthin`)。`ala = al*alpha1`、`alb = al*alpha` (`:173-174`)。補正キックは `kord = 2` が `:208-`、`kord = 1` が `:239-`、一般の `kord` が `:261-` | `track6._tthin_sext` (`track6.py:922`)、`_tthin_gen` (`:770`) |
+| CALC の 2 次の分割 | `tthine.f:36-87` (`ala = al/6`、`alb = al/1.5`) | `lattice._tthine_cod` (`lattice.py:1830`)、`elkern._tthine_map` (`:472`) |
+| 刻みの数の式 | §10 | `quadbody.ndiv`・`ndiv_calc` (`quadbody.py:67`・`:65`) |
 
 (行番号は参照した K64 のソース、pysad のファイルのもの。)
 
@@ -687,7 +687,7 @@ SAD の変数名の注釈の規約は [01_variables_and_conventions.md](01_varia
 | `aki` | $\mathrm{ak}/(k!\,p)$ (補正キックの中。`akf/pr*2`)。1 回のキックでは `akf/pr` ($\mathrm{akf} = \mathrm{ak}/k!/2$) | `tquad.f` | `aki` |
 | `eps`、`eps0`、`epsdef` | $\varepsilon = \mathrm{epsdef}\times\mathrm{eps0}$ (`eps0` = 要素の EPS。0 なら `epsdef`) | `tsolqu.f:14、43-46` | `eps0`、`quadbody.ndiv` の `eps` |
 | `ndiv` | 刻みの数 | `tsolqu.f:47` ほか | `quadbody.ndiv()` |
-| `ndivrad` | 放射による分割数 (§10) | `tffs.f:641` | `track6._ndivrad` (`track6.py:549`) |
+| `ndivrad` | 放射による分割数 (§10) | `tffs.f:641` | `track6._ndivrad` (`track6.py:573`) |
 
 ## 付録 A. ヘルプの記述・K64 との違い (分割の一般論)
 

@@ -100,7 +100,7 @@ pysad は「再導出せず直訳」が方針なので、下記の癖は (バグ
 <td>A7</td>
 <td><strong>E1/E2 は常に ANGLE に対する比</strong> (<code>psi1=E1*ANGLE+AE1</code>)。E1=0.5 で ANGLE/2、E1=1 で ANGLE。逆向き要素では E1↔E2 を入れ替える</td>
 <td>tffs.f:1261-1262、tbende.f:448、INTGRL.f:91</td>
-<td>lattice/emit6d/track6 の Bend.E1 は rad (= E1×ANGLE+AE1)。parser.py:349-354 が SAD と同じ <code>E1 = E1*angle + AE1</code>, <code>E2 = E2*angle + AE2</code> に変換する。逆向き通過は parser.py:385-386 で E1↔E2 を入れ替える</td>
+<td>lattice/emit6d/track6 の Bend.E1 は rad (= E1×ANGLE+AE1)。<code>parser.py</code> の <code>_build_element0</code> が SAD と同じ <code>E1 = E1*angle + AE1</code>, <code>E2 = E2*angle + AE2</code> に変換する。逆向き通過は、同じ関数の中で E1↔E2 を入れ替える</td>
 </tr>
 <tr>
 <td>A8</td>
@@ -316,7 +316,7 @@ pysad は「再導出せず直訳」が方針なので、下記の癖は (バグ
 <td>A43</td>
 <td><strong>MOMENTUM の初期値は 30 GeV</strong> (<code>RsetGL('MOMENTUM',30.d9)</code>)。スクリプトが MOMENTUM を設定せずに追跡・Emittance[] を呼ぶとこの値で計算される</td>
 <td>initb1.f:1698</td>
-<td><code>ffscmd</code> のグローバル既定 30e9 (ffscmd.py:376, 464)。<strong>v2 で追加</strong> (B67): MOMENTUM を MAIN でも FFS でも設定しないまま運動量を使う計算に入ると 1 度だけ警告 (値は変えない)</td>
+<td><code>ffscmd</code> のグローバル既定 30e9。<strong>v2 で追加</strong> (B67): MOMENTUM を MAIN でも FFS でも設定しないまま運動量を使う計算に入ると 1 度だけ警告 (値は変えない)</td>
 </tr>
 <tr>
 <td>A44</td>
@@ -522,13 +522,13 @@ pysad は「再導出せず直訳」が方針なので、下記の癖は (バグ
 <td>C6</td>
 <td><strong>PolynomialFit は平均 0 (xa=0) のとき xl=1 になる</strong> (<code>If[xa, Table[...], 1]</code>) ので係数の次数補正が壊れる → 当てはめには別の関数を自作して使う</td>
 <td>Packages/Fit.n:37-56</td>
-<td>sadscript.py:877- が Fit.n をそのまま評価 (癖も再現。k64 モード)。<strong>v2 で修正</strong> (B18): x の平均が 0 のときの係数を正しく (numpy.polyfit と 1e-13)</td>
+<td><code>sadscript.py</code> の <code>_PRELUDE</code> (SADScript で書いた定義) が Fit.n をそのまま評価 (癖も再現。k64 モード)。<strong>v2 で修正</strong> (B18): x の平均が 0 のときの係数を正しく (numpy.polyfit と 1e-13)</td>
 </tr>
 <tr>
 <td>C7</td>
 <td><strong>tffsmatch の fuzz は NaN でモードを変えない。</strong> 残差が悪化すると crate&lt;0 → log10 が NaN → gfortran の min/max は NaN を無視して badcnv=0 → DESCEND に切り替えず fmincube の直線探索。再現しないと早く "Residual =" で止まる</td>
 <td>tffsmatch.f:255-289</td>
-<td>match6.py:113-121 (<code>_log10</code> が NaN を返し fuzz が 1)</td>
+<td><code>match6.py</code> の <code>_log10</code> (NaN を返し fuzz が 1)</td>
 </tr>
 <tr>
 <td>C8</td>
@@ -576,7 +576,7 @@ pysad は「再導出せず直訳」が方針なので、下記の癖は (バグ
 <td>C15</td>
 <td><strong><code>type</code> の出力書式</strong>: 値はタブ位置 26, 31, 36, … (次の位置まで空白、最低 1 つ)、数値は最短表現で先頭の 0 を書かない (.413)</td>
 <td>tftype.f。Level 16 で書式一致</td>
-<td>ffscmd.py:1563- <code>type_cmd</code>, :83 <code>_shortest</code></td>
+<td><code>ffscmd.py</code> の <code>type_cmd</code>、<code>_shortest</code></td>
 </tr>
 <tr>
 <td>C16</td>

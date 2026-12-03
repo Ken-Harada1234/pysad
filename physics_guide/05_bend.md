@@ -590,6 +590,8 @@ $$
 
 に取り直す (ヘルプ。**原文で確認**: $L'$ の式は TeX 版・平文版とも同じ。K64 は入口と出口で別の F1 を許し、$((\phi_0\mathrm{fb1})^2 + (\phi_0\mathrm{fb2})^2)/(48L)$ と書く。`tffs.f:1282`、`tbende.f:384`)。同じ F1 では一致。
 
+(読み方: 追跡と CALC が使うのは (5.43) だけである。次の「$L'$ の導出」の (A)〜(D) と「ODE による確認」は、入口と出口の面が斜め・非対称の場合まで含めて (5.43) の出どころと限界を確かめる部分で、初めて読むときは飛ばして、この節の終わりの「F1 領域の分割」に進んでよい。)
+
 **$L'$ の導出 (K0 = 0、$\mathrm{F1}^2$ の 1 次)**。方針: 端の磁場が幅をもって立ち上がるとき、設計軌道 (入口の基準面で $x = p_x = 0$) が硬い端の円弧からどれだけずれるかを (5.41) と同じ $1/\rho_b$ の 1 次で求め、そのずれを吸収する円の半径 ($= L'/\phi_0$) を、円と面の幾何から決める。ヘルプの (5.43) は $\psi_1 = \psi_2 \approx 0$ の場合に当たり、以下では $\psi_1 \neq \psi_2$ と斜め入射にまで広げて、ヘルプの式との関係を調べる。記号: $\phi_0 = \mathrm{ANGLE}$、$s_0 \equiv -I_1/\rho_b$ ($I_1 = \int(s - s_0')(g - \Theta)\,ds$。直線の立ち上がりで $s_0 = \mathrm{F1}^2/(24\rho_b)$、(5.41))、$\hat e_{x1}$・$\hat e_{f2}$・$\hat E$ は §5.3 と同じ ($\hat E = (-\sin\tfrac{\phi_0}2,\ \cos\tfrac{\phi_0}2)$ は弦の向き)。
 
 **(A) 入口の端のずれ (斜め入射)**。入口の面の座標系 ($s$ が面の法線、$x$ が面に沿う向き) で、設計軌道は $p_x = p\sin\psi_1$、$p_z = p\cos\psi_1$ ($p = 1$ なら $\sin\psi_1$、$\cos\psi_1$) で入る ((5.21))。$y = p_y = 0$ とし、(5.32) を使う:
@@ -847,20 +849,20 @@ CALC の `tbende` (`tbende.f:351-561`) は、追跡と**同じ段**の各写像�
 
 | 内容 | pysad の関数 (ファイル:行) | 対応する Fortran | 注意 |
 |---|---|---|---|
-| 追跡の K1 = 0 の全体 | `track6._tbend_ens` (`track6.py:1620`)、`_tbend0_ens` (`:1735`) | `tbend` | `el.E1`・`el.E2` は角 (rad)。`psi1 = el.E1` |
-| 円弧と端面 (python) | `track6._tbendcore` (`:969`) | `tbendcore` | 変数名は Fortran と同じ。`bp = (rhob, rho0, drhob, fb1, fb2)` |
-| 円弧と端面 (numba) | `track6n.tbendcore1` (`track6n.py:738`)、`k_bend0` (`:939`)、`tbendal` (`:926`) | 同上 | |
-| 取り付け誤差 | `track6._tbshift` (`:1093`)、`_tbrot` (`:1135`) | `tbshift`・`tbrot` | |
-| F1 領域の分割 | `track6._tbendal` (`:1433`) | `tbendal` | |
-| K1 ≠ 0 | `track6._tbendiinit` (`:1191`)、`_tbendicorr` (`:1241`)、`_tbendibody` (`:1260`)、`_tbendi` (`:1279`)、`track6n.k_bendi` (`:1098`) | `tbendiinit` ほか | `xsxkx` の符号は `compat.v2()` で分かれる (B250) |
-| CALC の COD の更新 | `lattice._bend_cod_update` (`lattice.py:621`)、`_bend_fringe_params` (`:596`)、`_el_cod_step` (`:2616`) | `tbende` | `fringe`・`mfring`・`fb1`・`fb2`。F1 = 0 は `ndiv = 1` |
-| CALC の端面の COD の更新 | `lattice._tbedgedrift_cod` (`:456`)、`_tbedgebody_cod` (`:476`)、`_tbedgemaxwell_cod` (`:512`)、`_tbedge_cod` (`:533`) | `tbedgedrift` ほか | |
-| CALC の円弧と F1 | `lattice._tbendebody0_cod` (`:552`)、`_tblfre_cod` (`:603`) | `tbendebody0`・`tblfre` | |
-| CALC の解析行列 (numpy) | `lattice._tbedgemaxwell_mat` (`:692`)、`_tbedgedrift_mat` (`:718`)、`_tbedgebody_mat` (`:756`)、`_tbendebody0_mat` (`:809`)、`_bend_edge_chain` (`:875`)、`_bend_cod_matrix` (`:894`) | 各 `trans` | |
-| CALC (numba) | `elkern._tbedgedrift` (`elkern.py:798`)、`_tbedgemaxwell` (`:847`)、`_tbedgebody` (`:882`)、`_tbendebody0` (`:958`)、`_bend_core` (`:1756`)、`k_bend` (`:1838`) | 同上 | |
-| Emittance[] | `emit6d._tbende` (`emit6d.py:1268`)、`_tbende_core` (`:1321`)、`_tbendecorr` (`:1160`)、`_tbendebody` (`:1167`)、`perfkern_bend.bendecorr` (`:65`)、`bendebody` (`:138`) | `tbende` ほか | |
-| 設計軌道の線形行列 | `elements.Bend.transfer_matrix` (`elements.py:234`) | | 別系統。K0 ≠ 0 と ANGLE ≠ 0 の扱いに注意 |
-| 3 次のリー生成関数の取り出し | `bendnl.bend_decomposition` (`bendnl.py:140`) | | 追跡の写像から。この章の範囲外 |
+| 追跡の K1 = 0 の全体 | `track6._tbend_ens` (`track6.py:1657`)、`_tbend0_ens` (`:1772`) | `tbend` | `el.E1`・`el.E2` は角 (rad)。`psi1 = el.E1` |
+| 円弧と端面 (python) | `track6._tbendcore` (`:993`) | `tbendcore` | 変数名は Fortran と同じ。`bp = (rhob, rho0, drhob, fb1, fb2)` |
+| 円弧と端面 (numba) | `track6n.tbendcore1` (`track6n.py:752`)、`k_bend0` (`:953`)、`tbendal` (`:940`) | 同上 | |
+| 取り付け誤差 | `track6._tbshift` (`:1123`)、`_tbrot` (`:1165`) | `tbshift`・`tbrot` | |
+| F1 領域の分割 | `track6._tbendal` (`:1470`) | `tbendal` | |
+| K1 ≠ 0 | `track6._tbendiinit` (`:1221`)、`_tbendicorr` (`:1271`)、`_tbendibody` (`:1290`)、`_tbendi` (`:1309`)、`track6n.k_bendi` (`:1115`) | `tbendiinit` ほか | `xsxkx` の符号は `compat.v2()` で分かれる (B250) |
+| CALC の COD の更新 | `lattice._bend_cod_update` (`lattice.py:627`)、`_bend_fringe_params` (`:602`)、`_el_cod_step` (`:2739`) | `tbende` | `fringe`・`mfring`・`fb1`・`fb2`。F1 = 0 は `ndiv = 1` |
+| CALC の端面の COD の更新 | `lattice._tbedgedrift_cod` (`:458`)、`_tbedgebody_cod` (`:478`)、`_tbedgemaxwell_cod` (`:514`)、`_tbedge_cod` (`:539`) | `tbedgedrift` ほか | |
+| CALC の円弧と F1 | `lattice._tbendebody0_cod` (`:558`)、`_tblfre_cod` (`:609`) | `tbendebody0`・`tblfre` | |
+| CALC の解析行列 (numpy) | `lattice._tbedgemaxwell_mat` (`:698`)、`_tbedgedrift_mat` (`:724`)、`_tbedgebody_mat` (`:762`)、`_tbendebody0_mat` (`:815`)、`_bend_edge_chain` (`:881`)、`_bend_cod_matrix` (`:900`) | 各 `trans` | |
+| CALC (numba) | `elkern._tbedgedrift` (`elkern.py:924`)、`_tbedgemaxwell` (`:973`)、`_tbedgebody` (`:1009`)、`_tbendebody0` (`:1085`)、`_bend_core` (`:1884`)、`k_bend` (`:1966`) | 同上 | |
+| Emittance[] | `emit6d._tbende` (`emit6d.py:1335`)、`_tbende_core` (`:1389`)、`_tbendecorr` (`:1227`)、`_tbendebody` (`:1234`)、`perfkern_bend.bendecorr` (`:65`)、`bendebody` (`:139`) | `tbende` ほか | |
+| 設計軌道の線形行列 | `elements.Bend.transfer_matrix` (`elements.py:236`) | | 別系統。K0 ≠ 0 と ANGLE ≠ 0 の扱いに注意 |
+| 3 次のリー生成関数の取り出し | `bendnl.bend_decomposition` (`bendnl.py:145`) | | 追跡の写像から。この章の範囲外 |
 
 ## 12. 確認スクリプトと出力
 
@@ -930,7 +932,7 @@ SAD の変数名の注釈の規約は [01_variables_and_conventions.md](01_varia
 | `fringe` | DISFRIN = 0 のとき真。`tbendcore` では `dyfra` だけを切り替える | `tturn.f:342` (`ky_FRIN_BEND` = DISFRIN。`initb1.f:925`) | `fringe` |
 | `dxfr1`・`dyfr1`・`dyfra1`・`dzfr1` | $\mathrm{F1}^2/(24\rho_b)$、$\mathrm{F1}/(6\rho_b^2)$、$4\,\mathrm{dyfr}/\mathrm{F1}^2$、$\mathrm{dxfr}\sin\psi_1$ | `tbend.f:400-429` | 同名 |
 | `f1r`・`f2r` | $\mathrm{fb}/2$ (放射のとき本体から切り出す長さ) | `tbend.f:633-637` | 同名 |
-| `rbh`・`rbl` | $\tfrac12 + 1/\sqrt{12}$、$1/(6\,\mathrm{rbh})$ | `tbend.f:12-13` | `_RBH`・`_RBL` (`track6.py:1429`、`lattice.py`) |
+| `rbh`・`rbl` | $\tfrac12 + 1/\sqrt{12}$、$1/(6\,\mathrm{rbh})$ | `tbend.f:12-13` | `_RBH`・`_RBL` (`track6.py:1467`、`lattice.py`) |
 | `pv1sqi` | $1/\max(s_{\min}, 1 - q_{x1}^2)$ ($s_{\min} = 10^{-4}$)。(5.36) の $p^2/p_v^2$ | `tbend.f:458` | `pv1sqi` |
 | `fa`・`f`・`ff` | $y/(\rho_e\sqrt{1 - q_x^2})$、$a\cdot\mathtt{fa}$、$\tfrac14(f + fa)\,y\cdot\mathtt{pv1sqi}$ ($\Delta x$) | `tbend.f:459-461`、`:505-507` | 同名 |
 | `dpzi`・`pzi` | $p_z/p - 1$、$p_z/p$ (`pxy2dpz`) | `tbend.f:447-448` | `dpzi`・`pzi` |
@@ -950,7 +952,7 @@ SAD の変数名の注釈の規約は [01_variables_and_conventions.md](01_varia
 | `phi` | $h\ell = \ell/\rho_0$ (スライスの偏向角。`phixn(n) = phi0*alx(n)/al` を隣と平均したもの)。§8 の `xi` の更新の分母 $\texttt{pzi} - \texttt{phi}\,q_x$ と、`pxi += phi*dpzi` に使う ($q_x' = h\,\texttt{dpzi}$ を $\ell$ 倍した量) | `tbend.f:118-134` | `phi` |
 | `s` | `tbendicorr` の局所変数 $= \min(\texttt{psqmax}, q_x^2 + q_y^2)$。`dpzi = sqrt1(-s)` の引数 (§8 の「運動学の残り」)。§8 の本文の $a$・$b$ は `xi` の方程式 $x' = a + bx$ の係数を指す説明用の記号で、Fortran の変数ではない | `tbend.f:118-134` | `s` |
 | `a`・`b` | `tbedgemaxwell` の局所変数: $a = 1 - y^2/(6\rho_b^2)$、$b = \tfrac12 - y^2/(24\rho_b^2)$ ((5.36)。`af = a*y/rhob/pvi`、`bf = b*y**2/rhob/pvi**3` として COD の更新に使う)。数学の標準の記号ではなく、$y^4$ の補正の係数 (§6.2。06 章 §8.4 の $\sin\theta/\theta$ との対応) | `tbfrie.f:190-229` | `a`・`b` (`lattice._tbedgemaxwell_cod`) |
-| `epsbend` | $10^{-3}$ (K1 ≠ 0 の分割の角) | `tbend.f:12` | 変数名なし (`track6._tbendi` の `eps = 1e-3 * eps0`、`track6.py:1287`) |
+| `epsbend` | $10^{-3}$ (K1 ≠ 0 の分割の角) | `tbend.f:12` | 変数名なし (`track6._tbendi` の `eps = 1e-3 * eps0`、`track6.py:1323`) |
 | `ndiv` | スライスの数 | `tbendi.f:41`、`tbend.f:640`、`tbende.f:460` | `ndiv` |
 
 確認: `tbend.f` の `ky_FRIN_BEND` が DISFRIN に対応することは `initb1.f:925` (`kytbl(kwFRIN,0)=sethtb('DISFRIN ',...)`) で確認した。

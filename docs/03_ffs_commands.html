@@ -568,7 +568,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 </tr>
 <tr>
 <td>CAL/GO</td>
-<td><code>go(fit)</code>: MAXITERATION/CONVERGENCE/ExponentOfResidual/OffMomentumWeight/DP/DP0/DPM/INTRES… を <code>Matcher</code> に渡し、<code>Matcher.go</code> (<code>Matched.</code>/<code>Residual =</code> 行は match6.py:781-792、<code>fmt_g</code> = 1PG11.4) → <code>print_fit_table</code> (tfshow 風)。解法は <a href="../pysad/tsvd.py"><code>pysad/tsvd.py</code></a>、VariableRange/VariableWeight は <code>Matcher.var_range/var_weight</code> (§3.4)</td>
+<td><code>go(fit)</code>: MAXITERATION/CONVERGENCE/ExponentOfResidual/OffMomentumWeight/DP/DP0/DPM/INTRES… を <code>Matcher</code> に渡し、<code>Matcher.go</code> (<code>Matched.</code>/<code>Residual =</code> の行は <code>match6.py</code> の <code>Matcher._go_impl</code> が出す。<code>fmt_g</code> = 1PG11.4) → <code>print_fit_table</code> (tfshow 風)。解法は <a href="../pysad/tsvd.py"><code>pysad/tsvd.py</code></a>、VariableRange/VariableWeight は <code>Matcher.var_range/var_weight</code> (§3.4)</td>
 </tr>
 <tr>
 <td>微分 (GO)</td>

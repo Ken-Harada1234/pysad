@@ -226,7 +226,7 @@ FFS は `getwrd` で語 (word) を 1 つ取り、次の順で「誰かが受け�
 | tfgetv | `_element_value` (R/MAX/MIN/MAXABS、キーワード、`set_family` で couple も反映、`_vlim`) |
 | terror | `_error_cmd`/`_apply_error` (`errk` は `el._errk`、PUT の基準は `env._elements` の設計値、乱数は `self.rng.gauss` = track6 と同じ `SadRandom`、master グループは `_master_array`、`_tfadjst`)、`_dump` |
 | USE | `use(name)`: `build_lattice`、**最初の USE だけ** 先頭 MARK の EMITX/EMITY/EMITZ/SIGZ/SIGE/DDP(→DP0)/DP を取り込む (tffsa.f:135 の `if(.not. chguse)`)。`USE BeamLine[..]` は `_use_beamline_expr`、`VISIT`/`BYE` は `_visit_stack` (§5) |
-| CAL/GO | `go(fit)`: MAXITERATION/CONVERGENCE/ExponentOfResidual/OffMomentumWeight/DP/DP0/DPM/INTRES… を `Matcher` に渡し、`Matcher.go` (`Matched.`/`Residual =` 行は match6.py:781-792、`fmt_g` = 1PG11.4) → `print_fit_table` (tfshow 風)。解法は [`pysad/tsvd.py`](../pysad/tsvd.py)、VariableRange/VariableWeight は `Matcher.var_range/var_weight` (§3.4) |
+| CAL/GO | `go(fit)`: MAXITERATION/CONVERGENCE/ExponentOfResidual/OffMomentumWeight/DP/DP0/DPM/INTRES… を `Matcher` に渡し、`Matcher.go` (`Matched.`/`Residual =` の行は `match6.py` の `Matcher._go_impl` が出す。`fmt_g` = 1PG11.4) → `print_fit_table` (tfshow 風)。解法は [`pysad/tsvd.py`](../pysad/tsvd.py)、VariableRange/VariableWeight は `Matcher.var_range/var_weight` (§3.4) |
 | 微分 (GO) | `go()` が `FFS$NumericalDerivative` を `Matcher.numerical_derivative` に渡す。既定は `match6d.analytic_qu` (INS でも解析微分。未対応の条件・状況は中心差分に自動フォールバック: `Matcher._analytic_unsupported`) |
 | EMIT | `run_emit` (emit6d) + `print_emit` |
 | CHRO | `chro_cmd` (bench_level24b/24b2 で全行一致) |

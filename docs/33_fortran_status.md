@@ -314,7 +314,7 @@ MAIN 部とジオメトリは翻訳済みで、PHSROT だけモードで状態�
 | LINE | B | | 済み。キー NAME K1 LENGTH K2 POSITION K0 L ANGLE S ELEMENT DIR DX DY TYPE TYPENAME DK VOLT ROTATE E1 E2 GX GY GZ CHI1-3 OFFSET。RHO/RHOX/RHOY/KX/SK0 は要確認 |
 | FFS | B | | 済み |
 | Emittance | W (emit.n) | `tfemit.f` (226 行)、`temit.f` | 済み。オプション OneTurnInformation・Matrix・OneTurnTransferMatrix・SaveEMIT・Output は emit_extra.py (2.1e-10)。偏極 (PolarizationTime・SpinTune・偏極ベクトル) は下の Polarization の行 |
-| DynamicApertureSurvey | P (dapert.n) | | 済み (遅い。既定の Output / ExpandElementValues は ffscmd.py:880 で再現) |
+| DynamicApertureSurvey | P (dapert.n) | | 済み (遅い。既定の Output / ExpandElementValues は `ffscmd.py` の `fn_dasurvey` で再現) |
 | TrackParticles | B | `tftrack.f` | 済み |
 | CalculateOptics | B | `tfoptics.f` (117 行。初期条件 28 個を行 lb に書き込み qcell1 を実行) | 済み (4 次元の cell/INS・区間・結合・分散、idim=3 は全周) |
 | Monitor / Steer | P (corutility.n) | `Master[]` (pgmast.f) と `LINE["type"/"element",…]` を呼ぶだけ | 済み (SAD の corutility.n を pysad のインタプリタで動かす。docs/06。FFS の MON とは別物) |

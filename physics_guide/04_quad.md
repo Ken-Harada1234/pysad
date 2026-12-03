@@ -823,16 +823,16 @@ K64 の追跡は、座標の入口で $q = p_x/(1+\delta)$、$dv$ を作って�
 
 | 内容 | pysad の関数 (ファイル:行) | 対応する Fortran | 注意 (添字・符号・単位・規格化) |
 |---|---|---|---|
-| 刻みの構造 ($D$・$B$ の並びと長さ) | `quadbody.group` (`quadbody.py:76`)、`ndiv`・`ndiv_calc` (`:59`・`:65`)、`QB_BW` (`:40`) | `tsolqu` の `n` のループ、`ndiv` | 追跡・CALC・numba 版が共有。方式は `scheme()`: k64 は 0 (Strang)、v2 は 1 (Yoshida)。`set_scheme(0/1/None)` で固定 |
-| 追跡の $D$・$B$ (python と numba が同じ式) | `quadbody.make_track` (`:108`)。`drift`、`body`、`nonrad` | `tsolqu` | 規格化した運動量、スカラー。`sqrt1`・`tzsetparam0` は呼び出し側 (`track6._sqrt1`・`_tzsetparam0`、`track6n.sqrt1`・`tzsetparam0`) |
-| 四極全体の追跡 (python) | `track6._tquad_ens` (`track6.py:668`)、`_tquad` (`:738`)、`_tsolqu` (`:461`)、`_tsolqur_ens` (`:563`) | `tquad`、`tsolqu`、`tsolqur` | 外から入る座標は正準運動量。`_Particle` が $p_x/(1+\delta)$ に直す。K1 < 0 は `th2 = ROTATION + π/2` |
-| 四極全体の追跡 (numba) | `track6n.k_quad` (`track6n.py:499`)、`tsolqu1` (`:460`)、`ttfrin4_1` (`:334`)、`tqlfr1` (`:361`) | 同上 | `scheme` は `rs[4]` で渡す (`make_rs`) |
-| 非線形フリンジ (追跡) | `track6._ttfrin4` (`:421`) | `ttfrin` (`nord == 4`) | `ak = abs(K1L)`、`al = L`。`c[1]`、`c[3]` は規格化した運動量 |
-| 線形フリンジ (追跡) | `track6._tqlfr` (`:638`)、係数 `track6._tsetfringep` (`:621`) | 同上 | k64: `f1 = -abs(akk*F1^2)/24` (F1 の符号を捨てる)。v2: `-copysign(abs(akk*F1^2), F1)/24` (符号を残す)。`f2 = abs(akk)*F2` (§10) |
-| CALC の COD の更新 | `lattice._tquade_cod` (`lattice.py:1656`)、`_tsolque_cod` (`:1080`)、`_tsolque_body_cod` (`:1045`)、`_tqente_cod` (`:1021`)、`_tqfrie_cod` (`:1595`)、`_tqlfre_cod` (`:1631`) | `tquade`、`tsolque`、`tqente`、`tqfrie`、`tqlfre` | 正準運動量。K1 < 0 は −90° 回転 (`(x,px,y,py)→(y,py,-x,-px)`)。`el.K1` も `_tquade_cod` の `K1` 引数も長さあたり (積分強度 `ak1 = abs(K1)*L` を内部で作る)。`_tsolque_cod`・`_tqfrie_cod` の `ak` は積分強度 |
-| CALC の解析ヤコビアン (numpy) | `emit6d._jac_tqente` (`emit6d.py:505`)、`_jac_tqfrie` (`:539`)、`_jac_tsolque_body` (`:629`)、`_jac_tqlfre` (`:699`)、`_jac_quad_full` (`:748`)、`_tquade` (`:892`) | `tqente`、`tqfrie`、`tsolque`、`tqlfre` | $z$ の行: `_jac_tsolque_body` は v2 で $x, p_x, y, p_y$ での微分を持つ。`_jac_tqente` は $z$ の行の (5,2)・(5,4) を持たない (K64 の `trans2(5,2) = trans2(1,6)` に当たる $O(p^3)$) |
-| CALC の解析ヤコビアン (numba) | `elkern._tqente` (`elkern.py:1093`)、`_jac_tqente` (`:1115`)、`_tsolque_body` (`:1147`)、`_jac_tsolque_body` (`:1182`)、`_tqfrie` (`:1236`)、`_jac_tqfrie` (`:1270`)、`_tqlfre` (`:1367`)、`_jac_tqlfre` (`:1389`)、`k_quad` (`:1569`) | 同上 | numba 版と numpy 版は丸めが違う (v2 で $10^{-12}$ 以内) |
-| 1 要素の COD 更新と行列 | `lattice._el_cod_step` (`lattice.py:2616`) | `tquade` | 設計軌道上 (`cod = 0`、$\delta = 0$) は `el.transfer_matrix(0)` の行列 (`elements.Quadrupole.transfer_matrix`、`elements.py:133`)。4×4 と $T_{56}$ だけ。$z$ の行 (5,1..4) は持たない |
+| 刻みの構造 ($D$・$B$ の並びと長さ) | `quadbody.group` (`quadbody.py:80`)、`ndiv`・`ndiv_calc` (`:67`・`:65`)、`QB_BW` (`:40`) | `tsolqu` の `n` のループ、`ndiv` | 追跡・CALC・numba 版が共有。方式は `scheme()`: k64 は 0 (Strang)、v2 は 1 (Yoshida)。`set_scheme(0/1/None)` で固定 |
+| 追跡の $D$・$B$ (python と numba が同じ式) | `quadbody.make_track` (`:114`)。`drift`、`body`、`nonrad` | `tsolqu` | 規格化した運動量、スカラー。`sqrt1`・`tzsetparam0` は呼び出し側 (`track6._sqrt1`・`_tzsetparam0`、`track6n.sqrt1`・`tzsetparam0`) |
+| 四極全体の追跡 (python) | `track6._tquad_ens` (`track6.py:692`)、`_tquad` (`:762`)、`_tsolqu` (`:485`)、`_tsolqur_ens` (`:587`) | `tquad`、`tsolqu`、`tsolqur` | 外から入る座標は正準運動量。`_Particle` が $p_x/(1+\delta)$ に直す。K1 < 0 は `th2 = ROTATION + π/2` |
+| 四極全体の追跡 (numba) | `track6n.k_quad` (`track6n.py:512`)、`tsolqu1` (`:472`)、`ttfrin4_1` (`:344`)、`tqlfr1` (`:371`) | 同上 | `scheme` は `rs[4]` で渡す (`make_rs`) |
+| 非線形フリンジ (追跡) | `track6._ttfrin4` (`:445`) | `ttfrin` (`nord == 4`) | `ak = abs(K1L)`、`al = L`。`c[1]`、`c[3]` は規格化した運動量 |
+| 線形フリンジ (追跡) | `track6._tqlfr` (`:662`)、係数 `track6._tsetfringep` (`:645`) | 同上 | k64: `f1 = -abs(akk*F1^2)/24` (F1 の符号を捨てる)。v2: `-copysign(abs(akk*F1^2), F1)/24` (符号を残す)。`f2 = abs(akk)*F2` (§10) |
+| CALC の COD の更新 | `lattice._tquade_cod` (`lattice.py:1662`)、`_tsolque_cod` (`:1086`)、`_tsolque_body_cod` (`:1051`)、`_tqente_cod` (`:1027`)、`_tqfrie_cod` (`:1601`)、`_tqlfre_cod` (`:1637`) | `tquade`、`tsolque`、`tqente`、`tqfrie`、`tqlfre` | 正準運動量。K1 < 0 は −90° 回転 (`(x,px,y,py)→(y,py,-x,-px)`)。`el.K1` も `_tquade_cod` の `K1` 引数も長さあたり (積分強度 `ak1 = abs(K1)*L` を内部で作る)。`_tsolque_cod`・`_tqfrie_cod` の `ak` は積分強度 |
+| CALC の解析ヤコビアン (numpy) | `emit6d._jac_tqente` (`emit6d.py:572`)、`_jac_tqfrie` (`:606`)、`_jac_tsolque_body` (`:696`)、`_jac_tqlfre` (`:766`)、`_jac_quad_full` (`:815`)、`_tquade` (`:959`) | `tqente`、`tqfrie`、`tsolque`、`tqlfre` | $z$ の行: `_jac_tsolque_body` は v2 で $x, p_x, y, p_y$ での微分を持つ。`_jac_tqente` は $z$ の行の (5,2)・(5,4) を持たない (K64 の `trans2(5,2) = trans2(1,6)` に当たる $O(p^3)$) |
+| CALC の解析ヤコビアン (numba) | `elkern._tqente` (`elkern.py:1220`)、`_jac_tqente` (`:1242`)、`_tsolque_body` (`:1274`)、`_jac_tsolque_body` (`:1309`)、`_tqfrie` (`:1363`)、`_jac_tqfrie` (`:1397`)、`_tqlfre` (`:1494`)、`_jac_tqlfre` (`:1516`)、`k_quad` (`:1696`) | 同上 | numba 版と numpy 版は丸めが違う (v2 で $10^{-12}$ 以内) |
+| 1 要素の COD 更新と行列 | `lattice._el_cod_step` (`lattice.py:2739`) | `tquade` | 設計軌道上 (`cod = 0`、$\delta = 0$) は `el.transfer_matrix(0)` の行列 (`elements.Quadrupole.transfer_matrix`、`elements.py:133`)。4×4 と $T_{56}$ だけ。$z$ の行 (5,1..4) は持たない |
 | 設計軌道の線形行列 | `elements.Quadrupole.transfer_matrix` | | 長さあたり K1、$\delta$ は `K1/(1+delta)` と px の係数 $1/pr$・$pr$ で入る (4.11)。フリンジなし。別系統 |
 
 ## 14. 確認スクリプトと出力
@@ -913,7 +913,7 @@ SAD の変数名の注釈の規約は [01_variables_and_conventions.md](01_varia
 
 | Fortran の名前 | 式 | 定義の場所 (Fortran) | pysad での名前 |
 |---|---|---|---|
-| `w1` | $w = \sqrt{K/p} = $ `sqrt(akkp)`、`akkp = akk/pr` ($p$ = `pr` $= 1 + \delta$、`akk` $= K1/L$) | `tsolque.f:217` `tzsetparam0` | `track6n.py:446` `tzsetparam0` の `w1` |
+| `w1` | $w = \sqrt{K/p} = $ `sqrt(akkp)`、`akkp = akk/pr` ($p$ = `pr` $= 1 + \delta$、`akk` $= K1/L$) | `tsolque.f:217` `tzsetparam0` | `track6n.py:458` `tzsetparam0` の `w1` |
 | `phi1` | $\varphi = w L$ (本体では刻みの長さ `aln0`)。`min(phimax, max(-phimax, aln*w1))` で $\pm$`phimax` に切る (`phimax = 100.d0`、`tsolque.f:2`。極端に強い四極で $\cosh$ がオーバーフローしないため。この理由は推定) | `tsolque.f:234` の `tzsetparam0` | `phi1` (同じ関数。100 で切る) |
 | `s1` | $\sin\varphi$ | `xsincos(x,s,xs,c,dc)` の `s` (`tfloor.f:260`) | `geo.py:84` `xsincos` の戻り値 1 つ目 |
 | `xs1` | $\varphi - \sin\varphi$ | 同 `xs` | 戻り値 2 つ目 |
@@ -923,7 +923,7 @@ SAD の変数名の注釈の規約は [01_variables_and_conventions.md](01_varia
 | `xsh2` | $\varphi - \sinh\varphi$ (負の値。小さい $\varphi$ では $-\varphi^3/6 - \cdots$) | 同 `xsh` | 戻り値 2 つ目 |
 | `ch2` | $\cosh\varphi$ | 同 `ch` | (返さない) |
 | `dch2` | $\cosh\varphi - 1$ (大きい $\varphi$ では $\sinh^2\varphi/(1 + \cosh\varphi)$) | 同 `dch` | 戻り値 4 つ目 |
-| `u1`、`u2`、`v1`、`v2` | 式 (4.9)(4.10) の $u_1 = x\,\mathrm{dc1} + q_x\,\mathrm{s1}/w$ など | `tsolqu.f` の本体ループ | `quadbody.py:133-150` `body` |
+| `u1`、`u2`、`v1`、`v2` | 式 (4.9)(4.10) の $u_1 = x\,\mathrm{dc1} + q_x\,\mathrm{s1}/w$ など | `tsolqu.f` の本体ループ | `quadbody.py:144-147` `body` |
 | `pxi`、`pyi`、`ap` | 刻みの入口の $q_x$、$q_y$ (規格化した運動量)、`ap` $= q_x^2 + q_y^2$ | `tsolqu.f` | 同 |
 | `dpz`、`r` | `dpz = sqrt1(-ap)` ($= \sqrt{1 - q_x^2 - q_y^2} - 1$)、`r = -dpz/(1+dpz)*aln0` (ΔH の運動学的ドリフトの長さ。最初と最後の刻みは半分) | `tsolqu.f`、`sqrt1` は `tfloor.f:505` ($\sqrt{1+x} - 1$ を桁落ちなく) | `_qb_drift` |
 | `dv` | $dv = 1 - v/v_0$ (01 章 §8) | `tgetdv`、`tconvm.f` | `dv` |

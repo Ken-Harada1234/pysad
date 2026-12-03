@@ -4618,12 +4618,12 @@ c-16-25.333-24-45-24-59z"/></svg></span></span></span></span></span></span></spa
 </thead>
 <tbody>
 <tr>
-<td><code>track6._sprot</code> (<code>track6.py:134</code>)</td>
+<td><code>track6._sprot</code> (<code>track6.py:136</code>)</td>
 <td><code>sprot</code></td>
 <td>粒子ごとのスピン (<code>_Particle.s</code>)。K64 は弦 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>sin</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>θ</mi><mi mathvariant="normal">/</mi><mn>2</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">2\sin(\theta/2)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop">sin</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0278em;">θ</span><span class="mord">/2</span><span class="mclose">)</span></span></span></span>。v2 は <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>θ</mi></mrow><annotation encoding="application/x-tex">\theta</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">θ</span></span></span></span> (<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>arcsin</mi><mo>⁡</mo></mrow><annotation encoding="application/x-tex">\arcsin</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6679em;"></span><span class="mop">arcsin</span></span></span></span> で直す、B83)。<code>p.bpar</code> (SOL・UND) があるときは縦成分を運動量の向きに分けて足す (v2)</td>
 </tr>
 <tr>
-<td><code>spin.tradke_spin</code> (<code>spin.py:70</code>)</td>
+<td><code>spin.tradke_spin</code> (<code>spin.py:112</code>)</td>
 <td><code>tradke</code> のスピン部</td>
 <td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">∂</mi><mi>g</mi><mi mathvariant="normal">/</mi><mi mathvariant="normal">∂</mi><mi>x</mi></mrow><annotation encoding="application/x-tex">\partial g/\partial x</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord" style="margin-right:0.0556em;">∂</span><span class="mord mathnormal" style="margin-right:0.0359em;">g</span><span class="mord">/</span><span class="mord" style="margin-right:0.0556em;">∂</span><span class="mord mathnormal">x</span></span></span></span> は解析式。添字は 0 始まり。<code>srot</code> は <code>st</code> (3×9)</td>
 </tr>
@@ -4633,22 +4633,22 @@ c-16-25.333-24-45-24-59z"/></svg></span></span></span></span></span></span></spa
 <td>ずれ・ROTATE・CHI2 の座標の回転。K64 は行を逐次更新 (B56)。v2 は行列積</td>
 </tr>
 <tr>
-<td><code>spin.spnorm</code> (<code>spin.py:395</code>)</td>
+<td><code>spin.spnorm</code> (<code>spin.py:458</code>)</td>
 <td><code>spnorm</code></td>
 <td><code>PolarizationVector</code>、<code>SpinTune</code>、<code>sdamp</code></td>
 </tr>
 <tr>
-<td><code>spin.srequpol</code> (<code>:592</code>)</td>
+<td><code>spin.srequpol</code> (<code>:657</code>)</td>
 <td><code>srequpol</code></td>
-<td>k64: NaN。v2: <code>slim_depolarization</code> (<code>:793</code>)</td>
+<td>k64: NaN。v2: <code>slim_depolarization</code> (<code>:870</code>)</td>
 </tr>
 <tr>
-<td><code>spin.sideband_depolarization</code> (<code>:623</code>)</td>
+<td><code>spin.sideband_depolarization</code> (<code>:689</code>)</td>
 <td>(K64 にない)</td>
 <td>側帯の項。準モンテカルロ (Sobol 列)</td>
 </tr>
 <tr>
-<td><code>spin.spin_results</code> (<code>:897</code>)</td>
+<td><code>spin.spin_results</code> (<code>:982</code>)</td>
 <td><code>tecalc</code> の末尾</td>
 <td><code>equpol</code>、<code>depol_rate</code>、<code>taudep</code>、<code>spin_orbit</code> (入口の <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi></mrow><annotation encoding="application/x-tex">N</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">N</span></span></span></span>)</td>
 </tr>
