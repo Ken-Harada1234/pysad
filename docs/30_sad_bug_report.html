@@ -2762,7 +2762,7 @@ pysad 自身の不具合は K64 のバグではないのでここには入れな
 <li>影響: <code>CSRSetupOY</code> の出力から <code>CSROYMatrix</code> を作れない。<code>OYStability</code>・<code>OYScan</code> は gs で完走しない。</li>
 <li>確度の根拠: 確定 (gs で再現し、<code>CSRSetupOY</code> の出力の各要素の <code>Head</code> を調べて原因を特定: zj の Head が実数 1.2952814481588496e-5)。</li>
 <li>pysad での扱い: pysad の <code>CSROYMatrix</code> は両モードで動く (<code>CSRSetupOY</code> の出力も受ける: gs の wrongtype は再現しない。直していない: 要判断)。手で作った入力 (nr=64、nj=3、nphi=2) の 6x6 の行列 (36 要素) は gs と相対 4e-20 で一致。</li>
-<li>K64 を直した gs との照合 (§7): 同じ修正で、gs の <code>CSROYMatrix</code> が <code>CSRSetupOY</code> の出力から 4×4 の行列を作る。インピーダンス 0 の例は、ω (0.10000041704853799) と行列の対角 ((nω)² = 0.010000083409881526・0.040000333639526105) が pysad の両モードと全桁で一致し、非対角は 0。インピーダンスが 0 でないときの行列の値と、<code>OYStability</code> の成長率は、直した gs と比べていない。</li>
+<li>K64 を直した gs との照合 (§7): 同じ修正で、gs の <code>CSROYMatrix</code> が <code>CSRSetupOY</code> の出力から 4×4 の行列を作る。インピーダンス 0 の例は、ω (0.10000041704853799) と行列の対角 ((nω)² = 0.010000083409881526・0.040000333639526105) が pysad の両モードと全桁で一致し、非対角は 0。インピーダンスの 2 番目の成分だけを 1e3 にした例も、4×4 の全要素が、直した gs の表示の桁 (小数点以下 10 桁) で両モードと一致する (<code>test_csroy_matrix_fixed_gs.py</code>)。ただし、この例の行列は対角で、インピーダンス 0 のときと同じ値になる (このインピーダンスは効かない) ので、インピーダンスの項の確認にはなっていない。滑らかなインピーダンスの行列の値と、<code>OYStability</code> の成長率は、直した gs と比べていない。</li>
 </ul>
 <h3 id="b61-findroot-に複素の初期値を与えると壊れた結果になる">B61 FindRoot に複素の初期値を与えると壊れた結果になる</h3>
 <ul>
@@ -3763,7 +3763,7 @@ pysad 自身の不具合は K64 のバグではないのでここには入れな
 <td><code>CSRSetupOY</code>・<code>CSROYMatrix</code> (B59・B60)</td>
 <td><code>tfcsroysetup</code> の zj・dpj の配列の先頭の位置 (2 行)</td>
 <td><code>CSRSetupOY</code> の出力 (J・ω・ρ_J・zj) が v2 と 14 桁で一致。インピーダンス 0 の <code>CSROYMatrix</code> の対角 ((nω)²) は両モードで全桁一致</td>
-<td>インピーダンスが 0 でないときの行列の値、<code>OYStability</code> の成長率。k64 モードの zj・dpj は K64 の取り違え (B59) のままで、直した gs とは違う</td>
+<td>インピーダンスが効く場合の行列の値 (比べた 2 例は、どちらも対角の (nω)² だけになる)、<code>OYStability</code> の成長率。k64 モードの zj・dpj は K64 の取り違え (B59) のままで、直した gs とは違う</td>
 </tr>
 <tr>
 <td>UND の軸外の収束 (B78)</td>
