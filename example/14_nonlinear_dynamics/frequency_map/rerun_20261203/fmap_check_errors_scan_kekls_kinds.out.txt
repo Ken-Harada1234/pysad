@@ -1,0 +1,68 @@
+tasks: 21
+process.py:212: FMapWarning: FrequencyMap: 誤差つき (ずれ・ロールあり): 周期性がなく、結果は位置 3 の初期条件に固有 (他のセル・位置では違う)。閉軌道はずれ、D > −5 の割合は誤差なしより大きい (ASTRID2 で 0.03 → 0.5) のが普通。誤差の種 (乱数) ごとにばらつくので、複数の種の統計で判断する
+  return [fn(*args) for args in chunk]
+process.py:212: FMapWarning: FrequencyMap: 失われた点が多い (247 / 336 = 74%): D の統計 (D > −5 の割合など) は残った点だけの値で、実際はもっと悪い (失われた点を D 大とみなした割合は 0.86)。作動点が共鳴に近い・アパーチャ・振幅の範囲を確かめる
+  return [fn(*args) for args in chunk]
+process.py:212: FMapWarning: FrequencyMap: 誤差つき (ずれ・ロールあり): 周期性がなく、結果は位置 3 の初期条件に固有 (他のセル・位置では違う)。閉軌道はずれ、D > −5 の割合は誤差なしより大きい (ASTRID2 で 0.03 → 0.5) のが普通。誤差の種 (乱数) ごとにばらつくので、複数の種の統計で判断する
+  return [fn(*args) for args in chunk]
+process.py:212: FMapWarning: FrequencyMap: 失われた点が多い (207 / 336 = 62%): D の統計 (D > −5 の割合など) は残った点だけの値で、実際はもっと悪い (失われた点を D 大とみなした割合は 0.83)。作動点が共鳴に近い・アパーチャ・振幅の範囲を確かめる
+  return [fn(*args) for args in chunk]
+[1/21 104s] kekls seed 1 k 0.1 quad_dxy: lost 207, D>-5 0.550, Dmed -4.83, D0 -8.451769071374304, split_pred 0.0407 split_num 0.0401 cminus 0.0021
+[2/21 104s] kekls seed 2 k 0.1 quad_dxy: lost 247, D>-5 0.483, Dmed -5.21, D0 -7.922884053064064, split_pred 0.0415 split_num 0.0411 cminus 0.0036
+process.py:212: FMapWarning: FrequencyMap: 失われた点が多い (213 / 336 = 63%): D の統計 (D > −5 の割合など) は残った点だけの値で、実際はもっと悪い (失われた点を D 大とみなした割合は 0.86)。作動点が共鳴に近い・アパーチャ・振幅の範囲を確かめる
+  return [fn(*args) for args in chunk]
+[3/21 177s] kekls seed 3 k 0.1 quad_dxy: lost 213, D>-5 0.610, Dmed -4.58, D0 -8.607931243021628, split_pred 0.0404 split_num 0.0399 cminus 0.0032
+process.py:212: FMapWarning: FrequencyMap: 失われた点が多い (127 / 336 = 38%): D の統計 (D > −5 の割合など) は残った点だけの値で、実際はもっと悪い (失われた点を D 大とみなした割合は 0.69)。作動点が共鳴に近い・アパーチャ・振幅の範囲を確かめる
+  return [fn(*args) for args in chunk]
+[4/21 253s] kekls seed 1 k 0.1 sext_dxy: lost 127, D>-5 0.502, Dmed -5.00, D0 -9.008894656785603, split_pred 0.0410 split_num 0.0410 cminus 0.0005
+process.py:212: FMapWarning: FrequencyMap: 失われた点が多い (129 / 336 = 38%): D の統計 (D > −5 の割合など) は残った点だけの値で、実際はもっと悪い (失われた点を D 大とみなした割合は 0.71)。作動点が共鳴に近い・アパーチャ・振幅の範囲を確かめる
+  return [fn(*args) for args in chunk]
+[5/21 324s] kekls seed 2 k 0.1 sext_dxy: lost 129, D>-5 0.531, Dmed -4.92, D0 -9.906071372756507, split_pred 0.0403 split_num 0.0403 cminus 0.0006
+process.py:212: FMapWarning: FrequencyMap: 失われた点が多い (132 / 336 = 39%): D の統計 (D > −5 の割合など) は残った点だけの値で、実際はもっと悪い (失われた点を D 大とみなした割合は 0.68)。作動点が共鳴に近い・アパーチャ・振幅の範囲を確かめる
+  return [fn(*args) for args in chunk]
+[6/21 398s] kekls seed 3 k 0.1 sext_dxy: lost 132, D>-5 0.480, Dmed -5.16, D0 -9.804913397159234, split_pred 0.0402 split_num 0.0402 cminus 0.0002
+process.py:212: FMapWarning: FrequencyMap: 失われた点が多い (125 / 336 = 37%): D の統計 (D > −5 の割合など) は残った点だけの値で、実際はもっと悪い (失われた点を D 大とみなした割合は 0.54)。作動点が共鳴に近い・アパーチャ・振幅の範囲を確かめる
+  return [fn(*args) for args in chunk]
+[7/21 470s] kekls seed 1 k 0.1 oct_dxy: lost 125, D>-5 0.270, Dmed -6.41, D0 -10.51019274478986, split_pred 0.0400 split_num 0.0400 cminus 0.0000
+process.py:212: FMapWarning: FrequencyMap: 失われた点が多い (125 / 336 = 37%): D の統計 (D > −5 の割合など) は残った点だけの値で、実際はもっと悪い (失われた点を D 大とみなした割合は 0.56)。作動点が共鳴に近い・アパーチャ・振幅の範囲を確かめる
+  return [fn(*args) for args in chunk]
+[8/21 547s] kekls seed 2 k 0.1 oct_dxy: lost 125, D>-5 0.294, Dmed -6.33, D0 -10.509621397222038, split_pred 0.0400 split_num 0.0400 cminus 0.0000
+process.py:212: FMapWarning: FrequencyMap: 失われた点が多い (127 / 336 = 38%): D の統計 (D > −5 の割合など) は残った点だけの値で、実際はもっと悪い (失われた点を D 大とみなした割合は 0.56)。作動点が共鳴に近い・アパーチャ・振幅の範囲を確かめる
+  return [fn(*args) for args in chunk]
+[9/21 623s] kekls seed 3 k 0.1 oct_dxy: lost 127, D>-5 0.292, Dmed -6.47, D0 -10.509786390981814, split_pred 0.0400 split_num 0.0400 cminus 0.0000
+process.py:212: FMapWarning: FrequencyMap: 失われた点が多い (127 / 336 = 38%): D の統計 (D > −5 の割合など) は残った点だけの値で、実際はもっと悪い (失われた点を D 大とみなした割合は 0.66)。作動点が共鳴に近い・アパーチャ・振幅の範囲を確かめる
+  return [fn(*args) for args in chunk]
+[10/21 708s] kekls seed 1 k 0.1 bend_rot: lost 127, D>-5 0.459, Dmed -5.39, D0 -9.01252114687066, split_pred 0.0400 split_num 0.0400 cminus 0.0005
+process.py:212: FMapWarning: FrequencyMap: 失われた点が多い (129 / 336 = 38%): D の統計 (D > −5 の割合など) は残った点だけの値で、実際はもっと悪い (失われた点を D 大とみなした割合は 0.65)。作動点が共鳴に近い・アパーチャ・振幅の範囲を確かめる
+  return [fn(*args) for args in chunk]
+[11/21 783s] kekls seed 2 k 0.1 bend_rot: lost 129, D>-5 0.440, Dmed -5.31, D0 -9.185444651034212, split_pred 0.0400 split_num 0.0400 cminus 0.0005
+process.py:212: FMapWarning: FrequencyMap: 失われた点が多い (126 / 336 = 38%): D の統計 (D > −5 の割合など) は残った点だけの値で、実際はもっと悪い (失われた点を D 大とみなした割合は 0.64)。作動点が共鳴に近い・アパーチャ・振幅の範囲を確かめる
+  return [fn(*args) for args in chunk]
+[12/21 867s] kekls seed 3 k 0.1 bend_rot: lost 126, D>-5 0.429, Dmed -5.76, D0 -9.272433682661047, split_pred 0.0400 split_num 0.0400 cminus 0.0002
+process.py:212: FMapWarning: FrequencyMap: 失われた点が多い (128 / 336 = 38%): D の統計 (D > −5 の割合など) は残った点だけの値で、実際はもっと悪い (失われた点を D 大とみなした割合は 0.66)。作動点が共鳴に近い・アパーチャ・振幅の範囲を確かめる
+  return [fn(*args) for args in chunk]
+[13/21 930s] kekls seed 1 k 0.1 quad_rot: lost 128, D>-5 0.447, Dmed -5.27, D0 -8.994065805189186, split_pred 0.0400 split_num 0.0400 cminus 0.0004
+process.py:212: FMapWarning: FrequencyMap: 失われた点が多い (128 / 336 = 38%): D の統計 (D > −5 の割合など) は残った点だけの値で、実際はもっと悪い (失われた点を D 大とみなした割合は 0.65)。作動点が共鳴に近い・アパーチャ・振幅の範囲を確かめる
+  return [fn(*args) for args in chunk]
+[14/21 1010s] kekls seed 2 k 0.1 quad_rot: lost 128, D>-5 0.438, Dmed -5.24, D0 -11.001495845576832, split_pred 0.0400 split_num 0.0400 cminus 0.0003
+process.py:212: FMapWarning: FrequencyMap: 失われた点が多い (127 / 336 = 38%): D の統計 (D > −5 の割合など) は残った点だけの値で、実際はもっと悪い (失われた点を D 大とみなした割合は 0.62)。作動点が共鳴に近い・アパーチャ・振幅の範囲を確かめる
+  return [fn(*args) for args in chunk]
+[15/21 1074s] kekls seed 3 k 0.1 quad_rot: lost 127, D>-5 0.397, Dmed -5.68, D0 -10.382934551032564, split_pred 0.0400 split_num 0.0400 cminus 0.0000
+process.py:212: FMapWarning: FrequencyMap: 失われた点が多い (200 / 336 = 60%): D の統計 (D > −5 の割合など) は残った点だけの値で、実際はもっと悪い (失われた点を D 大とみなした割合は 0.81)。作動点が共鳴に近い・アパーチャ・振幅の範囲を確かめる
+  return [fn(*args) for args in chunk]
+[16/21 1116s] kekls seed 1 k 0.1 bend_dxy: lost 200, D>-5 0.537, Dmed -4.78, D0 -8.729746429183535, split_pred 0.0398 split_num 0.0398 cminus 0.0015
+process.py:212: FMapWarning: FrequencyMap: 失われた点が多い (196 / 336 = 58%): D の統計 (D > −5 の割合など) は残った点だけの値で、実際はもっと悪い (失われた点を D 大とみなした割合は 0.82)。作動点が共鳴に近い・アパーチャ・振幅の範囲を確かめる
+  return [fn(*args) for args in chunk]
+[17/21 1179s] kekls seed 2 k 0.1 bend_dxy: lost 196, D>-5 0.557, Dmed -4.50, D0 -8.582151529220033, split_pred 0.0400 split_num 0.0400 cminus 0.0021
+process.py:212: FMapWarning: FrequencyMap: 失われた点が多い (198 / 336 = 59%): D の統計 (D > −5 の割合など) は残った点だけの値で、実際はもっと悪い (失われた点を D 大とみなした割合は 0.84)。作動点が共鳴に近い・アパーチャ・振幅の範囲を確かめる
+  return [fn(*args) for args in chunk]
+[18/21 1225s] kekls seed 3 k 0.1 bend_dxy: lost 198, D>-5 0.601, Dmed -4.34, D0 -8.293506288317143, split_pred 0.0401 split_num 0.0402 cminus 0.0045
+process.py:212: FMapWarning: FrequencyMap: 失われた点が多い (128 / 336 = 38%): D の統計 (D > −5 の割合など) は残った点だけの値で、実際はもっと悪い (失われた点を D 大とみなした割合は 0.68)。作動点が共鳴に近い・アパーチャ・振幅の範囲を確かめる
+  return [fn(*args) for args in chunk]
+[19/21 1331s] kekls seed 1 k 0.1 all_cs: lost 128, D>-5 0.476, Dmed -5.17, D0 -9.065903682137659, split_pred 0.0400 split_num 0.0400 cminus 0.0004
+process.py:212: FMapWarning: FrequencyMap: 失われた点が多い (130 / 336 = 39%): D の統計 (D > −5 の割合など) は残った点だけの値で、実際はもっと悪い (失われた点を D 大とみなした割合は 0.67)。作動点が共鳴に近い・アパーチャ・振幅の範囲を確かめる
+  return [fn(*args) for args in chunk]
+[20/21 1374s] kekls seed 2 k 0.1 all_cs: lost 130, D>-5 0.461, Dmed -5.30, D0 -9.901759347312806, split_pred 0.0400 split_num 0.0400 cminus 0.0003
+process.py:212: FMapWarning: FrequencyMap: 失われた点が多い (131 / 336 = 39%): D の統計 (D > −5 の割合など) は残った点だけの値で、実際はもっと悪い (失われた点を D 大とみなした割合は 0.64)。作動点が共鳴に近い・アパーチャ・振幅の範囲を確かめる
+  return [fn(*args) for args in chunk]
+[21/21 1477s] kekls seed 3 k 0.1 all_cs: lost 131, D>-5 0.415, Dmed -5.56, D0 -10.156780975251701, split_pred 0.0400 split_num 0.0400 cminus 0.0000

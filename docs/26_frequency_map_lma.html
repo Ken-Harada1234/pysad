@@ -86,6 +86,7 @@ pre .o { opacity:.8; }
 <li><a href="#105-d-の閾値周回数">10.5 D の閾値・周回数</a></li>
 <li><a href="#106-k64-gs-との比較-誤差つき">10.6 K64 (gs) との比較 (誤差つき)</a></li>
 <li><a href="#107-未確認-10">10.7 未確認 (§10)</a></li>
+<li><a href="#108-今の既定での取り直し-2026-12-04">10.8 今の既定での取り直し (2026-12-04)</a></li>
 </ul>
 </li>
 <li><a href="#11-誤差つき補正つきの-kek-ls-の-lma-台本の経路-誤差--cod-の補正--同じ-ffs-の中で-momentumacceptance">11. 誤差つき・補正つきの KEK-LS の LMA (台本の経路: 誤差 → COD の補正 → 同じ FFS の中で MomentumAcceptance[])</a></li>
@@ -861,7 +862,7 @@ Hann p = 1 (既定) と p = 2、3 の D の差は小さい (中央値 0.1〜0.3)
 <h2 id="10-周波数マップを信頼して使うための検証-2026-11-21">10. 周波数マップを信頼して使うための検証 (2026-11-21)</h2>
 <p><code>example/14_nonlinear_dynamics/frequency_map/fmap_check_*</code> (索引 <code>fmap_reliability.md</code>)、記録 <a href="history/v23_S2.md"><code>docs/history/v23_S2.md</code></a>、試験 <a href="../pysad/tests/script_tests/test_v23_S2_fmapcheck.py"><code>pysad/tests/script_tests/test_v23_S2_fmapcheck.py</code></a>。条件: v2、RFSW・RAD OFF、LOSSAMPL = 0.1 m、Hann 窓、小さな格子 21 × 16 = 336 点、1024 周
 (ASTRID2: 位置 2、x = 0.5〜18 mm、y = 0.5〜14 mm。KEK-LS: 位置 3、x = 0.2〜6 mm、y = 0.2〜8 mm)。誤差の標準 (k = 1): 四極・6 極・偏向磁石 (KEK-LS は 8 極も) の DX・DY 50 μm、四極のロール 0.2 mrad、偏向磁石のロール 0.1 mrad (補正なし。実機の許容値ではなく例)。
-誤差なしの D &gt; −5 の割合は、現行の表 (四極 4 次) で ASTRID2 が 0.030 (41 × 31 で 0.039)、KEK-LS が 0.147 (失われた点 125 / 336)。以降の §10 の統計は四極の積分器が 2 次の追跡の値で、4 次では取り直していない (その誤差なしの基準は ASTRID2 0.030・KEK-LS 0.142。数値の差は未確認)。</p>
+誤差なしの D &gt; −5 の割合は、現行の表 (四極 4 次) で ASTRID2 が 0.030 (41 × 31 で 0.039)、KEK-LS が 0.147 (失われた点 125 / 336)。以降の §10.1〜§10.5 の本文の統計は、四極の積分器が 2 次だったときの追跡の値 (その誤差なしの基準は ASTRID2 0.030・KEK-LS 0.142)。同じ台本を今の既定 (4 次) で走らせ直した値との比較は §10.8: どの統計も、種の間のばらつき (± の値) か数点の範囲で同じで、結論は変わらない。</p>
 <h3 id="101-誤差つき">10.1 誤差つき</h3>
 <p>ASTRID2、種 8 つ (all) または 5 つ (種類ごと)、平均 ± 標準偏差:</p>
 <table>
@@ -934,6 +935,147 @@ z が振幅に比例して動き (4 mm、δ 1.6e-4)、δ = ξ × z の変調 (1/
 <p>ASTRID2 (all ×1、種 1、6 点、512 周) で、pysad の誤差の値を gs の台本に書いて比べた (gs の乱数列は pysad に渡せない)。規則的な 4 点は座標が 1.6e-15〜1.4e-12 m、D が 4 桁一致し、カオス的な 2 点は初期値の 1e-13 m の摂動の増幅と同じ大きさの差になる (<code>PYSAD_COMPAT=k64</code> の追跡。v2 の既定 (四極 4 次) では座標が 1.9e-5〜3.9e-2 m 食い違う)。詳細は <a href="history/26_frequency_map_lma_validation.md">history/26_frequency_map_lma_validation.md</a>。</p>
 <h3 id="107-未確認-10">10.7 未確認 (§10)</h3>
 <p>誤差による島・カオス層の幅の理論との比較、MPW の y の口径を決める高次の項の解析、偏向磁石のフィードダウンの見積もり、誤差つき KEK-LS の補正 (軌道・結合補正) つき、PF リング・SP8 (大きなリング B)、FLUC ON の gs との統計の比較。</p>
+<h3 id="108-今の既定での取り直し-2026-12-04">10.8 今の既定での取り直し (2026-12-04)</h3>
+<p>§10.1〜§10.5 の台本 (<code>fmap_check_errors_scan.py</code>・<code>fmap_check_errors_summary.py</code>・<code>fmap_check_mpw.py</code>・<code>fmap_check_k1opts.py</code>・<code>fmap_check_nturn.py</code>・<code>fmap_check_rfsw.py</code>・<code>fmap_check_coupling.py</code>・<code>fmap_check_kekls_orbit.py</code> の 14 本。引数は §10 の本文の条件と同じ) を、今の v2 の既定で走らせ直した (約 4 時間)。保存済みの出力と統計のデータ (<code>fmap_check_data/</code>) は書き換えていない。取り直しの標準出力は <a href="../example/14_nonlinear_dynamics/frequency_map/rerun_20261203/README.html"><code>rerun_20261203/</code></a> (<code>fmap_check_*.out.txt</code>)。</p>
+<table>
+<thead>
+<tr>
+<th>項目</th>
+<th>保存済み (§10.1〜§10.5 の本文)</th>
+<th>取り直し</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ASTRID2 の誤差 all ×0.3・×1・×3 の D &gt; −5 の割合 (種 8 つ。§10.1)</td>
+<td>0.288 ± 0.029、0.470 ± 0.047、0.644 ± 0.039</td>
+<td>0.290 ± 0.023、0.467 ± 0.040、0.641 ± 0.035</td>
+</tr>
+<tr>
+<td>同じ組の失われた点 / 336</td>
+<td>0.1、3.5 ± 3.4、113 ± 39</td>
+<td>0.2、4.0 ± 3.7、113 ± 38</td>
+</tr>
+<tr>
+<td>四極のずれ ×1・×3 (種 5 つ)</td>
+<td>0.367 ± 0.042、0.555 ± 0.041</td>
+<td>0.363 ± 0.038、0.546 ± 0.048</td>
+</tr>
+<tr>
+<td>6 極のずれ</td>
+<td>0.256 ± 0.036、0.361 ± 0.029</td>
+<td>0.254 ± 0.032、0.361 ± 0.039</td>
+</tr>
+<tr>
+<td>偏向磁石のずれ</td>
+<td>0.399 ± 0.013、0.586 ± 0.057</td>
+<td>0.394 ± 0.014、0.591 ± 0.049</td>
+</tr>
+<tr>
+<td>偏向磁石のロール</td>
+<td>0.287 ± 0.014、0.495 ± 0.034</td>
+<td>0.283 ± 0.016、0.510 ± 0.033</td>
+</tr>
+<tr>
+<td>四極のロール</td>
+<td>0.219 ± 0.030、0.327 ± 0.047</td>
+<td>0.218 ± 0.036、0.336 ± 0.042</td>
+</tr>
+<tr>
+<td>6 極のずれを閉軌道に合わせた all ×1</td>
+<td>0.330</td>
+<td>0.326</td>
+</tr>
+<tr>
+<td>1 台の四極のロール、|c−| = 0.0003・0.001・0.003・0.01</td>
+<td>0.134、0.193、0.304、0.424</td>
+<td>0.122、0.220、0.310、0.408</td>
+</tr>
+<tr>
+<td>D &gt; −5 の割合と |c−| の予想の相関 (all の 24 組)</td>
+<td>0.79</td>
+<td>0.77</td>
+</tr>
+<tr>
+<td>大きなリング A の誤差 all ×0.03・×0.1・×0.3 の D &gt; −5 の割合 (種 5 つ)</td>
+<td>0.556 ± 0.036、0.557、0.450</td>
+<td>0.562 ± 0.034、0.567、0.479</td>
+</tr>
+<tr>
+<td>同じ組の失われた点 / 336 (×0.03・×0.1・×0.3・×1)</td>
+<td>171、227、285、333</td>
+<td>172、227、283、332</td>
+</tr>
+<tr>
+<td>大きなリング A の四極のロール 20 μrad だけ</td>
+<td>0.427</td>
+<td>0.427</td>
+</tr>
+<tr>
+<td>大きなリング A の 6 極・8 極を閉軌道に合わせた ×0.1 の失われた点</td>
+<td>128</td>
+<td>130</td>
+</tr>
+<tr>
+<td>MPW つき: νy を ±0.05 動かしたときの失われた点 / 336 (§10.2)</td>
+<td>207〜252 (|4νy − 9|/4 = 0.0008 のとき 245)</td>
+<td>207〜254 (244)</td>
+</tr>
+<tr>
+<td>MPW の強さ s = 0.5・0.75・1 の、y の 50% 以上が失われる最小の y</td>
+<td>10.4、6.8、5.0 mm</td>
+<td>9.5、6.8、5.0 mm</td>
+</tr>
+<tr>
+<td>s = 1・0.5 で νx・νy を MPW なしの値に戻したときの失われた点</td>
+<td>216、94</td>
+<td>218、92</td>
+</tr>
+<tr>
+<td>RF ON・RAD OFF、RF + RAD、+ FLUC (種 2 つ) の D &gt; −5 の割合 (§10.3)</td>
+<td>0.565、0.985、0.98〜0.99</td>
+<td>0.562、0.985、0.991・0.988</td>
+</tr>
+<tr>
+<td>K1 の定義 <code>lin</code> と既定の、D の相関 (§10.4)</td>
+<td>0.47</td>
+<td>0.41</td>
+</tr>
+<tr>
+<td>端の角を足した変形: face・lin・k64 と既定の、D の相関</td>
+<td>0.924、0.634、0.983</td>
+<td>0.920、0.642、0.933</td>
+</tr>
+<tr>
+<td>周回数 512 → 4096 の D &gt; −5 の割合 (固定の閾値)。ASTRID2、大きなリング A (§10.5)</td>
+<td>0.065 → 0.009、0.269 → 0.095</td>
+<td>0.060 → 0.006、0.270 → 0.077</td>
+</tr>
+<tr>
+<td>同じ量、1024 周に換算した <code>D_norm</code></td>
+<td>0.021 → 0.045、0.127 → 0.181</td>
+<td>0.021 → 0.042、0.123 → 0.183</td>
+</tr>
+<tr>
+<td>規則的な点の D の、周回数 2 倍あたりの変化 (中央値。256〜4096 周)</td>
+<td>−0.96〜−1.17</td>
+<td>−0.98〜−1.17</td>
+</tr>
+<tr>
+<td>誤差なしの D &gt; −5 の割合 (21 × 16、1024 周)。ASTRID2、大きなリング A</td>
+<td>0.030、0.142</td>
+<td>0.030、0.147</td>
+</tr>
+</tbody>
+</table>
+<p>読み方:</p>
+<ul>
+<li><strong>どの統計も、種の間のばらつき (表の ±) の中か、336 点のうちの数点の違い</strong>。結論 (誤差の主因は結合、MPW の y の限界、RF ON では D が拡散の指標でなくなる、D の閾値の周回数への換算) は変わらない。</li>
+<li>違いが比較的大きいのは、点の少ない量: MPW の s = 0.5 の「50% 以上が失われる最小の y」は、1 つの列の失われた点が 8 → 12 (21 点中) に変わって 10.4 → 9.5 mm (列の間隔 0.9 mm) になった。1 台の四極のロールの D &gt; −5 は、336 点中 ±9 点の範囲で動いた。</li>
+<li><strong>k64 との D の相関</strong> (端の角を足した変形で 0.983 → 0.933) は、保存済みの出力のときは v2 と k64 の四極の積分器が同じ (2 次) で、違いは端の扱いだけだったため。今は積分器の次数も違う。端の角なしの ASTRID2 では、k64 と今の既定の D の相関は 0.87、点ごとのチューンの差の中央値は 8e-5 (§9.6 と同じ大きさ)。カオス的な点の D は、積分器の次数でも変わる。</li>
+<li><strong>取り直していないもの</strong>: |c−| への当てはめの式 (0.871 + 0.190 log10 |c−|、r = 0.75) と島の中・縁・遠い点の割合、フィードダウンの見積もりの精度 (2〜8%)、4096 周の追跡での傾き、K64 (gs) との比較 (§10.6)。これらは別の集計・別の台本で、今回は走らせていない。</li>
+<li>RF + RAD + FLUC の取り直しは、追跡の量子励起の修正 (docs/30 の B347) の前のコードで走った。この修正は 0.58 GeV の放射の損失を 0.6% 変えるだけで、D の統計への影響は見ていない。</li>
+</ul>
 <h2 id="11-誤差つき補正つきの-kek-ls-の-lma-台本の経路-誤差--cod-の補正--同じ-ffs-の中で-momentumacceptance">11. 誤差つき・補正つきの KEK-LS の LMA (台本の経路: 誤差 → COD の補正 → 同じ FFS の中で <code>MomentumAcceptance[]</code>)</h2>
 <p>記録は <a href="history/v24_H.md"><code>docs/history/v24_H.md</code></a> の H2、台本・実行・出力は <a href="../example/15_lma_touschek/lma/lma_corrected_run.py"><code>example/15_lma_touschek/lma/lma_corrected_run.py</code></a>・<code>lma_corrected_kekls_v03_68.template.sad</code>・<code>lma_corrected_kekls_v03_12.template.sad</code>・<code>lma_corrected_kekls_*.out.txt</code> (<code>example/_deletable/lma_corrected_kekls/</code>)。
 <code>MomentumAcceptance[]</code> (・<code>FrequencyMap[]</code>・<code>NormalFormTune[]</code>) は、台本が <code>USE RING NOEXPAND;</code> と <code>cell calc noexpand</code> (NOCALEXP) のときは<strong>補正した成分ごとの K0・位置ずれのまま</strong> TrackSetup を作る (既定の CALEXP は同名の素子の代表の値に揃える)。この経路を KEK-LS の 2 つのラティスで確かめた。誤差 = <code>KEKLS_correct_cod</code> の誤差 (四極・6 極の位置ずれ 40〜50 μm、強さの誤差 4e-4、回転 100 μrad)、補正 = COD 応答行列の特異値分解の疑似逆行列を 0.5 倍ずつ 10 回 (補正磁石 HD・VD の K0)。LMA は v2、RFSW・RAD ON、FLUC なし、アパーチャ ±10 mm、周回数は自動 (シンクロトロン振動 2 周期)。</p>

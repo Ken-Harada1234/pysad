@@ -43,11 +43,12 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <main>
 <div class="meta">元: README.md <span class="nav-links">| <a href="../../../../search.html">検索</a> | <a href="../../../../index.html">入口</a></span></div>
 <h1 id="周波数マップの統計の取り直し-2026-12-03">周波数マップの統計の取り直し (2026-12-03)</h1>
-<p>一つ上のフォルダの保存済みの出力 (<code>fmap_variants_*.out.txt</code> など) は、v2 の四極の本体の積分器が 2 次 (K64 と同じ) だったときに作った。このフォルダは、同じ台本を今の v2 の既定で走らせ直した標準出力と、差の原因を調べた確認スクリプト。保存済みの出力は書き換えていない (それを読む試験がある)。比較の表と読み方は <a href="../../../../docs/26_frequency_map_lma.html">docs/26 §9.9</a>。</p>
+<p>一つ上のフォルダの保存済みの出力 (<code>fmap_variants_*.out.txt</code> など) は、v2 の四極の本体の積分器が 2 次 (K64 と同じ) だったときに作った。このフォルダは、同じ台本を今の v2 の既定で走らせ直した標準出力と、差の原因を調べた確認スクリプト。保存済みの出力は書き換えていない (それを読む試験がある)。比較の表と読み方は <a href="../../../../docs/26_frequency_map_lma.html">docs/26 §9.9・§10.8</a>。</p>
 <h2 id="条件">条件</h2>
 <ul>
 <li>pysad の v2 の既定 (四極の本体の積分器 4 次、CALC の厚い 6 極 4 次、δ ≠ 0 の ADTS に偏向磁石の 3 次の項、CALC の K1 ≠ 0 の偏向磁石の端の四極のフリンジ)。RFSW・RAD・FLUC OFF、LOSSAMPL = 0.1 m、1024 周、Hann 窓 (周回数・窓を変える台本を除く)。</li>
 <li>ASTRID2 (0.58 GeV、周長 45.7 m)、大きなリング A (KEK-LS。3 GeV、周長 603.1 m)。格子と振幅の範囲は、一つ上のフォルダの台本のまま。</li>
+<li>§10 の検証の 14 本 (<code>fmap_check_errors_scan.py</code> 4 本・<code>fmap_check_errors_summary.py</code> 2 本・<code>fmap_check_mpw.py</code>・<code>fmap_check_k1opts.py</code>・<code>fmap_check_nturn.py</code> 3 本・<code>fmap_check_rfsw.py</code>・<code>fmap_check_coupling.py</code>・<code>fmap_check_kekls_orbit.py</code>) も、docs/26 §10 の条件 (種・誤差の倍率) のまま走らせた (約 4 時間)。統計のデータ (<code>fmap_check_data/</code>) は複製の側に新しく作り、保存済みのものには足していない。</li>
 <li>台本と引数は、一つ上のフォルダの <code>fmap_variants.py</code> (<code>errors astrid2 1</code>・<code>errors astrid2 3</code>・<code>mpw</code>・<code>delta astrid2 xdp</code>・<code>delta astrid2 ydp</code>・<code>delta kekls xdp</code>・<code>naff astrid2</code>・<code>lambda astrid2</code>・<code>grid astrid2 81 61</code>) と <code>fmap_grid_summary.py</code>。台本を別のフォルダに複製して走らせた (表と図は複製の側に出る。ここには標準出力だけを置く)。</li>
 <li>標準出力の警告の行の先頭にあった計算機の絶対パスは、ファイル名だけにした。ほかは出力のまま。</li>
 <li><strong>δ の台本の出力は 2 つある</strong>。追跡は 1 回だけ (取り直し)。追跡のあとの「δ ごとの線形のチューン・ADTS・共鳴の予想」の部分を、CALC の修正 (docs/30 の B345。下の確認スクリプトで見つけた) の前と後で作った。<code>*.before_B345.out.txt</code> が修正の前、<code>*.out.txt</code> が修正の後 (後は、追跡の表を <code>--reuse</code> で読んで作った)。</li>
@@ -85,6 +86,30 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <tr>
 <td><code>fmap_variants_grid_astrid2_81x61.out.txt</code>・<code>fmap_grid_summary.out.txt</code></td>
 <td>格子の細かさ</td>
+</tr>
+<tr>
+<td><code>fmap_check_errors_scan_*.out.txt</code> (4 本)・<code>fmap_check_errors_summary_astrid2.out.txt</code>・<code>_kekls.out.txt</code></td>
+<td>§10.1 誤差つきの統計 (ASTRID2: 種 8・5、大きなリング A: 種 5・3)</td>
+</tr>
+<tr>
+<td><code>fmap_check_coupling.out.txt</code>・<code>fmap_check_kekls_orbit.out.txt</code></td>
+<td>§10.1 1 台の四極のロール (結合だけ)、大きなリング A の閉軌道</td>
+</tr>
+<tr>
+<td><code>fmap_check_mpw.out.txt</code></td>
+<td>§10.2 MPW の強さ・チューンを変えた 13 通り</td>
+</tr>
+<tr>
+<td><code>fmap_check_rfsw.out.txt</code></td>
+<td>§10.3 RF ON・RAD ON・FLUC ON</td>
+</tr>
+<tr>
+<td><code>fmap_check_k1opts.out.txt</code></td>
+<td>§10.4 K1 の設定 (端の模型・K1 の定義・k64)</td>
+</tr>
+<tr>
+<td><code>fmap_check_nturn_astrid2.out.txt</code>・<code>_astrid2_err.out.txt</code>・<code>_kekls.out.txt</code>、<code>dnorm_fractions.py</code>・<code>.out.txt</code></td>
+<td>§10.5 周回数。<code>dnorm_fractions</code> は、周回数ごとの D &gt; −5 の割合 (固定の閾値と、1024 周に換算した D_norm) を、保存済みと取り直しの配列から出す</td>
 </tr>
 <tr>
 <td><code>check_linear_tune_delta_vs_tracking.py</code>・<code>.astrid2.out.txt</code>・<code>.kekls.out.txt</code></td>

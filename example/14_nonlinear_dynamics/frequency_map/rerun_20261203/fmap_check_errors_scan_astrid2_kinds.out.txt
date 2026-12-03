@@ -1,0 +1,75 @@
+tasks: 60
+process.py:212: FMapWarning: FrequencyMap: 誤差つき (ずれ・ロールあり): 周期性がなく、結果は位置 2 の初期条件に固有 (他のセル・位置では違う)。閉軌道はずれ、D > −5 の割合は誤差なしより大きい (ASTRID2 で 0.03 → 0.5) のが普通。誤差の種 (乱数) ごとにばらつくので、複数の種の統計で判断する
+  return [fn(*args) for args in chunk]
+[1/60 244s] astrid2 seed 1 k 1 quad_dxy: lost 0, D>-5 0.363, Dmed -5.77, D0 -8.039080759446893, split_pred 0.0404 split_num 0.0402 cminus 0.0058
+process.py:212: FMapWarning: FrequencyMap: 誤差つき (ずれ・ロールあり): 周期性がなく、結果は位置 2 の初期条件に固有 (他のセル・位置では違う)。閉軌道はずれ、D > −5 の割合は誤差なしより大きい (ASTRID2 で 0.03 → 0.5) のが普通。誤差の種 (乱数) ごとにばらつくので、複数の種の統計で判断する
+  return [fn(*args) for args in chunk]
+[2/60 245s] astrid2 seed 2 k 1 quad_dxy: lost 1, D>-5 0.364, Dmed -5.71, D0 -9.212761876283022, split_pred 0.0396 split_num 0.0395 cminus 0.0014
+[3/60 471s] astrid2 seed 3 k 1 quad_dxy: lost 1, D>-5 0.373, Dmed -5.71, D0 -8.038419347770974, split_pred 0.0400 split_num 0.0398 cminus 0.0043
+[4/60 472s] astrid2 seed 4 k 1 quad_dxy: lost 0, D>-5 0.417, Dmed -5.51, D0 -8.781849735766848, split_pred 0.0415 split_num 0.0409 cminus 0.0023
+[5/60 668s] astrid2 seed 5 k 1 quad_dxy: lost 0, D>-5 0.298, Dmed -6.05, D0 -7.900411436280994, split_pred 0.0392 split_num 0.0389 cminus 0.0065
+[6/60 669s] astrid2 seed 1 k 3 quad_dxy: lost 23, D>-5 0.617, Dmed -4.49, D0 -7.726397616596474, split_pred 0.0440 split_num 0.0428 cminus 0.0192
+[7/60 848s] astrid2 seed 2 k 3 quad_dxy: lost 16, D>-5 0.519, Dmed -4.90, D0 -8.094488448883224, split_pred 0.0387 split_num 0.0380 cminus 0.0048
+[8/60 848s] astrid2 seed 3 k 3 quad_dxy: lost 48, D>-5 0.559, Dmed -4.61, D0 -7.6480560196197445, split_pred 0.0406 split_num 0.0387 cminus 0.0104
+[9/60 1011s] astrid2 seed 4 k 3 quad_dxy: lost 54, D>-5 0.560, Dmed -4.62, D0 -7.991480784693782, split_pred 0.0424 split_num 0.0390 cminus 0.0098
+process.py:212: FMapWarning: FrequencyMap: 結合が強い: |c−| の見積もり 0.0204 が差の共鳴 νx − νy までの距離 0.0362 の半分より大きい。νx・νy の対応が崩れ、D の下限が上がる
+  return [fn(*args) for args in chunk]
+[10/60 1032s] astrid2 seed 5 k 3 quad_dxy: lost 9, D>-5 0.474, Dmed -5.16, D0 -8.4514719176883, split_pred 0.0415 split_num 0.0401 cminus 0.0204
+[11/60 1205s] astrid2 seed 1 k 1 sext_dxy: lost 0, D>-5 0.265, Dmed -6.27, D0 -8.679247461981436, split_pred 0.0403 split_num 0.0403 cminus 0.0011
+[12/60 1226s] astrid2 seed 2 k 1 sext_dxy: lost 0, D>-5 0.289, Dmed -6.32, D0 -8.823078720918613, split_pred 0.0397 split_num 0.0397 cminus 0.0009
+[13/60 1388s] astrid2 seed 3 k 1 sext_dxy: lost 0, D>-5 0.211, Dmed -6.67, D0 -8.930109455606981, split_pred 0.0385 split_num 0.0385 cminus 0.0002
+[14/60 1410s] astrid2 seed 4 k 1 sext_dxy: lost 0, D>-5 0.220, Dmed -6.55, D0 -8.713234428011404, split_pred 0.0382 split_num 0.0382 cminus 0.0014
+[15/60 1584s] astrid2 seed 5 k 1 sext_dxy: lost 0, D>-5 0.283, Dmed -6.16, D0 -9.102194960225944, split_pred 0.0382 split_num 0.0382 cminus 0.0005
+[16/60 1608s] astrid2 seed 1 k 3 sext_dxy: lost 1, D>-5 0.415, Dmed -5.44, D0 -8.302415389408273, split_pred 0.0412 split_num 0.0413 cminus 0.0033
+[17/60 1783s] astrid2 seed 2 k 3 sext_dxy: lost 0, D>-5 0.348, Dmed -5.84, D0 -8.81559783034233, split_pred 0.0396 split_num 0.0396 cminus 0.0028
+[18/60 1805s] astrid2 seed 3 k 3 sext_dxy: lost 0, D>-5 0.304, Dmed -6.01, D0 -8.37341903801869, split_pred 0.0358 split_num 0.0358 cminus 0.0007
+[19/60 1977s] astrid2 seed 4 k 3 sext_dxy: lost 0, D>-5 0.345, Dmed -5.96, D0 -8.892718464854026, split_pred 0.0352 split_num 0.0352 cminus 0.0042
+[20/60 1998s] astrid2 seed 5 k 3 sext_dxy: lost 0, D>-5 0.393, Dmed -5.75, D0 -8.33528052435923, split_pred 0.0350 split_num 0.0350 cminus 0.0016
+[21/60 2173s] astrid2 seed 1 k 1 bend_rot: lost 0, D>-5 0.262, Dmed -6.08, D0 -8.321549430901026, split_pred 0.0399 split_num 0.0398 cminus 0.0028
+[22/60 2195s] astrid2 seed 2 k 1 bend_rot: lost 0, D>-5 0.286, Dmed -6.05, D0 -8.75413591473514, split_pred 0.0398 split_num 0.0398 cminus 0.0017
+[23/60 2367s] astrid2 seed 3 k 1 bend_rot: lost 0, D>-5 0.271, Dmed -6.06, D0 -7.784454278440234, split_pred 0.0412 split_num 0.0409 cminus 0.0107
+[24/60 2388s] astrid2 seed 4 k 1 bend_rot: lost 0, D>-5 0.310, Dmed -5.90, D0 -8.317202166963382, split_pred 0.0398 split_num 0.0396 cminus 0.0032
+[25/60 2560s] astrid2 seed 5 k 1 bend_rot: lost 0, D>-5 0.286, Dmed -6.01, D0 -8.474486761043703, split_pred 0.0401 split_num 0.0400 cminus 0.0051
+[26/60 2582s] astrid2 seed 1 k 3 bend_rot: lost 2, D>-5 0.473, Dmed -5.15, D0 -7.830833094931818, split_pred 0.0403 split_num 0.0398 cminus 0.0084
+[27/60 2756s] astrid2 seed 2 k 3 bend_rot: lost 4, D>-5 0.476, Dmed -5.23, D0 -8.308554171990963, split_pred 0.0398 split_num 0.0396 cminus 0.0051
+process.py:212: FMapWarning: FrequencyMap: 結合が強い: |c−| の見積もり 0.0321 が差の共鳴 νx − νy までの距離 0.0395 の半分より大きい。νx・νy の対応が崩れ、D の下限が上がる
+  return [fn(*args) for args in chunk]
+[28/60 2781s] astrid2 seed 3 k 3 bend_rot: lost 1, D>-5 0.552, Dmed -4.74, D0 -7.465279487102993, split_pred 0.0509 split_num 0.0486 cminus 0.0321
+[29/60 2957s] astrid2 seed 4 k 3 bend_rot: lost 8, D>-5 0.543, Dmed -4.76, D0 -8.409091205168865, split_pred 0.0394 split_num 0.0381 cminus 0.0096
+[30/60 2982s] astrid2 seed 5 k 3 bend_rot: lost 0, D>-5 0.506, Dmed -4.99, D0 -7.822428649939088, split_pred 0.0422 split_num 0.0413 cminus 0.0152
+[31/60 3164s] astrid2 seed 1 k 1 quad_rot: lost 0, D>-5 0.182, Dmed -6.80, D0 -9.60820147867828, split_pred 0.0398 split_num 0.0398 cminus 0.0006
+[32/60 3190s] astrid2 seed 2 k 1 quad_rot: lost 0, D>-5 0.253, Dmed -6.46, D0 -9.557043129060828, split_pred 0.0399 split_num 0.0399 cminus 0.0024
+[33/60 3373s] astrid2 seed 3 k 1 quad_rot: lost 0, D>-5 0.241, Dmed -6.66, D0 -9.152186297709639, split_pred 0.0398 split_num 0.0398 cminus 0.0007
+[34/60 3400s] astrid2 seed 4 k 1 quad_rot: lost 0, D>-5 0.167, Dmed -6.69, D0 -8.5566731393646, split_pred 0.0398 split_num 0.0398 cminus 0.0013
+[35/60 3596s] astrid2 seed 5 k 1 quad_rot: lost 1, D>-5 0.248, Dmed -6.67, D0 -10.47793342817728, split_pred 0.0398 split_num 0.0398 cminus 0.0005
+[36/60 3626s] astrid2 seed 1 k 3 quad_rot: lost 1, D>-5 0.281, Dmed -6.21, D0 -8.912839116755867, split_pred 0.0399 split_num 0.0399 cminus 0.0018
+[37/60 3830s] astrid2 seed 2 k 3 quad_rot: lost 0, D>-5 0.399, Dmed -5.69, D0 -7.631138227895317, split_pred 0.0405 split_num 0.0405 cminus 0.0073
+[38/60 3862s] astrid2 seed 3 k 3 quad_rot: lost 1, D>-5 0.322, Dmed -6.05, D0 -8.609125313623819, split_pred 0.0399 split_num 0.0399 cminus 0.0022
+[39/60 4061s] astrid2 seed 4 k 3 quad_rot: lost 0, D>-5 0.312, Dmed -6.22, D0 -8.717471395214098, split_pred 0.0400 split_num 0.0400 cminus 0.0038
+[40/60 4089s] astrid2 seed 5 k 3 quad_rot: lost 1, D>-5 0.367, Dmed -5.80, D0 -9.471133019463123, split_pred 0.0398 split_num 0.0398 cminus 0.0015
+[41/60 4269s] astrid2 seed 1 k 1 bend_dxy: lost 1, D>-5 0.400, Dmed -5.42, D0 -8.336403075624084, split_pred 0.0392 split_num 0.0386 cminus 0.0017
+[42/60 4294s] astrid2 seed 2 k 1 bend_dxy: lost 0, D>-5 0.390, Dmed -5.64, D0 -7.80456344484478, split_pred 0.0390 split_num 0.0387 cminus 0.0025
+[43/60 4454s] astrid2 seed 3 k 1 bend_dxy: lost 0, D>-5 0.369, Dmed -5.74, D0 -8.138096432989762, split_pred 0.0400 split_num 0.0396 cminus 0.0078
+[44/60 4474s] astrid2 seed 4 k 1 bend_dxy: lost 1, D>-5 0.409, Dmed -5.65, D0 -8.819513559967458, split_pred 0.0394 split_num 0.0388 cminus 0.0017
+process.py:212: FMapWarning: FrequencyMap: 失われた点が多い (97 / 336 = 29%): D の統計 (D > −5 の割合など) は残った点だけの値で、実際はもっと悪い (失われた点を D 大とみなした割合は 0.70)。作動点が共鳴に近い・アパーチャ・振幅の範囲を確かめる
+  return [fn(*args) for args in chunk]
+[45/60 4615s] astrid2 seed 5 k 1 bend_dxy: lost 1, D>-5 0.403, Dmed -5.55, D0 -7.831370806942597, split_pred 0.0395 split_num 0.0389 cminus 0.0053
+[46/60 4615s] astrid2 seed 1 k 3 bend_dxy: lost 97, D>-5 0.573, Dmed -4.69, D0 -7.650906275752884, split_pred 0.0345 split_num 0.0301 cminus 0.0062
+[47/60 4763s] astrid2 seed 2 k 3 bend_dxy: lost 16, D>-5 0.541, Dmed -4.71, D0 -8.80629726938902, split_pred 0.0344 split_num 0.0313 cminus 0.0075
+process.py:212: FMapWarning: FrequencyMap: 結合が強い: |c−| の見積もり 0.0226 が差の共鳴 νx − νy までの距離 0.0355 の半分より大きい。νx・νy の対応が崩れ、D の下限が上がる
+  return [fn(*args) for args in chunk]
+[48/60 4763s] astrid2 seed 3 k 3 bend_dxy: lost 50, D>-5 0.685, Dmed -4.17, D0 -7.403493054545763, split_pred 0.0421 split_num 0.0386 cminus 0.0226
+process.py:212: FMapWarning: FrequencyMap: 失われた点が多い (80 / 336 = 24%): D の統計 (D > −5 の割合など) は残った点だけの値で、実際はもっと悪い (失われた点を D 大とみなした割合は 0.68)。作動点が共鳴に近い・アパーチャ・振幅の範囲を確かめる
+  return [fn(*args) for args in chunk]
+[49/60 4901s] astrid2 seed 4 k 3 bend_dxy: lost 67, D>-5 0.580, Dmed -4.59, D0 -7.934385342663722, split_pred 0.0355 split_num 0.0311 cminus 0.0048
+[50/60 4901s] astrid2 seed 5 k 3 bend_dxy: lost 80, D>-5 0.578, Dmed -4.44, D0 -7.365356389182454, split_pred 0.0372 split_num 0.0325 cminus 0.0148
+[51/60 5063s] astrid2 seed 1 k 1 all_cs: lost 1, D>-5 0.316, Dmed -5.83, D0 -9.493485629007221, split_pred 0.0398 split_num 0.0395 cminus 0.0006
+[52/60 5066s] astrid2 seed 2 k 1 all_cs: lost 0, D>-5 0.336, Dmed -5.98, D0 -9.82827663026707, split_pred 0.0399 split_num 0.0400 cminus 0.0024
+[53/60 5225s] astrid2 seed 3 k 1 all_cs: lost 0, D>-5 0.327, Dmed -5.95, D0 -8.786871091365247, split_pred 0.0398 split_num 0.0397 cminus 0.0007
+[54/60 5229s] astrid2 seed 4 k 1 all_cs: lost 0, D>-5 0.324, Dmed -5.92, D0 -8.78992781342033, split_pred 0.0398 split_num 0.0394 cminus 0.0013
+[55/60 5385s] astrid2 seed 5 k 1 all_cs: lost 0, D>-5 0.324, Dmed -6.00, D0 -8.846042650559633, split_pred 0.0398 split_num 0.0393 cminus 0.0005
+[56/60 5389s] astrid2 seed 1 k 3 all_cs: lost 2, D>-5 0.467, Dmed -5.22, D0 -8.643835138557378, split_pred 0.0399 split_num 0.0375 cminus 0.0018
+[57/60 5541s] astrid2 seed 2 k 3 all_cs: lost 2, D>-5 0.449, Dmed -5.20, D0 -7.779254603838772, split_pred 0.0405 split_num 0.0397 cminus 0.0073
+[58/60 5544s] astrid2 seed 3 k 3 all_cs: lost 3, D>-5 0.492, Dmed -5.08, D0 -8.758960246809691, split_pred 0.0399 split_num 0.0388 cminus 0.0022
+[59/60 5697s] astrid2 seed 4 k 3 all_cs: lost 1, D>-5 0.451, Dmed -5.37, D0 -8.326838045583136, split_pred 0.0400 split_num 0.0380 cminus 0.0038
+[60/60 5699s] astrid2 seed 5 k 3 all_cs: lost 4, D>-5 0.494, Dmed -5.02, D0 -7.9248809431402805, split_pred 0.0398 split_num 0.0367 cminus 0.0015

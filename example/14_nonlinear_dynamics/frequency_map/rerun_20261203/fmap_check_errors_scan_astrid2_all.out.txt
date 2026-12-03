@@ -1,0 +1,57 @@
+tasks: 24
+process.py:212: FMapWarning: FrequencyMap: 誤差つき (ずれ・ロールあり): 周期性がなく、結果は位置 2 の初期条件に固有 (他のセル・位置では違う)。閉軌道はずれ、D > −5 の割合は誤差なしより大きい (ASTRID2 で 0.03 → 0.5) のが普通。誤差の種 (乱数) ごとにばらつくので、複数の種の統計で判断する
+  return [fn(*args) for args in chunk]
+[1/24 151s] astrid2 seed 1 k 0.3 all: lost 1, D>-5 0.331, Dmed -5.78, D0 -9.528045240717738, split_pred 0.0400 split_num 0.0399 cminus 0.0002
+process.py:212: FMapWarning: FrequencyMap: 誤差つき (ずれ・ロールあり): 周期性がなく、結果は位置 2 の初期条件に固有 (他のセル・位置では違う)。閉軌道はずれ、D > −5 の割合は誤差なしより大きい (ASTRID2 で 0.03 → 0.5) のが普通。誤差の種 (乱数) ごとにばらつくので、複数の種の統計で判断する
+  return [fn(*args) for args in chunk]
+[2/24 151s] astrid2 seed 2 k 0.3 all: lost 0, D>-5 0.280, Dmed -6.21, D0 -8.529168469338886, split_pred 0.0397 split_num 0.0397 cminus 0.0023
+[3/24 306s] astrid2 seed 3 k 0.3 all: lost 0, D>-5 0.283, Dmed -5.97, D0 -7.86945752534145, split_pred 0.0400 split_num 0.0398 cminus 0.0071
+[4/24 306s] astrid2 seed 4 k 0.3 all: lost 0, D>-5 0.256, Dmed -6.36, D0 -8.711683246061622, split_pred 0.0400 split_num 0.0399 cminus 0.0017
+[5/24 461s] astrid2 seed 5 k 0.3 all: lost 0, D>-5 0.286, Dmed -6.14, D0 -8.525523734842777, split_pred 0.0390 split_num 0.0388 cminus 0.0022
+[6/24 461s] astrid2 seed 6 k 0.3 all: lost 1, D>-5 0.322, Dmed -6.02, D0 -9.221042981959576, split_pred 0.0396 split_num 0.0396 cminus 0.0021
+[7/24 616s] astrid2 seed 7 k 0.3 all: lost 0, D>-5 0.283, Dmed -6.10, D0 -8.77018347672691, split_pred 0.0412 split_num 0.0411 cminus 0.0034
+[8/24 616s] astrid2 seed 8 k 0.3 all: lost 0, D>-5 0.280, Dmed -6.13, D0 -10.504202568765416, split_pred 0.0401 split_num 0.0401 cminus 0.0032
+[9/24 768s] astrid2 seed 1 k 1 all: lost 12, D>-5 0.509, Dmed -4.96, D0 -8.701634396014498, split_pred 0.0397 split_num 0.0388 cminus 0.0011
+[10/24 771s] astrid2 seed 2 k 1 all: lost 0, D>-5 0.446, Dmed -5.30, D0 -8.443326609479305, split_pred 0.0394 split_num 0.0391 cminus 0.0072
+process.py:212: FMapWarning: FrequencyMap: 結合が強い: |c−| の見積もり 0.0225 が差の共鳴 νx − νy までの距離 0.0377 の半分より大きい。νx・νy の対応が崩れ、D の下限が上がる
+  return [fn(*args) for args in chunk]
+[11/24 922s] astrid2 seed 3 k 1 all: lost 5, D>-5 0.523, Dmed -4.82, D0 -7.778840709083777, split_pred 0.0440 split_num 0.0421 cminus 0.0225
+[12/24 925s] astrid2 seed 4 k 1 all: lost 3, D>-5 0.453, Dmed -5.20, D0 -8.14801579635043, split_pred 0.0405 split_num 0.0398 cminus 0.0060
+[13/24 1077s] astrid2 seed 5 k 1 all: lost 1, D>-5 0.433, Dmed -5.44, D0 -7.72460972673455, split_pred 0.0370 split_num 0.0359 cminus 0.0078
+[14/24 1078s] astrid2 seed 6 k 1 all: lost 7, D>-5 0.426, Dmed -5.44, D0 -8.563563722038651, split_pred 0.0393 split_num 0.0391 cminus 0.0071
+[15/24 1235s] astrid2 seed 7 k 1 all: lost 3, D>-5 0.520, Dmed -4.94, D0 -8.172600659267273, split_pred 0.0451 split_num 0.0443 cminus 0.0116
+[16/24 1235s] astrid2 seed 8 k 1 all: lost 1, D>-5 0.430, Dmed -5.34, D0 -7.870680328986906, split_pred 0.0417 split_num 0.0412 cminus 0.0106
+process.py:212: FMapWarning: FrequencyMap: 失われた点が多い (141 / 336 = 42%): D の統計 (D > −5 の割合など) は残った点だけの値で、実際はもっと悪い (失われた点を D 大とみなした割合は 0.76)。作動点が共鳴に近い・アパーチャ・振幅の範囲を確かめる
+  return [fn(*args) for args in chunk]
+[17/24 1345s] astrid2 seed 1 k 3 all: lost 141, D>-5 0.590, Dmed -4.46, D0 -7.659864123649125, split_pred 0.0353 split_num 0.0294 cminus 0.0062
+process.py:212: FMapWarning: FrequencyMap: 結合が強い: |c−| の見積もり 0.0182 が差の共鳴 νx − νy までの距離 0.0336 の半分より大きい。νx・νy の対応が崩れ、D の下限が上がる
+  return [fn(*args) for args in chunk]
+[18/24 1393s] astrid2 seed 2 k 3 all: lost 58, D>-5 0.637, Dmed -4.09, D0 -7.377713088937085, split_pred 0.0382 split_num 0.0343 cminus 0.0182
+process.py:212: FMapWarning: FrequencyMap: 結合が強い: |c−| の見積もり 0.0578 が差の共鳴 νx − νy までの距離 0.0299 の半分より大きい。νx・νy の対応が崩れ、D の下限が上がる
+  return [fn(*args) for args in chunk]
+process.py:212: FMapWarning: FrequencyMap: 失われた点が多い (157 / 336 = 47%): D の統計 (D > −5 の割合など) は残った点だけの値で、実際はもっと悪い (失われた点を D 大とみなした割合は 0.84)。作動点が共鳴に近い・アパーチャ・振幅の範囲を確かめる
+  return [fn(*args) for args in chunk]
+[19/24 1448s] astrid2 seed 3 k 3 all: lost 157, D>-5 0.698, Dmed -3.85, D0 -8.045827051914346, split_pred 0.0651 split_num 0.0537 cminus 0.0578
+process.py:212: FMapWarning: FrequencyMap: 結合が強い: |c−| の見積もり 0.0194 が差の共鳴 νx − νy までの距離 0.0377 の半分より大きい。νx・νy の対応が崩れ、D の下限が上がる
+  return [fn(*args) for args in chunk]
+process.py:212: FMapWarning: FrequencyMap: 失われた点が多い (123 / 336 = 37%): D の統計 (D > −5 の割合など) は残った点だけの値で、実際はもっと悪い (失われた点を D 大とみなした割合は 0.77)。作動点が共鳴に近い・アパーチャ・振幅の範囲を確かめる
+  return [fn(*args) for args in chunk]
+[20/24 1518s] astrid2 seed 4 k 3 all: lost 123, D>-5 0.634, Dmed -3.96, D0 -7.2605679169223425, split_pred 0.0424 split_num 0.0384 cminus 0.0194
+process.py:212: FMapWarning: FrequencyMap: 結合が強い: |c−| の見積もり 0.0272 が差の共鳴 νx − νy までの距離 0.0247 の半分より大きい。νx・νy の対応が崩れ、D の下限が上がる
+  return [fn(*args) for args in chunk]
+process.py:212: FMapWarning: FrequencyMap: 失われた点が多い (85 / 336 = 25%): D の統計 (D > −5 の割合など) は残った点だけの値で、実際はもっと悪い (失われた点を D 大とみなした割合は 0.77)。作動点が共鳴に近い・アパーチャ・振幅の範囲を確かめる
+  return [fn(*args) for args in chunk]
+[21/24 1599s] astrid2 seed 5 k 3 all: lost 85, D>-5 0.689, Dmed -4.05, D0 -7.007974413933119, split_pred 0.0368 split_num 0.0000 cminus 0.0272
+process.py:212: FMapWarning: FrequencyMap: 結合が強い: |c−| の見積もり 0.0208 が差の共鳴 νx − νy までの距離 0.0358 の半分より大きい。νx・νy の対応が崩れ、D の下限が上がる
+  return [fn(*args) for args in chunk]
+process.py:212: FMapWarning: FrequencyMap: 失われた点が多い (124 / 336 = 37%): D の統計 (D > −5 の割合など) は残った点だけの値で、実際はもっと悪い (失われた点を D 大とみなした割合は 0.78)。作動点が共鳴に近い・アパーチャ・振幅の範囲を確かめる
+  return [fn(*args) for args in chunk]
+[22/24 1644s] astrid2 seed 6 k 3 all: lost 124, D>-5 0.646, Dmed -4.36, D0 -7.712416257011368, split_pred 0.0414 split_num 0.0390 cminus 0.0208
+process.py:212: FMapWarning: FrequencyMap: 結合が強い: |c−| の見積もり 0.0365 が差の共鳴 νx − νy までの距離 0.0473 の半分より大きい。νx・νy の対応が崩れ、D の下限が上がる
+  return [fn(*args) for args in chunk]
+process.py:212: FMapWarning: FrequencyMap: 失われた点が多い (157 / 336 = 47%): D の統計 (D > −5 の割合など) は残った点だけの値で、実際はもっと悪い (失われた点を D 大とみなした割合は 0.81)。作動点が共鳴に近い・アパーチャ・振幅の範囲を確かめる
+  return [fn(*args) for args in chunk]
+[23/24 1736s] astrid2 seed 7 k 3 all: lost 157, D>-5 0.637, Dmed -4.38, D0 -8.101226876386121, split_pred 0.0597 split_num 0.0549 cminus 0.0365
+process.py:212: FMapWarning: FrequencyMap: 結合が強い: |c−| の見積もり 0.0312 が差の共鳴 νx − νy までの距離 0.0402 の半分より大きい。νx・νy の対応が崩れ、D の下限が上がる
+  return [fn(*args) for args in chunk]
+[24/24 1843s] astrid2 seed 8 k 3 all: lost 61, D>-5 0.600, Dmed -4.21, D0 -7.6215729504218945, split_pred 0.0508 split_num 0.0480 cminus 0.0312

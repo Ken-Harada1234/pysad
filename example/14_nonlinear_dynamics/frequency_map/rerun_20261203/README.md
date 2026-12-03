@@ -1,11 +1,12 @@
 # 周波数マップの統計の取り直し (2026-12-03)
 
-一つ上のフォルダの保存済みの出力 (`fmap_variants_*.out.txt` など) は、v2 の四極の本体の積分器が 2 次 (K64 と同じ) だったときに作った。このフォルダは、同じ台本を今の v2 の既定で走らせ直した標準出力と、差の原因を調べた確認スクリプト。保存済みの出力は書き換えていない (それを読む試験がある)。比較の表と読み方は [docs/26 §9.9](../../../../docs/26_frequency_map_lma.md)。
+一つ上のフォルダの保存済みの出力 (`fmap_variants_*.out.txt` など) は、v2 の四極の本体の積分器が 2 次 (K64 と同じ) だったときに作った。このフォルダは、同じ台本を今の v2 の既定で走らせ直した標準出力と、差の原因を調べた確認スクリプト。保存済みの出力は書き換えていない (それを読む試験がある)。比較の表と読み方は [docs/26 §9.9・§10.8](../../../../docs/26_frequency_map_lma.md)。
 
 ## 条件
 
 - pysad の v2 の既定 (四極の本体の積分器 4 次、CALC の厚い 6 極 4 次、δ ≠ 0 の ADTS に偏向磁石の 3 次の項、CALC の K1 ≠ 0 の偏向磁石の端の四極のフリンジ)。RFSW・RAD・FLUC OFF、LOSSAMPL = 0.1 m、1024 周、Hann 窓 (周回数・窓を変える台本を除く)。
 - ASTRID2 (0.58 GeV、周長 45.7 m)、大きなリング A (KEK-LS。3 GeV、周長 603.1 m)。格子と振幅の範囲は、一つ上のフォルダの台本のまま。
+- §10 の検証の 14 本 (`fmap_check_errors_scan.py` 4 本・`fmap_check_errors_summary.py` 2 本・`fmap_check_mpw.py`・`fmap_check_k1opts.py`・`fmap_check_nturn.py` 3 本・`fmap_check_rfsw.py`・`fmap_check_coupling.py`・`fmap_check_kekls_orbit.py`) も、docs/26 §10 の条件 (種・誤差の倍率) のまま走らせた (約 4 時間)。統計のデータ (`fmap_check_data/`) は複製の側に新しく作り、保存済みのものには足していない。
 - 台本と引数は、一つ上のフォルダの `fmap_variants.py` (`errors astrid2 1`・`errors astrid2 3`・`mpw`・`delta astrid2 xdp`・`delta astrid2 ydp`・`delta kekls xdp`・`naff astrid2`・`lambda astrid2`・`grid astrid2 81 61`) と `fmap_grid_summary.py`。台本を別のフォルダに複製して走らせた (表と図は複製の側に出る。ここには標準出力だけを置く)。
 - 標準出力の警告の行の先頭にあった計算機の絶対パスは、ファイル名だけにした。ほかは出力のまま。
 - **δ の台本の出力は 2 つある**。追跡は 1 回だけ (取り直し)。追跡のあとの「δ ごとの線形のチューン・ADTS・共鳴の予想」の部分を、CALC の修正 (docs/30 の B345。下の確認スクリプトで見つけた) の前と後で作った。`*.before_B345.out.txt` が修正の前、`*.out.txt` が修正の後 (後は、追跡の表を `--reuse` で読んで作った)。
@@ -21,6 +22,12 @@
 | `fmap_variants_naff_astrid2.out.txt` | 周回数・窓への依存 |
 | `fmap_variants_lambda_astrid2.out.txt` | 6 極の強さを λ 倍 |
 | `fmap_variants_grid_astrid2_81x61.out.txt`・`fmap_grid_summary.out.txt` | 格子の細かさ |
+| `fmap_check_errors_scan_*.out.txt` (4 本)・`fmap_check_errors_summary_astrid2.out.txt`・`_kekls.out.txt` | §10.1 誤差つきの統計 (ASTRID2: 種 8・5、大きなリング A: 種 5・3) |
+| `fmap_check_coupling.out.txt`・`fmap_check_kekls_orbit.out.txt` | §10.1 1 台の四極のロール (結合だけ)、大きなリング A の閉軌道 |
+| `fmap_check_mpw.out.txt` | §10.2 MPW の強さ・チューンを変えた 13 通り |
+| `fmap_check_rfsw.out.txt` | §10.3 RF ON・RAD ON・FLUC ON |
+| `fmap_check_k1opts.out.txt` | §10.4 K1 の設定 (端の模型・K1 の定義・k64) |
+| `fmap_check_nturn_astrid2.out.txt`・`_astrid2_err.out.txt`・`_kekls.out.txt`、`dnorm_fractions.py`・`.out.txt` | §10.5 周回数。`dnorm_fractions` は、周回数ごとの D > −5 の割合 (固定の閾値と、1024 周に換算した D_norm) を、保存済みと取り直しの配列から出す |
 | `check_linear_tune_delta_vs_tracking.py`・`.astrid2.out.txt`・`.kekls.out.txt` | δ ≠ 0 の CALC のチューンと、微小振幅 (1 μm) の追跡 + NAFF のチューンを比べる。k64、v2 (端の四極のフリンジを CALC に入れない = B345 の修正の前)、v2 (今) の 3 通り |
 | `check_calc_vs_tracking_jacobian_by_element.py`・`.v2.out.txt` (と `.v2.before_B345`)・`.k64.out.txt` | δ = 2% の閉軌道のまわりで、要素ごとに CALC の行列と追跡の写像の差分のヤコビアンを比べる (ASTRID2。行列の成分ごと) |
 | `check_calc_vs_tracking_jacobian_4d.py`・`.astrid2.*`・`.astrid2_dy.*`・`.astrid2_err.*`・`.mpw.*`・`.kekls.*.out.txt` | CALC が要素ごとに作る 4×4 の行列をそのまま使う比較 (x–y の結合があってもよい)。δ = 2% の ASTRID2、垂直のずれ、ずれとロール、挿入光源 (MPW) つき、大きなリング A。v2 と k64 |
