@@ -514,7 +514,7 @@ $$
 \tag{14.12}
 $$
 
-結合のない $\varepsilon_y$ の励起 ($\ell_yB\ell_y^\dagger = 0$。$B$ は $y$ 方向に成分を持たない) は 0 で、混合 $\ell_y' = \ell_y + \sum_mc_m\ell_m$ が $\bar\Delta_y$ を作る。**混合の 1 次の摂動**: 結合の摂動を $V_c = T - T_{\rm base}$ ($T_{\rm base}$ は結合のない 1 周の行列) とすると、(14.11) と同じ導出で、左固有ベクトルの 1 次の補正は
+結合のない $\varepsilon_y$ の励起 ($\ell_y\Delta\ell_y^\dagger = 0$。励起の行列 $\Delta$ は $y$ 方向に成分を持たない) は 0 で、混合 $\ell_y' = \ell_y + \sum_mc_m\ell_m$ が $\bar\Delta_y$ を作る。**混合の 1 次の摂動**: 結合の摂動を $V_c = T - T_{\rm base}$ ($T_{\rm base}$ は結合のない 1 周の行列) とすると、(14.11) と同じ導出で、左固有ベクトルの 1 次の補正は
 
 $$
 \ell_y' = \ell_y + \sum_{m\ne y}\ell_m\,\frac{\ell_yV_cr_m}{\lambda_y - \lambda_m}
@@ -537,7 +537,7 @@ $$
 
 これが (14.13) の係数である。分母 $\lambda_y - \lambda_m$ が小さい (2 つのモードのチューンが近い) と、混合が大きくなる。
 
-$\bar\Delta_y = \tfrac12\sum_{m,m'}c_mc_{m'}^*\,\ell_mB\ell_{m'}^\dagger$ (対角の項 $|c_m|^2\bar\Delta_m$ と、同じモードとその共役の間などの交差項) で、$c_m\propto k_s$ ($V_c\propto k_s$) なので、すべての項が $k_s^2$ に比例し、$\varepsilon_y\propto k_s^2$。
+$\bar\Delta_y = \tfrac12\sum_{m,m'}c_mc_{m'}^*\,\ell_m\Delta\ell_{m'}^\dagger$ (対角の項 $|c_m|^2\bar\Delta_m$ と、同じモードとその共役の間などの交差項) で、$c_m\propto k_s$ ($V_c\propto k_s$) なので、すべての項が $k_s^2$ に比例し、$\varepsilon_y\propto k_s^2$。
 
 **数値** ([emit_02_syncbeta.out.txt](outputs/emit_02_syncbeta.out.txt) (F)): 基準のリングの 1 台目の位置に、スキュー四極 (長さ 0.1 m、$K_1 = k_s$、$\pi/4$ の回転) を置く (基準は $k_s = 0$ の同じリング。0.1 m のドリフトが入る)。
 
