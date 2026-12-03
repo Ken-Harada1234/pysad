@@ -321,9 +321,9 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 </tr>
 <tr>
 <td>四極・K1≠0 の MULT の追跡の線形フリンジ (FRINGE = 1・2・3) の係数 F1</td>
-<td>係数 f1 = −</td>
-<td>akk</td>
-<td>·F1·</td>
+<td>係数 f1 = −|akk|·F1·|F1|/24 (F1 の符号を残す。CALC の <code>tqlfre</code> と同じ。F1 &lt; 0 でも追跡と CALC が 1e-10 以下で一致)</td>
+<td>f1 = −|akk·F1²|/24 (F1 の符号を捨てて常に f1 ≤ 0。F1 &lt; 0 では CALC と食い違う。gs と同じ)</td>
+<td>B323</td>
 </tr>
 <tr>
 <td>偏向磁石の端の Maxwell フリンジ (<code>tbedgemaxwell</code>) の COD の更新 (CALC・Emittance[]・v2 の追跡の厳密な端)</td>
@@ -429,15 +429,15 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 </tr>
 <tr>
 <td>光子の偏光 ξ1 (tphrec)</td>
-<td>pp で割らない (</td>
-<td>ξ1</td>
-<td>,</td>
+<td>pp で割らない (|ξ1|,|ξ3| ≤ 1)</td>
+<td>pp で 2 回割り |ξ1| が 1e3〜1e6</td>
+<td>B123</td>
 </tr>
 <tr>
 <td>RF の同期位相 (エネルギー損失・電荷。陽子・イオン γ&lt;300)</td>
-<td>β·Δp c/</td>
-<td>z</td>
-<td>(<code>emit6d._u0_energy</code>)</td>
+<td>β·Δp c/|z| (<code>emit6d._u0_energy</code>)</td>
+<td>Δp c を電圧と比べる (β=1 の前提)、電荷を割らない</td>
+<td>B232</td>
 </tr>
 </tbody>
 </table>
@@ -568,9 +568,9 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 </tr>
 <tr>
 <td>SOL 領域内の DRIFT のスピン・放射の刻み</td>
-<td>ndiv = 1 + int(</td>
-<td>bz·al</td>
-<td>/0.02)</td>
+<td>ndiv = 1 + int(|bz·al|/0.02)</td>
+<td>1 刻み</td>
+<td>(B 番号なし。QUAD の B146・B234 と同じ 0.02 の刻み。<code>pysad/solemit.py</code>・<code>track6.py</code> で確認)</td>
 </tr>
 <tr>
 <td>SOL 領域内の CAVI のスピン (追跡)</td>
@@ -822,10 +822,10 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <td>B61</td>
 </tr>
 <tr>
-<td><code>ArcCosh[x]</code> (</td>
-<td>x</td>
-<td>&lt;1 の符号)・<code>ArcTanh[x]</code> (</td>
-<td>x</td>
+<td><code>ArcCosh[x]</code> (|x|&lt;1 の符号)・<code>ArcTanh[x]</code> (|x|&gt;1)・<code>ArcSin</code>/<code>ArcCos</code> (x&gt;1 の符号)</td>
+<td>Mathematica の主値</td>
+<td>gs の値</td>
+<td>B180〜B182</td>
 </tr>
 <tr>
 <td>奇数乗のオーバーフローの符号・<code>Floor[Infinity]</code>・<code>Mod[Infinity,2]</code>・複素数の <code>Round</code>/<code>Floor</code>・<code>Sign</code>・<code>Exp</code> のオーバーフロー</td>

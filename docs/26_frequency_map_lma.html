@@ -146,8 +146,8 @@ pre .o { opacity:.8; }
 </tr>
 <tr>
 <td>誤差つきのリング (位置のずれ・ロール、全周の追跡)</td>
-<td>周波数マップは走る (ASTRID2、§9.4)。LMA も走る (ASTRID2 level 1・3 種。level 5 = 結合の見積もり</td>
-<td>c−</td>
+<td>周波数マップは走る (ASTRID2、§9.4)。LMA も走る (ASTRID2 level 1・3 種。level 5 = 結合の見積もり |c−| 0.107 が差の共鳴までの距離 0.04 を超える強い結合・閉軌道 4.8 mm でも走る。大きなリング A は <code>docs/history/v24_A.md</code> §A4)。補正つき (COD 補正後) は閉軌道を Newton 法で求めるので補正の状態をそのまま使えるが、台本から取り込む経路は未検証</td>
+<td><code>fmapres.apply_alignment_errors</code></td>
 </tr>
 <tr>
 <td>δ を含む周波数マップ (x–δ、y–δ)</td>
@@ -483,7 +483,7 @@ elegant の ISR あり (6 種) は ISR なしと 9e-5 以内。13120 周 (20 周
 <tr>
 <td>周期性</td>
 <td>ASTRID2 (6 セル、セルの長さ 7.6174 m) と大きなリング A (20 セル、30.156 m) で、1 セルの位置のなかの 3 点を、別の 3 つのセル (ASTRID2: 2・3・5 番目、大きなリング A: 3・9・15 番目) の同じ位置でも計算</td>
-<td>最大の差</td>
+<td>最大の差 |Δδ| = 2.6e-5 (ASTRID2)、4.9e-5 (大きなリング A)。二分の幅 tol = 1e-4 以下</td>
 </tr>
 <tr>
 <td>RF バケット</td>
@@ -546,8 +546,8 @@ check_every = 5)、周波数マップ 1271 点 × 1024 周は 305〜315 s (1 プ
 </tr>
 <tr>
 <td>LMA</td>
-<td>RFSW ON、RAD ON、FLUC なし、RADCOD の閉軌道 (残差 2e-18)、LOSSAMPL = ±10 mm (例の値で実機の値ではない)、check_every = 1、周回数 1312 (= 2/νs)、バケット判定 ON (</td>
-<td>z</td>
+<td>RFSW ON、RAD ON、FLUC なし、RADCOD の閉軌道 (残差 2e-18)、LOSSAMPL = ±10 mm (例の値で実機の値ではない)、check_every = 1、周回数 1312 (= 2/νs)、バケット判定 ON (|z| &lt; 1.5407 m)、粗い走査 12 点 (dpmax = 1.25 δ_rf)、nsub = 3、tol = 1e-4、位置は最初のセルの要素の境界 25 点、粒子 1075 個、2 並列</td>
+<td>同じ。LOSSAMPL = ±10 mm、check_every = 5、周回数 491、バケット判定 |z| &lt; 0.3452 m、位置は最初のセルを 0.5 m 以上の間隔で 43 点、粒子 1849 個、残差 4e-16</td>
 </tr>
 <tr>
 <td>周波数マップ</td>

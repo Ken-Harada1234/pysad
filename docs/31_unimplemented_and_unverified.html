@@ -65,7 +65,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <ul>
 <li><strong>互換モード</strong>: pysad は 2 つのモードを持つ。<code>k64</code> は K64 (gs) と同じ動作 (gs との数値比較はこのモード)、<code>v2</code> (既定) は K64 のバグを修正し機能を加えてある動作。環境変数 <code>PYSAD_COMPAT=k64|v2</code> か <code>pysad.compat.set_mode()</code> で切り替える (<a href="28_v2_vs_k64.html">28_v2_vs_k64.md</a>)。<strong>各項目の「モード」の欄が <code>k64</code> ならそのモードだけの話、<code>v2</code> なら v2 モードだけの話、<code>両</code> ならモードによらない。</strong></li>
 <li>v2 の値の根拠は、解析式・独立な数値計算 (ローレンツ力・Thomas-BMT の数値積分など)・保存則・別のコードとの一致で、gs ではない。<strong>v2 で実装・修正している機能の多くは、gs が動かない・K64 が誤っているので gs と比較できない。</strong> 「未確認」にはその旨を書いた。使った条件は電子、0.2〜4.2 GeV のリングと輸送路 (空間電荷は 5〜50 MeV、RADLIGHT は 10.2 MeV)、ソレノイド bz = 0.3〜3 1/m (一部 20 1/m まで) で、<strong>実機の強い結合・挿入光源のずれのあるリングでは確かめていない</strong>。大きなリング A (3 GeV、周長 603 m、<a href="../pysad/tests/kek-ls_v03_12.lat"><code>pysad/tests/kek-ls_v03_12.lat</code></a>)・PF リング・ASTRID2 (MPW 入りを含む) では多くの項目を gs と比べた。SP8 (大きなリング B、8 GeV、周長 1436 m) は数値だけ。</li>
-<li>出所: 旧 16 §9・旧 17 §6〜§8・旧 19 §9〜§11・旧 20 §5〜§6 の未対応の項目 (1 項目ずつ照合してこの文書に集約した。<a href="33_fortran_status.html">33_fortran_status.md</a> はファイル別の翻訳状況)、<a href="23_physics_guide.html">23_physics_guide.md</a> §22 (解析式の未導出・未検証)、<a href="history/work_unimpl.md">history/work_unimpl.md</a>、<a href="30_sad_bug_report.html">30_sad_bug_report.md</a>、v2 の作業の記録 (<code>history/v2_changes_*.md</code>・<code>history/v2next_*.md</code>・<code>history/v24_*.md</code>)、<a href="28_v2_vs_k64.html">28_v2_vs_k64.md</a>、<code>example/</code> の各例の「gs と pysad の比較」・「未確認・限界」節、<a href="06_sadscript_library.html">06_sadscript_library.md</a> ほか各解説文書。この文書の整理前の全文 (版ごとの節つき) は <a href="history/46_unimplemented_and_unverified_history.md">history/46_unimplemented_and_unverified_history.md</a>、§6 の経過の語りは <a href="history/31_unimplemented_and_unverified_history.md">history/31_unimplemented_and_unverified_history.md</a>。</li>
+<li>出所: 旧 16 §9・旧 17 §6〜§8・旧 19 §9〜§11・旧 20 §5〜§6 の未対応の項目 (1 項目ずつ照合してこの文書に集約した。<a href="33_fortran_status.html">33_fortran_status.md</a> はファイル別の翻訳状況)、<a href="23_physics_guide.html">23_physics_guide.md</a> §22 (解析式の未導出・未検証)、<a href="history/work_unimpl.md">history/work_unimpl.md</a>、<a href="30_sad_bug_report.html">30_sad_bug_report.md</a>、v2 の作業の記録 (<code>history/v2_changes_*.md</code>・<code>history/v2next_*.md</code>・<code>history/v24_*.md</code>)、<a href="28_v2_vs_k64.html">28_v2_vs_k64.md</a>、<code>example/</code> の各例の「gs と pysad の比較」・「未確認・限界」節、<a href="06_sadscript_library.html">06_sadscript_library.md</a> ほか各解説文書。この文書の整理前の全文 (版ごとの節つき) は <a href="history/46_unimplemented_and_unverified_history.md">history/46_unimplemented_and_unverified_history.md</a>、§6 の経過の語りは <a href="history/31_unimplemented_and_unverified_history.md">history/31_unimplemented_and_unverified_history.md</a>。各行から取り除いた経緯 (以前の判断・途中経過・担当の印) は <a href="history/31_unimplemented_history.md">history/31_unimplemented_history.md</a>。</li>
 <li>基準は gs (SAD K64) の実動作です。gs が落ちる・誤った値を返すものは「gs 側の問題」(§5) に分けています。K64 のバグの番号は <a href="30_sad_bug_report.html">30_sad_bug_report.md</a> の B 番号です。</li>
 <li><code>例</code> の欄は、その項目を示す <code>example/</code> の例です (パスは <code>example/</code> からの相対)。v2 の機能の例は <a href="../example/README.html"><code>example/</code></a> の機能別フォルダ (<code>01_lattice_elements</code>〜<code>13_packages</code>、<code>14_nonlinear_dynamics</code>・<code>15_lma_touschek</code>・<code>16_spin_polarization</code>)。</li>
 </ul>
@@ -112,22 +112,28 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <td></td>
 </tr>
 <tr>
-<td><code>wjfit</code>、<code>wfres</code>、<code>wfbin</code>、<code>wiord</code> (MAIN の TRACK の Fourier 解析、FOURIER フラグ。<code>wjdraw</code> は TopDrawer の描画なので実装しない)</td>
+<td><code>wjfit</code>、<code>wfres</code>、<code>wfbin</code>、<code>wiord</code> (MAIN の TRACK の Fourier 解析、FOURIER フラグ)</td>
 <td>両</td>
-<td><strong>実装 (<code>pysad/fourier_fit.py</code>、両モード)</strong>。<code>ON SMEAR FOURIER;</code> の TRACK (K64 は SMEAR OFF だと zbuf が無く解析しない) で、粒子ごとのチューン (wtune)・J の多項式 + 共鳴項 (</td>
-<td>mx</td>
+<td>解決済み (実装済み): §6 へ。<code>wjdraw</code> (TopDrawer の描画) だけは実装しない</td>
+<td></td>
 </tr>
 <tr>
 <td>光子 (<code>tphrec</code>) のうち SOL 領域内の BEND・SEXT・OCT、MAP のあるラティス</td>
 <td>両</td>
-<td>BEND・QUAD・MULT・SEXT・OCT・磁場つきドリフト・BEAMBEAM + BEND は記録する 。<strong>SOL 領域内の DRIFT・QUAD・MULT (ANGLE=0) は v2 モードで記録する</strong> (位置が軌道上、エネルギーの合計が古典値と統計の範囲。3 GeV、bz = 0.1 1/m、傾き・ずれのない領域)。領域内の BEND・SEXT・OCT、傾いた・ずれた領域の光子の位置 (<code>geo_frac</code> が領域の軸の傾きで別の系になりうる)、偏光 ξ の値は未対応・未確認。k64 は K64 のまま (領域内の QUAD は記録しない: B150。gs と比べられない)。<strong>COORD・TCAVI のあるラティスの光子は 対応 (両モード)</strong>: K64 で <code>photons</code> を見るのは tbend・tbendi・tdrift・tmulti・tquad・bbstrhl で、tcoord・ttcave は光子を記録しない。よって COORD・TCAVI は光子を出さず、同じラティスの BEND・QUAD などの光子を track6 で記録する (track6 は COORD・TCAVI を通せる (<code>_step_coord_tcav_ens</code>)。kernel は高速追跡と同じ)。gs と k64 で、3 GeV・BEND ×4 + COORD の対 ×2 + TCAVI ×2・4 粒子 8 周・RAD FLUC の光子 278 個が、個数・12 列 (gs の出力桁 1e-10) とも一致 (<code>example/07_spin_solenoid_special/flag_PHOTONS_coord_tcavi.sad</code>)。v2 は乱数の引き方が違い個数だけ統計の範囲 (269)。<strong>MAP のあるラティスは実装しない (理由つき)</strong>: ExternalMap の呼び出し (<code>MAP_HOOK</code>) が TrackRun の粒子番号・損失の状態に依り、track6 の粒子ごとの経路に載せられない (K64 の tmap も光子を出さないので、物理的な追加は無い)。SOL 領域内の BEND・SEXT・OCT は B150 のとおり gs が領域内の力を入れず比べられない</td>
+<td>BEND・QUAD・MULT・SEXT・OCT・磁場つきドリフト・BEAMBEAM + BEND は記録する (§6)。<strong>SOL 領域内の DRIFT・QUAD・MULT (ANGLE=0) は v2 モードで記録する</strong> (位置が軌道上、エネルギーの合計が古典値と統計の範囲。3 GeV、bz = 0.1 1/m、傾き・ずれのない領域)。領域内の BEND・SEXT・OCT、傾いた・ずれた領域の光子の位置 (<code>geo_frac</code> が領域の軸の傾きで別の系になりうる)、偏光 ξ の値は未対応・未確認。k64 は K64 のまま (領域内の QUAD は記録しない: B150。gs と比べられない)。<strong>MAP のあるラティスは実装しない (理由つき)</strong>: ExternalMap の呼び出し (<code>MAP_HOOK</code>) が TrackRun の粒子番号・損失の状態に依り、track6 の粒子ごとの経路に載せられない (K64 の tmap も光子を出さないので、物理的な追加は無い)。SOL 領域内の BEND・SEXT・OCT は B150 のとおり gs が領域内の力を入れず比べられない。COORD・TCAVI のあるラティスの光子は対応済み (§6)</td>
 <td>07_spin_solenoid_special/flag_PHOTONS_bend.sad、flag_PHOTONS_coord_tcavi.sad、flag_PHOTONS_sol.sad</td>
 </tr>
 <tr>
 <td>TrackParticles の F1 の残り (<code>tsteer</code>・<code>tmulti</code>)</td>
 <td>両</td>
-<td><code>tsteer</code> の F1・FB1・FB2・FRINGE と <code>tmulti</code> の F1・F2・F1K1F/B・FB1・FB2・FRINGE を実装している (§6)。<strong>判断</strong>: 下の残りは実装しない。ANGLE≠0 の MULT の F1 は、K64 の <code>tmulta</code> が受け取らないので pysad も無視する (gs で F1 = 0.1 と 0 が全桁一致。スピン追跡が使う <code>track6</code> は ANGLE≠0 の MULT そのものが NotImplementedError)、逆向きの要素の F1 の入れ替えは gs で <code>-LINE</code> の BEND・MULT の F1・FB1・FB2 の向きを確かめる小さな台本を作ると、ANGLE≠0 の MULT が先に止まり (この組み合わせが未実装)、反転 BEND の F1 だけを分けて比べるには ANGLE≠0 の MULT の F1 (K64 の <code>tmulti</code> の曲がった要素の端の厳密式) の実装が前提になる。K64 のその式の独立な基準 (Maxwell 場の端の運動) は B145 のとおり K64 の模型と違い、gs だけが基準になるが gs は大きな F1 でリングが不安定になる試験しか作れていない。残り: 逆向きの要素 (<code>direlc &lt; 0</code>) の F1 つきの gs との比較 (FB1↔FB2・FRINGE の 1↔2 の入れ替えそのものは parser が行う: §4 の「逆向きに置いた要素」の行。F1 つきの逆向きの BEND・MULT を gs と比べてはいない)、RF つき MULT (<code>tmultiacc</code>) の F1 (NotImplementedError)、POL (スピン) つきの MULT の F1 の端の項、F1 つきの MULT の追跡の高速化 (numba の MULT カーネルが F1・FRINGE・FB・AE に未対応で Python の経路に落ちる: 1 周 1 粒子 0.4 s 程度)。K64 の F1 の模型は fb1 ≠ fb2 で x が厳密な Maxwell 場の端の運動と (K0/al)(fb1² − fb2²)/24 違う (B145。直さない)</td>
+<td><code>tsteer</code> の F1・FB1・FB2・FRINGE と <code>tmulti</code> の F1・F2・F1K1F/B・FB1・FB2・FRINGE を実装している (§6)。<strong>判断</strong>: 下の残りは実装しない。ANGLE≠0 の MULT の F1 は、K64 の <code>tmulta</code> が受け取らないので pysad も無視する (gs で F1 = 0.1 と 0 が全桁一致。スピン追跡が使う <code>track6</code> は ANGLE≠0 の MULT そのものが NotImplementedError)、逆向きの要素の F1 の入れ替えは gs で <code>-LINE</code> の BEND・MULT の F1・FB1・FB2 の向きを確かめる小さな台本を作ると、ANGLE≠0 の MULT が先に止まり (この組み合わせが未実装)、反転 BEND の F1 だけを分けて比べるには ANGLE≠0 の MULT の F1 (K64 の <code>tmulti</code> の曲がった要素の端の厳密式) の実装が前提になる。K64 のその式の独立な基準 (Maxwell 場の端の運動) は B145 のとおり K64 の模型と違い、gs だけが基準になるが gs は大きな F1 でリングが不安定になる試験しか作れていない。</td>
 <td>01_lattice_elements/elem_MULT_AE_emittance.sad</td>
+</tr>
+<tr>
+<td>TrackParticles の F1 の残り: 残っている項目 (逆向きの要素・RF つき MULT・POL・高速化)</td>
+<td>両</td>
+<td>残り: 逆向きの要素 (<code>direlc &lt; 0</code>) の F1 つきの gs との比較 (FB1↔FB2・FRINGE の 1↔2 の入れ替えそのものは parser が行う: §4 の「逆向きに置いた要素」の行。F1 つきの逆向きの BEND・MULT を gs と比べてはいない)、RF つき MULT (<code>tmultiacc</code>) の F1 (NotImplementedError)、POL (スピン) つきの MULT の F1 の端の項、F1 つきの MULT の追跡の高速化 (numba の MULT カーネルが F1・FRINGE・FB・AE に未対応で Python の経路に落ちる: 1 周 1 粒子 0.4 s 程度)。K64 の F1 の模型は fb1 ≠ fb2 で x が厳密な Maxwell 場の端の運動と (K0/al)(fb1² − fb2²)/24 違う (B145。直さない)</td>
+<td></td>
 </tr>
 <tr>
 <td>CALC (4 次元) の RADTAPER</td>
@@ -160,15 +166,15 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <td>10_math_data/fn_SpecialFunctions_complex.sad、fn_SpecialFunctions_complex_scan.sad</td>
 </tr>
 <tr>
-<td><code>DynamicApertureSurvey</code> の NPARA &gt; 1・<code>Damping-&gt;True</code></td>
+<td><code>DynamicApertureSurvey</code> の NPARA &gt; 1 (<code>Damping-&gt;True</code> は §6)</td>
 <td>両</td>
-<td>DAPWIDTH の窓 (既定 7) は <code>trackd.f</code> の直訳にした (§6)。<strong><code>Damping-&gt;True</code>・<code>DampEnough</code> は実装済み (trackd の tpdamp: 1 周ごとに正規座標へ移し damp = exp(DampingRate) 倍、振幅が DampEnough 倍の初期振幅より小さければ生存とする)。6 極なしのリング (LOSSAMPL の振幅で決まる) は gs と全点一致、6 極つきの縁はカオス的で gs と数周〜数百周違う点がある (遠い点・損失のない点は一致。DampingRate は gs と 1e-11)。</strong>NPARA &gt; 1 は実装しない (理由つき)**: gs の trackd は点を共有メモリ (ntloss) に書きながら子プロセスで取り合うので、どの点をどのプロセスが追うかは競合で決まり再現できない。NORAD の地図は粒子ごとの決定論なので NPARA に依らず (gs の NPARA = 4 と 1 で 10 行 × 51 = 510 点・150 周の ntloss が全点一致を確認。pysad は gs と 508 点が一致し、2 点が境界で 1 周違う)、RAD + FLUC だけが再現できない。v2 は放射の式が K64 と違うので RAD + FLUC の seed は gs と合わない (NORAD の地図は合う)。損失の境界の粒子は gs と 1〜数周違うことがある</td>
+<td>DAPWIDTH の窓 (既定 7) は <code>trackd.f</code> の直訳にした (§6)。<strong>NPARA &gt; 1 は実装しない (理由つき)</strong>: gs の trackd は点を共有メモリ (ntloss) に書きながら子プロセスで取り合うので、どの点をどのプロセスが追うかは競合で決まり再現できない。NORAD の地図は粒子ごとの決定論なので NPARA に依らず (gs の NPARA = 4 と 1 で 10 行 × 51 = 510 点・150 周の ntloss が全点一致を確認。pysad は gs と 508 点が一致し、2 点が境界で 1 周違う)、RAD + FLUC だけが再現できない。v2 は放射の式が K64 と違うので RAD + FLUC の seed は gs と合わない (NORAD の地図は合う)。損失の境界の粒子は gs と 1〜数周違うことがある</td>
 <td>05_tracking/fn_DynamicApertureSurvey_dapwidth_window.sad</td>
 </tr>
 <tr>
 <td><code>TRCOD</code> の FIFO での待ち合わせ (<code>PUTMEASURE</code>・<code>GETMEASURE</code>)・<code>ORBITJITTER</code> のパイプ</td>
 <td>v2</td>
-<td>普通のファイルで同じ形式を読み書きする (待たない)。Linux・WSL の FIFO は 確認した: WSL で mkfifo の FIFO に PUTMEASURE が書き、別スレッドの GETMEASURE が同じ 3 組の 5 値を読む (書き手・読み手の open は相手が開くまで待ち、K64 の nfgetm.c と同じ)。試験 <code>test_v2_F3_measure_fifo.py</code> は mkfifo が無い環境 (Windows) で skip。gs との比較は無い (MEASURE が先頭の MARK 以外で動かない: B151)。<code>ORBITJITTER</code> のパイプは未確認</td>
+<td>普通のファイルで同じ形式を読み書きする (待たない)。Linux・WSL の FIFO は確認した: WSL で mkfifo の FIFO に PUTMEASURE が書き、別スレッドの GETMEASURE が同じ 3 組の 5 値を読む (書き手・読み手の open は相手が開くまで待ち、K64 の nfgetm.c と同じ)。試験 <code>test_v2_F3_measure_fifo.py</code> は mkfifo が無い環境 (Windows) で skip。gs との比較は無い (MEASURE が先頭の MARK 以外で動かない: B151)。<code>ORBITJITTER</code> のパイプは未確認</td>
 <td>pysad/tests/script_tests/test_v2_F3_measure_fifo.py</td>
 </tr>
 <tr>
@@ -277,9 +283,9 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 </tr>
 <tr>
 <td><code>Union[..., SameTest-&gt;f]</code>・<code>Names["組み込み"]</code>・<code>WriteBeamLine[..., Name-&gt;"L2"]</code> (文字列)・<code>Begin</code> に文字列の文脈</td>
-<td>gs と同じ (B121・B122 の誤りを含む)。<code>Begin["A</code>"]<code>は拒否 | 真値の</code>Union<code>、組み込みも含める</code>Names`、文字列の Name・文脈も受ける</td>
+<td>gs と同じ (B121・B122 の誤りを含む)。<code>Begin["A`"]</code> は拒否</td>
+<td>真値の <code>Union</code>、組み込みも含める <code>Names</code>、文字列の Name・文脈も受ける</td>
 <td>13_packages/fn_packages_compare.sad、syntax_context.sad</td>
-<td></td>
 </tr>
 </tbody>
 </table>
@@ -315,7 +321,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <tr>
 <td><code>OFFSET</code> 付き MARK を <code>TrackParticles</code> の開始・終了の位置にしたとき</td>
 <td>両</td>
-<td>gs は <code>tturn</code> が <code>tffsbound1</code> で、MARK の <code>OFFSET</code> の位置 (要素の途中の分数位置。反転配置では向きも反転) から・までを追跡する (例: 六極 SLYTLE1 の次の <code>-PSLYTLC</code> (OFFSET=1.5) まで追跡すると、六極の中心まで)。pysad も、1 区間 (2 周未満) の追跡では、要素の途中から・までを追う (<code>FFS._fbound</code>・<code>frac_seg</code> = qfraccomp の直訳。BEND・QUAD・MULT・曲がった MULT・SEXT で gs と全桁一致、QUAD の 1 要素の内部だけ 1e-8)。2 周以上の周回の始点・終点の OFFSET は、MARK の添字の位置 (その前までの要素全体) のまま。CAVI・TCAVI の部分要素は gs と未比較。<strong>リング 1 周の追跡 (先頭の MARK が OFFSET なし) には影響しない</strong>。FFS の表示・fit・s・幾何の OFFSET は gs と同じ (2.7.2 の次の版で反転配置も直した)</td>
+<td>gs は <code>tturn</code> が <code>tffsbound1</code> で、MARK の <code>OFFSET</code> の位置 (要素の途中の分数位置。反転配置では向きも反転) から・までを追跡する (例: 六極 SLYTLE1 の次の <code>-PSLYTLC</code> (OFFSET=1.5) まで追跡すると、六極の中心まで)。pysad も、1 区間 (2 周未満) の追跡では、要素の途中から・までを追う (<code>FFS._fbound</code>・<code>frac_seg</code> = qfraccomp の直訳。BEND・QUAD・MULT・曲がった MULT・SEXT で gs と全桁一致、QUAD の 1 要素の内部だけ 1e-8)。2 周以上の周回の始点・終点の OFFSET は、MARK の添字の位置 (その前までの要素全体) のまま。CAVI・TCAVI の部分要素は gs と未比較。<strong>リング 1 周の追跡 (先頭の MARK が OFFSET なし) には影響しない</strong>。FFS の表示・fit・s・幾何の OFFSET は gs と同じ</td>
 <td>周長 3 km 級の 2 つのリングの 1 要素ずつの追跡 (OFFSET 付き MARK の周りの 84 要素で差)</td>
 </tr>
 <tr>
@@ -339,14 +345,26 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <tr>
 <td>MULT <code>ANGLE</code>≠0</td>
 <td>両</td>
-<td>Twiss は <strong>gs と照合</strong>: <code>F1</code>・<code>FB1</code>・<code>FB2</code>・<code>FRINGE</code>・<code>DISFRIN</code> は、1 つずつ単独で与えたとき gs の Twiss に効かず (pysad も同じ。<code>FB1</code>・<code>FB2</code> は <code>FRINGE = 3</code> と一緒に与えると効く: 次の行と <code>test_mult_angle_fb.py</code>)、<code>ROTATE</code>・<code>E1</code>・<code>K1</code> は効いて gs と 10 桁で一致 (6 周期のリング、<code>test_v24_A2_mult_angle_twiss.py</code>)。<code>BZ</code> は gs が CALC でエラー (値を出さない)。<code>VOLT</code> は Twiss に効かない (両方)。<strong><code>SK0</code> は実装しない (理由つき)</strong>: gs は線形格子の歪み双極子 SK0 だけでチューン・βx を変える (SK0 = 0.002 で νy が 2e-3 動く) が、これは物理 (線形格子の歪み双極子は閉軌道を動かすだけ) でなく、K64 の <code>ndiv</code> が <code>fact(-1)</code> を読む範囲外参照 (B 系の記録) の結果とみられ、規則を決められない。pysad は SK0 を Twiss に入れない (追跡・Emittance[] は NotImplementedError)。<code>RF</code>・K0 つきの条件は、βx が数千 m の鋭いリングでしか試しておらず (閉軌道の探索が不安定で gs とも履歴で値が変わる) 比較できていない</td>
+<td>Twiss は <strong>gs と照合</strong>: <code>F1</code>・<code>FB1</code>・<code>FB2</code>・<code>FRINGE</code>・<code>DISFRIN</code> は、1 つずつ単独で与えたとき gs の Twiss に効かず (pysad も同じ。<code>FB1</code>・<code>FB2</code> は <code>FRINGE = 3</code> と一緒に与えると効く: 「MULT の端」の行と <code>test_mult_angle_fb.py</code>)、<code>ROTATE</code>・<code>E1</code>・<code>K1</code> は効いて gs と 10 桁で一致 (6 周期のリング、<code>test_v24_A2_mult_angle_twiss.py</code>)。<code>BZ</code> は gs が CALC でエラー (値を出さない)。<code>VOLT</code> は Twiss に効かない (両方)。</td>
 <td>07_spin_solenoid_special/elem_MULT_ANGLE</td>
+</tr>
+<tr>
+<td>MULT <code>ANGLE</code>≠0: <code>SK0</code>・<code>RF</code>・K0 つきの条件</td>
+<td>両</td>
+<td><strong><code>SK0</code> は実装しない (理由つき)</strong>: gs は線形格子の歪み双極子 SK0 だけでチューン・βx を変える (SK0 = 0.002 で νy が 2e-3 動く) が、これは物理 (線形格子の歪み双極子は閉軌道を動かすだけ) でなく、K64 の <code>ndiv</code> が <code>fact(-1)</code> を読む範囲外参照 (B 系の記録) の結果とみられ、規則を決められない。pysad は SK0 を Twiss に入れない (追跡・Emittance[] は NotImplementedError)。<code>RF</code>・K0 つきの条件は、βx が数千 m の鋭いリングでしか試しておらず (閉軌道の探索が不安定で gs とも履歴で値が変わる) 比較できていない</td>
+<td></td>
 </tr>
 <tr>
 <td>MULT の端の <code>FB1/FB2</code> の <code>tblfre</code> (<code>multae.py</code>)・逆向きの要素の F1・AE</td>
 <td>両</td>
-<td><strong>AE1・AE2 は 実装</strong> (CALC・Emittance[]・追跡。k64 は gs と全桁一致。§6)。ANGLE≠0 の MULT の <code>FB1/FB2</code> は、Twiss・Emittance[]・EMIT に実装済み (<code>multae.py</code>。gs とチューン 10 桁、εx 5 桁、εz 6e-6。試験 <code>test_mult_angle_fb.py</code>)。逆向きに置いた BEND (<code>-B</code>) の AE1↔AE2 の入れ替えは実装済みで、gs と全桁一致 (k64。CALC のチューン・βx と TrackParticles 20 粒子 3 周。試験 <code>test_bend_ae_reversed.py</code>、2026-12-02)。逆向きの MULT の AE と、逆向きの BEND・MULT の F1・FB1・FB2 は、入れ替えは実装してあるが (§4 の「逆向きに置いた要素」の行)、AE・F1 つきの gs との比較は未確認。K1≠0・K0≠0 の ANGLE=0 の BEND は gs の追跡がドリフト・CALC が SIGSEGV (B290) なので、gs とは同じ K0・K1・L の MULT で比べた (全桁一致。AE の K64 の値は確認できない: B142)。実験室系で y に傾く端の面 (K1 &lt; 0 の MULT・ROTATE のある MULT) の厳密な幾何との比較は無い (K64 の約束は面が要素と一緒に回る)。POL (スピン) つきの MULT の AE の bsi の端の項は未確認。AE のある極の放射の残る 2.7% (B143)</td>
+<td><strong>AE1・AE2 は実装</strong> (CALC・Emittance[]・追跡。k64 は gs と全桁一致。§6)。ANGLE≠0 の MULT の <code>FB1/FB2</code> は、Twiss・Emittance[]・EMIT に実装済み (<code>multae.py</code>。gs とチューン 10 桁、εx 5 桁、εz 6e-6。試験 <code>test_mult_angle_fb.py</code>)。逆向きに置いた BEND (<code>-B</code>) の AE1↔AE2 の入れ替えは実装済みで、gs と全桁一致 (k64。CALC のチューン・βx と TrackParticles 20 粒子 3 周。試験 <code>test_bend_ae_reversed.py</code>、2026-12-02)。</td>
 <td>01_lattice_elements/elem_MULT_F1.sad、elem_MULT_AE_emittance.sad</td>
+</tr>
+<tr>
+<td>MULT の端・逆向きの要素の F1・AE: 未確認の残り</td>
+<td>両</td>
+<td>逆向きの MULT の AE と、逆向きの BEND・MULT の F1・FB1・FB2 は、入れ替えは実装してあるが (§4 の「逆向きに置いた要素」の行)、AE・F1 つきの gs との比較は未確認。K1≠0・K0≠0 の ANGLE=0 の BEND は gs の追跡がドリフト・CALC が SIGSEGV (B290) なので、gs とは同じ K0・K1・L の MULT で比べた (全桁一致。AE の K64 の値は確認できない: B142)。実験室系で y に傾く端の面 (K1 &lt; 0 の MULT・ROTATE のある MULT) の厳密な幾何との比較は無い (K64 の約束は面が要素と一緒に回る)。POL (スピン) つきの MULT の AE の bsi の端の項は未確認。AE のある極の放射の残る 2.7% (B143)</td>
+<td></td>
 </tr>
 <tr>
 <td>MAP</td>
@@ -375,8 +393,20 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <tr>
 <td><code>Polarization</code></td>
 <td>v2</td>
-<td>軌道の振幅について 1 次の SLIM に、スピンの歳差の位相の変調 (シンクロトロン側帯。B125) と、<strong>ベータトロンのチューンの δ 依存 (クロマティシティ) による側帯の重みの変化</strong> (<code>spin.CHROMATIC</code>) を入れている。4.2 GeV・12 MV の 12 セル FODO で式 / 追跡 (FLUC) = 1.05 ± 0.16 (0.43)。2.903 GeV・1.5 MV 1.22 (統計 ±24%)、ASTRID2 0.99、3 GeV・1.5 MV 1.8 (追跡の統計 ±22%。式が高い側 = P を低く出す安全側)。<strong>追跡の測定 (FLUC つきスピン追跡)</strong>: 4.2 GeV・12 MV (1.05 ± 0.16) に、<strong>gs の追跡 (k64) の 24 MV (式 / 追跡 1.05 ± 0.04)・PF (0.98 ± 0.10)・6 MV (0.49 ± 0.12、追跡の平均が少数の粒子に支配される: 裾を除くと 0.82)・ASTRID2 (率が 0 と区別できず評価不能) も測っている</strong> (docs/16 の表、<code>history/v241_pol_fluc.md</code>)。大きなリング A は式の値だけ。PF・大きなリング A はクロマティックな変調を入れない (変調指数 0.008〜0.088 か、要素数 &gt; 1200・K &gt; 6e4)。式のモード分解は決定論的な応答を追跡の 1.5 倍に見積もり、結合項 b(u) の 2 次の欠落 (−10%) と打ち消している可能性がある。6 極の振幅依存のチューンシフトと、6 極で補正した小さな ξ の模型は未検証。目安: 変調指数 ≥ 0.03 かつスピンチューンがベータトロンの側帯 νx + kνs の近く (離調 ≲ 2νs) のリングで B3 の式の 2 倍前後。そうでないリングは B3 の式と ±5%。限界の表は docs/16。不安定なリングは <strong>P = NaN</strong> (1 周の写像の固有値の大きさが 1 を超える。不安定な軌道の上で線形の式を解くと 0.92 などの偽の値になるため NaN にする)。n が傾く・非平面のリングの緩和率は厳密式 (<code>spin.ST_EXACT</code>): 傾いた n の大きなリングの独立な計算は未実施。P の脱偏極率の部分は Emittance[] の D (追跡の D と違う: B136・B137) を使うので、脱偏極率が分母の 15% を超えると P は 2〜3% 違う。運動論的偏極は位置・角度を固定した ∂n/∂δ (SLIM の δ 列。追跡との 13% の差を含む)。<code>Polarization2/4/6</code> は実装していない。POL のときは四極・MULT を細かく分割するので Emittance[] が遅い</td>
+<td>軌道の振幅について 1 次の SLIM に、スピンの歳差の位相の変調 (シンクロトロン側帯。B125) と、<strong>ベータトロンのチューンの δ 依存 (クロマティシティ) による側帯の重みの変化</strong> (<code>spin.CHROMATIC</code>) を入れている。4.2 GeV・12 MV の 12 セル FODO で式 / 追跡 (FLUC) = 1.05 ± 0.16 (0.43)。2.903 GeV・1.5 MV 1.22 (統計 ±24%)、ASTRID2 0.99、3 GeV・1.5 MV 1.8 (追跡の統計 ±22%。式が高い側 = P を低く出す安全側)。<strong>追跡の測定 (FLUC つきスピン追跡)</strong>: 4.2 GeV・12 MV (1.05 ± 0.16) に、<strong>gs の追跡 (k64) の 24 MV (式 / 追跡 1.05 ± 0.04)・PF (0.98 ± 0.10)・6 MV (0.49 ± 0.12、追跡の平均が少数の粒子に支配される: 裾を除くと 0.82)・ASTRID2 (率が 0 と区別できず評価不能) も測っている</strong> (docs/16 の表、<code>history/v241_pol_fluc.md</code>)。大きなリング A は式の値だけ。</td>
 <td>16_spin_polarization/pol_sideband.sad、pol_chromatic.py</td>
+</tr>
+<tr>
+<td><code>Polarization</code>: 模型の限界と目安</td>
+<td>v2</td>
+<td>PF・大きなリング A はクロマティックな変調を入れない (変調指数 0.008〜0.088 か、要素数 &gt; 1200・K &gt; 6e4)。式のモード分解は決定論的な応答を追跡の 1.5 倍に見積もり、結合項 b(u) の 2 次の欠落 (−10%) と打ち消している可能性がある。6 極の振幅依存のチューンシフトと、6 極で補正した小さな ξ の模型は未検証。目安: 変調指数 ≥ 0.03 かつスピンチューンがベータトロンの側帯 νx + kνs の近く (離調 ≲ 2νs) のリングで B3 の式の 2 倍前後。そうでないリングは B3 の式と ±5%。限界の表は docs/16。</td>
+<td></td>
+</tr>
+<tr>
+<td><code>Polarization</code>: 不安定なリング・傾いた n・脱偏極率の D・未実装</td>
+<td>v2</td>
+<td>不安定なリングは <strong>P = NaN</strong> (1 周の写像の固有値の大きさが 1 を超える。不安定な軌道の上で線形の式を解くと 0.92 などの偽の値になるため NaN にする)。n が傾く・非平面のリングの緩和率は厳密式 (<code>spin.ST_EXACT</code>): 傾いた n の大きなリングの独立な計算は未実施。P の脱偏極率の部分は Emittance[] の D (追跡の D と違う: B136・B137) を使うので、脱偏極率が分母の 15% を超えると P は 2〜3% 違う。運動論的偏極は位置・角度を固定した ∂n/∂δ (SLIM の δ 列。追跡との 13% の差を含む)。<code>Polarization2/4/6</code> は実装していない。POL のときは四極・MULT を細かく分割するので Emittance[] が遅い</td>
+<td></td>
 </tr>
 <tr>
 <td>TCAVI</td>
@@ -435,56 +465,128 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <tr>
 <td>SOL 領域 (v2)</td>
 <td>v2</td>
-<td>CALC6D・RADCOD つきの CALC・INTRA・Emittance[]・EMIT は対応 (k64 も gs と 1e-9)。領域内の SEXT・OCT・DECA・DODECA は K_n だけの MULT として追う (追跡。両モード。CALC・Emittance[]・放射つきは未確認)。使えない: COORD・BEAMBEAM など (<code>SolRegionError</code>。<strong>実装しない (理由つき)</strong>: K64 の tsol.f の select case が受けない型で gs は SIGSEGV (B35)。領域内の多極は MULT で書ける)、領域内の BEND の <code>K1</code>・<code>DX</code>・<code>DY</code> (<strong>実装しない (理由つき、判断)</strong>: K64 の tsol.f も領域内の BEND の K1・ずれを使わず、gs に基準が無い。K1・ずれのある BEND の独立な基準 (ローレンツ力の数値積分) を作るのは別の課題)、領域より上流の幾何に軸まわりの回転 (GCHI3≠0) があるラティスで追跡を先頭以外から始めた場合 (CHI3 が入らない)。未確認: TouschekLifetime (gs が NaN)、ソレノイドの軸が設計軌道と 10 mrad 以上ずれる場合、領域内の SOL (BOUND=0) にずれ・回転を書いた場合、GEO のない領域に手で書いた CHI の符号の約束、領域内の空洞の wake の横の蹴り (gs と未比較)、領域内の RF つき MULT の RAD、RADTAPER + SOL、WSPAC・INTRA + SOL の併用の値。k64 モードでの、ずれた SOL の幾何の fit。CHI3 を使う幾何の fit は K64 でも収束しない (B124)。放射は bz·L/ndiv ≤ 0.02 に刻んで N5 (B80) の誤差を避けている</td>
+<td>CALC6D・RADCOD つきの CALC・INTRA・Emittance[]・EMIT は対応 (k64 も gs と 1e-9)。領域内の SEXT・OCT・DECA・DODECA は K_n だけの MULT として追う (追跡。両モード。CALC・Emittance[]・放射つきは未確認)。使えない: COORD・BEAMBEAM など (<code>SolRegionError</code>。<strong>実装しない (理由つき)</strong>: K64 の tsol.f の select case が受けない型で gs は SIGSEGV (B35)。領域内の多極は MULT で書ける)、領域内の BEND の <code>K1</code>・<code>DX</code>・<code>DY</code> (<strong>実装しない (理由つき、判断)</strong>: K64 の tsol.f も領域内の BEND の K1・ずれを使わず、gs に基準が無い。K1・ずれのある BEND の独立な基準 (ローレンツ力の数値積分) を作るのは別の課題)、領域より上流の幾何に軸まわりの回転 (GCHI3≠0) があるラティスで追跡を先頭以外から始めた場合 (CHI3 が入らない)。</td>
+<td></td>
+</tr>
+<tr>
+<td>SOL 領域 (v2): 未確認</td>
+<td>v2</td>
+<td>未確認: TouschekLifetime (gs が NaN)、ソレノイドの軸が設計軌道と 10 mrad 以上ずれる場合、領域内の SOL (BOUND=0) にずれ・回転を書いた場合、GEO のない領域に手で書いた CHI の符号の約束、領域内の空洞の wake の横の蹴り (gs と未比較)、領域内の RF つき MULT の RAD、RADTAPER + SOL、WSPAC・INTRA + SOL の併用の値。k64 モードでの、ずれた SOL の幾何の fit。CHI3 を使う幾何の fit は K64 でも収束しない (B124)。放射は bz·L/ndiv ≤ 0.02 に刻んで N5 (B80) の誤差を避けている</td>
 <td></td>
 </tr>
 <tr>
 <td>SOL (両モード)</td>
 <td>両</td>
-<td>BOUND=0 で BZ≠0 の SOL (領域の外のソレノイド) の<strong>追跡は 対応</strong> (K64 の tsol は始点の BOUND を見ずに次の BOUND≠0 の SOL までを領域として追う。gs と 18 座標が全桁一致、両モード。B321、<code>test_v2_F4_sol_bound0.py</code>)。Twiss・CALC・幾何は NotImplementedError (<strong>実装しない (理由つき、gs を確認)</strong>: gs は CALC で SIGSEGV で、K64 の tsol は BOUND ≠ 0 の領域を前提とするため、比べる基準も仕様も無い)。QUAD の FRMD の向きの入れ替えは未実装。行列は数値微分で解析行列の gs と 1e-10 程度の差。RADCOD の閉軌道探索中の分割の固定は未確認</td>
+<td>BOUND=0 で BZ≠0 の SOL (領域の外のソレノイド) の<strong>追跡は対応</strong> (K64 の tsol は始点の BOUND を見ずに次の BOUND≠0 の SOL までを領域として追う。gs と 18 座標が全桁一致、両モード。B321、<code>test_v2_F4_sol_bound0.py</code>)。Twiss・CALC・幾何は NotImplementedError (<strong>実装しない (理由つき、gs を確認)</strong>: gs は CALC で SIGSEGV で、K64 の tsol は BOUND ≠ 0 の領域を前提とするため、比べる基準も仕様も無い)。QUAD の FRMD の向きの入れ替えは未実装。行列は数値微分で解析行列の gs と 1e-10 程度の差。RADCOD の閉軌道探索中の分割の固定は未確認</td>
 <td>07_spin_solenoid_special/elem_SOL</td>
 </tr>
 <tr>
 <td>空間電荷 (v2・k64)</td>
 <td>両</td>
-<td><strong>PSPAC は k64 モードにも入る</strong> (K64 の形状関数: 横は CIC、縦は「ほぼ最近接」、電位は 5 点差分 + 双 3 次補間、線密度は 3 次スプライン。<code>spch_k64.py</code>。gs と rms が 12 桁以上一致 (5 条件・多周回 4 条件・ASTRID2 に 3 SPCH で 10 周)。ただし NPARA = 1 で比べた)。k64 は PSPAC だけ入れる (SPAC は B89 の 1/γ・WSPAC の追跡は入れない)。<strong>gs の NPARA &gt; 1 を再現</strong> (粒子を子プロセスに分け、各プロセスは自分の粒子だけで電位を作る (B148)。PSPAC は <code>_npara_chunks</code> の対象。4096 粒子・NPARA = 4 の rms が gs と 12 桁一致。pysad の既定は NPARA = 1 のまま)。<strong>使えない</strong>: <code>PSPACNZ &lt; 3</code> (k64 はエラー。gs は SIGSEGV なので基準がなく実装しない)、SPAC・WSPAC との併用 (k64 の SPAC は B89 の 1/γ のバグ、WSPAC の追跡は K64 の座標が崩れ (B149) 基準にならない。k64 に入れず v2 の物理に任せる)、ウェーク・放射との組み合わせ、PF・大きなリング A での PSPAC (ASTRID2 までの確認。大きなリングは PSPAC のメッシュとメモリが現実的でない: 実装しない理由は計算量)。電荷の 2 乗は入れない (K64 は q を使わない)。v2 の PSPAC は粗いメッシュで gs・解析式から離れる (rms x が縦 20・4・2 セルで gs と 0.6%・4.5%・12%)。v2 の SPAC・PSPAC のほか: <code>ANGLE≠0</code>・<code>VOLT≠0</code> の MULT と SOL 領域内の MULT の SPAC (メッセージを出して空間電荷なしで追跡) など。未確認</td>
+<td><strong>PSPAC は k64 モードにも入る</strong> (K64 の形状関数: 横は CIC、縦は「ほぼ最近接」、電位は 5 点差分 + 双 3 次補間、線密度は 3 次スプライン。<code>spch_k64.py</code>。gs と rms が 12 桁以上一致 (5 条件・多周回 4 条件・ASTRID2 に 3 SPCH で 10 周)。ただし NPARA = 1 で比べた)。k64 は PSPAC だけ入れる (SPAC は B89 の 1/γ・WSPAC の追跡は入れない)。<strong>gs の NPARA &gt; 1 を再現</strong> (粒子を子プロセスに分け、各プロセスは自分の粒子だけで電位を作る (B148)。PSPAC は <code>_npara_chunks</code> の対象。4096 粒子・NPARA = 4 の rms が gs と 12 桁一致。pysad の既定は NPARA = 1 のまま)。</td>
 <td>example/05_tracking/flag_SPAC_MULT_radius.sad、05_tracking/flag_PSPAC_k64_shape.sad、flag_PSPAC_astrid2.sad</td>
+</tr>
+<tr>
+<td>空間電荷 (v2・k64): 使えない範囲・未確認</td>
+<td>両</td>
+<td><strong>使えない</strong>: <code>PSPACNZ &lt; 3</code> (k64 はエラー。gs は SIGSEGV なので基準がなく実装しない)、SPAC・WSPAC との併用 (k64 の SPAC は B89 の 1/γ のバグ、WSPAC の追跡は K64 の座標が崩れ (B149) 基準にならない。k64 に入れず v2 の物理に任せる)、ウェーク・放射との組み合わせ、PF・大きなリング A での PSPAC (ASTRID2 までの確認。大きなリングは PSPAC のメッシュとメモリが現実的でない: 実装しない理由は計算量)。電荷の 2 乗は入れない (K64 は q を使わない)。v2 の PSPAC は粗いメッシュで gs・解析式から離れる (rms x が縦 20・4・2 セルで gs と 0.6%・4.5%・12%)。v2 の SPAC・PSPAC のほか: <code>ANGLE≠0</code>・<code>VOLT≠0</code> の MULT と SOL 領域内の MULT の SPAC (メッセージを出して空間電荷なしで追跡) など。未確認</td>
+<td></td>
 </tr>
 <tr>
 <td>WSPAC</td>
 <td>v2</td>
-<td><strong>追跡の WSPAC</strong> (<code>LINE["SIG…"]</code>) のビーム行列は既定でゼロ電流の平衡値・MINCOUP なし (gs の追跡のビーム行列にも MINCOUP の下限が入らず、ゼロ電流の行列と 1〜2% で合う: B149)。<strong>オプション <code>WSPACSC = 1;</code></strong> は空間電荷つきの自己無撞着な行列 (MINCOUP の下限つき) を追跡に使う (K64 にない。チューンシフトが同じ行列の一次の式と 2e-4。0.2 GeV の 12 セル FODO、PBUNCH = 1e6〜1e8。gs の追跡とは合わない)。強い空間電荷 (0.2 GeV で PBUNCH ≳ 1e9) は反復が収束しない、RF なし、大きなリングでの収束・時間は未確認。既定を空間電荷つきの行列に変えるかは、検討して<strong>据え置き</strong>にした (MINCOUP の下限が自然な結合より大きいと垂直のビームサイズを人為的に大きくし、B149 の例で垂直のチューンシフトが 1/3 になる。解析式の空間電荷チューンシフトはビームの大きさを与えたときの式でどちらの行列が実際のビームかを決められず、独立な基準の gs の追跡はゼロ電流の行列と 1〜2% で合う。docs/history/v2_changes_all.md)。ビームの大きさは追跡の間じゅう固定 (強-弱。エミッタンスの増大・コヒーレントな振動は扱えない)。垂直のエミッタンスが 0 の平らなリングは既定では Emittance の経路で使えない (<code>WSPACBEAM</code> を与える。<code>WSPACSC = 1</code> なら MINCOUP の下限で使える)。<code>WSPACBEAM</code> は σz 一定・x-z の相関なし・MINCOUP なし。TRPT の輸送路ではエミッタンスの断熱減衰を入れていない。縦の力の電位の基準は K64 と同じ (軸上で ln((1 + r)/2)、r = σ2/σ1。丸いビームで 0)。<strong>Emittance[]・EMIT・CALC6D・CALC (RFSW ON) の WSPAC は実装している (§6)</strong>: 強い空間電荷、RF なしの CALC、TouschekLifetime との併用、要素ごとのレンズの位置 (K64 の tintrb は磁石の中で厳密でない近似)、実機の大きなリングは未確認。SOL 領域内・<code>SELFCOD</code> + 閉軌道のあるリング・放射つきの追跡は走るが値の確認なし。gs で <code>EMIT</code> を <code>NOWSPAC</code> で行ってから <code>WSPAC</code> で追跡すると NaN。gs の追跡の WSPAC は <code>CODPLOT; WSPAC; EMIT;</code> のあとでだけ働く (<code>Emittance[]</code> のあとでは入力をそのまま返す)</td>
+<td><strong>追跡の WSPAC</strong> (<code>LINE["SIG…"]</code>) のビーム行列は既定でゼロ電流の平衡値・MINCOUP なし (gs の追跡のビーム行列にも MINCOUP の下限が入らず、ゼロ電流の行列と 1〜2% で合う: B149)。<strong>オプション <code>WSPACSC = 1;</code></strong> は空間電荷つきの自己無撞着な行列 (MINCOUP の下限つき) を追跡に使う (K64 にない。チューンシフトが同じ行列の一次の式と 2e-4。0.2 GeV の 12 セル FODO、PBUNCH = 1e6〜1e8。gs の追跡とは合わない)。強い空間電荷 (0.2 GeV で PBUNCH ≳ 1e9) は反復が収束しない、RF なし、大きなリングでの収束・時間は未確認。</td>
 <td>05_tracking/flag_WSPAC_emittance.sad、flag_WSPAC_tracking_beam.sad</td>
+</tr>
+<tr>
+<td>WSPAC: 既定の行列を据え置く判断と追跡の模型の限界</td>
+<td>v2</td>
+<td>既定を空間電荷つきの行列に変えるかは、検討して<strong>据え置き</strong>にした (MINCOUP の下限が自然な結合より大きいと垂直のビームサイズを人為的に大きくし、B149 の例で垂直のチューンシフトが 1/3 になる。解析式の空間電荷チューンシフトはビームの大きさを与えたときの式でどちらの行列が実際のビームかを決められず、独立な基準の gs の追跡はゼロ電流の行列と 1〜2% で合う。docs/history/v2_changes_all.md)。ビームの大きさは追跡の間じゅう固定 (強-弱。エミッタンスの増大・コヒーレントな振動は扱えない)。垂直のエミッタンスが 0 の平らなリングは既定では Emittance の経路で使えない (<code>WSPACBEAM</code> を与える。<code>WSPACSC = 1</code> なら MINCOUP の下限で使える)。<code>WSPACBEAM</code> は σz 一定・x-z の相関なし・MINCOUP なし。TRPT の輸送路ではエミッタンスの断熱減衰を入れていない。縦の力の電位の基準は K64 と同じ (軸上で ln((1 + r)/2)、r = σ2/σ1。丸いビームで 0)。</td>
+<td></td>
+</tr>
+<tr>
+<td>WSPAC: Emittance[]・CALC の未確認と gs の癖</td>
+<td>v2</td>
+<td><strong>Emittance[]・EMIT・CALC6D・CALC (RFSW ON) の WSPAC は実装している (§6)</strong>: 強い空間電荷、RF なしの CALC、TouschekLifetime との併用、要素ごとのレンズの位置 (K64 の tintrb は磁石の中で厳密でない近似)、実機の大きなリングは未確認。SOL 領域内・<code>SELFCOD</code> + 閉軌道のあるリング・放射つきの追跡は走るが値の確認なし。gs で <code>EMIT</code> を <code>NOWSPAC</code> で行ってから <code>WSPAC</code> で追跡すると NaN。gs の追跡の WSPAC は <code>CODPLOT; WSPAC; EMIT;</code> のあとでだけ働く (<code>Emittance[]</code> のあとでは入力をそのまま返す)</td>
+<td></td>
 </tr>
 <tr>
 <td>MEASURE・TRCOD (v2)</td>
 <td>v2</td>
-<td><strong>受け取ったままの gs とは比べられない</strong> (MEASURE が無出力・先頭の MARK 以外の位置で追跡が全粒子を落とす: B42・B151)。<code>tracke.f</code>・<code>trcoda.f</code>・<code>ttinit.f</code> の呼び出しを直したビルドの gs とは、MEASURE の統計のブロック (重心・分散行列・ε・Twiss・ビームサイズ) が表示の全桁で一致 (1 GeV の輸送路、途中の位置 (NP = 500) と、MARK に DP = 0 と書いた <code>$$$</code> (NP = 20000)。<code>test_measure_gs_fixed.py</code>)。MEASURE は先頭の MARK の定義の DP を使う (無ければ大域変数 DP)。<strong>同じ gs と合わないもの</strong>: <code>TRCOD MVCOD</code>・<code>STNCOD</code> の値と、TRCOD の粒子数 (gs は 1000、v2 は NP)。この差は調査中。<code>TRCOD FIXCOD</code>・ORBITJITTER・ALIGN は同じ gs と比べていない。C の独立な基準 (閉軌道の式、固有エミッタンス、ビームサイズ) で誤りは見つからなかった。<code>TRCOD FIXCOD</code>・<code>MVCOD</code>・<code>STNCOD</code> の基準は REFERENCE と同じ参照光学に置いた (<code>measure._ref_rows</code> の 1 か所で替えられる)。<code>ALIGN</code> の対象は DECA DODECA MULT を含む (K64 は BEND QUAD SEXT OCT だけ。<code>measure._ALIGN_V2</code> を <code>_ALIGN_K64</code> にすれば K64 のとおり)。SOL・MONI は動かさない。区間に BEND を含む ALIGN は平行移動との一致が 4e-10 m まで。GETMEASURE の対象の関数 (DX・DY) は K64 の関数番号 32・34 から確定できず式から判断 (B103)。<strong>MEASURE の入口が DETR ≥ 1 の場合は未確認</strong> (gs は先頭の MARK の位置だけ動き、MARK の生の DETR が gs で効かない: B159)。TWAKE / LWAKE ON は z の分布を作る (K64 は全粒子 z = 0)。MEASURE の TRPT は追跡の間だけ ON にして戻す (K64 は戻さない)。MAIN の <code>TRACK TURNS=-1</code> は粒子種の語 (PROTON など) を見ない。TRGAUSS OFF の分布と表示の桁 (autofg) は gs の実出力と比べていない。TRCOD の途中の統計は出さない。周期解を matched 分布として 1 周追う試験は δ が大きいと崩れる (DP = 1e-3 で 40%)。QUIET の重心合わせ (B87) と TWAKE/LWAKE の z = 0 (B88) は K64 の誤りと判断して v2 で修正している (推定)。k64 の <code>FFS["MEASURE"]</code> の追加の規則 (先頭以外は無出力) は先頭の位置の実験 (4 つのリング) から決めた。TRCOD FIXCOD などの k64 の実装は無い。GETMEASURE・FIFO は未確認</td>
+<td><strong>受け取ったままの gs とは比べられない</strong> (MEASURE が無出力・先頭の MARK 以外の位置で追跡が全粒子を落とす: B42・B151)。<code>tracke.f</code>・<code>trcoda.f</code>・<code>ttinit.f</code> の呼び出しを直したビルドの gs とは、MEASURE の統計のブロック (重心・分散行列・ε・Twiss・ビームサイズ) が表示の全桁で一致 (1 GeV の輸送路、途中の位置 (NP = 500) と、MARK に DP = 0 と書いた <code>$$$</code> (NP = 20000)。<code>test_measure_gs_fixed.py</code>)。MEASURE は先頭の MARK の定義の DP を使う (無ければ大域変数 DP)。<strong>同じ gs と合わないもの</strong>: <code>TRCOD MVCOD</code>・<code>STNCOD</code> の値と、TRCOD の粒子数 (gs は 1000、v2 は NP)。この差は調査中。<code>TRCOD FIXCOD</code>・ORBITJITTER・ALIGN は同じ gs と比べていない。</td>
 <td>example/02_optics_cod/fn_PUTMEASURE_GETMEASURE.sad、02_optics_cod/flag_TRCOD_orbit.sad</td>
+</tr>
+<tr>
+<td>MEASURE・TRCOD (v2): 基準の置き方・ALIGN・GETMEASURE の約束</td>
+<td>v2</td>
+<td>C の独立な基準 (閉軌道の式、固有エミッタンス、ビームサイズ) で誤りは見つからなかった。<code>TRCOD FIXCOD</code>・<code>MVCOD</code>・<code>STNCOD</code> の基準は REFERENCE と同じ参照光学に置いた (<code>measure._ref_rows</code> の 1 か所で替えられる)。<code>ALIGN</code> の対象は DECA DODECA MULT を含む (K64 は BEND QUAD SEXT OCT だけ。<code>measure._ALIGN_V2</code> を <code>_ALIGN_K64</code> にすれば K64 のとおり)。SOL・MONI は動かさない。区間に BEND を含む ALIGN は平行移動との一致が 4e-10 m まで。GETMEASURE の対象の関数 (DX・DY) は K64 の関数番号 32・34 から確定できず式から判断 (B103)。</td>
+<td></td>
+</tr>
+<tr>
+<td>MEASURE・TRCOD (v2): 未確認と K64 との違い</td>
+<td>v2</td>
+<td><strong>MEASURE の入口が DETR ≥ 1 の場合は未確認</strong> (gs は先頭の MARK の位置だけ動き、MARK の生の DETR が gs で効かない: B159)。TWAKE / LWAKE ON は z の分布を作る (K64 は全粒子 z = 0)。MEASURE の TRPT は追跡の間だけ ON にして戻す (K64 は戻さない)。MAIN の <code>TRACK TURNS=-1</code> は粒子種の語 (PROTON など) を見ない。TRGAUSS OFF の分布と表示の桁 (autofg) は gs の実出力と比べていない。TRCOD の途中の統計は出さない。周期解を matched 分布として 1 周追う試験は δ が大きいと崩れる (DP = 1e-3 で 40%)。QUIET の重心合わせ (B87) と TWAKE/LWAKE の z = 0 (B88) は K64 の誤りと判断して v2 で修正している (推定)。k64 の <code>FFS["MEASURE"]</code> の追加の規則 (先頭以外は無出力) は先頭の位置の実験 (4 つのリング) から決めた。TRCOD FIXCOD などの k64 の実装は無い。GETMEASURE・FIFO は未確認</td>
+<td></td>
 </tr>
 <tr>
 <td>RADLIGHT (v2)</td>
 <td>v2</td>
-<td><strong>判断: 実装しない</strong>: SOL 領域・COORD・曲げのある MULT の中の点は、gs の RADLIGHT が <code>LINE</code> の幾何を使う経路で、領域内の設計軌道の曲がりを出口の SOL が吸収するので gs の出力から点の位置の基準が作りにくく、COORD の幾何の変化は gs の出力に基準が無い。独立な基準 (点の位置の幾何) は解析式しか無いので、この項目は要望が出るまで保留。 SOL 領域を含む区間 (SADError)、COORD による幾何の変化、曲げのある MULT の中の点 (出口だけ)。DX・DY・F1・FRINGE のある BEND は中の点だけ 1e-6 m 程度ずれる。高エネルギーでは点数が γ に比例して増える (3 GeV・0.26 rad の BEND で 2.5 万点)。<code>RadiationField</code> の振幅・位相・スペクトル・全エネルギーは Liénard-Wiechert の厳密な数値と合う (1 GeV の BEND、点間隔 1/γ の角度あたり 16 点以上で振幅 3e-3、64 点で 2e-4。観測点がスペクトルの波長で Fraunhofer の距離に無いと光源の大きさ ρ/γ の分だけ物理的に違う)。RAD が ON のため軌道が放射で変わる点に注意 (同じ軌道を別の計算に渡すとき)。gs との比較は無い (gs は SIGSEGV: B49)</td>
+<td><strong>判断: 実装しない</strong>: SOL 領域・COORD・曲げのある MULT の中の点は、gs の RADLIGHT が <code>LINE</code> の幾何を使う経路で、領域内の設計軌道の曲がりを出口の SOL が吸収するので gs の出力から点の位置の基準が作りにくく、COORD の幾何の変化は gs の出力に基準が無い。独立な基準 (点の位置の幾何) は解析式しか無いので、この項目は要望が出るまで保留。対象: SOL 領域を含む区間 (SADError)、COORD による幾何の変化、曲げのある MULT の中の点 (出口だけ)。</td>
 <td>07_spin_solenoid_special/flag_RADLIGHT_fn_RadiationField_fn_RadiationSpectrum、07_spin_solenoid_special/fn_RadiationField_bend.sad</td>
+</tr>
+<tr>
+<td>RADLIGHT (v2): 精度と注意</td>
+<td>v2</td>
+<td>DX・DY・F1・FRINGE のある BEND は中の点だけ 1e-6 m 程度ずれる。高エネルギーでは点数が γ に比例して増える (3 GeV・0.26 rad の BEND で 2.5 万点)。<code>RadiationField</code> の振幅・位相・スペクトル・全エネルギーは Liénard-Wiechert の厳密な数値と合う (1 GeV の BEND、点間隔 1/γ の角度あたり 16 点以上で振幅 3e-3、64 点で 2e-4。観測点がスペクトルの波長で Fraunhofer の距離に無いと光源の大きさ ρ/γ の分だけ物理的に違う)。RAD が ON のため軌道が放射で変わる点に注意 (同じ軌道を別の計算に渡すとき)。gs との比較は無い (gs は SIGSEGV: B49)</td>
+<td></td>
 </tr>
 <tr>
 <td>DELCOR (v2)</td>
 <td>v2</td>
-<td><strong>判断: これ以上は詰めない</strong>: K64 の DELCOR は複素数の ⟨</td>
-<td>c</td>
+<td><strong>判断: これ以上は詰めない</strong>: K64 の DELCOR は複素数の ⟨|c|²⟩ = 1 の規格化 (B99) で、gs に比べるべき「作者の意図の値」が無く、v2 の定義 (delx = DX の rms) は文書化した選択。corlength≠0 の規格化 (delx を DX の rms と読む) の根拠は確定 (K64 は複素数の ⟨|c|²⟩ = 1。corlength = 0 の枝は成分ごとで約束が揃っていない) が、作者の意図かは推定 (B99。K64 の値が必要なら k64 モードか delx に 1/√2 を掛ける)。CAVI の符号 (B40) は追跡に効かず観測できない (+delx のまま)。rms は多数回の平均で、GCUT を掛ければその分小さい。相関長が格子間隔 (周長/nc) より短いと線形補間で rms が下がる</td>
+<td></td>
 </tr>
 <tr>
 <td>RADINT・Emittance[]・EMIT (v2)</td>
 <td>v2</td>
-<td>RADINT は MULT・SOL が積分に入らない (表示が出る)、ANGLE≠0 の BEND の K0 は K64 のまま、ANGLE=0 の K0 の極は 直線の基準軌道の場として積分し (CALC の分散が極の分散の発生を含まない分を周期解で補正)、I1〜I5 は独立な積分と 5e-5、εx・Jx は RF なしの Emittance[] と 1e-4・2e-4。RF あり Emittance[] との Jx +0.7% は RF の位置の分散の物理的な効果 (独立な 4 次元の写像が再現)。K0 の場の端は無視 (B115)。SEXT のフィードダウン・BEND の DX と K1 の勾配の軌道のずれは入れていない (B126)。軌道のずれで経路長が変わるとき RADINT (δ = 0 の約束) と Emittance[] の J が違う。結合リングで νy ≈ νs のときの J は RADINT と追跡・Emittance[] が 0.015 違う (モードが混ざり定義できない条件)。K1≠0 の BEND の傾き θ ≠ 0 の CKL1Y の数値の確認が無い。空洞は VOLT を単純に足す (PHI を見ない。ベクトル和にするかは仕様の判断)。既定の分割 (EMITDIV=1) では Emittance[] の εx が低エミッタンスのリング (大きなリング A) で 2.1% 大きく Jx が 1.5e-3 大きい (<code>EMITDIV=5</code> で εx 8e-5、<code>EMITDIV=20</code> で 6e-6・Jx 1e-4)。Jx・Je・τ・σδ は EMITDIV を上げても U0/E のオーダーの差が残る (RADINT は U0/E の 1 次の理論)。<strong>v2 の Emittance[] と RADINT が矩形磁石で 1.4e-3 違う</strong> (SP8 (大きなリング B): v2 6.9651e-9、RADINT 6.9554e-9、k64 は 1e-4 で整合。EMITDIV の既定の誤差と確定、v2 の既定は EMITDIV = 4)。<strong>v2 の Emittance[] (RADCOD) は gs と 1e-4〜1e-3 ずれる</strong> (B111。k64 は全桁一致)。K1≠0 の BEND の CALC の解析行列は y ≠ 0 の軌道で自身の写像の数値微分と y = 2 mm で 1.5e-6 違う。K1=0 の BEND の追跡のスピン (tbend + tradk) が Emittance[]・tbendi (v2) と 2.2e-5 rad 違う (放射の分割が粗い K64 の精度)。RADCOD の 1 周の解析 T と写像の数値微分が 2e-3 違う (K64 の tradke の微分が近似、k64・v2 とも)。tthine の bsir0 (B110) は K64 のまま (影響なし)。K1≠0 の BEND の四極が半径方向の面で始まる模型は K64 の仕様 (直さない)。ANGLE=0 の BEND の AE1・AE2 の残る 3〜4% (傾き 5 mrad の極。30 mrad では 2〜3%)  <strong>P2</strong>: 上の「矩形磁石で 1.4e-3」は<strong>v2 の誤りではない</strong>: EMITDIV の既定 (1) の離散化の誤差 (+1.4e-3。扇形でも k64 でも同じ。EMITDIV = 2 で 9e-5、4 で 6e-6) で、v2 は EMITDIV = 16 の収束値が独立な平面リングの放射積分 (I1〜I5・Jx・Je を 3x3 の行列で計算) と 1.3e-6 で一致する (SP8 (大きなリング B))。k64 の「1e-4 の一致」は離散化 +1.3e-3 と端の項が 2 倍の誤り (B75) −1.3e-3 の偶然の相殺。<strong>RADINT との比較には EMITDIV ≥ 2 (できれば 4) を使う</strong>。RF が分散のある場所にある矩形リングの 6D の εx の +1.7e-3 は 対応: v2 の誤りではなく EMITDIV = 1 の離散化の誤差 (EMITDIV = 20 では独立な 4 次元の写像 (RK4 + 空洞 + 量子励起) のビーム行列と 3e-5 で一致、扇形も矩形も。EMITDIV = 1 で矩形 +1.4e-3)。v2 の既定は EMITDIV = 4。RADCOD の 1 周の解析 T の誤差は B138 を v2 で修正してあり、BEND 1 台 1.7e-10・1 セル 6.4e-9・24 セル 1.9e-7 に減る (k64 は 5.1e-7・1.9e-6・4.3e-6)、残りは BEND の T[z, δ] の近似 (B139。K64 の仕様)。<strong>K1≠0 の BEND の端の模型</strong>: v2 のオプション <code>compat.set_bend_k1_edge('face')</code> (環境変数 <code>PYSAD_BEND_K1_EDGE=face</code>) は四極の磁場も端面から始まる硬い端の磁石にする (CALC・追跡・Emittance[] の Python の経路で、ローレンツ力の厳密な写像と CALC 3e-10・追跡 1e-9)。既定は K64 の <code>radial</code> (k64 は常に <code>radial</code>)。使えない: DISFRIN=1、ANGLE=0 の K1≠0 の BEND・MULT の端、SOL 領域内、RADINT、F1・FB の端。軌道が中心 (x = 0) のリングでは 2 つの模型は完全に同じ</td>
+<td>RADINT は MULT・SOL が積分に入らない (表示が出る)、ANGLE≠0 の BEND の K0 は K64 のまま、ANGLE=0 の K0 の極は直線の基準軌道の場として積分し (CALC の分散が極の分散の発生を含まない分を周期解で補正)、I1〜I5 は独立な積分と 5e-5、εx・Jx は RF なしの Emittance[] と 1e-4・2e-4。RF あり Emittance[] との Jx +0.7% は RF の位置の分散の物理的な効果 (独立な 4 次元の写像が再現)。K0 の場の端は無視 (B115)。SEXT のフィードダウン・BEND の DX と K1 の勾配の軌道のずれは入れていない (B126)。軌道のずれで経路長が変わるとき RADINT (δ = 0 の約束) と Emittance[] の J が違う。結合リングで νy ≈ νs のときの J は RADINT と追跡・Emittance[] が 0.015 違う (モードが混ざり定義できない条件)。K1≠0 の BEND の傾き θ ≠ 0 の CKL1Y の数値の確認が無い。空洞は VOLT を単純に足す (PHI を見ない。ベクトル和にするかは仕様の判断)。</td>
+<td></td>
+</tr>
+<tr>
+<td>RADINT・Emittance[]・EMIT (v2): 分割数 EMITDIV と RADINT との比較</td>
+<td>v2</td>
+<td>K64 と同じ分割 (EMITDIV=1。v2 の既定は 4) では Emittance[] の εx が低エミッタンスのリング (大きなリング A) で 2.1% 大きく Jx が 1.5e-3 大きい (<code>EMITDIV=5</code> で εx 8e-5、<code>EMITDIV=20</code> で 6e-6・Jx 1e-4)。Jx・Je・τ・σδ は EMITDIV を上げても U0/E のオーダーの差が残る (RADINT は U0/E の 1 次の理論)。<strong>v2 の Emittance[] と RADINT が矩形磁石で 1.4e-3 違う</strong> (SP8 (大きなリング B): v2 6.9651e-9、RADINT 6.9554e-9、k64 は 1e-4 で整合)。この矩形磁石の 1.4e-3 は<strong>v2 の誤りではない</strong>: EMITDIV の既定 (1) の離散化の誤差 (+1.4e-3。扇形でも k64 でも同じ。EMITDIV = 2 で 9e-5、4 で 6e-6) で、v2 は EMITDIV = 16 の収束値が独立な平面リングの放射積分 (I1〜I5・Jx・Je を 3x3 の行列で計算) と 1.3e-6 で一致する (SP8 (大きなリング B))。k64 の「1e-4 の一致」は離散化 +1.3e-3 と端の項が 2 倍の誤り (B75) −1.3e-3 の偶然の相殺。<strong>RADINT との比較には EMITDIV ≥ 2 (できれば 4) を使う</strong>。</td>
+<td></td>
+</tr>
+<tr>
+<td>RADINT・Emittance[]・EMIT (v2): RF が分散のある場所にある矩形リングの εx と EMITDIV の既定</td>
+<td>v2</td>
+<td>RF が分散のある場所にある矩形リングの 6D の εx の +1.7e-3 は対応: v2 の誤りではなく EMITDIV = 1 の離散化の誤差 (EMITDIV = 20 では独立な 4 次元の写像 (RK4 + 空洞 + 量子励起) のビーム行列と 3e-5 で一致、扇形も矩形も。EMITDIV = 1 で矩形 +1.4e-3)。v2 の既定は EMITDIV = 4。</td>
+<td></td>
+</tr>
+<tr>
+<td>RADINT・Emittance[]・EMIT (v2): RADCOD・解析行列・スピン・端の角に残る差</td>
+<td>v2</td>
+<td><strong>v2 の Emittance[] (RADCOD) は gs と 1e-4〜1e-3 ずれる</strong> (B111。k64 は全桁一致)。K1≠0 の BEND の CALC の解析行列は y ≠ 0 の軌道で自身の写像の数値微分と y = 2 mm で 1.5e-6 違う。K1=0 の BEND の追跡のスピン (tbend + tradk) が Emittance[]・tbendi (v2) と 2.2e-5 rad 違う (放射の分割が粗い K64 の精度)。RADCOD の 1 周の解析 T と写像の数値微分が 2e-3 違う (K64 の tradke の微分が近似、k64・v2 とも)。tthine の bsir0 (B110) は K64 のまま (影響なし)。K1≠0 の BEND の四極が半径方向の面で始まる模型は K64 の仕様 (直さない)。ANGLE=0 の BEND の AE1・AE2 の残る 3〜4% (傾き 5 mrad の極。30 mrad では 2〜3%)。RADCOD の 1 周の解析 T の誤差は B138 を v2 で修正してあり、BEND 1 台 1.7e-10・1 セル 6.4e-9・24 セル 1.9e-7 に減る (k64 は 5.1e-7・1.9e-6・4.3e-6)、残りは BEND の T[z, δ] の近似 (B139。K64 の仕様)。</td>
+<td></td>
+</tr>
+<tr>
+<td>RADINT・Emittance[]・EMIT (v2): K1≠0 の BEND の端の模型のオプション</td>
+<td>v2</td>
+<td><strong>K1≠0 の BEND の端の模型</strong>: v2 のオプション <code>compat.set_bend_k1_edge('face')</code> (環境変数 <code>PYSAD_BEND_K1_EDGE=face</code>) は四極の磁場も端面から始まる硬い端の磁石にする (CALC・追跡・Emittance[] の Python の経路で、ローレンツ力の厳密な写像と CALC 3e-10・追跡 1e-9)。既定は K64 の <code>radial</code> (k64 は常に <code>radial</code>)。使えない: DISFRIN=1、ANGLE=0 の K1≠0 の BEND・MULT の端、SOL 領域内、RADINT、F1・FB の端。軌道が中心 (x = 0) のリングでは 2 つの模型は完全に同じ</td>
 <td></td>
 </tr>
 <tr>
 <td><code>SynchroBetaEmittance</code></td>
 <td>両</td>
-<td><strong>原因を特定して v2 で修正</strong> (B128): K64 は源泉に閉軌道 c(δ) をそのまま使い (固定点が c にならず平均が半分)、x_b と δ の相関 η σδ² を入れず、リングの始点の分散 η ≠ 0 で εx が始点に依って数倍〜40 倍過大 (k64 は gs と 2e-7 で一致するので大きなリング A は 6.18e-9 のまま)。v2 は Emittance[] の 1.0003〜1.0005 (24 セル FODO の 3 通りの始点)・1.0084 (大きなリング A、AzimuthalModes 3。32 で 1.0011)・1.0045 (SP8 (大きなリング B))・1.005 (PF)・1.006 (ASTRID2)・1.019 (ASTRID2 + MPW)。残る 0.3〜0.8% は物理的な効果 (色収差・β(δ)) か離散化かを区別していない。<strong>使えない・未確認</strong>: SB が示すシンクロ・ベータ共鳴の効果 (νx ± mνs = 整数の近く) の独立な基準 (長時間の 6 次元追跡) との比較、平均の非断熱な部分 (νs が大きい・ベータトロンチューンが整数に近い)、結合リング (SQ・SOL) で始点の分散 η_y ≠ 0 の確認は FODO + skew 四極の走行だけ。v2 の警告 (AzimuthalModes m と 1.5 倍の m が 20% 以上違うとき) は残し、v2 は大きなリング A では出さない。結合のあるリング (24 セル FODO + skew 四極) では gs も落ちず k64 は 7 桁一致。<code>AzimuthalModes-&gt;1</code> は pysad が IndexError (gs は 8.6e-7 を返すが意味がない)</td>
+<td><strong>原因を特定して v2 で修正</strong> (B128): K64 は源泉に閉軌道 c(δ) をそのまま使い (固定点が c にならず平均が半分)、x_b と δ の相関 η σδ² を入れず、リングの始点の分散 η ≠ 0 で εx が始点に依って数倍〜40 倍過大 (k64 は gs と 2e-7 で一致するので大きなリング A は 6.18e-9 のまま)。v2 は Emittance[] の 1.0003〜1.0005 (24 セル FODO の 3 通りの始点)・1.0084 (大きなリング A、AzimuthalModes 3。32 で 1.0011)・1.0045 (SP8 (大きなリング B))・1.005 (PF)・1.006 (ASTRID2)・1.019 (ASTRID2 + MPW)。残る 0.3〜0.8% は物理的な効果 (色収差・β(δ)) か離散化かを区別していない。</td>
 <td>04_emittance_radiation/fn_SynchroBetaEmittance、04_emittance_radiation/fn_SynchroBetaEmittance_coupled.sad、fn_SynchroBetaEmittance_dispersion_start.sad、fn_SynchroBetaEmittance_rings.py</td>
+</tr>
+<tr>
+<td><code>SynchroBetaEmittance</code>: 使えない・未確認</td>
+<td>両</td>
+<td><strong>使えない・未確認</strong>: SB が示すシンクロ・ベータ共鳴の効果 (νx ± mνs = 整数の近く) の独立な基準 (長時間の 6 次元追跡) との比較、平均の非断熱な部分 (νs が大きい・ベータトロンチューンが整数に近い)、結合リング (SQ・SOL) で始点の分散 η_y ≠ 0 の確認は FODO + skew 四極の走行だけ。v2 の警告 (AzimuthalModes m と 1.5 倍の m が 20% 以上違うとき) は残し、v2 は大きなリング A では出さない。結合のあるリング (24 セル FODO + skew 四極) では gs も落ちず k64 は 7 桁一致。<code>AzimuthalModes-&gt;1</code> は pysad が IndexError (gs は 8.6e-7 を返すが意味がない)</td>
+<td></td>
 </tr>
 <tr>
 <td>追跡 (RAD) の値</td>
@@ -493,15 +595,15 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <td></td>
 </tr>
 <tr>
-<td>BEAMBEAM の傾き (v2)</td>
-<td>v2</td>
-<td>対応済み: 傾いた (x-y 結合のある) 強ビームの蹴りを、2 次元ガウス分布の場の独立な数値積分 (試験粒子のまわりの極座標、SAD・pysad のコードを使わない) と比べた。v2 は傾き 0・0.3・0.7・−0.5 rad で 2e-4 以内、k64 は傾き 0 で一致し 0.3 rad で一致しない (B34 の再現)。SLICE=1 (z=0 の 1 枚) の条件。複数スライス・交差角・実機の衝突点の規模は未確認。<code>test_v24_bb_tilt_indep.py</code></td>
+<td><code>tsteer</code> (ANGLE=0 の BEND)</td>
+<td>両</td>
+<td>F1・FB1・FB2・FRINGE と端の放射 (B108・B140・B143) を実装・修正している (§6)。残り: 追跡と CALC の差は K0 の 2 次で残る (AE = 0.3 のステアリングを 2 台入れた FODO で K0 = 0.0015・0.003・0.006 に対し v2 のチューンの差 6e-6・2.5e-5・1e-4、k64 は 2.8e-4・1.1e-3・4.4e-3)。<strong>原因を確定 (探索による)</strong>: 差は<strong>出口の端の角 AE2 だけ</strong>から来る (AE1 だけだと 1e-12)。(1) <strong>k64</strong>: 追跡の <code>tsteer</code> は fb2 = 0 だと出口の端の蹴りを入れない (B140) が CALC の <code>tsteee</code> は入れるので、入力 0 の磁石 1 台の出口 px が tan(AE2) K0²/2 (= 出口の x × K0/L × tan AE2。0.1% で一致: K0 = 0.003・AE2 = 0.3 で 1.393e-6) だけ違う。<strong>現状</strong>: 追跡の薄い蹴りが近似で、CALC の鎖は硬い端の厳密な写像 (1e-16) だった。追跡 tsteer の端を厳密な鎖にした (B221。AE に依る差 2e-7 以下)。</td>
 <td></td>
 </tr>
 <tr>
-<td><code>tsteer</code> (ANGLE=0 の BEND)</td>
+<td><code>tsteer</code> (ANGLE=0 の BEND): <code>ROTATE</code> と <code>DX</code>/<code>DY</code> を同時に付けたときの CALC</td>
 <td>両</td>
-<td>F1・FB1・FB2・FRINGE と端の放射 (B108・B140・B143) を実装・修正している (§6)。残り: 追跡と CALC の差は K0 の 2 次で残る (AE = 0.3 のステアリングを 2 台入れた FODO で K0 = 0.0015・0.003・0.006 に対し v2 のチューンの差 6e-6・2.5e-5・1e-4、k64 は 2.8e-4・1.1e-3・4.4e-3)。<strong>原因を確定 (探索による)</strong>: 差は<strong>出口の端の角 AE2 だけ</strong>から来る (AE1 だけだと 1e-12)。(1) <strong>k64</strong>: 追跡の <code>tsteer</code> は fb2 = 0 だと出口の端の蹴りを入れない (B140) が CALC の <code>tsteee</code> は入れるので、入力 0 の磁石 1 台の出口 px が tan(AE2) K0²/2 (= 出口の x × K0/L × tan AE2。0.1% で一致: K0 = 0.003・AE2 = 0.3 で 1.393e-6) だけ違う。(2) <strong>v2</strong> (蹴りを常に入れる): 写像の値は K0³ の次数 (1e-9〜1e-8) でしか違わないが、ヤコビアンが出口の面だけ K0² 違う (K64 の CALC は端を厳密な端の鎖 <code>_tbedgebody</code>・Maxwell・<code>_tbedgedrift</code> で扱い、追跡は x tan(e)/ρ の蹴りだけの近似で、出口の軌道の傾き K0 に比例する項が違う。入口は軌道の傾きが 0 なので一致)。K64 の 2 つのルーチンの模型の違いで、直さない (v2 のチューンの差は典型的な K0 ≤ 1e-3 で 3e-6 以下)。その後の確認: 追跡の薄い蹴りが近似で、CALC の鎖は硬い端の厳密な写像 (1e-16) だった。追跡 tsteer の端を厳密な鎖にした (B221。AE に依る差 2e-7 以下)。ステアリングに <code>ROTATE</code> と <code>DX</code>/<code>DY</code> を同時に付けると gs の CALC のチューンが gs の追跡と違う (B144。v2 は追跡と 5e-7 で一致。k64 の CALC は gs と 1e-4〜7e-4 違い、K64 を再現していない: 未調査)</td>
+<td>ステアリングに <code>ROTATE</code> と <code>DX</code>/<code>DY</code> を同時に付けると gs の CALC のチューンが gs の追跡と違う (B144。v2 は追跡と 5e-7 で一致。k64 の CALC は gs と 1e-4〜7e-4 違い、K64 を再現していない: 未調査)</td>
 <td></td>
 </tr>
 <tr>
@@ -513,14 +615,32 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <tr>
 <td>特殊関数</td>
 <td>両</td>
-<td><strong>mpmath との約 4000 点の走査で v2 の誤りを B180〜B196 として直している (docs/history/v2_changes_all.md の E の節)。k64 の値は K64 のまま</strong>。複素の PolyLog・HypergeometricU・Zeta・HurwitzZeta は実装している (§6)。<strong>ExpIntegralE・PolyGamma・WhittakerM/W・ProductLog・CosIntegral・GammaRegularized・Beta・Factorial・<code>Gamma[a,z]</code>・複素の次数の BesselJ など 15 関数を複素に拡張</strong> (<code>specfn_cx2.py</code>。732 式の走査で gs と 1e-9 が 436 → 641 式。残り 91 式は gs が誤る・不正確: B158)。使えない (<strong>複素の次数の PolyLog・ExpIntegralE は 実装 (全域。docs/history/v2_changes_all.md)</strong>): <code>HarmonicNumber[z,r]</code>・<code>LegendreP[ν,m,z]</code> (m ≠ 0)・複素の a の GammaRegularized・BesselY/I/K の複素の次数、Re a ≤ 0 の複素の a・b の HypergeometricU (SADError)、z = 0 の U、|s| &gt; 500 (Zeta・HurwitzZeta)、|z| &gt; 1e8 (PolyLog)・|z| &gt; 30 (U・W・追加の関数。Legendre・WhittakerW は ≲ 20、複素の次数の BesselJ は |x| ≤ 25)。PolyLog の負の非整数 s が大きい (s &lt; −10 程度) ときの精度は未確認。HurwitzZeta の q が非正の整数 (<code>HurwitzZeta[2,-1]</code> は gs が 2.6449、pysad は NaN)。<strong>実装しない (理由つき、判断)</strong>: 「使えない」と書いた領域のうち gs が正しい値を返すものは上の 641 式に含まれ、残りは gs が誤る・不正確 (91 式。B158 ほか) か、基準にできる値が gs に無い。独立な基準 (mpmath 相当の高精度の直接計算) の無い領域を gs だけで実装すると、誤った値を基準にしてしまう。必要な利用者が現れたら、その関数の解析接続の式から個別に足す (複素の次数の PolyLog・ExpIntegralE は 実装)</td>
+<td><strong>mpmath との約 4000 点の走査で v2 の誤りを B180〜B196 として直している (docs/history/v2_changes_all.md の E の節)。k64 の値は K64 のまま</strong>。複素の PolyLog・HypergeometricU・Zeta・HurwitzZeta は実装している (§6)。<strong>ExpIntegralE・PolyGamma・WhittakerM/W・ProductLog・CosIntegral・GammaRegularized・Beta・Factorial・<code>Gamma[a,z]</code>・複素の次数の BesselJ など 15 関数を複素に拡張</strong> (<code>specfn_cx2.py</code>。732 式の走査で gs と 1e-9 が 436 → 641 式。残り 91 式は gs が誤る・不正確: B158)。</td>
 <td>10_math_data/fn_SpecialFunctions_complex_scan.sad</td>
+</tr>
+<tr>
+<td>特殊関数: 使えない範囲</td>
+<td>両</td>
+<td>使えない (<strong>複素の次数の PolyLog・ExpIntegralE は実装 (全域。docs/history/v2_changes_all.md)</strong>): <code>HarmonicNumber[z,r]</code>・<code>LegendreP[ν,m,z]</code> (m ≠ 0)・複素の a の GammaRegularized・BesselY/I/K の複素の次数、Re a ≤ 0 の複素の a・b の HypergeometricU (SADError)、z = 0 の U、|s| &gt; 500 (Zeta・HurwitzZeta)、|z| &gt; 1e8 (PolyLog)・|z| &gt; 30 (U・W・追加の関数。Legendre・WhittakerW は ≲ 20、複素の次数の BesselJ は |x| ≤ 25)。PolyLog の負の非整数 s が大きい (s &lt; −10 程度) ときの精度は未確認。HurwitzZeta の q が非正の整数 (<code>HurwitzZeta[2,-1]</code> は gs が 2.6449、pysad は NaN)。</td>
+<td></td>
+</tr>
+<tr>
+<td>特殊関数: 使えない範囲を実装しない理由</td>
+<td>両</td>
+<td><strong>実装しない (理由つき、判断)</strong>: 「使えない」と書いた領域のうち gs が正しい値を返すものは上の 641 式に含まれ、残りは gs が誤る・不正確 (91 式。B158 ほか) か、基準にできる値が gs に無い。独立な基準 (mpmath 相当の高精度の直接計算) の無い領域を gs だけで実装すると、誤った値を基準にしてしまう。必要な利用者が現れたら、その関数の解析接続の式から個別に足す (複素の次数の PolyLog・ExpIntegralE は実装)</td>
+<td></td>
 </tr>
 <tr>
 <td><code>ElementValues</code> (<code>Couple.n</code>)・<code>FREE</code> の成分</td>
 <td>両</td>
-<td><code>ElementValues</code> とフィット変数の連動を実装している (光学の計算のたびに <code>SetCoupledElements</code> を実行し、ElementValues があるときは数値微分を使う。<code>ElementValues={"K1"["QD"]-&gt;-0.8*"K1"["QF"]}</code> のまま <code>FREE QF; FIT NX 7.0; GO;</code> すると gs と同じく QF の変化に QD が追随して NX = 7.0000013 に収束する)。2 段の GO (NX → NY) を含め、K1 (QF・QD)・チューンが gs と 1e-9 で一致 (試験 <code>test_v24_A_parser_fit.py</code>、Packages は同梱のコピー)。FFS の <code>COUPLE QD QF -0.8; FREE QF; FIT NX 7.0; GO;</code> も K1 とチューンが 1e-8 以内で一致。先頭でない成分の既定のキーの変数も作る (gs と全桁一致、§6)。<code>VISIT</code>・<code>BYE</code> の退避・復元を実装。未確認・限界: <code>USE NOEXPAND</code> の成分の値の保存 (gs の <code>RenumberElement</code> が SIGSEGV になる状況でしか確かめられない)、<code>BYE ALL</code> (gs が SIGSEGV で比べられない)、VISIT の未定義の LINE のメッセージ (gs は <code>Missing beamline in VISIT.</code>。pysad は違う)。反復の途中の <code>qcod</code>・<code>qtwiss</code> のオーバーフロー行の数が gs と違う (値には影響しない)</td>
+<td><code>ElementValues</code> とフィット変数の連動を実装している (光学の計算のたびに <code>SetCoupledElements</code> を実行し、ElementValues があるときは数値微分を使う。<code>ElementValues={"K1"["QD"]-&gt;-0.8*"K1"["QF"]}</code> のまま <code>FREE QF; FIT NX 7.0; GO;</code> すると gs と同じく QF の変化に QD が追随して NX = 7.0000013 に収束する)。2 段の GO (NX → NY) を含め、K1 (QF・QD)・チューンが gs と 1e-9 で一致 (試験 <code>test_v24_A_parser_fit.py</code>、Packages は同梱のコピー)。FFS の <code>COUPLE QD QF -0.8; FREE QF; FIT NX 7.0; GO;</code> も K1 とチューンが 1e-8 以内で一致。先頭でない成分の既定のキーの変数も作る (gs と全桁一致、§6)。<code>VISIT</code>・<code>BYE</code> の退避・復元を実装。</td>
 <td>13_packages/fn_Couple、03_matching/flag_FREE_component.sad</td>
+</tr>
+<tr>
+<td><code>ElementValues</code>・<code>FREE</code> の成分: 未確認・限界</td>
+<td>両</td>
+<td>未確認・限界: <code>USE NOEXPAND</code> の成分の値の保存 (gs の <code>RenumberElement</code> が SIGSEGV になる状況でしか確かめられない)、<code>BYE ALL</code> (gs が SIGSEGV で比べられない)、VISIT の未定義の LINE のメッセージ (gs は <code>Missing beamline in VISIT.</code>。pysad は違う)。反復の途中の <code>qcod</code>・<code>qtwiss</code> のオーバーフロー行の数が gs と違う (値には影響しない)</td>
+<td></td>
 </tr>
 <tr>
 <td><code>RENUMBER</code></td>
@@ -531,20 +651,50 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <tr>
 <td>SADScript の細部</td>
 <td>両</td>
-<td><strong>gs と照合して閉じた</strong>: <code>LINE["POSITION",{{1,2},{3,4}}]</code> は位置のリストを要素ごとに解決し、入れ子のまま返す (一致が 1 個ならスカラー、0・複数ならリスト: <code>{"QF","B*"}</code> = <code>{2,{4,8}}</code>、<code>{"Z*"}</code> = <code>{{}}</code>)。<code>Through[{f,g}[1,2]]</code> と <code>{f,g}[1,2]</code> は gs と同じ <code>General::toomany:  Too many indices in {f,g}[1,2]</code>。除算 <code>a/b</code> は k64 で <code>a*(1/b)</code> (gs: <code>Log[100]/Log[10]</code> = 1.9999999999999998、<code>7/3</code> = 2.333333333333333、<code>0.3/0.1</code> = 3。v2 は IEEE の <code>a/b</code>)。<code>Element["K1","QF"]=0.93</code> の読み戻しは代入した値のまま (1 ulp の差は消してある)。<code>BeginPackage</code> の戻り値 (<code>{</code>Foo<code>,</code>System<code>}</code>、<code>EndPackage[]</code> の <code>{</code>,System<code>}</code>) は gs と一致を確認。MARK の Twiss のキー (AX など) は CALC のあとも gs と同じ (SetElement・LINE・Element とも一致を確認)。<code>PROFILE</code> の代入は gs も <code>General::invset</code>。<strong>実装しない (理由つき)</strong>: (1) <code>LINE["POSITION",0.5]</code> (実数の 0 → gs は nlat+1 = 範囲外の位置 12 を返し、S は補間、負の −nlat 以下は周回して 12・11・10…) は、範囲外の位置を作る gs の挙動で、利用者の台本が使う値ではない (整数の位置・負の位置 (−1 → nlat)・nlat 超えの周回は gs と一致)。(2) <code>Hold</code>: gs の <code>Hold</code> は引数の算術・関数を評価し (<code>Hold[1+2]</code> → <code>Hold[3]</code>、<code>Hold[Sin[0.]]</code> → <code>Hold[0]</code>、<code>f[x_]:=Hold[x]; f[1+2]</code> → <code>Hold[3]</code>)、変数の値は入れず (<code>x=5; Hold[x]</code> → <code>Hold[x]</code>)、<code>Print</code>・<code>Set</code>・<code>If</code> の副作用は実行しない (<code>Hold[If[True,1+1,2]]</code> → <code>Hold[2]</code>)。規則が一部の評価だけに限られ、数個の例から一般の規則を決められない。pysad は標準の <code>HoldAll</code> で、SAD の Packages (WidgetCopyList など) の <code>Hold</code> の使い方はこれで通る。変えると全試験の基準が動く。(3) 除算の <code>a*(1/b)</code> を v2 に入れない: v2 は IEEE の除算を残す (K64 の丸めの癖であり誤りではないので、gs との一致を求める k64 だけ)。(4) <code>Sqrt["a"]</code> など文字列への関数は gs が未評価のまま返す (<code>Sqrt["a"]</code>)、pysad は <code>number expected</code> のエラー (gs の「未評価で返す」を数学関数ごとに写す利益が小さい)。(5) エラーの <code>... in 式</code> の行は gs が式を正規化して出す (空白なし)、pysad は台本の文の原文 (評価した式の値には影響しない)。</td>
+<td><strong>実装しない (理由つき)</strong>: (1) <code>LINE["POSITION",0.5]</code> (実数の 0 → gs は nlat+1 = 範囲外の位置 12 を返し、S は補間、負の −nlat 以下は周回して 12・11・10…) は、範囲外の位置を作る gs の挙動で、利用者の台本が使う値ではない (整数の位置・負の位置 (−1 → nlat)・nlat 超えの周回は gs と一致)。</td>
 <td>13_packages/fn_OptimizeOptics ほか</td>
+</tr>
+<tr>
+<td>SADScript の細部: <code>Hold</code> の評価の規則 (実装しない)</td>
+<td>両</td>
+<td>(2) <code>Hold</code>: gs の <code>Hold</code> は引数の算術・関数を評価し (<code>Hold[1+2]</code> → <code>Hold[3]</code>、<code>Hold[Sin[0.]]</code> → <code>Hold[0]</code>、<code>f[x_]:=Hold[x]; f[1+2]</code> → <code>Hold[3]</code>)、変数の値は入れず (<code>x=5; Hold[x]</code> → <code>Hold[x]</code>)、<code>Print</code>・<code>Set</code>・<code>If</code> の副作用は実行しない (<code>Hold[If[True,1+1,2]]</code> → <code>Hold[2]</code>)。規則が一部の評価だけに限られ、数個の例から一般の規則を決められない。pysad は標準の <code>HoldAll</code> で、SAD の Packages (WidgetCopyList など) の <code>Hold</code> の使い方はこれで通る。変えると全試験の基準が動く。</td>
+<td></td>
+</tr>
+<tr>
+<td>SADScript の細部: 除算・文字列への関数・エラーの行の表示 (実装しない)</td>
+<td>両</td>
+<td>(3) 除算の <code>a*(1/b)</code> を v2 に入れない: v2 は IEEE の除算を残す (K64 の丸めの癖であり誤りではないので、gs との一致を求める k64 だけ)。(4) <code>Sqrt["a"]</code> など文字列への関数は gs が未評価のまま返す (<code>Sqrt["a"]</code>)、pysad は <code>number expected</code> のエラー (gs の「未評価で返す」を数学関数ごとに写す利益が小さい)。(5) エラーの <code>... in 式</code> の行は gs が式を正規化して出す (空白なし)、pysad は台本の文の原文 (評価した式の値には影響しない)。gs と照合して閉じた項目は §6。</td>
+<td></td>
 </tr>
 <tr>
 <td>文脈 (<code>BeginPackage</code>・<code>Begin</code>・<code>$Context</code>・<code>WithContext</code>)</td>
 <td>両</td>
-<td>利用者のコードでは実装済み (代入・<code>WithContext</code>・入れ子は gs と全行一致)。差: pysad の <code>System`</code> が K64 より広い (<code>AccuracyGoal</code>・<code>Plot</code> などのオプション名を含む)。文脈つきの <code>Names</code> の規則が決められない (gs は状況で <code>{}</code> と <code>{"A</code>"}<code>を返す)。init.n が大域に作る名前は 51 個しか調べていない (gs の</code>Names<code>が列挙しない)。</code>Off[f::tag]<code>は **gs に合わせた** (gs は抑止せず、本文を</code>$Off["本文"]<code>にして Message が出す。</code>On[f::tag]<code>で戻る。</code>Off[General::wrongtype]<code>などの組み込みの抑止は gs でも何も変わらないことを確認)。**実装しない (理由つき)**: pysad の ``System</code> <code>` が広い (名前を受ける側が広いだけで、gs で通る台本は pysad でも通る)、文脈つきの</code>Names<code>は gs が状況で</code>{}<code>と</code>{"A<code>"}</code> を返し (入力から規則を決められない)、init.n の 51 個を超える名前は gs の <code>Names</code> が列挙しないので比べる対象がない、<code>Tkinter::undef</code> は pysad の Tcl 橋が gs と違う経路で通るため出さない (出すと gs にない行が増える)。<code>Message</code> の <code>Tkinter::undef</code> は出さない (pysad の Tcl 橋が gs と違う経路で通るため)。SAD 自身の Packages の読み込みは文脈を無視する</td>
+<td>利用者のコードでは実装済み (代入・<code>WithContext</code>・入れ子は gs と全行一致)。差: pysad の <code>System`</code> が K64 より広い (<code>AccuracyGoal</code>・<code>Plot</code> などのオプション名を含む)。文脈つきの <code>Names</code> の規則が決められない (gs は状況で <code>{}</code> と <code>{"A</code>"}<code>を返す)。init.n が大域に作る名前は 51 個しか調べていない (gs の</code>Names<code>が列挙しない)。</code>Off[f::tag]<code>は **gs に合わせた** (gs は抑止せず、本文を</code>$Off["本文"]<code>にして Message が出す。</code>On[f::tag]<code>で戻る。</code>Off[General::wrongtype]` などの組み込みの抑止は gs でも何も変わらないことを確認)。</td>
 <td>08_scripting/fn_Get_Needs_BeginPackage、08_scripting/syntax_context.sad</td>
+</tr>
+<tr>
+<td>文脈: 差を残す理由</td>
+<td>両</td>
+<td><strong>実装しない (理由つき)</strong>: pysad の <code>System`</code> が広い (名前を受ける側が広いだけで、gs で通る台本は pysad でも通る)、文脈つきの <code>Names</code> は gs が状況で <code>{}</code> と <code>{"A</code>"}<code>を返し (入力から規則を決められない)、init.n の 51 個を超える名前は gs の</code>Names<code>が列挙しないので比べる対象がない、</code>Tkinter::undef<code>は pysad の Tcl 橋が gs と違う経路で通るため出さない (出すと gs にない行が増える)。</code>Message<code>の</code>Tkinter::undef` は出さない (pysad の Tcl 橋が gs と違う経路で通るため)。SAD 自身の Packages の読み込みは文脈を無視する</td>
+<td></td>
 </tr>
 <tr>
 <td>台本の読み方</td>
 <td>両</td>
-<td><code>Ffs;</code>・<code>FFs;</code> は gs と同じ構文エラー、LINE 名は書かれたとおり (<code>USE ring</code> は ring が無いとエラー。gs の「USE の失敗のあとの仮の 1 要素の LINE」は作らない)。<code>FFS</code> (<code>;</code> なし) の次の行が USE 以外の文のとき gs はエラーにして行の残りを捨てるが pysad は FFS 部として実行する。MAIN の <code>A = 3 B = 4;</code> は <strong>A = 3 を代入するようにした</strong> (gs は <code>B</code> を記号のまま残し <code>=</code>・<code>4</code> を構文エラーにする。エラーの 2 行 <code>*** main *** syntax error: ...</code> は pysad は出さない)。MAIN の要素定義の式は gs の文法で読む 。gs が構文エラーにするが pysad が受ける形: <code>45DEG</code>・<code>SIN[0.1]</code>・未定義の名前 (<code>L=A</code>)。gs が受けるが pysad が構文エラーにする形: 末尾の <code>1+</code>。MAIN の変数を <code>E</code>・<code>Pi</code>・<code>Degree</code> で代入しても要素定義の式の <code>E</code> は SADScript の定数。<code>LINE[{"EMITX","EMITY","EMITZ","SIGMAZ","SIGE"},1]</code>・<code>Element["EMITY",&lt;先頭 MARK&gt;]</code> は <strong>gs に合わせた</strong> (MARK に値が無い (0 以下) とき USE の時点のグローバルの値、MARK にあればその値。USE のあとの代入は次の USE まで効かない。gs の <code>tffsinitparam</code>)。<strong>USE のたびに DP0 は 0 に戻る</strong> (gs と照合して規則を確定: USE の文・<code>FFS["USE .."]</code> のたびに MARK が作り直され、DP0 (= <code>LINE["DDP",1]</code>) は 0。MARK の定義に書いた DDP は gs が無視する。CELL・CALC では戻らず、関数の中に書いた <code>USE</code> は文として実行されないので戻らない。MARK の属性の有無には依らない (「MARK に属性があるときだけ」ではない。そう見えるのは、定義の文法エラーで MARK が作られていない試験のせいだった)。<strong>USE のたびに DP が MARK の DP (0 以下ならグローバル、それも 0 なら 0.01) に戻る</strong> (gs の <code>tffsinitparam</code>、合わせた。<code>DP = 0;</code> のあとの USE で 0.01 に戻る)。<strong>実装しない (理由つき)</strong>: gs が構文エラーにするが pysad が受ける形 (<code>45DEG</code>・<code>SIN[0.1]</code>・未定義の名前) は、受ける側が広いだけで gs で通る台本には影響しない。gs が受ける末尾の <code>1+</code> と、<code>FFS</code> (<code>;</code> なし) の次の行が USE 以外のときの扱いは、実際の台本に現れない形で、gs の規則を決めるだけの用途がない。MAIN の変数を <code>E</code>・<code>Pi</code>・<code>Degree</code> で代入する形も同様</td>
+<td><code>Ffs;</code>・<code>FFs;</code> は gs と同じ構文エラー、LINE 名は書かれたとおり (<code>USE ring</code> は ring が無いとエラー。gs の「USE の失敗のあとの仮の 1 要素の LINE」は作らない)。<code>FFS</code> (<code>;</code> なし) の次の行が USE 以外の文のとき gs はエラーにして行の残りを捨てるが pysad は FFS 部として実行する。MAIN の <code>A = 3 B = 4;</code> は <strong>A = 3 を代入するようにした</strong> (gs は <code>B</code> を記号のまま残し <code>=</code>・<code>4</code> を構文エラーにする。エラーの 2 行 <code>*** main *** syntax error: ...</code> は pysad は出さない)。MAIN の要素定義の式は gs の文法で読む。gs が構文エラーにするが pysad が受ける形: <code>45DEG</code>・<code>SIN[0.1]</code>・未定義の名前 (<code>L=A</code>)。gs が受けるが pysad が構文エラーにする形: 末尾の <code>1+</code>。MAIN の変数を <code>E</code>・<code>Pi</code>・<code>Degree</code> で代入しても要素定義の式の <code>E</code> は SADScript の定数。</td>
 <td>01_lattice_elements/syntax_MAIN_expression.sad</td>
+</tr>
+<tr>
+<td>台本の読み方: USE のたびに決まる値 (EMITX など・DP0・DP)</td>
+<td>両</td>
+<td><code>LINE[{"EMITX","EMITY","EMITZ","SIGMAZ","SIGE"},1]</code>・<code>Element["EMITY",&lt;先頭 MARK&gt;]</code> は <strong>gs に合わせた</strong> (MARK に値が無い (0 以下) とき USE の時点のグローバルの値、MARK にあればその値。USE のあとの代入は次の USE まで効かない。gs の <code>tffsinitparam</code>)。<strong>USE のたびに DP0 は 0 に戻る</strong> (gs と照合して規則を確定: USE の文・<code>FFS["USE .."]</code> のたびに MARK が作り直され、DP0 (= <code>LINE["DDP",1]</code>) は 0。MARK の定義に書いた DDP は gs が無視する。CELL・CALC では戻らず、関数の中に書いた <code>USE</code> は文として実行されないので戻らない。MARK の属性の有無には依らない)。<strong>USE のたびに DP が MARK の DP (0 以下ならグローバル、それも 0 なら 0.01) に戻る</strong> (gs の <code>tffsinitparam</code>、合わせた。<code>DP = 0;</code> のあとの USE で 0.01 に戻る)。</td>
+<td></td>
+</tr>
+<tr>
+<td>台本の読み方: gs との差を残す理由</td>
+<td>両</td>
+<td><strong>実装しない (理由つき)</strong>: gs が構文エラーにするが pysad が受ける形 (<code>45DEG</code>・<code>SIN[0.1]</code>・未定義の名前) は、受ける側が広いだけで gs で通る台本には影響しない。gs が受ける末尾の <code>1+</code> と、<code>FFS</code> (<code>;</code> なし) の次の行が USE 以外のときの扱いは、実際の台本に現れない形で、gs の規則を決めるだけの用途がない。MAIN の変数を <code>E</code>・<code>Pi</code>・<code>Degree</code> で代入する形も同様</td>
+<td></td>
 </tr>
 <tr>
 <td><code>Parallelize</code></td>
@@ -555,7 +705,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <tr>
 <td><code>Packages/*.n</code> の関数</td>
 <td>両</td>
-<td><code>functions.n</code>・<code>Misc.n</code>・<code>element.n</code>・<code>beamline.n</code>・<code>emit.n</code>・<code>dapert.n</code> は小さな台本を gs と行ごとに突き合わせた 。残った差: <code>DynamicApertureSurvey</code> の <code>Axes-&gt;"XZ"</code> で z が 3 点のときの gs のエラー、<code>SymplecticInverse</code> の <code>-0</code> の表示、<code>Names</code>、不正な Axes のメッセージ</td>
+<td><code>functions.n</code>・<code>Misc.n</code>・<code>element.n</code>・<code>beamline.n</code>・<code>emit.n</code>・<code>dapert.n</code> は小さな台本を gs と行ごとに突き合わせた。残った差: <code>DynamicApertureSurvey</code> の <code>Axes-&gt;"XZ"</code> で z が 3 点のときの gs のエラー、<code>SymplecticInverse</code> の <code>-0</code> の表示、<code>Names</code>、不正な Axes のメッセージ</td>
 <td>13_packages/fn_packages_compare.sad</td>
 </tr>
 <tr>
@@ -613,19 +763,25 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <tr>
 <td><code>FITP&gt;1</code> の最終解、<code>tffamsetup</code> (fam 点)</td>
 <td>両</td>
-<td>FITP&gt;1: 12 セルの FODO の 3 例 (FITP 5・3・1) で最終の残差が gs と 2e-4 以内 (<code>beta</code> は 9.0772e-4 で全桁一致、K1 は 6 桁一致、K2 は 1e-4 ずれる: 6 極の谷が浅く反復の経路で決まる)。経路が違う原因は gs が試行点の <code>Overflow &amp; closed orbit not found</code> で 1〜2 反復早く止まること。24 セルでは独立な最小化と 5e-8 で一致 (gs は最小値の手前で止まる)。fam 点: 初期条件の Courant-Snyder の不変量と、8 極の薄いキックのヤコビアンによるチューン (1e-4) は確認。有限振幅の周期解の条件そのもの、振幅依存チューンシフトを目標にした FIT の収束、結合・6 極のあるラティスの fam 点 (<code>MatchingAmplitude</code>・<code>NFAMP</code>)、大きなリング・PF・ASTRID2 の FITP&gt;1 (オフモーメンタムの閉軌道が不安定で gs が長くかかる・落ちる可能性があり未実施) は未確認。<strong>判断: これで閉じる</strong> (gs で確かめられる小さなリングの 3 例と fam 点の不変量は一致済み。残りは gs が不安定なオフモーメンタム軌道で <code>Overflow</code> を出して反復が早く止まり、同じ経路で比べられない。fam 点の有限振幅の周期解は、独立な基準 (追跡の不動点) が <code>test_fam_points.py</code> にあり、gs の値は無い)</td>
+<td>FITP&gt;1: 12 セルの FODO の 3 例 (FITP 5・3・1) で最終の残差が gs と 2e-4 以内 (<code>beta</code> は 9.0772e-4 で全桁一致、K1 は 6 桁一致、K2 は 1e-4 ずれる: 6 極の谷が浅く反復の経路で決まる)。経路が違う原因は gs が試行点の <code>Overflow &amp; closed orbit not found</code> で 1〜2 反復早く止まること。24 セルでは独立な最小化と 5e-8 で一致 (gs は最小値の手前で止まる)。fam 点: 初期条件の Courant-Snyder の不変量と、8 極の薄いキックのヤコビアンによるチューン (1e-4) は確認。有限振幅の周期解の条件そのもの、振幅依存チューンシフトを目標にした FIT の収束、結合・6 極のあるラティスの fam 点 (<code>MatchingAmplitude</code>・<code>NFAMP</code>)、大きなリング・PF・ASTRID2 の FITP&gt;1 (オフモーメンタムの閉軌道が不安定で gs が長くかかる・落ちる可能性があり未実施) は未確認。</td>
 <td>03_matching/FFS_FITPOINTS</td>
+</tr>
+<tr>
+<td><code>FITP&gt;1</code>・fam 点: これで閉じる判断の理由</td>
+<td>両</td>
+<td><strong>判断: これで閉じる</strong> (gs で確かめられる小さなリングの 3 例と fam 点の不変量は一致済み。残りは gs が不安定なオフモーメンタム軌道で <code>Overflow</code> を出して反復が早く止まり、同じ経路で比べられない。fam 点の有限振幅の周期解は、独立な基準 (追跡の不動点) が <code>test_fam_points.py</code> にあり、gs の値は無い)</td>
+<td></td>
 </tr>
 <tr>
 <td><code>CSROYMatrix</code>・<code>OYStability</code>・<code>OYScan</code></td>
 <td>両</td>
-<td><code>CSROYMatrix</code> の行列そのものは、手で作った入力 (nr=64、nj=3、nphi=2) で gs と 4e-20 で一致。gs で <code>CSRSetupOY</code> の出力から作ると wrongtype (原因は特定: <code>tfcsroysetup</code> が zj の実数リストを head から書く。B60)。<strong><code>OYStability</code> の後半 (CSROYMatrix → Eigensystem → 成長率) を pysad の <code>CSRSetupOY</code> の出力を台本に書き込んで gs に通し、18 × 18 の行列・固有値・成長率が 1e-12 で一致</strong> (安定 gr = −1e-4、不安定 0.027279622602。nr = 256、nj = 6、nphi = 3)。<code>OYStability</code>・<code>OYScan</code> の通し (CSRStability の構築・ZL の用意。MakeZL は 7 分) は gs が完走せず比較なし。実用の物理 (閾値の強度) の独立な基準 (Vlasov 方程式の既知の解など) は作っていない。<strong>判断: これで閉じる</strong>: <code>OYStability</code>・<code>OYScan</code> の通しは gs が完走しない (MakeZL が 7 分以上) ので、gs の基準を作れない。pysad は両モードで <code>CSRSetupOY</code> の出力を受ける (k64 で gs の wrongtype を再現するかは要判断: 再現すると OYStability・OYScan が使えなくなる)。nj・nphi が大きい手作りの入力は未確認</td>
+<td><code>CSROYMatrix</code> の行列そのものは、手で作った入力 (nr=64、nj=3、nphi=2) で gs と 4e-20 で一致。gs で <code>CSRSetupOY</code> の出力から作ると wrongtype (原因は特定: <code>tfcsroysetup</code> が zj の実数リストを head から書く。B60)。<strong><code>OYStability</code> の後半 (CSROYMatrix → Eigensystem → 成長率) を pysad の <code>CSRSetupOY</code> の出力を台本に書き込んで gs に通し、18 × 18 の行列・固有値・成長率が 1e-12 で一致</strong> (安定 gr = −1e-4、不安定 0.027279622602。nr = 256、nj = 6、nphi = 3)。<code>OYStability</code>・<code>OYScan</code> の通し (CSRStability の構築・ZL の用意。MakeZL は 7 分) は gs が完走せず比較なし。実用の物理 (閾値の強度) の独立な基準 (Vlasov 方程式の既知の解など) は作っていない。</td>
 <td>06_collective/fn_CSRInit_CSRTrack、13_packages/fn_CSROYMatrix.sad</td>
 </tr>
 <tr>
-<td><code>tbrote</code> の <code>srot</code> 更新、<code>tbendebody</code> の <code>bsi2</code></td>
-<td>k64</td>
-<td>対応済み: gs で個別確認した。3 GeV・24 セル FODO (四極 DY = 1 mm、RF 4 MV) の <code>Emittance[]</code> の SpinTune・PolarizationTime・偏極ベクトル・εx を gs と比較: 傾いた BEND (ROTATE = 0.01、tbrote) は全桁一致 (PolarizationTime 123.8578296623 対 同じ)、K1 = 0.05 の BEND (tbendebody) は PolarizationTime が 6.5e-9 (相対)、偏極ベクトルの微小成分 (3e-4) が 1e-3 (絶対 3e-7) 違う (bsi2 を捨てる K64 の作りの端数。B58)。v2 の修正 (行列積・縦磁場) は gs と比較できない</td>
+<td><code>CSROYMatrix</code>・<code>OYStability</code>・<code>OYScan</code>: これで閉じる判断と残り</td>
+<td>両</td>
+<td><strong>判断: これで閉じる</strong>: <code>OYStability</code>・<code>OYScan</code> の通しは gs が完走しない (MakeZL が 7 分以上) ので、gs の基準を作れない。pysad は両モードで <code>CSRSetupOY</code> の出力を受ける (k64 で gs の wrongtype を再現するかは要判断: 再現すると OYStability・OYScan が使えなくなる)。nj・nphi が大きい手作りの入力は未確認</td>
 <td></td>
 </tr>
 <tr>
@@ -649,7 +805,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <tr>
 <td>Tkinter の見た目・操作</td>
 <td>両</td>
-<td>色・大きさ・フォントは SAD と比べていない。Python 3.14 (Tk 9.0.4) では、ウィジェットの木・幾何・フォント・色を 3.12 (Tk 8.6.13) と全ウィジェットで比べ、標準出力は Tk の版の行以外同じ。Checkbutton・Radiobutton の幅が 2〜3 px 大きい。実際の画面の撮影とマウス操作は未確認  Python 3.14.9 + Tk 9.0 で Window・Button・CheckButton・TextLabel・Entry・ListBox・Scale・Canvas・Menu・KBMainFrame・KBFComponentFrame が動き、窓の大きさは Tk 8.6 と同じ (白以外の画素数の差 0.1% 以内)。PNG 4 枚を <code>example/12_gui_tkinter/Tk90_*.png</code> に撮った。gs の窓 (WSLg の X11) の撮影、高 DPI は未確認</td>
+<td>色・大きさ・フォントは SAD と比べていない。Python 3.14 (Tk 9.0.4) では、ウィジェットの木・幾何・フォント・色を 3.12 (Tk 8.6.13) と全ウィジェットで比べ、標準出力は Tk の版の行以外同じ。Checkbutton・Radiobutton の幅が 2〜3 px 大きい。実際の画面でのマウス操作は未確認。Python 3.14.9 + Tk 9.0 で Window・Button・CheckButton・TextLabel・Entry・ListBox・Scale・Canvas・Menu・KBMainFrame・KBFComponentFrame が動き、窓の大きさは Tk 8.6 と同じ (白以外の画素数の差 0.1% 以内)。PNG 4 枚を <code>example/12_gui_tkinter/Tk90_*.png</code> に撮った。gs の窓 (WSLg の X11) の撮影、高 DPI は未確認</td>
 <td>12_gui_tkinter</td>
 </tr>
 <tr>
@@ -685,32 +841,164 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <tr>
 <td>6 極の検討 (<code>sxtopt.py</code>、<a href="../example/ddba/v07_14/sextupole/"><code>example/ddba/v07_14/sextupole/</code></a>、試作)</td>
 <td>両 (k64 の追跡)</td>
-<td><strong>解析式の目的関数は DA の代替にならない</strong>: 6 極の組 32 通りで目的関数と x–y DA 面積の順位相関 ρ = −0.89 (検証には条件つきで使える)。LMA・x-δ の DA は最終設定の近くで目的関数と相関しない (</td>
-<td>ρ</td>
+<td><strong>解析式の目的関数は DA の代替にならない</strong>: 6 極の組 32 通りで目的関数と x–y DA 面積の順位相関 ρ = −0.89 (検証には条件つきで使える)。LMA・x-δ の DA は最終設定の近くで目的関数と相関しない (|ρ| ≲ 0.2)。目的関数を最小化した解 (目的関数は最終設定の約 1/8) の DA 面積は最終設定の 0.60〜0.71 倍で、最終設定より DA の広い解は得られなかった。不足は J² の ADTS・δ 依存・5 次以上の駆動項 (J_ref = 3e-7 の変種は J² の項が最終設定と同じで DA 35 mm² のため、これだけでは説明しきれない)。</td>
+<td>例 <a href="../example/ddba/v07_14/sextupole/README.html"><code>example/ddba/v07_14/sextupole/README.md</code></a></td>
+</tr>
+<tr>
+<td>6 極の検討: J² と ∂ADTS/∂δ を加えた順位相関</td>
+<td>両 (k64 の追跡)</td>
+<td><strong>J² (ampnf、6 極のみ) と ∂ADTS/∂δ を加えた 32 組の順位相関を見ている</strong>: J² の項は単独で DA 面積 ρ = −0.93 (目的関数 −0.89、|ADTS| −0.79)、LMA −0.78 (−0.64)、最終設定の近く 20 組でも DA 面積 −0.78 (−0.66)・x-δ −0.51 (−0.15)・LMA −0.49 (−0.07) で、J¹ より強く目的関数を補う。<strong>しかし最適化の結果 (|J²| 9e9〜1.4e10) は最終設定 (1.7e10) より J² が小さいのに DA は 35〜36 mm² で最終設定 51 mm² より小さい</strong>: 最終設定との差は J²・∂ADTS/∂δ では説明できず、解析量に入れていない効果 (5 次以上の駆動項、6 極と偏向磁石の J² の交差項、δ ≠ 0 の h) と見られる。</td>
+<td></td>
+</tr>
+<tr>
+<td>6 極の検討: 位置づけと今後の課題</td>
+<td>両 (k64 の追跡)</td>
+<td>位置づけ: <strong>sxtopt は 6 極の組の検証・スクリーニング用で、最終設定より DA の広い解を作る最適化には使わない</strong> (J² は K2 の 4 次式で勾配のテーブルに載らず、数値勾配の最適化は数時間かかるため J² を入れた最適化は行わず、上の表で結論が変わらないと判断した)。<code>example/ddba/v07_14/sextupole/sextupole_j2_check.py</code>。追跡は簡略化 (512〜1024 周、光線の走査、誤差は6 極の位置ずれ rms 50 μm の 3 種・補正なし)。<strong>今後の課題 (6 件)</strong>: (1) ADTS の J² の項と 5・6 次の駆動項を <code>nform</code> の拡張で解析量にする (J² は <code>ampnf</code> の D ≥ 5 で入っている。5・6 次の駆動項の表 <code>ampnf_ext.drive_table</code> と 1 本の共鳴の島がある。下の §9.2、docs/25 §15)、(2) δ 依存の項 (∂ADTS/∂δ・∂²ν/∂δ²・δ の 2 次の RDT) を目的関数に入れる (∂ADTS/∂δ は K2 の二次式にならない)、(3) 周波数マップの範囲を DA の内側に絞り周回数 1024 以上、(4) 軌道補正つきの誤差の比較 (誤差 20 種以上)、(5) 完全な設定の DA・LMA での比較、(6) 目的関数の重みを追跡を使わずに決める</td>
+<td></td>
 </tr>
 <tr>
 <td>周波数マップ (<code>freqmap.py</code>・<code>fmapcheck.py</code>)</td>
 <td>両 (v2 で確認)</td>
-<td>追跡は gs と座標 2.8e-7・D 6 桁 (<code>PYSAD_COMPAT=k64</code> の追跡。v2 の既定は四極の積分器が 4 次で gs と一致しない)。<strong>信頼性を調べた</strong>: 誤差つき (ASTRID2、誤差 ×0.3・×1・×3、種 8 つずつ) は D &gt; −5 の割合 0.29・0.47・0.64 (誤差なし 0.03)、<strong>1 種類の誤差だけでも 0.22〜0.40</strong>。原因は差の共鳴 νx − νy = 3 を誤差の結合が直接駆動すること (6 極のフィードダウンの見積もりが結合を 2〜8% で再現)。MPW の失われる点は 4νy = 9 ではなく、MPW の内部の非線形 (K0≠0 の偏向磁石) による y の力学口径の縮小。RFSW ON では D は拡散の指標でなくなる (D &gt; −5 が 0.03 → 0.57、RF + RAD で 0.99)。D は周回数で動くので 1024 周への換算 <code>D_norm = D + log2(nturn/1024)</code> を使う。gs と誤差つき (規則的な点で 1.6e-15〜1.4e-12 m)・RFSW ON (1e-16〜1e-11 m)・KEK-LS の追跡が <code>PYSAD_COMPAT=k64</code> で一致 (gs の乱数の種は pysad に渡せないので、誤差の値を要素定義として gs に書いた)。K1 の定義 (<code>'lin'</code>) は周波数マップの値を変える (D の相関 0.47)。警告は 12 種 (<code>FMapWarning</code>)。<strong>未確認</strong>: FLUC つきの D の物理的な意味、PF リング、SP8 (大きなリング B)、全周の追跡は小さな格子 (336 点) と 1024 周が中心。D の閾値は周回数で動く。**RDT・ADTS からの共鳴線の予想 (<code>fmappred.py</code>) は、FODO の 3νx の島では当たる (AUC 0.94) が、ASTRID2 (0.68)・KEK-LS (0.60) では振幅だけのスコア (0.79・0.77) に及ばず、改善しなかった。原因: 次数 5 以上・どの線にも近くない点 (ASTRID2 の D &gt; −5 の 47%)、島の中は規則的で D の大きい点は縁と重なり、KEK-LS は大振幅で線形の ν(J) が外れる。J² の項の解析式は <code>ampnf</code> (docs/25 §13) にあるが予想は改善しない: 原因は ν(J) ではなく (追跡のチューンを与える診断でも AUC は上がらず、ASTRID2 の格子の ν(J) の誤差は J² で 1/2〜1/7 に減るだけ)、5 次以上の共鳴の駆動項・共鳴の重なり・D の確率的な大きさ。実装しない理由: 5 次以上の h の取り出しは 4 次のテイラー展開が要り差分の取り出しが 3 次より悪い、島の重なり・拡散の式は摂動論の範囲外 (<code>docs/history/v24_A.md</code> §A6、<code>example/14_nonlinear_dynamics/normal_form/nu_of_J_fmap_grid*</code>)。ASTRID2 の大振幅で νy が D = 8 でも改善しない原因は最小の分母の項でなく、差の共鳴 νx − νy = 3 の島にロックされた点 **</td>
+<td>追跡は gs と座標 2.8e-7・D 6 桁 (<code>PYSAD_COMPAT=k64</code> の追跡。v2 の既定は四極の積分器が 4 次で gs と一致しない)。<strong>信頼性を調べた</strong>: 誤差つき (ASTRID2、誤差 ×0.3・×1・×3、種 8 つずつ) は D &gt; −5 の割合 0.29・0.47・0.64 (誤差なし 0.03)、<strong>1 種類の誤差だけでも 0.22〜0.40</strong>。原因は差の共鳴 νx − νy = 3 を誤差の結合が直接駆動すること (6 極のフィードダウンの見積もりが結合を 2〜8% で再現)。MPW の失われる点は 4νy = 9 ではなく、MPW の内部の非線形 (K0≠0 の偏向磁石) による y の力学口径の縮小。RFSW ON では D は拡散の指標でなくなる (D &gt; −5 が 0.03 → 0.57、RF + RAD で 0.99)。D は周回数で動くので 1024 周への換算 <code>D_norm = D + log2(nturn/1024)</code> を使う。gs と誤差つき (規則的な点で 1.6e-15〜1.4e-12 m)・RFSW ON (1e-16〜1e-11 m)・KEK-LS の追跡が <code>PYSAD_COMPAT=k64</code> で一致 (gs の乱数の種は pysad に渡せないので、誤差の値を要素定義として gs に書いた)。K1 の定義 (<code>'lin'</code>) は周波数マップの値を変える (D の相関 0.47)。警告は 12 種 (<code>FMapWarning</code>)。</td>
 <td><code>example/14_nonlinear_dynamics/frequency_map/fmap_*</code>、docs/26 §3・§9・§10、docs/25 §12、<code>FMAP_summary.md</code></td>
+</tr>
+<tr>
+<td>周波数マップ: 未確認</td>
+<td>両 (v2 で確認)</td>
+<td><strong>未確認</strong>: FLUC つきの D の物理的な意味、PF リング、SP8 (大きなリング B)、全周の追跡は小さな格子 (336 点) と 1024 周が中心。D の閾値は周回数で動く。</td>
+<td></td>
+</tr>
+<tr>
+<td>周波数マップ: RDT・ADTS からの共鳴線の予想 (<code>fmappred.py</code>)</td>
+<td>両 (v2 で確認)</td>
+<td>RDT・ADTS からの共鳴線の予想 (<code>fmappred.py</code>) は、FODO の 3νx の島では当たる (AUC 0.94) が、ASTRID2 (0.68)・KEK-LS (0.60) では振幅だけのスコア (0.79・0.77) に及ばず、改善しなかった。原因: 次数 5 以上・どの線にも近くない点 (ASTRID2 の D &gt; −5 の 47%)、島の中は規則的で D の大きい点は縁と重なり、KEK-LS は大振幅で線形の ν(J) が外れる。J² の項の解析式は <code>ampnf</code> (docs/25 §13) にあるが予想は改善しない: 原因は ν(J) ではなく (追跡のチューンを与える診断でも AUC は上がらず、ASTRID2 の格子の ν(J) の誤差は J² で 1/2〜1/7 に減るだけ)、5 次以上の共鳴の駆動項・共鳴の重なり・D の確率的な大きさ。実装しない理由: 5 次以上の h の取り出しは 4 次のテイラー展開が要り差分の取り出しが 3 次より悪い、島の重なり・拡散の式は摂動論の範囲外 (<code>docs/history/v24_A.md</code> §A6、<code>example/14_nonlinear_dynamics/normal_form/nu_of_J_fmap_grid*</code>)。ASTRID2 の大振幅で νy が D = 8 でも改善しない原因は最小の分母の項でなく、差の共鳴 νx − νy = 3 の島にロックされた点</td>
+<td></td>
 </tr>
 <tr>
 <td>局所運動量アクセプタンス (<code>lma.py</code>・<code>lmabucket.py</code>)</td>
 <td>両 (v2 で確認)</td>
-<td>LMA の損失判定は gs と 30 / 30 一致。<strong>信頼性を調べた</strong>: <code>check_every</code> の既定は <strong>1 (要素ごと)</strong> (0 = SAD の tapert は警告つきで可。ASTRID2 の 25 位置で 0 は δ+ を最大 1.46 倍に見積もる)。RF バケットの限界は解析式・1 次元の写像・6 次元の追跡で 3e-5〜1e-4 で一致し、δ+ が δ_rf を超えるのは放射の減衰・α2・ベータトロン振幅による +1〜2%。<code>limit_types</code> で RF バケットとアパーチャを区別 (ASTRID2 の ±10 mm は 25 位置すべてアパーチャで決まる)。<code>verify=n</code> で二分法の見落としを確認 (窓は 0 個)。周回数はシンクロトロン振動 2 周期で収束 (1 周期以下は限界が 40〜60% 大きく出る)。1 セルから全周は ASTRID2 4.9e-6・大きなリング A 4.9e-5 (許容 1e-4)。FLUC (量子励起) は 2 周期では二分の幅以下。誤差つき・MPW は全周で走る (周期性がなければ警告して全周に切り替える)。警告 9 種。<strong>未確認・限界</strong>: 判定は要素の境界 (BEND・QUAD の中は見ない)。<code>verify</code> の既定は 0 (6 倍遅い)。FLUC の効果は長い周回数 (13120 周) まで 1 つのリングだけ。PF リング、SP8 (大きなリング B) は未確認 (k64 モードの LMA は、ASTRID2 の 8 位置で v2 と 6e-8 以内: docs/26 §7)。1 セルの延長は空洞が 1 か所の前提</td>
+<td>LMA の損失判定は gs と 30 / 30 一致。<strong>信頼性を調べた</strong>: <code>check_every</code> の既定は <strong>1 (要素ごと)</strong> (0 = SAD の tapert は警告つきで可。ASTRID2 の 25 位置で 0 は δ+ を最大 1.46 倍に見積もる)。RF バケットの限界は解析式・1 次元の写像・6 次元の追跡で 3e-5〜1e-4 で一致し、δ+ が δ_rf を超えるのは放射の減衰・α2・ベータトロン振幅による +1〜2%。<code>limit_types</code> で RF バケットとアパーチャを区別 (ASTRID2 の ±10 mm は 25 位置すべてアパーチャで決まる)。<code>verify=n</code> で二分法の見落としを確認 (窓は 0 個)。周回数はシンクロトロン振動 2 周期で収束 (1 周期以下は限界が 40〜60% 大きく出る)。1 セルから全周は ASTRID2 4.9e-6・大きなリング A 4.9e-5 (許容 1e-4)。FLUC (量子励起) は 2 周期では二分の幅以下。誤差つき・MPW は全周で走る (周期性がなければ警告して全周に切り替える)。警告 9 種。</td>
 <td><code>example/15_lma_touschek/lma/lma_*</code>、docs/26 §4・§5、<code>history/v23_L2.md</code></td>
+</tr>
+<tr>
+<td>局所運動量アクセプタンス: 未確認・限界</td>
+<td>両 (v2 で確認)</td>
+<td><strong>未確認・限界</strong>: 判定は要素の境界 (BEND・QUAD の中は見ない)。<code>verify</code> の既定は 0 (6 倍遅い)。FLUC の効果は長い周回数 (13120 周) まで 1 つのリングだけ。PF リング、SP8 (大きなリング B) は未確認 (k64 モードの LMA は、ASTRID2 の 8 位置で v2 と 6e-8 以内: docs/26 §7)。1 セルの延長は空洞が 1 か所の前提</td>
+<td></td>
 </tr>
 <tr>
 <td>LMA・Touschek 寿命の elegant との比較と Touschek の式</td>
 <td>両 (v2 で確認)</td>
-<td>LMA は ASTRID2 (全周 199 位置) と kek-ls_v03_12.lat (elegant 14 位置、1500 周) で elegant と δ± が 0.5% 以内。<strong>Touschek 寿命の式 (対応)</strong>: K64 の式 (<code>touckf</code>、運動量の広がりを固有値の和 ptrans² で入れる近似) は独立な式・3 次元の一般の積分・実験室系の対のモンテカルロ (0.3% 以内で一致) に対して、結合 1% で +0.1〜+6%、10% で +1〜+14%、丸いビームで −14〜+21% 違う (B162)。<strong>elegant (Piwinski) は独立な式と −1.6〜+0.3% で一致</strong> (elegant は要素の出口だけで標本化するので、要素が粗いリングで寿命が長めに出る。8 分割で収束)。v2 の <code>TouschekLifetime[INF, INF, nz]</code>・<code>TouschekLifetimeLMA[]</code> の既定は Piwinski 型 (<code>touschek.touschek_piwinski</code>)、<code>Formula-&gt;"K64"</code>・k64 モードは K64 の表。<code>TouschekTable</code> (EMIT の報告・横の振幅の受容) は K64 のまま。<strong>未確認</strong>: elegant の損失率が少し大きい残り (−0.3〜−1.3%) の原因、IBS 込みのビーム (電流 1e9 粒子/バンチ) だけ。<strong>バンチ内の δ 分布を入れている</strong> (<code>touschek_bunch.py</code>、<code>TouschekLifetimeLMA[BunchDelta-&gt;True]</code>。v2 の既定で入る。<code>-&gt;False</code> で切る: B200、docs/28 §3): 対の重心の δ_c ~ N(0, σδ²/2) で受容を a ∓ δ_c にして平均。δ_c の効果は実験室系の対のモンテカルロと 2% 以内で一致 (ASTRID2 a/σδ = 9・14 で +2.7・+1.3%、KEK-LS 8・13 で +4.3・+1.8%)。<strong>q_s の効果は <code>BunchQs-&gt;True</code> に入れてある</strong> (3 次元の積分。絶対値 / kick の損失率の比が MC と ASTRID2 +4.8・+2.2%、KEK-LS +4.5・+1.7% で 0.3% 以内)。入れていない: a ≲ 3σδ (警告)。elegant には比べる機能が無い (elegant は δ_c = 0・q_s = 0 の基準で、elegant との一致は変わらない)。<strong>LMA の対応範囲</strong>: FLUC は対応、位置ずれ・ロールの誤差は ASTRID2 level 5 (結合の見積もり</td>
-<td>c−</td>
+<td>LMA は ASTRID2 (全周 199 位置) と kek-ls_v03_12.lat (elegant 14 位置、1500 周) で elegant と δ± が 0.5% 以内。IBS 込みのビームだけ。誤差・結合・FLUC つき・PF・挿入光源は未確認 (<a href="history/v23_T1.md"><code>docs/history/v23_T1.md</code></a>・<code>v23_T2.md</code>・<code>v23_U2.md</code>)</td>
+<td></td>
+</tr>
+<tr>
+<td>Touschek 寿命の式 (K64 の表と Piwinski 型)</td>
+<td>両 (v2 で確認)</td>
+<td><strong>Touschek 寿命の式 (対応)</strong>: K64 の式 (<code>touckf</code>、運動量の広がりを固有値の和 ptrans² で入れる近似) は独立な式・3 次元の一般の積分・実験室系の対のモンテカルロ (0.3% 以内で一致) に対して、結合 1% で +0.1〜+6%、10% で +1〜+14%、丸いビームで −14〜+21% 違う (B162)。<strong>elegant (Piwinski) は独立な式と −1.6〜+0.3% で一致</strong> (elegant は要素の出口だけで標本化するので、要素が粗いリングで寿命が長めに出る。8 分割で収束)。v2 の <code>TouschekLifetime[INF, INF, nz]</code>・<code>TouschekLifetimeLMA[]</code> の既定は Piwinski 型 (<code>touschek.touschek_piwinski</code>)、<code>Formula-&gt;"K64"</code>・k64 モードは K64 の表。<code>TouschekTable</code> (EMIT の報告・横の振幅の受容) は K64 のまま。<strong>未確認</strong>: elegant の損失率が少し大きい残り (−0.3〜−1.3%) の原因、IBS 込みのビーム (電流 1e9 粒子/バンチ) だけ。</td>
+<td></td>
+</tr>
+<tr>
+<td>Touschek 寿命: バンチ内の δ 分布</td>
+<td>両 (v2 で確認)</td>
+<td><strong>バンチ内の δ 分布を入れている</strong> (<code>touschek_bunch.py</code>、<code>TouschekLifetimeLMA[BunchDelta-&gt;True]</code>。v2 の既定で入る。<code>-&gt;False</code> で切る: B200、docs/28 §3): 対の重心の δ_c ~ N(0, σδ²/2) で受容を a ∓ δ_c にして平均。δ_c の効果は実験室系の対のモンテカルロと 2% 以内で一致 (ASTRID2 a/σδ = 9・14 で +2.7・+1.3%、KEK-LS 8・13 で +4.3・+1.8%)。<strong>q_s の効果は <code>BunchQs-&gt;True</code> に入れてある</strong> (3 次元の積分。絶対値 / kick の損失率の比が MC と ASTRID2 +4.8・+2.2%、KEK-LS +4.5・+1.7% で 0.3% 以内)。入れていない: a ≲ 3σδ (警告)。elegant には比べる機能が無い (elegant は δ_c = 0・q_s = 0 の基準で、elegant との一致は変わらない)。</td>
+<td></td>
+</tr>
+<tr>
+<td>LMA の対応範囲 (FLUC・誤差・補正つき)</td>
+<td>両 (v2 で確認)</td>
+<td><strong>LMA の対応範囲</strong>: FLUC は対応、位置ずれ・ロールの誤差は ASTRID2 level 5 (結合の見積もり |c−| 0.107 &gt; 差の共鳴までの距離 0.04) でも走る、k64 は v2 と 6e-8 以内 (ASTRID2 8 位置)、KEK-LS の誤差は level 1 (50 μm・0.2 mrad) で補正なしでは閉軌道が求まらない (補正後の状態を渡す経路は検証した: NOCALEXP のときは揃えない (<code>test_v24_F2_defaults.py</code>)。KEK-LS の誤差つき・補正つきの LMA は実走した: docs/26 §11)、level 0.1 は LMA が RF バケットの限界 (3.02%) のまま変わらない (<code>docs/history/v24_A.md</code> §A4)。</td>
+<td></td>
+</tr>
+<tr>
+<td>K1≠0 の BEND の K1 の定義と elegant の色収差 (B160・B161)</td>
+<td>両 (v2 で確認)</td>
+<td>K1≠0 の BEND のオフモメンタムの光学 (色収差、B160) が elegant と違う件は、<strong>誤りではなく K1 の暗黙の定義 ((1 + hx)∂b/∂x 一様、B'' = −hB'。B' 一様とは 6 極 K2 = +hK1 の差。docs/29 A59)</strong>。gs = pysad = K64 の定義 (独立なローレンツ力の積分と 1e-10)。<strong>v2 のオプション <code>compat.set_bend_k1_def('lin')</code> がある</strong> (B' 一様。n = 0.4 の 16 台の dν/dδ が独立な積分・elegant (K2 = 0) と一致。既定は 'log' = K64)。<strong>B161 (CALC・Emittance[] の <code>tbendecorr</code> の dk の不整合) は v2 で直している</strong> (<code>compat.bend_dk_fix()</code>)。<strong>未確認</strong>: 「定義であって誤りではない」は中〜高の確度 (SADHelp の BEND の K1 は B'' を決めない)、K1 の端のフリンジ (DISFRIN=0 の <code>ttfrin</code>) の比較なし、1 つのリング (n = 0.4 の 16 台、3 GeV)・δ = ±0.4% だけ、E1・E2≠0・FB1・FB2≠0・RAD の本体は未確認、x/ρ0 ≳ 0.1 の大振幅で級数の打ち切りのずれ。∂²ν/∂δ² の y の 3 倍の差は 'lin' では解消しない (pysad のフリンジと、elegant の <code>dnuy/dp2</code> 自体の不正確さ)。</td>
+<td></td>
 </tr>
 <tr>
 <td>共鳴駆動項・ADTS・クロマティシティ (<code>resdrive.py</code>、<code>adtsdirect.py</code>)</td>
-<td>両 <strong>4 次の h・6 極の 2 次 (<code>rdt2nd.py</code>)</strong>: 4 次の h_jklm (35 項) を解析で出し、追跡の 1 周の写像の 3 次のテイラー展開 (Dragt–Finn の f4、<code>rdttrack.ring_map3</code>) と FODO 1.3e-4・ASTRID2 1.2e-3・MPW 1.8e-4・KEK-LS 5.3e-6 (6 極 ×1。薄い 6 極の列は 2e-6。残りは K64 の厚い 6 極の積分器)。<strong>精密版の追加項</strong>: K0≠0 の偏向磁石 (MPW) の項 (h の 3 次 4.6e-5 → 2.5e-9)、δ≠0 の kick の強さの 1/(1+δ) 倍の誤りの修正 (ASTRID2 の ∂(ADTS)/∂δ の解析/追跡 0.95・0.28・4.6 → 精密版 1.000・0.997・1.285)、E1・E2≠0 の端の閉形式 (K1=0 で 1.6e-8)、非対角の調和の正規形の補正 (1.2e-8)。<strong><code>adts()</code> の既定は物理的な項だけ (<code>fourth='r3'</code>・<code>optics='calc'</code>)</strong>。四極の積分器の台形則と偏向磁石の 4 次の項 (数値積分器の 0.1〜0.3% の端数) は精密版のオプション <code>fourth='r6'</code>、追跡から作る光学は <code>optics='tracked'</code>。既定の追跡との差は FODO 4e-4・ASTRID2 2.4e-3・KEK-LS yy 2.6e-3 (主因は入れていない 4 次の積分器の分。<code>fourth='r6'</code> で 1e-4 以下)、δ≠0 の ADTS は ASTRID2 で 4e-3 以内、δ 微分は数十%外れる (数値の正規形 <code>nform.adts_delta_derivative(method='nform')</code> を使う)。<strong>未確認・未対応 (4 次の h・精密版)</strong>: 精密版の δ 微分の ASTRID2 の yy が 28% 外れる (原因は未特定。候補: 6 極の 4 次の項の δ 依存、厚い 6 極の積分器)、K1≠0 の偏向磁石の本体の閉形式の 1e-4〜3e-4 (K64 の <code>tbendi</code> の積分器と推定、照合は未実施)、共鳴線の上での非対角の補正 (W を 0 とする)、大振幅 (KEK-LS)。<strong>閉じた・入れている</strong>: J² の項・∂²ν/∂δ² 以降・振幅と δ の交差項は <code>pysad/ampnf.py</code> (docs/25 §13。模型の 1 周の写像のべき級数の Birkhoff の正規形、D = 5 で J²・Jδ²・ξ1〜ξ4。追跡の初期座標を正規形の J に直した比較で、同じ模型の追跡と 1e-9、実際の追跡と FODO 1e-6・ASTRID2 2.7e-8 (δ = 0)・4.5e-6 (δ = ±1e-3)。端部のフリンジの強さは K1/(1+δ) と判明)。入れていない: 10 極以上・K1 の偏向磁石の 4 次以上 (K0≠0・ROTATE の偏向磁石・結合は入っている: docs/25 §14。据え付けのずれ DX・DY・DROTATE は <code>ampnf_coupled.py</code>: docs/25 §14.5)。大きなリング (KEK-LS) の全部入り D = 5 は 104 秒で、J¹ が <code>adts().total</code> と 3e-3 以下、ξ2・ξ3 が CALC と 1.4e-3 以下。台本の関数 <code>NormalFormTune[]</code> (pysad のみ)。K0≠0 の偏向磁石の E1・E2・ANGLE≠0・K1 は h が追跡の写像と 5e-7 以下 (K1=0)・9e-5 (K1=0.1)、ADTS (r6) が 1e-4 (K1=0)・4e-3 (K1=0.1)。<strong>ROTATE した偏向磁石は 入れている</strong> (傾いた磁石は垂直分散・結合を作り、<code>resdrive</code> の解析式の前提を外れるので、結合した光学の模型 <code>ampnf</code> の差 <code>.rotate</code> を足す。ADTS は θ の偶関数で効果は θ²、スキューの h は θ の 1 次。docs/25 §14)。<strong>二重に数えない</strong>: K1≠0 の K0 の偏向磁石の自然なクロマティシティは <code>chromaticity_natural</code> と <code>chromaticity_bend</code> の両方に入れない (二重に入れると ξ − CALC が 0.1、いまは 0.015)。残り: K1≠0 の K0 の偏向磁石の ξ が 0.015・ADTS が 4e-3 ずれる。<strong>原因を確定</strong>: ずれは K0×K1 の磁石の式の誤りではなく、<strong>ブロックから閉軌道が漏れること</strong> (K1 があるとバンプが閉じず外で 1.2e-4 m。K0 = 0 の K1 磁石 + 別の ANGLE = 0 の K0 磁石で漏らした対照で h が同じ水準 2.2e-4、漏れなしは 7e-8)。ξ の K0 の分は漏れに比例 (六極のフィードダウン)。ADTS の 4e-3 は K0 の列に単調に依らず (×1/4・×1・×2 で 6e-4・4e-3・2e-4)、数値の基準の雑音と見られる。gs の CALC は pysad の k64 の CALC と 12 桁で一致し、CALC は追跡のヤコビアンと 1e-8 で整合する (k64・v2 とも。K64 のバグではない)。<code>Bend.transfer_matrix(0)</code> の K0≠0 での 5e-5〜2e-4 のずれは CALC・追跡・resdrive の経路で使われない API の不正確さで、直していない。</td>
-<td>6 極の 1 次・2 次、8 極の 1 次に、運動学的な項 p⁴/8 と四極 (K1 つき偏向磁石) の端部のフリンジの 1 次を、<strong>偏向磁石の 3 次の項 (曲率 (h/2)x(px²+py²)・硬い端 ±(h/2)px y²・複合機能の本体・E1/E2≠0 の端) の 2 次の対の項と 6 極との交差項を足してある</strong> (<code>adts().total</code>、<code>bend_cubic=True</code> が既定、係数は K64 の追跡の写像から取り出す <code>bendnl.py</code>)。追跡 (pysad k64 = gs) の直接のフィットとの差 (6 極 ×1、解析 − 追跡) は FODO −0.04%・−0.04%・−0.03% (偏向磁石の 3 次の項を入れない場合: −2.7%・+1.6%・+9.5%)、ASTRID2 −0.24%・−0.08%・−0.19% (偏向磁石の 3 次の項を入れない場合: +10.9%・+15.3%・−6.5%)、大きなリング A −0.014%・−0.017%・−0.26% (偏向磁石の 3 次の項を入れない場合: +0.19%・+1.2%・+3.6%)、ASTRID2 MPW −0.25%・−0.08%・−0.22%。6 極の強さ ×0〜×2 の走査で FODO・大きなリング A は 0.4% 以内、ASTRID2 は ×0 (6 極なし) で 1.3%、×0.5〜×2 で 0.7% 以内。<strong>(6 極に依らない 4 次の定数の原因は K64 の四極の積分器の台形則で、<code>rdt2nd.adts_from_rdt4</code> では 1e-4 以下に解消。<code>adts()</code> の既定は解消前の値のまま) 残りは 6 極に依らない 4 次の定数のずれ (推定。ASTRID2 で 1.1・1.1・2.6、大きなリング A で 7.0・6.9・17 [1/(m rad)]。原因は K64 の四極の積分器の台形則と判明)</strong>。結合なしの解析式に入れない: 結合・垂直分散・DX/DY (誤差で 10〜40% 動く。ROTATE・DX・DY・DROTATE のある lat は、結合した光学の模型で扱う: docs/25 §14)、端の 4 次の項、10 極以上。v2 モードの追跡との照合は、FODO に K1・E を足した 4 構成と 1.5 GeV・400 m の 2 リングだけ (docs/25 §11.8)。∂²ν/∂δ² の解析式なし (数値微分のみ)。ADTS の基準値は <code>adtsdirect.direct_adts</code> (追跡 + NAFF + フィット)。文献 (Bengtsson 型) の h との照合は済み (pysad の h = −文献、規格化・位相は一致)。ADTS の gs の追跡は FODO・ASTRID2・ASTRID2 MPW・大きなリング A で pysad と 1e-10〜1e-5 (RF つきのラティスでは台本に <code>NORFSW;</code> が要る)。<strong>共鳴駆動項</strong>: <code>resonance_terms</code> の h (6 極の 1 次) を追跡の 1 周の写像の 2 次のテイラー展開 (<code>rdttrack.py</code>) と比べ、6 極の分は 6 リング (FODO・長方形・非対称・ASTRID2・ASTRID2 MPW・大きなリング A) で 1e-6 以内 (δ の項 h11001・h00111・h20001・h00201・h10002 も 1e-7 以内)、薄い 6 極の δ の項の閉じた式と 1e-14。偏向磁石の 3 次の項は h の 1.4〜3.4% (FODO)、0.8〜11% (ASTRID2)、最大 22% (MPW)、0.005〜0.3% (大きなリング A) あったので <code>resonance_terms(bend_cubic=True)</code> (既定) に入れ、追跡と 1e-8 (FODO・ASTRID2)・4e-7 (大きなリング A)・5e-5 (MPW) 以内。δ の項の偏向磁石の分 (h11001・h00111) は、自然クロマティシティの解析式 + 偏向磁石の分 = CALC の ξ (6 極なし) で 3e-3・6e-4・1.4e-5 以内。3νx の近くの不動点の J(φ) の 3φ 成分から求めた</td>
-<td>h30000</td>
+<td>両</td>
+<td>6 極の 1 次・2 次、8 極の 1 次に、運動学的な項 p⁴/8 と四極 (K1 つき偏向磁石) の端部のフリンジの 1 次を、<strong>偏向磁石の 3 次の項 (曲率 (h/2)x(px²+py²)・硬い端 ±(h/2)px y²・複合機能の本体・E1/E2≠0 の端) の 2 次の対の項と 6 極との交差項を足してある</strong> (<code>adts().total</code>、<code>bend_cubic=True</code> が既定、係数は K64 の追跡の写像から取り出す <code>bendnl.py</code>)。追跡 (pysad k64 = gs) の直接のフィットとの差 (6 極 ×1、解析 − 追跡) は FODO −0.04%・−0.04%・−0.03% (偏向磁石の 3 次の項を入れない場合: −2.7%・+1.6%・+9.5%)、ASTRID2 −0.24%・−0.08%・−0.19% (偏向磁石の 3 次の項を入れない場合: +10.9%・+15.3%・−6.5%)、大きなリング A −0.014%・−0.017%・−0.26% (偏向磁石の 3 次の項を入れない場合: +0.19%・+1.2%・+3.6%)、ASTRID2 MPW −0.25%・−0.08%・−0.22%。6 極の強さ ×0〜×2 の走査で FODO・大きなリング A は 0.4% 以内、ASTRID2 は ×0 (6 極なし) で 1.3%、×0.5〜×2 で 0.7% 以内。</td>
+<td><code>example/14_nonlinear_dynamics/adts_rdt/</code>、docs/25 §5〜§9、<code>history/v23_R2.md</code>・<code>v23_R3.md</code>・<code>v23_R4.md</code></td>
+</tr>
+<tr>
+<td>共鳴駆動項・ADTS・クロマティシティ: ADTS に残る差・解析式に入れていない項・照合の範囲</td>
+<td>両</td>
+<td><strong>(6 極に依らない 4 次の定数の原因は K64 の四極の積分器の台形則で、<code>rdt2nd.adts_from_rdt4</code> では 1e-4 以下に解消。<code>adts()</code> の既定は解消前の値のまま) 残りは 6 極に依らない 4 次の定数のずれ (推定。ASTRID2 で 1.1・1.1・2.6、大きなリング A で 7.0・6.9・17 [1/(m rad)]。原因は K64 の四極の積分器の台形則と判明)</strong>。結合なしの解析式に入れない: 結合・垂直分散・DX/DY (誤差で 10〜40% 動く。ROTATE・DX・DY・DROTATE のある lat は、結合した光学の模型で扱う: docs/25 §14)、端の 4 次の項、10 極以上。v2 モードの追跡との照合は、FODO に K1・E を足した 4 構成と 1.5 GeV・400 m の 2 リングだけ (docs/25 §11.8)。∂²ν/∂δ² の解析式なし (数値微分のみ)。ADTS の基準値は <code>adtsdirect.direct_adts</code> (追跡 + NAFF + フィット)。文献 (Bengtsson 型) の h との照合は済み (pysad の h = −文献、規格化・位相は一致)。ADTS の gs の追跡は FODO・ASTRID2・ASTRID2 MPW・大きなリング A で pysad と 1e-10〜1e-5 (RF つきのラティスでは台本に <code>NORFSW;</code> が要る)。</td>
+<td></td>
+</tr>
+<tr>
+<td>共鳴駆動項・ADTS・クロマティシティ: 共鳴駆動項 (6 極の 1 次・偏向磁石の 3 次の項)</td>
+<td>両</td>
+<td><strong>共鳴駆動項</strong>: <code>resonance_terms</code> の h (6 極の 1 次) を追跡の 1 周の写像の 2 次のテイラー展開 (<code>rdttrack.py</code>) と比べ、6 極の分は 6 リング (FODO・長方形・非対称・ASTRID2・ASTRID2 MPW・大きなリング A) で 1e-6 以内 (δ の項 h11001・h00111・h20001・h00201・h10002 も 1e-7 以内)、薄い 6 極の δ の項の閉じた式と 1e-14。偏向磁石の 3 次の項は h の 1.4〜3.4% (FODO)、0.8〜11% (ASTRID2)、最大 22% (MPW)、0.005〜0.3% (大きなリング A) あったので <code>resonance_terms(bend_cubic=True)</code> (既定) に入れ、追跡と 1e-8 (FODO・ASTRID2)・4e-7 (大きなリング A)・5e-5 (MPW) 以内。δ の項の偏向磁石の分 (h11001・h00111) は、自然クロマティシティの解析式 + 偏向磁石の分 = CALC の ξ (6 極なし) で 3e-3・6e-4・1.4e-5 以内。3νx の近くの不動点の J(φ) の 3φ 成分から求めた |h30000| は解析 (6 極 + 偏向磁石) と 0.1〜0.6% (6 極のみは FODO で 1.6%、ASTRID2 で 8% 違う)。gs の 1 周の写像からの取り出しは pysad k64 と 6e-10 以内。</td>
+<td></td>
+</tr>
+<tr>
+<td>共鳴駆動項・ADTS・クロマティシティ: 未確認・未対応 (共鳴駆動項)</td>
+<td>両</td>
+<td><strong>未確認・未対応 (共鳴駆動項)</strong>: p=2 と h20001・h00201 の偏向磁石の分の追跡との直接の確認 (自然な項と分離できない)、5 次以上の h (4 次は下の <code>rdt2nd.py</code> の行)、非対称なリングの共鳴の不動点からの |h|、スペクトルの線からの h、文献の δ の項の式との照合 (記憶に基づく)</td>
+<td></td>
+</tr>
+<tr>
+<td>共鳴駆動項・ADTS・クロマティシティ: 4 次の h・6 極の 2 次 (<code>rdt2nd.py</code>) と精密版</td>
+<td>両</td>
+<td><strong>4 次の h・6 極の 2 次 (<code>rdt2nd.py</code>)</strong>: 4 次の h_jklm (35 項) を解析で出し、追跡の 1 周の写像の 3 次のテイラー展開 (Dragt–Finn の f4、<code>rdttrack.ring_map3</code>) と FODO 1.3e-4・ASTRID2 1.2e-3・MPW 1.8e-4・KEK-LS 5.3e-6 (6 極 ×1。薄い 6 極の列は 2e-6。残りは K64 の厚い 6 極の積分器)。<strong>精密版の追加項</strong>: K0≠0 の偏向磁石 (MPW) の項 (h の 3 次 4.6e-5 → 2.5e-9)、δ≠0 の kick の強さの 1/(1+δ) 倍の誤りの修正 (ASTRID2 の ∂(ADTS)/∂δ の解析/追跡 0.95・0.28・4.6 → 精密版 1.000・0.997・1.285)、E1・E2≠0 の端の閉形式 (K1=0 で 1.6e-8)、非対角の調和の正規形の補正 (1.2e-8)。</td>
+<td></td>
+</tr>
+<tr>
+<td>共鳴駆動項・ADTS・クロマティシティ: <code>adts()</code> の既定と精密版のオプション</td>
+<td>両</td>
+<td><strong><code>adts()</code> の既定は物理的な項だけ (<code>fourth='r3'</code>・<code>optics='calc'</code>)</strong>。四極の積分器の台形則と偏向磁石の 4 次の項 (数値積分器の 0.1〜0.3% の端数) は精密版のオプション <code>fourth='r6'</code>、追跡から作る光学は <code>optics='tracked'</code>。既定の追跡との差は FODO 4e-4・ASTRID2 2.4e-3・KEK-LS yy 2.6e-3 (主因は入れていない 4 次の積分器の分。<code>fourth='r6'</code> で 1e-4 以下)、δ≠0 の ADTS は ASTRID2 で 4e-3 以内、δ 微分は数十%外れる (数値の正規形 <code>nform.adts_delta_derivative(method='nform')</code> を使う)。</td>
+<td></td>
+</tr>
+<tr>
+<td>共鳴駆動項・ADTS・クロマティシティ: 未確認・未対応 (4 次の h・精密版)</td>
+<td>両</td>
+<td><strong>未確認・未対応 (4 次の h・精密版)</strong>: 精密版の δ 微分の ASTRID2 の yy が 28% 外れる (原因は未特定。候補: 6 極の 4 次の項の δ 依存、厚い 6 極の積分器)、K1≠0 の偏向磁石の本体の閉形式の 1e-4〜3e-4 (K64 の <code>tbendi</code> の積分器と推定、照合は未実施)、共鳴線の上での非対角の補正 (W を 0 とする)、大振幅 (KEK-LS)。</td>
+<td></td>
+</tr>
+<tr>
+<td>共鳴駆動項・ADTS・クロマティシティ: J² 以降・δ との交差項 (<code>ampnf.py</code>)</td>
+<td>両</td>
+<td><strong>閉じた・入れている</strong>: J² の項・∂²ν/∂δ² 以降・振幅と δ の交差項は <code>pysad/ampnf.py</code> (docs/25 §13。模型の 1 周の写像のべき級数の Birkhoff の正規形、D = 5 で J²・Jδ²・ξ1〜ξ4。追跡の初期座標を正規形の J に直した比較で、同じ模型の追跡と 1e-9、実際の追跡と FODO 1e-6・ASTRID2 2.7e-8 (δ = 0)・4.5e-6 (δ = ±1e-3)。端部のフリンジの強さは K1/(1+δ) と判明)。入れていない: 10 極以上・K1 の偏向磁石の 4 次以上 (K0≠0・ROTATE の偏向磁石・結合は入っている: docs/25 §14。据え付けのずれ DX・DY・DROTATE は <code>ampnf_coupled.py</code>: docs/25 §14.5)。大きなリング (KEK-LS) の全部入り D = 5 は 104 秒で、J¹ が <code>adts().total</code> と 3e-3 以下、ξ2・ξ3 が CALC と 1.4e-3 以下。台本の関数 <code>NormalFormTune[]</code> (pysad のみ)。</td>
+<td></td>
+</tr>
+<tr>
+<td>共鳴駆動項・ADTS・クロマティシティ: K0≠0・ROTATE の偏向磁石</td>
+<td>両</td>
+<td>K0≠0 の偏向磁石の E1・E2・ANGLE≠0・K1 は h が追跡の写像と 5e-7 以下 (K1=0)・9e-5 (K1=0.1)、ADTS (r6) が 1e-4 (K1=0)・4e-3 (K1=0.1)。<strong>ROTATE した偏向磁石は入れている</strong> (傾いた磁石は垂直分散・結合を作り、<code>resdrive</code> の解析式の前提を外れるので、結合した光学の模型 <code>ampnf</code> の差 <code>.rotate</code> を足す。ADTS は θ の偶関数で効果は θ²、スキューの h は θ の 1 次。docs/25 §14)。</td>
+<td></td>
+</tr>
+<tr>
+<td>共鳴駆動項・ADTS・クロマティシティ: K1≠0 の K0 の偏向磁石の ξ・ADTS に残る差 (原因は閉軌道の漏れ)</td>
+<td>両</td>
+<td><strong>二重に数えない</strong>: K1≠0 の K0 の偏向磁石の自然なクロマティシティは <code>chromaticity_natural</code> と <code>chromaticity_bend</code> の両方に入れない (二重に入れると ξ − CALC が 0.1、いまは 0.015)。残り: K1≠0 の K0 の偏向磁石の ξ が 0.015・ADTS が 4e-3 ずれる。<strong>原因を確定</strong>: ずれは K0×K1 の磁石の式の誤りではなく、<strong>ブロックから閉軌道が漏れること</strong> (K1 があるとバンプが閉じず外で 1.2e-4 m。K0 = 0 の K1 磁石 + 別の ANGLE = 0 の K0 磁石で漏らした対照で h が同じ水準 2.2e-4、漏れなしは 7e-8)。ξ の K0 の分は漏れに比例 (六極のフィードダウン)。ADTS の 4e-3 は K0 の列に単調に依らず (×1/4・×1・×2 で 6e-4・4e-3・2e-4)、数値の基準の雑音と見られる。gs の CALC は pysad の k64 の CALC と 12 桁で一致し、CALC は追跡のヤコビアンと 1e-8 で整合する (k64・v2 とも。K64 のバグではない)。<code>Bend.transfer_matrix(0)</code> の K0≠0 での 5e-5〜2e-4 のずれは CALC・追跡・resdrive の経路で使われない API の不正確さで、直していない。</td>
+<td></td>
+</tr>
+<tr>
+<td><code>DynamicApertureSurvey</code> の第 1 変数の点数の上限</td>
+<td>両</td>
+<td>pysad は <code>dapert.n</code> と同じ 201 点まで受ける (<code>n1 = Min[201, …]</code>)。K64 は <code>tfdapert</code> の上限 200 が実効になる (docs/11 §3)。201 点以上を与えたときに gs と同じ結果になるかは確かめていない (200 点以下は上限に掛からない)</td>
+<td>—</td>
+</tr>
+<tr>
+<td>四極の端のフリンジの δ 依存の規約 (ADTS の解析式と正規形の模型)</td>
+<td>両</td>
+<td>解析式の ADTS (<code>.fringe</code>) は δ に依らない値を使い、正規形の模型 (<code>ampnf</code>) は K64 の追跡 (<code>tqfrie</code>) と同じ K1/(1+δ) を入れる。2 つの経路で規約が違う (未解決。docs/25 §11.4)。フリンジ成分は ADTS の 13〜17% (FODO) で、δ = 0.002 での違いは ADTS の最大 3e-4 程度</td>
+<td>—</td>
+</tr>
+<tr>
+<td>LMA が実効の限界を超える位置 (ASTRID2)</td>
+<td>両 (v2 で確認)</td>
+<td>ASTRID2 (±10 mm) の 25 位置のうち、分散の大きい 12 位置の δ− で、LMA が実効の限界 min(δ+_aper, |δ−_aper|) を 3% 超える。原因は切り分けていない (docs/26 §4.5)</td>
+<td>—</td>
+</tr>
+<tr>
+<td>pysad ヘルプの要素のキーワード表 (v2 で足したキーワード)</td>
+<td>v2</td>
+<td>docs/35 §5 のキーワード表は機械照合の時点のもので、v2 で足したキーワードを反映していない (docs/35 §7)。<code>UND</code> の <code>FBX</code>・<code>FBY</code>、<code>CAVI</code>・<code>MULT</code> の <code>AUTOPHI</code>、<code>MARK</code> の <code>JDX</code> などは、pysad ヘルプの索引 (<code>sadhelp_index.json</code>) に項目が無く、<code>sad_help</code> で引けない</td>
+<td>—</td>
 </tr>
 </tbody>
 </table>
@@ -767,7 +1055,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <tr>
 <td><code>pm1.sad</code> の NaN (K3 が強くずれの大きい MULT リングの CALC の閉軌道が gs と別の解)</td>
 <td>両</td>
-<td>対応済み: 原因は <code>Emittance[]</code> の tcod の初期値。CALC の閉軌道が見つからない (gs も <code>Overflow &amp; closed orbit not found</code>) とき、gs の qcod は初期値 0 を返す (<code>cod=cod0; codfnd=.false.</code>) ので、tcod は 0 から小さい閉軌道 (1e-4) に収束し PolarizationTime などが有限になる。pysad の <code>_qcod_periodic</code> は最後に試した軌道 (y = −0.033。NaN になる) を返し、tcod がそこから始めて NaN だった。<code>emit6d._qcod_start</code> で、見つからないときは 0 から始める (k64: PolarizationTime 133.69849114509・SpinTune 0.40269221047・EquilibriumPosition 0.067003928016・偏極ベクトルが gs と 1e-9。v2 は同じ初期値で有限値、別の式の差 1e-6)。残り: このリングは不安定 (Stable = 0) で、DampingRate・TuneShiftByRadiation・Polarization は gs でも意味のない値 (桁あふれ) で、pysad の値は違う (比べない)。試験 <code>test_v24_A_parser_fit.py</code></td>
+<td>対応済み: 原因は <code>Emittance[]</code> の tcod の初期値。CALC の閉軌道が見つからない (gs も <code>Overflow &amp; closed orbit not found</code>) とき、gs の qcod は初期値 0 を返す (<code>cod=cod0; codfnd=.false.</code>) ので、tcod は 0 から小さい閉軌道 (1e-4) に収束し PolarizationTime などが有限になる。<code>emit6d._qcod_start</code> で、見つからないときは 0 から始める (k64: PolarizationTime 133.69849114509・SpinTune 0.40269221047・EquilibriumPosition 0.067003928016・偏極ベクトルが gs と 1e-9。v2 は同じ初期値で有限値、別の式の差 1e-6)。残り: このリングは不安定 (Stable = 0) で、DampingRate・TuneShiftByRadiation・Polarization は gs でも意味のない値 (桁あふれ) で、pysad の値は違う (比べない)。試験 <code>test_v24_A_parser_fit.py</code></td>
 </tr>
 <tr>
 <td><code>LOSSAMPL</code>・RAD・FLUC つきの TRPT、MAIN の TRACK の損失報告、DAPERT での APERT</td>
@@ -802,12 +1090,22 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <tr>
 <td>偏向磁石の本体の B∥ の欠落 (B136)・追跡の K1=0 の BEND の D の刻み依存 (B137)</td>
 <td>両</td>
-<td>追跡・Emittance[]・K64 の 3 つとも、鉛直方向の傾き py ≠ 0 の粒子のスピン回転が厳密な値と (2+a) θ py 違う (0.5 GeV の扇形 15°・py = 5e-3 で R[0,1] が −1.462e-3 に対し −4.05e-3)。n0 の傾き・SpinTune・脱偏極の D に効き、v2 の脱偏極率が鉛直の軌道・分散の大きいリングで追跡と合わない成分を持つ (低エネルギーで目立つ)。<strong>B136 の B∥ の欠落は B165・B230・B231・B234 で v2 は直した (B165: 本体の B∥ (ψ_終 − ψ_始)/(1+δ) を足す。切り替え <code>compat.set_spin_bpar</code>。単一 BEND の dR/dpy の誤差は、追跡 R01 −8e-4・Emittance[] 4e-4 (K64 −0.26))。B137 (D の刻み依存) は B342 で v2 は直した</strong> (原因は端の ψ の歳差を本体の回転と 1 回で回す合成の非可換。追跡の D の y の列が刻みに依らず Maxwell 場の基準と 3e-5。限界: 追跡の py の列は 1 刻みの偏向角の 1 次の誤差が残り (既定で 0.2%)、Emittance[] の py の列の z 成分は EMITDIV = 16 で 1.1% (原因未特定)。QUAD・MULT・SOL の端の ψ は同型の誤りがあり得るが未確認)。EMITDIV 依存の記述: <strong>原因を特定</strong>: v2 の Polarization の線形の脱偏極率の EMITDIV 依存は、刻みごとのスピン・軌道の結合 (d ベクトル) を刻みの端の値で積算する離散化の誤差で、偏向磁石の刻みだけに依る (四極の刻みには依らない)。4.2 GeV・12 MV の 12 セル FODO: EMITDIV = 1 で 2.314e-8、4 で 2.249e-8、16 で 1.958e-8、64 で 1.868e-8、200 で 1.886e-8 (収束値は EMITDIV = 1 より約 19% 小さい。FLUC の追跡との比 1.05 ± 0.16 は両方と整合)。v2 の POL ON の既定を EMITDIV = 16 にした (残りの誤差 4%)。EMITDIV ≥ 64 では εx が壊れる (200 で 2 倍。POL の Python 経路の数値の問題、未調査)。k64 は K64 のまま再現する</td>
+<td>追跡・Emittance[]・K64 の 3 つとも、鉛直方向の傾き py ≠ 0 の粒子のスピン回転が厳密な値と (2+a) θ py 違う (0.5 GeV の扇形 15°・py = 5e-3 で R[0,1] が −1.462e-3 に対し −4.05e-3)。n0 の傾き・SpinTune・脱偏極の D に効き、v2 の脱偏極率が鉛直の軌道・分散の大きいリングで追跡と合わない成分を持つ (低エネルギーで目立つ)。<strong>B136 の B∥ の欠落は B165・B230・B231・B234 で v2 は直した (B165: 本体の B∥ (ψ_終 − ψ_始)/(1+δ) を足す。切り替え <code>compat.set_spin_bpar</code>。単一 BEND の dR/dpy の誤差は、追跡 R01 −8e-4・Emittance[] 4e-4 (K64 −0.26))。B137 (D の刻み依存) は B342 で v2 は直した</strong> (原因は端の ψ の歳差を本体の回転と 1 回で回す合成の非可換。追跡の D の y の列が刻みに依らず Maxwell 場の基準と 3e-5。限界: 追跡の py の列は 1 刻みの偏向角の 1 次の誤差が残り (既定で 0.2%)、Emittance[] の py の列の z 成分は EMITDIV = 16 で 1.1% (原因未特定)。QUAD・MULT・SOL の端の ψ は同型の誤りがあり得るが未確認)。</td>
+</tr>
+<tr>
+<td>v2 の Polarization の線形の脱偏極率の EMITDIV 依存 (原因を特定)</td>
+<td>両</td>
+<td>v2 の Polarization の線形の脱偏極率の EMITDIV 依存は、刻みごとのスピン・軌道の結合 (d ベクトル) を刻みの端の値で積算する離散化の誤差で、偏向磁石の刻みだけに依る (四極の刻みには依らない)。4.2 GeV・12 MV の 12 セル FODO: EMITDIV = 1 で 2.314e-8、4 で 2.249e-8、16 で 1.958e-8、64 で 1.868e-8、200 で 1.886e-8 (収束値は EMITDIV = 1 より約 19% 小さい。FLUC の追跡との比 1.05 ± 0.16 は両方と整合)。v2 の POL ON の既定を EMITDIV = 16 にした (残りの誤差 4%)。EMITDIV ≥ 64 では εx が壊れる (200 で 2 倍。POL の Python 経路の数値の問題、未調査)。k64 は K64 のまま再現する</td>
 </tr>
 <tr>
 <td>TrackParticles の F1 の fb1 ≠ fb2 (B145)・AE のある極の放射の 2.7% (B143)・AE の和則の破れ</td>
 <td>両</td>
-<td><strong>B143 を判定</strong>: 硬い端 (面は軸に対して AE 傾いた平面) を実験室の直線座標で厳密に積分する独立な 4 次元写像 (RK4、面との交点を反復で求める、空洞つき) で ΔJx を比べた (16 セルの小リング + 3 極の挿入光源 K0 = 0.06・−0.12・0.06 rad): v2 の ΔJx は AE = 0.1 で厳密より +1.0%、0.3 で +2.0%、チューンも 8e-5・9e-4 違う (AE² に比例)。放射の入れ方 (行路の短縮・I4) は正しく、<strong>原因は基準側</strong>: 基準のリングに四極のハードエッジ非線形フリンジ (tqfrie) が無く (チューンの差の全部)、基準の U0 が RF なしの軌道上の値で閉軌道のエネルギーの沈み込み分 0.2% 違った (減衰率を直接比べると 3e-6・4e-6・1.2e-5 で一致)。tbedge は厳密。P3 の 2.7% も同じ型 (AE に比例、チューンが AE² に比例、符号が同じ) と考えられるが、P3 の配置では再現していない。docs/history/v2next_P3.md §3.4 の「2.7%」(AE = 0.3、比 1.029) と同じ現象と判断した: 厳密な幾何との差が AE とともに増え (1.0% → 2.0% → 2.7%)、符号が同じ (v2 が大きい)、チューンの差が AE² に比例する。極の長さ・間隔で大きさが変わる (この例では 2.0%、P3 の配置で 2.7%)。B145: F1 の fb1 ≠ fb2 の x のずれ (K0/al)(fb1² − fb2²)/24 は K64 の模型の近似で、k64 は K64 を再現する必要があり、v2 で直しても fb1 ≠ fb2 の実機の設定が稀で効果が 5.6e-5 m (K0 = 0.003) と小さいので直さない</td>
+<td><strong>B143 を判定</strong>: 硬い端 (面は軸に対して AE 傾いた平面) を実験室の直線座標で厳密に積分する独立な 4 次元写像 (RK4、面との交点を反復で求める、空洞つき) で ΔJx を比べた (16 セルの小リング + 3 極の挿入光源 K0 = 0.06・−0.12・0.06 rad): v2 の ΔJx は AE = 0.1 で厳密より +1.0%、0.3 で +2.0%、チューンも 8e-5・9e-4 違う (AE² に比例)。放射の入れ方 (行路の短縮・I4) は正しく、<strong>原因は基準側</strong>: 基準のリングに四極のハードエッジ非線形フリンジ (tqfrie) が無く (チューンの差の全部)、基準の U0 が RF なしの軌道上の値で閉軌道のエネルギーの沈み込み分 0.2% 違った (減衰率を直接比べると 3e-6・4e-6・1.2e-5 で一致)。tbedge は厳密。P3 の 2.7% も同じ型 (AE に比例、チューンが AE² に比例、符号が同じ) と考えられるが、P3 の配置では再現していない。docs/history/v2next_P3.md §3.4 の「2.7%」(AE = 0.3、比 1.029) と同じ現象と判断した: 厳密な幾何との差が AE とともに増え (1.0% → 2.0% → 2.7%)、符号が同じ (v2 が大きい)、チューンの差が AE² に比例する。極の長さ・間隔で大きさが変わる (この例では 2.0%、P3 の配置で 2.7%)。</td>
+</tr>
+<tr>
+<td>TrackParticles の F1 の fb1 ≠ fb2 (B145)</td>
+<td>両</td>
+<td>B145: F1 の fb1 ≠ fb2 の x のずれ (K0/al)(fb1² − fb2²)/24 は K64 の模型の近似で、k64 は K64 を再現する必要があり、v2 で直しても fb1 ≠ fb2 の実機の設定が稀で効果が 5.6e-5 m (K0 = 0.003) と小さいので直さない</td>
 </tr>
 <tr>
 <td>ADTS の gs との差</td>
@@ -822,7 +1120,12 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <tr>
 <td><code>FitFunction</code> を併用する <code>fit</code> (KEK-LS の例)</td>
 <td>k64</td>
-<td>対応済み: 3 つの原因があった。(1) FitFunction が NaN: gs は NaN の行を条件として効かせない (FitFunction を置かないのと反復の履歴まで同じ)。pysad は NaN が残差・微分に入って動かなかった → NaN の値は残差 0・微分 0 の行にする (<code>match6.py</code>)。(2) 台本の <code>FFS["fit MKSFA1 BX 3."]</code> や <code>FIT .. 3.;</code> の末尾の数 <code>3.</code> を、パーサが「演算子 . で終わる行は次の行に続く」と読んで落とし、BX の条件が入らなかった → 末尾の数は演算子でない (<code>sadscript._incomplete</code>)。(3) gs の tfsolv は FitFunction の行 (iqcol &lt; 0) の fit 判定 <code>mfitp(kfitp(iqcol))&gt;0</code> を範囲外の添字で読み、結果は最大フィット (不等式) 型の行と同じ扱い (最初は解から外し、解が悪くするときだけ入れる)。k64 はこの扱い (v2 は等式の条件)。(4) <code>DP = 0</code> のあとの USE: gs は USE のたびに MARK の DP (0 以下なら大域の DP、それも 0 なら 0.01) を DP に戻す (<code>tffsinitparam</code>) が、pysad は戻さず、ChromCor のあとの次のマッチングが違う谷に落ちた → USE のたびに戻す。結果: <code>KEKLS_match_repeat</code> は gs と 7〜8 桁で一致し (A: QFA1H 0.5115137183 / gs 0.5115137397、チューン 48.58012266 / 48.58012266)、3 回とも同じ値。残り: 反復の履歴は gs と 3 桁目から少し違う (FitFunction の片側差分の数値雑音) が同じ谷に収束する。<code>KEKLS_tune_survey_cell</code> (25 点) は、νx = 48.3・48.45 の 10 点で εx が gs と 3e-6 以内・K2 が 5e-5 以内で一致し 、νx ≥ 48.6 の点は εx が 1e-6〜10%・K2 が 1e-5〜5% 違う (6 極の谷が浅く、反復の履歴の数値雑音で別の谷に落ちる。gs の最終残差も収束していない点がある)。<code>KEKLS_scan_target</code> は再計算していない。<code>example/kek_ls/design/*.md</code> の比較の表は更新していない (examples の再生成は未了)。試験 <code>test_v24_A_parser_fit.py</code></td>
+<td>対応済み: 4 つの原因があった。(1) FitFunction が NaN: gs は NaN の行を条件として効かせない (FitFunction を置かないのと反復の履歴まで同じ)。pysad は NaN が残差・微分に入って動かなかった → NaN の値は残差 0・微分 0 の行にする (<code>match6.py</code>)。(2) 台本の <code>FFS["fit MKSFA1 BX 3."]</code> や <code>FIT .. 3.;</code> の末尾の数 <code>3.</code> を、パーサが「演算子 . で終わる行は次の行に続く」と読んで落とし、BX の条件が入らなかった → 末尾の数は演算子でない (<code>sadscript._incomplete</code>)。(3) gs の tfsolv は FitFunction の行 (iqcol &lt; 0) の fit 判定 <code>mfitp(kfitp(iqcol))&gt;0</code> を範囲外の添字で読み、結果は最大フィット (不等式) 型の行と同じ扱い (最初は解から外し、解が悪くするときだけ入れる)。k64 はこの扱い (v2 は等式の条件)。(4) <code>DP = 0</code> のあとの USE: gs は USE のたびに MARK の DP (0 以下なら大域の DP、それも 0 なら 0.01) を DP に戻す (<code>tffsinitparam</code>) が、pysad は戻さず、ChromCor のあとの次のマッチングが違う谷に落ちた → USE のたびに戻す。</td>
+</tr>
+<tr>
+<td><code>FitFunction</code> を併用する <code>fit</code>: gs との一致と残り</td>
+<td>k64</td>
+<td>結果: <code>KEKLS_match_repeat</code> は gs と 7〜8 桁で一致し (A: QFA1H 0.5115137183 / gs 0.5115137397、チューン 48.58012266 / 48.58012266)、3 回とも同じ値。残り: 反復の履歴は gs と 3 桁目から少し違う (FitFunction の片側差分の数値雑音) が同じ谷に収束する。<code>KEKLS_tune_survey_cell</code> (25 点) は、νx = 48.3・48.45 の 10 点で εx が gs と 3e-6 以内・K2 が 5e-5 以内で一致し、νx ≥ 48.6 の点は εx が 1e-6〜10%・K2 が 1e-5〜5% 違う (6 極の谷が浅く、反復の履歴の数値雑音で別の谷に落ちる。gs の最終残差も収束していない点がある)。<code>KEKLS_scan_target</code> は再計算していない。<code>example/kek_ls/design/*.md</code> の比較の表は更新していない (examples の再生成は未了)。試験 <code>test_v24_A_parser_fit.py</code></td>
 </tr>
 <tr>
 <td>FFS のモードの、文の末尾の余分な <code>,</code> (<code>文;,</code>・<code>文,</code>・<code>文;;</code>)</td>
@@ -837,12 +1140,22 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <tr>
 <td>DDBA v07_14 の 5 GeV の誤差計算の DA</td>
 <td>k64</td>
-<td>例の設定 (補正 5 段階、DA 200 周、δ = −5%・0・+5%) で、gs の DA は 0〜1σ、pysad は 27〜38σ (2.5 GeV では 1 点を除いて一致)。<strong>原因を確定</strong>: 放射・RF の設定ではない (設計のリングでは gs = pysad = 36σ)。原因は <code>DynamicApertureSurvey</code> の既定 <code>ExpandElementValues-&gt;True</code> が成分ごとの K0 (補正磁石 HD・VD) を代表の値に揃え、補正した状態が消えること (gs も pysad も、チューン 47.865 → 47.960、COD 数 μm → 1.8 mm)。補正のない状態の DA は 0 やカオス的な縁の値。例の <code>DAsv</code> に <code>ExpandElementValues-&gt;False</code> を入れると gs は 34σ (種 1)・29σ (種 2)。pysad は False を読む (<code>ffscmd.fn_dasurvey</code>・<code>dapert.py</code>。ReferenceOrbit も) 結果 35σ・33σ・29σ・29σ で gs と 1σ 以内 (docs/history/v24_A.md §A5、試験 <code>test_v24_A5_dapert_options.py</code>)。DDBA の記録 (最悪 30σ・平均 40σ) には pysad が近いが、周回数 200 周・1 種・δ 3 点だけで統計ではない</td>
+<td>例の設定 (補正 5 段階、DA 200 周、δ = −5%・0・+5%) で、gs の DA は 0〜1σ、pysad は 27〜38σ (2.5 GeV では 1 点を除いて一致)。<strong>原因を確定</strong>: 放射・RF の設定ではない (設計のリングでは gs = pysad = 36σ)。原因は <code>DynamicApertureSurvey</code> の既定 <code>ExpandElementValues-&gt;True</code> が成分ごとの K0 (補正磁石 HD・VD) を代表の値に揃え、補正した状態が消えること (gs も pysad も、チューン 47.865 → 47.960、COD 数 μm → 1.8 mm)。補正のない状態の DA は 0 やカオス的な縁の値。例の <code>DAsv</code> に <code>ExpandElementValues-&gt;False</code> を入れると gs は 34σ (種 1)・29σ (種 2)。pysad は False を読む (<code>ffscmd.fn_dasurvey</code>・<code>dapert.py</code>。ReferenceOrbit も) 結果 35σ・33σ・29σ・29σ で gs と 1σ 以内 (docs/history/v24_A.md §A5、試験 <code>test_v24_A5_dapert_options.py</code>)。DDBA の記録 (最悪 30σ・平均 40σ) には pysad が近いが、周回数 200 周・1 種・δ 3 点だけで統計ではない。例: <a href="../example/ddba/v07_14/README.html"><code>example/ddba/v07_14/README.md</code></a> §7</td>
 </tr>
 <tr>
 <td>K0≠0 の偏向磁石 (挿入光源) の E・ROTATE</td>
 <td>両</td>
-<td>K0≠0 の磁石の E1・E2≠0・ANGLE≠0 は 確認済み (h が追跡の写像と 5e-7 以下 (K1=0)・9e-5 (K1=0.1))。<strong>ROTATE した偏向磁石・四極 (K0=0) は 入れている</strong>: 結合した光学 (4×4 の固有モード) の模型 (ampnf) で全次数の θ を通す (<code>resonance_terms</code>・<code>adts</code> が自動。同じ模型の追跡 3e-8、実際の追跡 3e-6 (ν)・ADTS 1.5e-3、追跡の 1 周の写像の 2 次のテイラー展開 6e-4、ROTATE = π = 逆曲げ 1e-9。docs/25 §14)。<strong>K0≠0 の偏向磁石 (挿入光源・MPW・逆曲げ・傾けた MPW) は 入れている</strong>: ampnf が、K64 の追跡の閉じた式 (K1 = 0 の <code>tbendcore1</code>・ANGLE=0 の <code>k_steer</code>) と積分器 (K1≠0 の <code>tbendi</code>) を磁石内の軌道のまわりで TPSA の演算で評価して扱う (ANGLE = 0・≠0、E1/E2、K1、F1・FB1・FB2、DX・DY・ROTATE・DROTATE・CHI2、場が 0 の ANGLE + K0 = 0。素子の写像が追跡と 1e-13、独立な運動方程式の数値積分 (K1 = 0) と水平面 1e-12・Maxwell の項は w に比例して収束、3 極の挿入光源 K0 = 0.06・−0.12・0.06 rad の ν(J, δ) が実際の追跡 + NAFF と 4e-6 以内、実機規模 (ASTRID2 + 2 T MPW、KEK-LS + MPW 23 極) で ν 9e-7 以内・J¹ が追跡のフィットと 2e-3 以内・傾けた磁石の <code>adts().total</code> 3e-3 以内)。<strong>未対応・未確認</strong>: ANGLE=0 で K1≠0 かつ K0≠0 の F1・FB1・FB2 (<code>NotImplementedError</code>。tmulti。gs が SIGSEGV で基準なし。この磁石は厳密な Hamiltonian の積分で入れ、独立な運動方程式の積分と一致、pysad の <code>tmulti</code> の追跡が 4e-7〜1.6e-5 外れる。ANGLE=0 の CHI2 は追跡が使わないので無視。ANGLE≠0 の K1≠0 かつ K0≠0 の F1 は <code>tbendi</code> の fb で入れた)。K1≠0 の曲がった磁石は垂直方向・端 (楔・Lee–Whiting・Maxwell) も独立な運動方程式の積分と一致 (E≠0 は v2 の 'face'。K64 既定の 'radial' は 3.5e-7 に止まる)、整数に近いチューンでの δ の次数の打ち切り (D を上げる)、K0≠0 の磁石があって D &lt; 4 の運動学のフィードダウン (警告)、結合した経路の 4 次の h・δ≠0 の h・DX/DY (K0≠0 以外)</td>
+<td>K0≠0 の磁石の E1・E2≠0・ANGLE≠0 は確認済み (h が追跡の写像と 5e-7 以下 (K1=0)・9e-5 (K1=0.1))。<strong>ROTATE した偏向磁石・四極 (K0=0) は入れている</strong>: 結合した光学 (4×4 の固有モード) の模型 (ampnf) で全次数の θ を通す (<code>resonance_terms</code>・<code>adts</code> が自動。同じ模型の追跡 3e-8、実際の追跡 3e-6 (ν)・ADTS 1.5e-3、追跡の 1 周の写像の 2 次のテイラー展開 6e-4、ROTATE = π = 逆曲げ 1e-9。docs/25 §14)。</td>
+</tr>
+<tr>
+<td>K0≠0 の偏向磁石 (挿入光源・MPW・逆曲げ) の扱い (ampnf)</td>
+<td>両</td>
+<td><strong>K0≠0 の偏向磁石 (挿入光源・MPW・逆曲げ・傾けた MPW) は入れている</strong>: ampnf が、K64 の追跡の閉じた式 (K1 = 0 の <code>tbendcore1</code>・ANGLE=0 の <code>k_steer</code>) と積分器 (K1≠0 の <code>tbendi</code>) を磁石内の軌道のまわりで TPSA の演算で評価して扱う (ANGLE = 0・≠0、E1/E2、K1、F1・FB1・FB2、DX・DY・ROTATE・DROTATE・CHI2、場が 0 の ANGLE + K0 = 0。素子の写像が追跡と 1e-13、独立な運動方程式の数値積分 (K1 = 0) と水平面 1e-12・Maxwell の項は w に比例して収束、3 極の挿入光源 K0 = 0.06・−0.12・0.06 rad の ν(J, δ) が実際の追跡 + NAFF と 4e-6 以内、実機規模 (ASTRID2 + 2 T MPW、KEK-LS + MPW 23 極) で ν 9e-7 以内・J¹ が追跡のフィットと 2e-3 以内・傾けた磁石の <code>adts().total</code> 3e-3 以内)。</td>
+</tr>
+<tr>
+<td>K0≠0 の偏向磁石: 未対応・未確認</td>
+<td>両</td>
+<td><strong>未対応・未確認</strong>: ANGLE=0 で K1≠0 かつ K0≠0 の F1・FB1・FB2 (<code>NotImplementedError</code>。tmulti。gs が SIGSEGV で基準なし。この磁石は厳密な Hamiltonian の積分で入れ、独立な運動方程式の積分と一致、pysad の <code>tmulti</code> の追跡が 4e-7〜1.6e-5 外れる。ANGLE=0 の CHI2 は追跡が使わないので無視。ANGLE≠0 の K1≠0 かつ K0≠0 の F1 は <code>tbendi</code> の fb で入れた)。K1≠0 の曲がった磁石は垂直方向・端 (楔・Lee–Whiting・Maxwell) も独立な運動方程式の積分と一致 (E≠0 は v2 の 'face'。K64 既定の 'radial' は 3.5e-7 に止まる)、整数に近いチューンでの δ の次数の打ち切り (D を上げる)、K0≠0 の磁石があって D &lt; 4 の運動学のフィードダウン (警告)、結合した経路の 4 次の h・δ≠0 の h・DX/DY (K0≠0 以外)。参照: docs/25 §14.4、docs/history/v24_G.md</td>
 </tr>
 <tr>
 <td>K1≠0 の BEND の K1 の定義 (B160)</td>
@@ -874,7 +1187,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 </tr>
 <tr>
 <td>gs が落ちる</td>
-<td><code>RadiationField</code> の SIGSEGV (B49。ほかの引数の渡し方でも落ちる。<code>tlcalc</code> の 1 行を直した gs との 1 例の比較は docs/18 §5.1 の 6)、<code>TRCOD</code> の SIGSEGV と MEASURE の無出力・MAIN の TRACK (B42。先頭の MARK の位置だけ動く: B151)・<code>ON FOURIER</code> の TRACK の SIGSEGV (<code>tinip</code>)、<code>TCAVI</code> の L≠0 (B36)、PSPAC の既定 (<code>PSPACNZ=1</code>、B93)、<code>SPAC</code> で粒子数が少ない (2〜33 個などで SIGSEGV・NaN。<strong>原因は粒子数が少ないことで RADIUS の大きさではない</strong>: spkick.f の spmesh の添字。B98)、BEAMBEAM が SOL 領域内にある配置 (B35)、<code>RenumberElement</code> (B51)、<code>BYE ALL</code> (SIGSEGV)。<strong><code>SynchroBeta</code> の結合ラティスでは gs が落ちない</strong> (落ちるという記述は再現しなかった) (24 セル FODO + skew 四極で gs は落ちず k64 と 7 桁一致。SOL・強い結合で落ちるかは未確認)</td>
+<td><code>RadiationField</code> の SIGSEGV (B49。ほかの引数の渡し方でも落ちる。<code>tlcalc</code> の 1 行を直した gs との 1 例の比較は docs/18 §5.1 の 6)、<code>TRCOD</code> の SIGSEGV と MEASURE の無出力・MAIN の TRACK (B42。先頭の MARK の位置だけ動く: B151)・<code>ON FOURIER</code> の TRACK の SIGSEGV (<code>tinip</code>)、<code>TCAVI</code> の L≠0 (B36)、PSPAC の既定 (<code>PSPACNZ=1</code>、B93)、<code>SPAC</code> で粒子数が少ない (2〜33 個などで SIGSEGV・NaN。<strong>原因は粒子数が少ないことで RADIUS の大きさではない</strong>: spkick.f の spmesh の添字。B98)、BEAMBEAM が SOL 領域内にある配置 (B35)、<code>RenumberElement</code> (B51)、<code>BYE ALL</code> (SIGSEGV)。<strong><code>SynchroBeta</code> の結合ラティスでは gs が落ちない</strong> (24 セル FODO + skew 四極で gs は落ちず k64 と 7 桁一致。SOL・強い結合で落ちるかは未確認)</td>
 </tr>
 <tr>
 <td>gs が誤った値を返す</td>
@@ -1169,7 +1482,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <tr>
 <td>CAVI の端の q の再スケール (B332)</td>
 <td>両</td>
-<td><strong>v2 は再スケールする</strong> (gs のヤコビアンの</td>
+<td><strong>v2 は再スケールする</strong> (gs のヤコビアンの |JᵀSJ − S| が 0.6 MeV/c で 8.09e-5 → v2 5.8e-8)。k64 は gs と同じ。限界: 1 つの点 (x = 1 mm、px = 1e-2) の中心差分のヤコビアンのシンプレクティック性だけ (L = 0.1 m、VOLT = 1e5 V、PHI = 0.5)。端付き TCAVI・RF つき MULT の端は同じ関数を呼ぶが個別には確かめていない</td>
 </tr>
 <tr>
 <td>SOL 内の QUAD の ΔH の運動量の回転の順序 (B333)</td>
@@ -1199,7 +1512,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <tr>
 <td>Polarization の側帯の和の打ち切り (B341)</td>
 <td>v2</td>
-<td><strong>v2 は補正した</strong> (同じ K の線形の和との差だけを足す)。放射減衰が弱いリング (ASTRID2:</td>
+<td><strong>v2 は補正した</strong> (同じ K の線形の和との差だけを足す)。放射減衰が弱いリング (ASTRID2: |λ|max = 0.9999927) では kmax = 3e5 周で和が収束せず (必要 2.2e6)、補正後の誤差は脱偏極率の 0.4% 程度。傾いた MPW の ASTRID2 の P_eq/P_dk − 1 の約 −0.9% の残りは、6 極と無関係で、<strong>DK の側の刻み依存</strong>だった (BEND を断片に切ると端の ψ が打ち消さない。B342)。v2 は端の ψ を別の回転にして、DK の P_dk が刻み 0.2・0.1・0.05・0.025・0.0125 m で 0.5838・0.5825・0.5821・0.5819・0.5819 (K64 の足し方は 0.5855・0.5855・0.5877・0.5928・0.6035)、P_eq は EMITDIV = 16・64・256 で 0.58229・0.58229・0.58221 (K64 の足し方は 16 で 0.58258)、P_eq/P_dk − 1 = +0.04% (刻み 0.05 m)〜+0.07% (0.0125 m)。限界: 0.58 GeV の ASTRID2 + MPW (ROTATE = 0.3 rad) の 1 つのリング、DK は独立な数値積分 (追跡の n・∂n/∂δ) で追跡の脱偏極そのものではない。<strong>追跡 (TrackParticles の FLUC) の脱偏極の測定との比較は未実施</strong> (1 粒子 1 周が遅く、放射減衰が弱い 0.58 GeV は 1e5 周以上の統計が要る。見積もりもしていない)</td>
 </tr>
 <tr>
 <td>WSPAC の縦の力の電位の基準</td>
@@ -1276,6 +1589,41 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <td>両</td>
 <td>gs と比較・実装 (上の §2・§3 と docs/history/v2_changes_all.md の (b))</td>
 </tr>
+<tr>
+<td><code>wjfit</code>、<code>wfres</code>、<code>wfbin</code>、<code>wiord</code> (MAIN の TRACK の Fourier 解析、FOURIER フラグ。<code>wjdraw</code> は TopDrawer の描画なので実装しない)</td>
+<td>両</td>
+<td><strong>実装 (<code>pysad/fourier_fit.py</code>、両モード)</strong>。<code>ON SMEAR FOURIER;</code> の TRACK (K64 は SMEAR OFF だと zbuf が無く解析しない) で、粒子ごとのチューン (wtune)・J の多項式 + 共鳴項 (|mx|+|my|+|mz| ≤ MAXORDER、既定 6。ADDTERMS 既定 0・ADDDENSE 既定 6) の反復最小二乗 (収束 1e-10、最大 30 回)・2J の rms と最大・係数の大きい 16 本を出す (<code>maintrack.run_track</code> が呼ぶ)。gs は MAIN の TRACK が SIGSEGV (<code>ON FOURIER</code> も同じ。再確認) で参照が無いので、<strong>基準は K64 の Fortran 自体</strong> (wjfit.f の tfstk に依る else 枝以外・wfres.f・wfbin.f・wiord.f を gfortran で組んだもの。wtune は素朴な DFT): rfsw あり・なし、ADDTERMS = 0・5・6・12、lsp = 64〜256、1〜3 粒子の 7 条件で、表示は全行一致、係数 b は相対 1e-7 (最悪 1e-9。反復の和の順序の差)、チューン 1e-12 で一致。 例: pysad/tests/script_tests/test_fourier_fit.py、05_tracking/fn_NAFF_tunes.py</td>
+</tr>
+<tr>
+<td>MAIN の TRACK の FOURIER 解析 (<code>fourier_fit.py</code>): 未確認・限界</td>
+<td>両</td>
+<td>未確認・限界: 実際の追跡データでの Fortran との比較 (入力は合成した複素座標。追跡の zbuf の作り方は SMEAR と共通で gs の SMEAR と 10 桁一致済み)、失った粒子の zbuf (K64 は 0 を含む全長で当てはめる。pysad も同じ)、係数が 16 本に満たない・ADDTERMS が分解能に比べて大きいときの K64 の未定義の読み出しは再現しない (B322)。TunesByTracking は FOURIER ON では更新しない (K64 も)。チューンの抽出は NAFF も使える</td>
+</tr>
+<tr>
+<td>COORD・TCAVI のあるラティスの光子</td>
+<td>両</td>
+<td><strong>COORD・TCAVI のあるラティスの光子は対応 (両モード)</strong>: K64 で <code>photons</code> を見るのは tbend・tbendi・tdrift・tmulti・tquad・bbstrhl で、tcoord・ttcave は光子を記録しない。よって COORD・TCAVI は光子を出さず、同じラティスの BEND・QUAD などの光子を track6 で記録する (track6 は COORD・TCAVI を通せる (<code>_step_coord_tcav_ens</code>)。kernel は高速追跡と同じ)。gs と k64 で、3 GeV・BEND ×4 + COORD の対 ×2 + TCAVI ×2・4 粒子 8 周・RAD FLUC の光子 278 個が、個数・12 列 (gs の出力桁 1e-10) とも一致 (<code>example/07_spin_solenoid_special/flag_PHOTONS_coord_tcavi.sad</code>)。v2 は乱数の引き方が違い個数だけ統計の範囲 (269)。</td>
+</tr>
+<tr>
+<td><code>DynamicApertureSurvey</code> の <code>Damping-&gt;True</code>・<code>DampEnough</code></td>
+<td>両</td>
+<td><code>Damping-&gt;True</code>・<code>DampEnough</code> は実装済み (trackd の tpdamp: 1 周ごとに正規座標へ移し damp = exp(DampingRate) 倍、振幅が DampEnough 倍の初期振幅より小さければ生存とする)。6 極なしのリング (LOSSAMPL の振幅で決まる) は gs と全点一致、6 極つきの縁はカオス的で gs と数周〜数百周違う点がある (遠い点・損失のない点は一致。DampingRate は gs と 1e-11)。</td>
+</tr>
+<tr>
+<td>BEAMBEAM の傾き (v2)</td>
+<td>v2</td>
+<td>対応済み: 傾いた (x-y 結合のある) 強ビームの蹴りを、2 次元ガウス分布の場の独立な数値積分 (試験粒子のまわりの極座標、SAD・pysad のコードを使わない) と比べた。v2 は傾き 0・0.3・0.7・−0.5 rad で 2e-4 以内、k64 は傾き 0 で一致し 0.3 rad で一致しない (B34 の再現)。SLICE=1 (z=0 の 1 枚) の条件。複数スライス・交差角・実機の衝突点の規模は未確認。<code>test_v24_bb_tilt_indep.py</code></td>
+</tr>
+<tr>
+<td>SADScript の細部 (gs と照合して閉じた項目)</td>
+<td>両</td>
+<td><strong>gs と照合して閉じた</strong>: <code>LINE["POSITION",{{1,2},{3,4}}]</code> は位置のリストを要素ごとに解決し、入れ子のまま返す (一致が 1 個ならスカラー、0・複数ならリスト: <code>{"QF","B*"}</code> = <code>{2,{4,8}}</code>、<code>{"Z*"}</code> = <code>{{}}</code>)。<code>Through[{f,g}[1,2]]</code> と <code>{f,g}[1,2]</code> は gs と同じ <code>General::toomany:  Too many indices in {f,g}[1,2]</code>。除算 <code>a/b</code> は k64 で <code>a*(1/b)</code> (gs: <code>Log[100]/Log[10]</code> = 1.9999999999999998、<code>7/3</code> = 2.333333333333333、<code>0.3/0.1</code> = 3。v2 は IEEE の <code>a/b</code>)。<code>Element["K1","QF"]=0.93</code> の読み戻しは代入した値のまま (1 ulp の差は消してある)。<code>BeginPackage</code> の戻り値 (<code>{</code>Foo<code>,</code>System<code>}</code>、<code>EndPackage[]</code> の <code>{</code>,System<code>}</code>) は gs と一致を確認。MARK の Twiss のキー (AX など) は CALC のあとも gs と同じ (SetElement・LINE・Element とも一致を確認)。<code>PROFILE</code> の代入は gs も <code>General::invset</code>。</td>
+</tr>
+<tr>
+<td><code>tbrote</code> の <code>srot</code> 更新、<code>tbendebody</code> の <code>bsi2</code></td>
+<td>k64</td>
+<td>対応済み: gs で個別確認した。3 GeV・24 セル FODO (四極 DY = 1 mm、RF 4 MV) の <code>Emittance[]</code> の SpinTune・PolarizationTime・偏極ベクトル・εx を gs と比較: 傾いた BEND (ROTATE = 0.01、tbrote) は全桁一致 (PolarizationTime 123.8578296623 対 同じ)、K1 = 0.05 の BEND (tbendebody) は PolarizationTime が 6.5e-9 (相対)、偏極ベクトルの微小成分 (3e-4) が 1e-3 (絶対 3e-7) 違う (bsi2 を捨てる K64 の作りの端数。B58)。v2 の修正 (行列積・縦磁場) は gs と比較できない</td>
+</tr>
 </tbody>
 </table>
 <h2 id="7-優先度-旧-16-94-の優先度この文書が唯一の一覧">7. 優先度 (旧 16 §9.4 の優先度。この文書が唯一の一覧)</h2>
@@ -1291,12 +1639,12 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <tr>
 <td>(対応)</td>
 <td>誤差入り 6D emit と DA の反復 (性能)</td>
-<td><strong>プロファイルして閉じた</strong>: 「600 s 超」は今の実装では再現しない (DDBA v07_14 の誤差の例、3540 要素・補正 5 段階・DA 200 周 3 点 × 2 方向 × 2 種で pysad 107 s、gs 320 s)。cProfile (172 s、オーバーヘッドつき) の内訳: SADScript の評価器 (補正の <code>CodCorr</code>・応答行列の二重ループの代入・Eigensystem の探索) が約 90%、DA の追跡 11% (200 周 400 回の <code>turn</code> で 19 s)、Twiss 4%、<code>FFS[cc]</code> 10 s。行列の <code>Dot</code>・<code>Inverse</code> の <code>_has_complex</code> の再帰が 14 s (8%) だったので <code>sadlist._mat</code> を先に float で作る形にした (結果は同じ。例の出力は全行一致、119 → 107 s)。残りは評価器の 1 文あたりの時間 (~100 μs) で、script を書き換える (行列演算を <code>Dot</code> に) 以外に速くならない。DA の追跡 (<code>turn</code> の 48 ms/周 = 要素ごとの numba 呼び出し 3540 回の Python の dispatch) は、完全な設定 (5000 周 × 11 δ) で 1 種 15〜30 分と見積もる (未測定、k64 の gs と同程度)。詳細 <code>docs/history/v24_A.md</code> A14</td>
+<td><strong>プロファイルして閉じた</strong>: 「600 s 超」は今の実装では再現しない (DDBA v07_14 の誤差の例、3540 要素・補正 5 段階・DA 200 周 3 点 × 2 方向 × 2 種で pysad 107 s、gs 320 s)。残りは評価器の 1 文あたりの時間 (~100 μs) で、script を書き換える (行列演算を <code>Dot</code> に) 以外に速くならない。DA の追跡 (<code>turn</code> の 48 ms/周 = 要素ごとの numba 呼び出し 3540 回の Python の dispatch) は、完全な設定 (5000 周 × 11 δ) で 1 種 15〜30 分と見積もる (未測定、k64 の gs と同程度)。詳細 <code>docs/history/v24_A.md</code> A14</td>
 </tr>
 <tr>
 <td>中</td>
 <td><code>Polarization</code> の追跡との差の確認 (脱偏極率)</td>
-<td><strong>gs の追跡に拡充 (この行の先頭の結果が最新)</strong>: gs の FLUC つきスピン追跡 (k64。pysad k64 と粒子ごとのスピンまで全桁一致) の脱偏極率: 24 MV (7.12 ± 0.30)e-8 (式 7.44e-8、1.05 ± 0.04)、PF (2.38 ± 0.24)e-9 (式 2.33e-9、0.98 ± 0.10)、6 MV (1.5 ± 0.4)e-7 (式 7.2e-8、重い裾で統計が収束しない: 中央値 5e-8、1 粒子が合計の 25%)、ASTRID2 (四極 24 台に縦ずれ rms 2 mm、40 粒子 × 18000 周、gs の CPU 約 2.9 時間) は <strong>率が 0 と区別できず式の評価にならない</strong>: D (1.04 ± 0.68)e-10 /周、A・L は負 (−1.2e-10 ± 0.4e-10) で、1σ の誤差が式 (5.4e-14) の 700〜1250 倍。1 − ⟨S·n0⟩ は (2〜5)e-6 で時間に対して平ら (最初の 6000 周で 6e-9 から立ち上がる静的な成分で、線形の n(u) で測る L も同じ値。原因は未分離: n(u) の非線形、N0 が v2 の spin_orbit (k64 の物理でない) のため、のいずれか)。式の増え 1e-9 は平均の標準誤差 (4e-7〜8e-7) の約 1/500。粒子数・周数を増やして届く差ではない (誤差は粒子数の平方根・周数に反比例なので 1000 倍の感度には 10⁶ 倍の追跡が要る)。ASTRID2 の式は B3・E の応答の比と追跡 (1.7 ± 0.3)e-12 (別条件、0.84) だけが根拠。<strong>未確認</strong>: ASTRID2 (縦ずれ 2 mm) の式 (追跡では測れない)、6 MV の裾 (数万粒子が要る)、v2 の物理の追跡での率 (pysad の Python 追跡が遅く FODO の 40 粒子の途中まで)、大きなリング A。以下は 記録: **一部実施 **: 4.2 GeV の 12 セル FODO の 6 MV・24 MV の FLUC のスピン追跡 (240 粒子、<code>example/16_spin_polarization/pol_fluc_tracking.py 4.2 &lt;MV&gt; 240 &lt;seed&gt; 1500 4500</code>、約 4.7 時間/条件) を走らせた。1 段目 (1500 周) の 1−<S·n0>: 6 MV 1.282e-4 ± 1.4e-5、24 MV 1.257e-4 ± 0.9e-5。率は 2 段目との差で出るので未完 (2 段目は約 3 時間後に <code>dep_4.2_21.json</code>・<code>dep_4.2_22.json</code> に出る)。式の値 (EMITDIV = 1 / 16): 6 MV 8.03e-8 / 6.92e-8、24 MV 8.35e-8 / 7.16e-8 /周 (12 MV: 10.9e-8 / 9.38e-8、追跡 (10.4 ± 1.6)e-8)。PF・大きなリング A は 1 粒子 1 周 0.1〜0.4 s (Python のスピン追跡) で、1 条件が数日かかるため実施していない。この統計で言えること: 追跡の率の精度は ±16% 程度で、EMITDIV = 1 と 16 の差 (−14%) を区別できない</td>
+<td>gs の FLUC つきスピン追跡 (k64。pysad k64 と粒子ごとのスピンまで全桁一致) の脱偏極率: 24 MV (7.12 ± 0.30)e-8 (式 7.44e-8、1.05 ± 0.04)、PF (2.38 ± 0.24)e-9 (式 2.33e-9、0.98 ± 0.10)、6 MV (1.5 ± 0.4)e-7 (式 7.2e-8、重い裾で統計が収束しない: 中央値 5e-8、1 粒子が合計の 25%)、ASTRID2 (四極 24 台に縦ずれ rms 2 mm、40 粒子 × 18000 周、gs の CPU 約 2.9 時間) は <strong>率が 0 と区別できず式の評価にならない</strong>: D (1.04 ± 0.68)e-10 /周、A・L は負 (−1.2e-10 ± 0.4e-10) で、1σ の誤差が式 (5.4e-14) の 700〜1250 倍。1 − ⟨S·n0⟩ は (2〜5)e-6 で時間に対して平ら (最初の 6000 周で 6e-9 から立ち上がる静的な成分で、線形の n(u) で測る L も同じ値。原因は未分離: n(u) の非線形、N0 が v2 の spin_orbit (k64 の物理でない) のため、のいずれか)。式の増え 1e-9 は平均の標準誤差 (4e-7〜8e-7) の約 1/500。粒子数・周数を増やして届く差ではない (誤差は粒子数の平方根・周数に反比例なので 1000 倍の感度には 10⁶ 倍の追跡が要る)。ASTRID2 の式は B3・E の応答の比と追跡 (1.7 ± 0.3)e-12 (別条件、0.84) だけが根拠。<strong>未確認</strong>: ASTRID2 (縦ずれ 2 mm) の式 (追跡では測れない)、6 MV の裾 (数万粒子が要る)、v2 の物理の追跡での率 (pysad の Python 追跡が遅く FODO の 40 粒子の途中まで)、大きなリング A。</td>
 </tr>
 <tr>
 <td>(対応)</td>
@@ -1306,7 +1654,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <tr>
 <td>中</td>
 <td><code>SynchroBetaEmittance</code> のシンクロ・ベータ共鳴の効果</td>
-<td>**一部実施 **: PF (2.5 GeV、νs = 0.0147) の 6D FLUC 追跡 (v2、600 粒子、328738 周 = 26.4 τx、<code>history/v24_RAD.md</code> §6) で、正規モードの εx = 3.5426e-8 ± 0.40% (1σ)。Emittance[] 3.5380e-8 (比 1.0013)、SynchroBetaEmittance 3.5569e-8 (比 0.9960) の両方と 1σ 内で、SB と Emittance[] の 0.55% の差は区別できない (差が 1.4σ)。判別には統計誤差 0.15% (約 7 倍の粒子数・周回 = 約 4 日) が要る。ASTRID2 は 1 粒子 1 周が PF の 7 倍遅く (1.7e3 粒子周/s)、τx = 1.4e5 周なので統計誤差 1% にも 1e9 粒子周 (約 7 日) 要り実施していない</td>
+<td><strong>一部実施</strong>: PF (2.5 GeV、νs = 0.0147) の 6D FLUC 追跡 (v2、600 粒子、328738 周 = 26.4 τx、<code>history/v24_RAD.md</code> §6) で、正規モードの εx = 3.5426e-8 ± 0.40% (1σ)。Emittance[] 3.5380e-8 (比 1.0013)、SynchroBetaEmittance 3.5569e-8 (比 0.9960) の両方と 1σ 内で、SB と Emittance[] の 0.55% の差は区別できない (差が 1.4σ)。判別には統計誤差 0.15% (約 7 倍の粒子数・周回 = 約 4 日) が要る。ASTRID2 は 1 粒子 1 周が PF の 7 倍遅く (1.7e3 粒子周/s)、τx = 1.4e5 周なので統計誤差 1% にも 1e9 粒子周 (約 7 日) 要り実施していない</td>
 </tr>
 <tr>
 <td>中</td>
@@ -1388,20 +1736,20 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 </tr>
 <tr>
 <td><strong>B238 の残り (RF の向きの変化の分離)</strong></td>
-<td><strong>直さない (理由)</strong>。残りは SOL 領域内の加速のスピンが積分と 8e-6 (γ の 15% の加速。30% で 1.4e-5)、γ ≳ 1000 の電子で θ/(γ+1) ≲ 1e-3 θ と無視できる (低エネルギーの電子・イオンの SOL + RF + POL だけ)。直すには、SOL 領域の K64 のスピンの刻み (磁場の曲げと同じ (1+aγ)θ で回す) の中で、RF の E_r の蹴りによる向きの変化だけを (aγ + γ/(γ+1))θ で回すように、蹴りの種類ごとに分ける必要があり、<code>track6</code> の SOL 領域の 3 つの経路 (Python・numba・Emittance[] の <code>solemit</code>) の整合を取り直す大きな変更になる。効果が小さく、この領域は gs が動かず基準がこの 1 つの積分だけ。docs/31 の他に「簡単に直せる」と書かれた項目は無かった</td>
-<td>8e-6〜1.4e-5 (γ = 40 の電子の 15〜30% の加速)。B227 (追跡の放射の刻みの既定) も は直していない (EPS で利用者が選べる)</td>
+<td><strong>直さない (理由)</strong>。残りは SOL 領域内の加速のスピンが積分と 8e-6 (γ の 15% の加速。30% で 1.4e-5)、γ ≳ 1000 の電子で θ/(γ+1) ≲ 1e-3 θ と無視できる (低エネルギーの電子・イオンの SOL + RF + POL だけ)。直すには、SOL 領域の K64 のスピンの刻み (磁場の曲げと同じ (1+aγ)θ で回す) の中で、RF の E_r の蹴りによる向きの変化だけを (aγ + γ/(γ+1))θ で回すように、蹴りの種類ごとに分ける必要があり、<code>track6</code> の SOL 領域の 3 つの経路 (Python・numba・Emittance[] の <code>solemit</code>) の整合を取り直す大きな変更になる。効果が小さく、この領域は gs が動かず基準がこの 1 つの積分だけ。</td>
+<td>8e-6〜1.4e-5 (γ = 40 の電子の 15〜30% の加速)。B227 (追跡の放射の刻みの既定) も直していない (EPS で利用者が選べる)</td>
 </tr>
 </tbody>
 </table>
 <h3 id="92-共鳴駆動項adts周波数マップ振幅依存チューン">9.2 共鳴駆動項・ADTS・周波数マップ・振幅依存チューン</h3>
 <ul>
 <li><strong>δ の項 (p ≥ 1)・h10002 の、δ≠0・ref≠None・ずれつき</strong>: 閉じた (定義が閉軌道 0 のまわりの δ の微分。別の量なら <code>taylor_map(delta=)</code> の中心差分)。</li>
-<li><strong><code>ampnf.amplitude_tune</code> は DX・DY を黙って無視する</strong> (DROTATE は NotImplementedError)。<code>ampnf.py</code> は G の領域のため編集していない。<code>resdrive.adts</code> は警告を出し、DX・DY のある lat は <code>ampnf_coupled.amplitude_tune_ext</code> に回す。次の手: <code>ampnf.build_ops</code> の入口で DX・DY・DROTATE のある素子を検出して警告 (または <code>ampnf_coupled.build_ops_ext</code> を呼ぶ)。</li>
-<li><strong><code>ampnf.amplitude_tune(D=3, kin=True)</code> は運動学・フリンジが落ちる</strong> (H のハミルトニアンは写像より 1 次高い次数の TPSA が要る。J¹ の ADTS は D ≥ 4)。J² の検証は D = 5〜7 なので結果に影響しない。<code>resdrive.adts().rotate</code> は D=3 → 4 にした。次の手: <code>ampnf.one_turn_series</code> で D &lt; 4 かつ kin・fringe・bend_cubic のとき警告または Dnl = max(D, 4)。</li>
-<li><strong>k64 モードの BEND の DX</strong>: 解消 。4e-8 は出口の (dx1, dz1) の符号の差で、K64 の追跡 (tbshift) は幾何として正しい符号、K64 の CALC・Emittance (tchge) は逆 (v2 で直してある誤り)。模型は追跡の符号に固定し、k64 の追跡とも 1e-13 (docs/history/v24_H.md H3-3)。</li>
-<li><strong>h4 の差 (3e-4〜6e-4) の原因</strong>: 確認済み 。K64 の四極の運動学の台形則と厚い 6 極の積分器。6 極 nslice=64 + <code>quad_rule='k64'</code> で 7e-5 (docs/history/v24_H.md H3-2)。残り 7e-5 は K64 の厚い 6 極の積分器。結合 0.7 以上・閉軌道 5 mm (ASTRID2 の DROTATE) は 2e-3〜4e-3。</li>
-<li><strong>閉軌道 ≠ 0 の ADTS の追跡 + NAFF のフィット</strong>: 整理した 。J が小さいほど悪化するのはフィットに定数項がなかったため (模型と追跡の線形のチューンの差 5e-7〜1e-6)。<code>ampnf_coupled.tracked_adts_fit</code> (定数項つき) で J = 3e-8〜1e-7 が 0.05〜0.15%、推奨は J = 1e-7・a, b ∈ {1,2,3}・1024 周 (docs/history/v24_H.md H4-2)。<code>ampnf.tracked_adts</code> (G の領域) は定数項なしのまま。</li>
-<li><strong>K64 の qcod は収束の保証がない (B260)</strong>: **v2 で直している **。K64 の反復が収束しないときだけ、信頼領域つきの Newton 法 + 線探索 + (不安定な不動点なら) 別の初期値で安定な不動点を探す解法にフォールバックする (<code>lattice._qcod_robust</code>)。KEK-LS v03_68 の誤差 1.5 倍・2 倍で COD が見つかり補正が走る。k64 は不変 (gs と同じ失敗)。未確認: フォールバックがどのリングでも収束するとは限らない (強い 6 極の小さな FODO に COD 数 cm の誤差を与えると収束しない)、不動点が複数あるときどれにビームが乗るか (安定なものを優先するだけ)。</li>
+<li><strong><code>ampnf.amplitude_tune</code> は DX・DY を黙って無視する</strong> (DROTATE は NotImplementedError)。<code>resdrive.adts</code> は警告を出し、DX・DY のある lat は <code>ampnf_coupled.amplitude_tune_ext</code> に回す。</li>
+<li><strong><code>ampnf.amplitude_tune(D=3, kin=True)</code> は運動学・フリンジが落ちる</strong> (H のハミルトニアンは写像より 1 次高い次数の TPSA が要る。J¹ の ADTS は D ≥ 4)。J² の検証は D = 5〜7 なので結果に影響しない。<code>resdrive.adts().rotate</code> は D=3 → 4 にした。</li>
+<li><strong>k64 モードの BEND の DX</strong>: 解消。4e-8 は出口の (dx1, dz1) の符号の差で、K64 の追跡 (tbshift) は幾何として正しい符号、K64 の CALC・Emittance (tchge) は逆 (v2 で直してある誤り)。模型は追跡の符号に固定し、k64 の追跡とも 1e-13 (docs/history/v24_H.md H3-3)。</li>
+<li><strong>h4 の差 (3e-4〜6e-4) の原因</strong>: 確認済み。K64 の四極の運動学の台形則と厚い 6 極の積分器。6 極 nslice=64 + <code>quad_rule='k64'</code> で 7e-5 (docs/history/v24_H.md H3-2)。残り 7e-5 は K64 の厚い 6 極の積分器。結合 0.7 以上・閉軌道 5 mm (ASTRID2 の DROTATE) は 2e-3〜4e-3。</li>
+<li><strong>閉軌道 ≠ 0 の ADTS の追跡 + NAFF のフィット</strong>: 整理した。J が小さいほど悪化するのはフィットに定数項がなかったため (模型と追跡の線形のチューンの差 5e-7〜1e-6)。<code>ampnf_coupled.tracked_adts_fit</code> (定数項つき) で J = 3e-8〜1e-7 が 0.05〜0.15%、推奨は J = 1e-7・a, b ∈ {1,2,3}・1024 周 (docs/history/v24_H.md H4-2)。<code>ampnf.tracked_adts</code> は定数項なしのまま。</li>
+<li><strong>K64 の qcod は収束の保証がない (B260)</strong>: <strong>v2 で直している</strong>。K64 の反復が収束しないときだけ、信頼領域つきの Newton 法 + 線探索 + (不安定な不動点なら) 別の初期値で安定な不動点を探す解法にフォールバックする (<code>lattice._qcod_robust</code>)。KEK-LS v03_68 の誤差 1.5 倍・2 倍で COD が見つかり補正が走る。k64 は不変 (gs と同じ失敗)。未確認: フォールバックがどのリングでも収束するとは限らない (強い 6 極の小さな FODO に COD 数 cm の誤差を与えると収束しない)、不動点が複数あるときどれにビームが乗るか (安定なものを優先するだけ)。</li>
 </ul>
 <p><strong>ampnf の J の高次・5・6 次の駆動項・島・K0≠0 のオプション (<code>pysad/ampnf_ext.py</code>、docs/25 §15)</strong>: J² は <code>ampnf</code> の D ≥ 5 に入っている (<code>nu(jorder=)</code>・<code>d2nu</code>)。5・6 次の共鳴の駆動項の表 <code>ampnf_ext.drive_table</code>、1 本の共鳴の包絡の島 (<code>resonance_normal_form</code>・<code>island_theory</code>、追跡の島 <code>track_island</code> で確認)、K0≠0 の磁石の非線形の独立な切り替え <code>k0_nonlinear</code>、FODO・ASTRID2・KEK-LS の ν(J) の J の次数ごとの誤差 (gs の TrackParticles で基準を確認) がある。試験 <code>test_v241_ampnf_ext.py</code> (5 件)。</p>
 <table>
@@ -1421,7 +1769,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <tr>
 <td><strong>対称性で禁止された共鳴</strong></td>
 <td><strong><code>island_theory</code> は禁止の共鳴にも有限の島を返す</strong> (駆動項 r を線形のチューンで評価し、振幅依存のチューンでの相殺を評価し直さない)。24 セルの対称な FODO の 4νx = 3 で、追跡は島がない (1 周の作用の変化 1e-12 以下) のに理論は半幅 1.3e-6 (J_r の 14%)</td>
-<td>対称性のある lat では先に <code>drive_table</code> の</td>
+<td>対称性のある lat では先に <code>drive_table</code> の |r| を、対称性を破った lat と比べて禁止かを確認する。lat の対称性の自動検出は入れていない</td>
 </tr>
 <tr>
 <td>垂直面・2 自由度の和・差の共鳴の島</td>
@@ -1632,7 +1980,11 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 </tr>
 <tr>
 <td>本物の EPICS</td>
-<td><code>sad.register</code> の例は偽の関数 (<code>DEMO:</code> の名前) だけ。<code>pysad.epicssad</code> は、偽の IOC (caproto) + pyepics の試験と、<strong>本物の制御系での読み取りだけの確認</strong> (読み取り専用版。Python 3.9.6・pyepics 3.5.0。実在の PV (double のスカラー・double の配列 78 点 (0 でない値)・float の配列 (全部 0)・short・文字列・enum) で、<code>CaGet</code> が <code>epics.caget</code> と一致し、<code>CaPut</code> は必ずエラー)。戻り値の形は、サーバの gs (SAD Ver.1.0.10.5.14a5) の出力と C のソースに合わせた (<code>{値, 状態, 重大度, 時刻}</code>。2.7.1 で、サーバの gs の出力と並べて、スカラー・配列 (78・130 点)・整数・文字列の形の一致を確認。基準は、実際に運転で動いているサーバの gs で、K64 の EPICS 部分ではない: K64 の gs は、EPICS ありでビルドしないと CA の関数 (<code>CaOpen2</code> など) が使えず (WSL のビルドは EPICS なしで、<code>FBoundQ[CaOpen2]</code> は偽)、利用者の話では、K64 の EPICS 部分は、メモリリークやエラー処理に問題があるとされ、運転には使われていない)。<code>CaMonitor</code> は対応した (<code>epicsmon.py</code>。SAD の <code>CaSad2c.n</code> をそのまま使う。偽の IOC に対して、K64 の gs と同じ台本の出力と照合した。画面の接点が要る。<code>Put</code> は対応しない。docs/38 §6.1)。<code>CaOpenMonitor</code> は未実装。違い: 存在しない PV で、gs は文を中断し、pysad は <code>$Failed</code> を返して続ける。未確認 (本物で): 0 でない値の float の配列・char の配列・多数の PV の速さ・レコードの機能・alarm のある PV・<code>CaMonitor</code> (本物の制御系・enum・多数の PV)・接続が切れるときの動作</td>
+<td><code>sad.register</code> の例は偽の関数 (<code>DEMO:</code> の名前) だけ。<code>pysad.epicssad</code> は、偽の IOC (caproto) + pyepics の試験と、<strong>本物の制御系での読み取りだけの確認</strong> (読み取り専用版。Python 3.9.6・pyepics 3.5.0。実在の PV (double のスカラー・double の配列 78 点 (0 でない値)・float の配列 (全部 0)・short・文字列・enum) で、<code>CaGet</code> が <code>epics.caget</code> と一致し、<code>CaPut</code> は必ずエラー)。戻り値の形は、サーバの gs (SAD Ver.1.0.10.5.14a5) の出力と C のソースに合わせた (<code>{値, 状態, 重大度, 時刻}</code>。2.7.1 で、サーバの gs の出力と並べて、スカラー・配列 (78・130 点)・整数・文字列の形の一致を確認。基準は、実際に運転で動いているサーバの gs で、K64 の EPICS 部分ではない: K64 の gs は、EPICS ありでビルドしないと CA の関数 (<code>CaOpen2</code> など) が使えず (WSL のビルドは EPICS なしで、<code>FBoundQ[CaOpen2]</code> は偽)、利用者の話では、K64 の EPICS 部分は、メモリリークやエラー処理に問題があるとされ、運転には使われていない)。</td>
+</tr>
+<tr>
+<td>本物の EPICS: <code>CaMonitor</code>・存在しない PV・未確認 (本物で)</td>
+<td><code>CaMonitor</code> は対応した (<code>epicsmon.py</code>。SAD の <code>CaSad2c.n</code> をそのまま使う。偽の IOC に対して、K64 の gs と同じ台本の出力と照合した。画面の接点が要る。<code>Put</code> は対応しない。docs/38 §6.1)。<code>CaOpenMonitor</code> は未実装。違い: 存在しない PV で、gs は文を中断し、pysad は <code>$Failed</code> を返して続ける。未確認 (本物で): 0 でない値の float の配列・char の配列・多数の PV の速さ・レコードの機能・alarm のある PV・<code>CaMonitor</code> (本物の制御系・enum・多数の PV)・接続が切れるときの動作</td>
 </tr>
 <tr>
 <td><code>sad.register</code> した関数と <code>Return[]</code>・<code>Catch[]</code>・<code>Throw[]</code>・<code>Hold</code> 系の引数の組み合わせ</td>

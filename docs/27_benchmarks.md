@@ -227,8 +227,8 @@ SAD のレベル別ベンチ (§3) とは別に、要素・機能ごとに gs (W
 
 ### 6.2 2026-11-16 に見つけた gs と pysad の食い違いと、その後 (どれも決着)
 
-1. BEND の `F1=0.1 FRINGE=3` を RAD ON で追跡すると gs と合わない (相対 0.7)。→ 対応済み (tfgeo の inext・iprev の再現、B113。gs と 1e-6。docs/31 §5)。
-2. L≠0 の CAVI に DX・DY を付けると 1e-3 ずれる。→ 対応済み (CAVI の TENT・TEXIT と V1 V20 V11 V02 を追跡に入れた。gs と全桁。docs/31 §5)。
+1. BEND の `F1=0.1 FRINGE=3` を RAD ON で追跡すると gs と合わない (相対 0.7)。→ 対応済み (tfgeo の inext・iprev の再現、B113。gs と 1e-6。docs/31 §6)。
+2. L≠0 の CAVI に DX・DY を付けると 1e-3 ずれる。→ 対応済み (CAVI の TENT・TEXIT と V1 V20 V11 V02 を追跡に入れた。gs と全桁。docs/31 §6)。
 3. K3 が強くずれの大きい MULT リング (K3=300、ずれ 1e-4) で、pysad の CALC の閉軌道が gs と違う解になり Emittance が NaN。→ 対応済み (原因は `Emittance[]` の tcod の初期値。docs/31 §4 の `pm1.sad` の行)。
 4. SOL 領域内の BEND・MULT (ANGLE=0)・CAVI は両モードで対応している (docs/17 §5.4)。領域内の BEND の曲がりは設計軌道に入り、出口の SOL の座標変換が吸収するので、gs の出口では偏向がほとんど見えない。未対応は、領域内 (bz≠0) の ANGLE≠0 の MULT (K64 も abort する)。
 5. `emit6d._tquade` (Python 版) の解析ヤコビアンが、x がずれた軌道で δ の微分を落とす疑い。→ 再現しなかった (Python 版・numba 版・数値微分が 1e-12 で一致。docs/29 §E)。

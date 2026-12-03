@@ -416,9 +416,9 @@ pysad は「再導出せず直訳」が方針なので、下記の癖は (バグ
 </tr>
 <tr>
 <td>A60</td>
-<td><strong><code>tapert</code> (TrackParticles の損失判定) は、最初の要素・15 要素ごと・区間の終わりでしか判定しない</strong> (L2 の提案。誤りではなく SAD の癖):</td>
-<td>x</td>
-<td>,</td>
+<td><strong><code>tapert</code> (TrackParticles の損失判定) は、最初の要素・15 要素ごと・区間の終わりでしか判定しない</strong> (L2 の提案。誤りではなく SAD の癖): |x|,|y| &lt; LOSSAMPL (正方形)・|z| ≤ LOSSDZ・APERT 要素の判定が、毎要素ではなく 15 要素に 1 回なので、判定点の間で一度アパーチャの外に出て戻る粒子を見逃す。アパーチャが限界の局所運動量アクセプタンス (LMA) では δ の限界を大きく見積もる (ASTRID2 ±10 mm の 25 位置で δ+ を最大 1.46 倍、δ− を 1.52 倍。要素ごとの判定は elegant と 7e-5 以内)。</td>
+<td>K64 の <code>tapert</code> (判定の間隔の詳細は docs/26 §2。L2 の <code>check_every</code> の測定)、pysad は <code>track6n.TrackRun</code></td>
+<td>pysad の <code>TrackParticles</code> は gs と同じ (15 要素ごと。k64・v2 とも)。<strong>LMA (<code>lma.momentum_acceptance</code>・<code>MomentumAcceptance[]</code>) の既定は <code>check_every=1</code> (要素ごと)</strong> で、0 (SAD と同じ判定) は警告を出す (docs/26 §4.5、<code>history/v23_L2.md</code>)</td>
 </tr>
 </tbody>
 </table>
