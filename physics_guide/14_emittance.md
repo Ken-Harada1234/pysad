@@ -151,7 +151,18 @@ $$
 
 数値 ([emit_02_syncbeta.out.txt](outputs/emit_02_syncbeta.out.txt) (D)): RF 先頭 $6.7418\times10^{-9}$、RF 末尾 $6.1109\times10^{-9}$ ((14.3b) の右辺も $6.1109\times10^{-9}$ で一致)。RF 末尾の値は、RF 先頭の値の $6.1109/6.7418 = 0.9064$ 倍 (16 台の偏向磁石の励起の和 $6.7567\times10^{-9}$ に対する比で言えば $0.9044$)。これは計算の違いではなく、観測点の違い (正準変換 $\Sigma' = K\Sigma K^\top$、$M' = KMK^{-1}$、$\Delta' = K\Delta K^\top$。$K$ はシンプレクティックで、$M'\Sigma'M'^\top = KM\Sigma M^\top K^\top$ なので (14.2) が保たれる)。エミッタンスは観測点によらず、$\varepsilon_x = 5.2996\times10^{-5}$ (両方)、$\sigma_\delta$ は $1.23475\times10^{-3}$ と $1.23479\times10^{-3}$ ($\delta$ の定義点が RF の前後で $\kappa z$ だけ違う分)。
 
-**確認** ([emit_01_equilibrium.out.txt](outputs/emit_01_equilibrium.out.txt) (c)): RF をラインの先頭に置いた例で、$\Delta = \Sigma - M\Sigma M^\top$ の $\delta\delta$ 成分は $6.742\times10^{-9}$、16 台の偏向磁石の $N_\gamma\langle u^2\rangle$ の和 (13 章。$\gamma$、$\rho$ は 13 章の例と同じ) は $6.757\times10^{-9}$ (比 $0.9978$)。$\Delta$ は対称で、固有値は $\ge -3\times10^{-25}$ (半正定値)。$\Delta_{\delta\delta}$ の `st.B` を直接見ても同じ値 ($6.7417\times10^{-9}$) なので、比 0.9978 は $\Sigma - M\Sigma M^\top$ の計算の誤差ではない。この $-2.2\times10^{-3}$ の差は、RFSW OFF・RADCOD OFF (閉軌道の $\delta$ が 0) でも同じ ($-2.213\times10^{-3}$) で、$E = 1, 2, 3$ GeV で $-8.1\times10^{-5}$、$-6.5\times10^{-4}$、$-2.2\times10^{-3}$ と $U_0/E_0$ ($2.9\times10^{-5}$、$2.3\times10^{-4}$、$7.8\times10^{-4}$) の約 $2.8$ 倍に比例する。閉軌道の $\delta$ ののこぎり歯の効果ではない。原因は未確認 (13 章の式は一定の $\gamma$ の古典的な式で、$U_0/E_0$ の 1 次の補正は含まない。`tradke` のスライス内の扱いに由来する可能性がある)。
+**確認** ([emit_01_equilibrium.out.txt](outputs/emit_01_equilibrium.out.txt) (c)): RF をラインの先頭に置いた例で、$\Delta = \Sigma - M\Sigma M^\top$ の $\delta\delta$ 成分は $6.742\times10^{-9}$、16 台の偏向磁石の $N_\gamma\langle u^2\rangle$ の和 (13 章。$\gamma$、$\rho$ は 13 章の例と同じ) は $6.757\times10^{-9}$ (比 $0.9978$)。$\Delta$ は対称で、固有値は $\ge -3\times10^{-25}$ (半正定値)。$\Delta_{\delta\delta}$ の `st.B` を直接見ても同じ値 ($6.7417\times10^{-9}$) なので、比 0.9978 は $\Sigma - M\Sigma M^\top$ の計算の誤差ではない。この $-2.2\times10^{-3}$ の差は、RFSW OFF・RADCOD OFF (閉軌道の $\delta$ が 0) でも同じ ($-2.213\times10^{-3}$) で、$E = 1, 2, 3$ GeV で $-8.1\times10^{-5}$、$-6.5\times10^{-4}$、$-2.2\times10^{-3}$ と $U_0/E_0$ ($2.9\times10^{-5}$、$2.3\times10^{-4}$、$7.8\times10^{-4}$) の約 $2.8$ 倍に比例する。閉軌道の $\delta$ ののこぎり歯の効果ではない。
+
+**この差の内訳: 励起は、出た所から 1 周の終わりまで減衰しながら運ばれる (1 段ずつ)**。
+
+1. $\Delta = \Sigma - M\Sigma M^\top$ は、1 周の間に加わる励起を、**1 周の終わりの位置で**測ったものである。偏向磁石の $i$ 番目のスライスで加わった $\delta$ の分散 $b_i = N_\gamma\langle u^2\rangle_i$ は、そこから終わりまでの写像で運ばれる。
+2. その区間の $\delta$ の伝わり方は $m_i = \partial\delta_{\rm end}/\partial\delta_i$。放射の損失は運動量とともに増えるので、$\delta$ のずれは、後ろの放射で縮む。1 周ぶんでは $\partial(\Delta\delta)/\partial\delta = -J_zU_0/E_0$ ($J_z = 2 + I_4/I_2$。「2」は損失が $E^2$ に比例することから、$I_4/I_2$ は分散で軌道がずれて磁場と行路が変わることから)。残りが 1 周の割合 $f_i$ のとき、$m_i \simeq 1 - J_z(U_0/E_0)f_i$。
+3. したがって、終わりで測った $\delta\delta$ の励起は
+   $$\Delta_{\delta\delta} = \sum_i b_i\,m_i^2 \simeq \sum_i b_i\left[1 - 2J_z\frac{U_0}{E_0}f_i\right].$$
+   RF はラインの先頭にあるので、途中で $\delta$ を戻すものは無い。偏向磁石が 1 周に一様に並んでいれば、$b_i$ で重みを付けた $f_i$ の平均は $1/2$ で
+   $$\frac{\Delta_{\delta\delta}}{\sum_ib_i} - 1 \simeq -J_z\,\frac{U_0}{E_0}.$$
+4. 数値 ([emit_05_damping_sum.out.txt](outputs/emit_05_damping_sum.out.txt) (d)。局所の励起の和は $\tfrac{55}{24\sqrt3}r_e\lambdabar_c\gamma^5I_3$): この節のリング ($J_z = 2.868$) で、1・2・3 GeV の比 $-1$ は $-2.822$・$-2.832$・$-2.831$ × $U_0/E_0$。偏向磁石 24 台の別のリング ($J_z = 2.145$) では、3・6 GeV で $-2.144$・$-2.143$ × $U_0/E_0$。どちらも $-J_zU_0/E_0$ と 1.5% 以内 (24 台のリングは $5\times10^{-4}$) で合う。上の「約 2.8 倍」は、このリングの $J_z$ である。
+5. これは誤差ではない。$\Delta$ をどの位置で測るかの違いで、平衡の $\Sigma$ (固定点) は変わらない。13 章の $N_\gamma\langle u^2\rangle$ の和は、出た所で測った励起の和である。
 
 ## 4. `tecalc`: 正規座標と各モード
 
@@ -249,9 +260,16 @@ $$
 \sum_ka_k = -\tfrac12\sum_i\mathrm{Tr}\,D_i = 2\sum_iu_i = \frac{2U_0}{E_0}
 $$
 
-が 1 次の理論の値。ここで $u_i$ の和が $U_0/E_0$ に一致するのは 1 次の話で、スライスごとの $dg = -de/(1 + 2de)$ の 2 次の補正 ($de^2$ のオーダー) と、閉軌道の $\delta$ による $u$ の変化は入れていない。**数値**: $-\tfrac12\mathrm{Tr}(T^{-1}D) = 1.561966\times10^{-3}$ は `tecalc` の $\sum a_k$ と一致 (比 1.0000)、$2U_0/E_0 = 1.563266\times10^{-3}$ との比は $0.99917$。この差は $U_0/E_0$ に比例し (3 GeV で $-8.3\times10^{-4}$、1 GeV で $-3\times10^{-5}$、0.5 GeV で $-1\times10^{-5}$: 係数は約 $-1.06\,U_0/E_0$)、**$\nu_s$ には依らない** (3 GeV で加速電圧を 3〜24 MV に変えても 0.99917 で一定)。$U_0/E_0$ の 1 次の補正 (放射の 2 次の項) と見られるが、その導出は未確認。
+が 1 次の理論の値。ここで $u_i$ の和が $U_0/E_0$ に一致するのは 1 次の話で、スライスごとの $dg = -de/(1 + 2de)$ の 2 次の補正 ($de^2$ のオーダー) と、閉軌道の $\delta$ による $u$ の変化は入れていない。**数値**: $-\tfrac12\mathrm{Tr}(T^{-1}D) = 1.561966\times10^{-3}$ は `tecalc` の $\sum a_k$ と一致 (比 1.0000)、$2U_0/E_0 = 1.563266\times10^{-3}$ との比は $0.99917$。この差は $U_0/E_0$ に比例し (3 GeV で $-8.3\times10^{-4}$、1 GeV で $-3\times10^{-5}$、0.5 GeV で $-1\times10^{-5}$: 係数は約 $-1.06\,U_0/E_0$)、**$\nu_s$ には依らない** (3 GeV で加速電圧を 3〜24 MV に変えても 0.99917 で一定)。
 
-**$J_y$ のずれ。** 垂直方向は結合がなければ $y$ モードの固有ベクトルが $(y, p_y)$ だけで、$D$ のうち効くのは $D_{p_yp_y} = -U_0/E_0$ だけ。したがって $a_y = U_0/(2E_0)$ で、実際 $a_y/(U_0/2E_0) = 0.99981$。$J_y = 4a_y/\sum a_k = 0.99981/0.99917 = 1.00064$ で、`tecalc` の $J_y = 1.00064$ に一致する。**$J_y - 1$ の原因は、上の $\sum a_k$ の $U_0/E_0$ の補正である。**
+**この差の内訳: $a_k$ は 1 次の摂動で、厳密な減衰率ではない**。`tecalc` の $a_k$ は、放射つきの 1 周の行列 $M = T + D$ の固有値を、$D$ の 1 次まで求めたものである (上の式)。厳密な減衰率 (1 周あたりの振幅の対数減衰率) は $\alpha_k = -\ln|\lambda_k(M)|$ で、その和は $-\tfrac12\ln\det M$。数値 ([emit_05_damping_sum.out.txt](outputs/emit_05_damping_sum.out.txt)):
+
+- **厳密な $\alpha_k$ の和は $2U_0/E_0$ に合う** (Robinson の和): このリングの 3 GeV で比 $-1$ が $+8\times10^{-8}$、6 GeV で $+2\times10^{-7}$。偏向磁石 24 台の別のリングでも $2\times10^{-7}$。分配数 $J_k = 2\alpha_kE_0/U_0$ の和は 4.00000。
+- $a_k$ と $\alpha_k$ の差は $\alpha_k^2$ の大きさである。垂直は $(a_y - \alpha_y)/\alpha_y^2 = -0.499$〜$-0.500$ で、$a = 1 - e^{-\alpha} = \alpha - \alpha^2/2$ の展開のとおり。縦は $-0.98$〜$-1.00$ ($\nu_s$ が大きい 1 例で $-1.14$)。水平の係数はリングと RF によって変わる ($+4.1$、$-0.15$、$-0.51$ など。水平と縦の混ざりによるとみられるが、導いていない)。
+- したがって $\sum a_k/(2U_0/E_0) - 1$ は、垂直と縦の項だけで $-\dfrac{U_0}{E_0}\left[\dfrac{J_y^2}{16} + \dfrac{J_z^2}8\right]$ 程度になる ($\alpha_k = J_kU_0/2E_0$ を $-\alpha_y^2/2 - \alpha_z^2$ に入れた)。このリング ($J_z = 2.866$) では $-1.09\,U_0/E_0$ (数値は $-1.07$)、24 台のリング ($J_z = 2.145$) では $-0.64\,U_0/E_0$ (数値は $-0.685$。残りは水平の項)。$\nu_s$ に依らないのは、$J_z$ が $\nu_s$ にほとんど依らないため。
+- これは K64 の誤りではなく、定義の違いである。`DampingRate` を減衰時間に直すとき、$U_0/E_0$ の相対の大きさ ($10^{-4}$〜$10^{-3}$) の差があることになる。縦の係数 ($-1$) と水平の係数は式では導いていない (**未確認**)。
+
+**$J_y$ のずれ。** 垂直方向は結合がなければ $y$ モードの固有ベクトルが $(y, p_y)$ だけで、$D$ のうち効くのは $D_{p_yp_y} = -U_0/E_0$ だけ。したがって $a_y = U_0/(2E_0)$ で、実際 $a_y/(U_0/2E_0) = 0.99981$。$J_y = 4a_y/\sum a_k = 0.99981/0.99917 = 1.00064$ で、`tecalc` の $J_y = 1.00064$ に一致する。**$J_y - 1$ の原因は、上の $\sum a_k$ の $U_0/E_0$ の補正である。** ($a_y$ 自身の 0.99981 は、$a_y = \alpha_y - \alpha_y^2/2$ の第 2 項: $\alpha_y/2 = U_0/4E_0 = 1.95\times10^{-4}$。)
 
 ### 4.3 各モードのエミッタンス
 
@@ -559,6 +577,7 @@ $\bar\Delta_y = \tfrac12\sum_{m,m'}c_mc_{m'}^*\,\ell_m\Delta\ell_{m'}^\dagger$ (
 | `emit_02_syncbeta.py` | (A) 加速電圧を変えたときの $\varepsilon_x$・$J_x$・$\sum a$、(B) 複素固有ベクトルによるモードの量と `tecalc`、(C) $\kappa$ の掃引・1 次の摂動・RF なしの極限、(D) $\sum a$ と $2U_0/E_0$、$\Delta_{\delta\delta}$ の観測点、バケット高さ、(E) `tsymp` の収束・`tnorm`・`btr`・モード間の相関、(F) スキュー四極つきの $\varepsilon_y$ | [emit_02_syncbeta.out.txt](outputs/emit_02_syncbeta.out.txt) |
 | `emit_03_derivations.py` | (sympy) `tsymp` の誤差 $E\to-\tfrac34E^2$、`btr` の対角、和・差・交差の 3×3 行列、縦 2×2 の $\kappa R_{56}$ | [emit_03_derivations.out.txt](outputs/emit_03_derivations.out.txt) |
 | `emit_04_gaps.py` | 本文の途中式の確認 (sympy・numpy、pysad は使わない): (a) スライスの $D_i$ の跡 $-4u$ と力の補正の寄与、(b) (14.8b) の各項と $\Lambda'^\top\Lambda'$ の分解、(c) (14.8a) の成分、(d) $\ell Dr$ と `cd` の共役の関係、(e) (14.2b) の項ずらし、(f) RF の力学 (規約、$H$、固定点、$\delta_{\max}$、写像の追跡、縦の 2×2 の $\sin\mu$ と $R_{56}$ の符号) | [emit_04_gaps.out.txt](outputs/emit_04_gaps.out.txt) |
+| `emit_05_damping_sum.py` | 減衰率の和と Robinson の和 (§4.2): `tecalc` の $a_k$ (1 次の摂動) と厳密な $-\ln|\lambda_k|$、和 $-\tfrac12\ln\det M$ と $2U_0/E_0$。1 周の励起 $\Delta_{\delta\delta}$ と局所の励起の和の比 (§3.2) | [emit_05_damping_sum.out.txt](outputs/emit_05_damping_sum.out.txt) |
 
 実行: リポジトリのルートから `py -3.12 physics_guide/scripts/emit_01_equilibrium.py` (十数秒)、`emit_02_syncbeta.py` (約 15 秒、`calc6d` を十数回)、`emit_03_derivations.py`・`emit_04_gaps.py` (数秒)。
 
@@ -570,7 +589,7 @@ $\bar\Delta_y = \tfrac12\sum_{m,m'}c_mc_{m'}^*\,\ell_m\Delta\ell_{m'}^\dagger$ (
 - `teigenc` の内部 (釣り合い・Hessenberg 化・QR 法の詳細) は、標準の数値線形代数なので導出していない。結果の検査 (固有ベクトルが $T$ を回転ブロックにする) のみ。
 - `tnorm` の実固有値の対 (RFSW OFF の $z$ の Jordan 形、不安定面) の枝の導出。Krein 符号と並び替えは §4.1 で説明したが、縮退の処理は未確認。
 - `btr` の行・列のスケーリング `ab` の目的は読みで、効果の定量的な確認はしていない。
-- $\sum a_k$ と $2U_0/E_0$ の $-1.06\,U_0/E_0$ の差、$\Delta_{\delta\delta}$ と $N_\gamma\langle u^2\rangle$ の $-2.8\,U_0/E_0$ の差の原因 (§3.2、§4.2)。
+- 減衰率 $a_k$ (1 次の摂動) と厳密な対数減衰率 $\alpha_k$ の 2 次の差のうち、縦の係数 (ほぼ $-\alpha_z^2$) と水平の係数の導出 (§4.2)。確かめたのは、厳密な $\alpha_k$ の和が $2U_0/E_0$ に合うこと、垂直の差が $-\alpha_y^2/2$ であること、$\Delta_{\delta\delta}$ と局所の励起の和の差が $-J_zU_0/E_0$ であること (§3.2) で、2 つのリング・1〜6 GeV の範囲。
 - 有限の $\nu_s$ の補正の係数 (減衰 $-3.1$ m、励起 $+0.46$ m) を、$\eta$・$\beta$・位相の積分の閉じた式にすること (§6)。固有ベクトルの構造と数値の係数は確認した。$\nu_s$ が大きい ($\ge0.13$) 領域の非線形な依存 (表の $V$ = 12、24 MV) も未導出。
 - 結合のあるリングの導出は 1 次の摂動までで、共鳴の近く・強い結合は未確認 (§7)。$\bar\Delta_y$ の交差項を落とした近似 ($\sum|c|^2\bar\Delta$) の精度は評価していない (数値は全体 (14.13) の計算で 0.13%)。
 - IBS (`tintraconv`) の反復の収束、空間電荷 (`WSPAC`) との組み合わせ。MINCOUP の下限の数値の効果。
