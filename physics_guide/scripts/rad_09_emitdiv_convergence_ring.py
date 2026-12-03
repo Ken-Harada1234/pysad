@@ -5,6 +5,7 @@ Emittance[] の経路 (K64 の tradke) は、1 刻みの励起を刻みの終わ
 (rad_08_bend_excitation_matrix_closed_form.py)。リング 1 周の平衡エミッタンスでは、その 1 次の項が偏向磁石の入口と出口で
 打ち消し合い ((13.7e))、残りはおよそ刻みの 2 次になる。ここでは EMITDIV = 1, 2, 4, ..., 128 の εx を出し、
 刻みの 2 次を仮定した外挿 (64 と 128 から (4 ε_128 − ε_64)/3) との差と、EMITDIV を 2 倍にしたときの差の比を出す。
+減衰率・σδ・εz・U0 が EMITDIV にほとんど依らないことも出す。
 EMITDIV と EMITDIVB は積で効く (偏向磁石の刻み数は EMITDIV·EMITDIVB に比例) ことも確かめる。
 
 リング: 大きなリング A (pysad/tests/kek-ls_v03_12.lat。3 GeV。clone にだけある) と PF (example/pf/lattice/pf_2005_036nmrad.sad。2.5 GeV)。
@@ -16,6 +17,8 @@ import io
 import os
 import sys
 import warnings
+
+import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '..', '..'))
@@ -52,9 +55,12 @@ try:
         st, ffs = TrackSetup.from_source(src, line, rad=False, rfsw=True, fluc=False, alost=0.1)
         p0 = float(ffs.momentum())
         ex = {}
+        oth = {}
         for d in DIVS:
             emit6d.EMITDIV[0], emit6d.EMITDIV[1] = float(d), 1.0
-            ex[d] = emittance6d(ffs.lat, p0, rfsw=True, radcod=True)['emittance_x']
+            r = emittance6d(ffs.lat, p0, rfsw=True, radcod=True)
+            ex[d] = r['emittance_x']
+            oth[d] = (np.array(r['damping_rate'], dtype=float), float(r['momentum_spread']), float(r['emittance_z']), float(r['energy_loss_eV']))
         lim = (4.0 * ex[128] - ex[64]) / 3.0
         out()
         out('%s (周長 %.2f m)。外挿 (刻みの 2 次を仮定) εx = %.8e m' % (lab, float(st.circ), lim))
@@ -64,6 +70,10 @@ try:
             e = ex[d] / lim - 1.0
             out('  %7d   %.10e   %+.3e   %s' % (d, ex[d], e, '' if prev is None else '%.2f' % (prev / e)))
             prev = e
+        out('  減衰率 (3 つのモード)・σδ・εz・U0 の、EMITDIV = 128 の値との差 (相対)')
+        for d in (1, 4, 16):
+            out('  %7d   減衰率 %s、σδ %+.1e、εz %+.1e、U0 %+.1e' % (d, '・'.join('%+.1e' % v for v in (oth[d][0] / oth[128][0] - 1.0)),
+                oth[d][1] / oth[128][1] - 1.0, oth[d][2] / oth[128][2] - 1.0, oth[d][3] / oth[128][3] - 1.0))
         # EMITDIV と EMITDIVB の積
         emit6d.EMITDIV[0], emit6d.EMITDIV[1] = 2.0, 2.0
         e22 = emittance6d(ffs.lat, p0, rfsw=True, radcod=True)['emittance_x']
