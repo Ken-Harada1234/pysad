@@ -26,7 +26,7 @@
 4. [§5 x–y 結合の分解 (`qmdiag`)](#5-xy-結合の分解-qmdiag):
    - [§5.1 ヘルプの定義](#51-ヘルプの定義): $R$ と $R^{-1}$ (12.3)。
    - [§5.2 分解の条件](#52-分解の条件): $R$ のシンプレクティック性を示し、$RMR^{-1}$ のブロック対角条件 (12.4) から Riccati 式 (12.5) を作る。
-   - [§5.3 閉じた解](#53-閉じた解-qmdiag-の通常の場合): (12.6)・(12.7) が (12.5) を満たすことを 2×2 の恒等式 (F1)〜(F5) で証明する。特別な場合・不安定な場合の分岐の表。
+   - [§5.3 閉じた解](#53-閉じた解-qmdiag-の通常の場合): (12.6)・(12.7) が (12.5) を満たすことを 2×2 の恒等式 (F1)〜(F5) で証明する。特別な場合・不安定な場合の分岐 (特別な場合の式は付録 C)。
 5. [§6 Twiss パラメータ](#6-twiss-パラメータ):
    - [§6.1 2×2 の安定な行列](#61-22-の安定な行列): (12.8) と $BAB^{-1} = P(\mu)$ を成分ごとに確かめる。
    - [§6.2 伝搬](#62-伝搬): (12.9) と位相の進みを導く。
@@ -243,17 +243,8 @@ $$
 
 **場合分け** (`qmdiag.f`): $\mathrm{trab2}$ の値で 3 つに分かれる ($\mathrm{trab2} = (\mathrm{tr}A - \mathrm{tr}B)^2$ で、Fortran では `trab2 ≥ 1e-14` が通常、`|trab2| ≤ 1e-14` が特別、`trab2 < -1e-14` が不安定)。
 - **通常** ($\mathrm{trab2} \ge 10^{-14}$): (12.6)(12.7)。
-- **特別** ($|\mathrm{trab2}| \le 10^{-14}$。2 つのモードのトレースが等しい。等しいチューンの結合、すなわち差共鳴の真上): 2 次方程式の判別式が 0 で重根 $\kappa = \tau/(2\det X) = -2/\tau$ ($\tau^2 = -4\det X$)、$c^2 = 1/(2 + \tau\kappa) = 1/0$ と発散するため (12.6) は使えない。K64 は $c = 1$ (または $1/\sqrt2$) とし、$r$ を次の量の場合分けで与える (すべて `qmdiag.f` のローカル変数。値は $M$ の成分 `tmij` $= M_{ij}$ から決まり、閾値で分岐する)。
-  - `detn` $= \det N = M_{13}M_{24} - M_{14}M_{23}$ ($N$ は $M$ の右上 2×2 ブロック。閾値 $10^{-14}$)。$N$ は x–y の結合の強さを表す。
-  - `trqk` $= M_{33} - M_{44}$、`trqj` $= M_{43} - M_{34}$、`trql` $= M_{34} + M_{43}$ (閾値 $10^{-7}$)。$M$ の右下ブロック $K = \begin{pmatrix}M_{33}&M_{34}\\M_{43}&M_{44}\end{pmatrix}$ について、$\mathrm{tr}(\sigma_zK) = M_{33} - M_{44}$ ($\sigma_z = \mathrm{diag}(1, -1)$)、$\mathrm{tr}(JK) = M_{43} - M_{34}$、$\mathrm{tr}(\sigma_xK) = M_{34} + M_{43}$ ($\sigma_x = \begin{pmatrix}0&1\\1&0\end{pmatrix}$) で、$K$ のトレースなし部分の 3 成分。Fortran のコメントは右下のブロックを「Q」、2×2 の基底 $\sigma_z$、$J$、$\sigma_x$ を「K」「J」「L」と呼んで `Tr(QK)`・`Tr(QJ)`・`Tr(QL)` と書く (本章の $Q$ は左下ブロックなので、本章ではこの記法を使わない)。`trqkj2` $= (\mathtt{trqk} + \mathtt{trqj})(\mathtt{trqk} - \mathtt{trqj})$ (閾値 $10^{-14}$)。
-  - `aaa`、`bbb`、`ccc`: 小分岐ごとに決まる 3 つの数。$\det N \ne 0$ では $X_f = \begin{pmatrix}\mathtt{aaa} & \mathtt{bbb} + \mathtt{ccc}\\ \mathtt{ccc} - \mathtt{bbb} & -\mathtt{aaa}\end{pmatrix}$ (`xx11`〜`xx22`) を作り、$r = X_fN^{-1}$ とする ($N^{-1} = \mathrm{adj}N/\det N$ なので、Fortran の `r1 = (xx11*tm24 - xx12*tm23)/detn` などと同じ。[opt_04_gaps.out.txt](outputs/opt_04_gaps.out.txt) (G))。$\det N = 0$ では $Y_f = \begin{pmatrix}\mathtt{aaa} + \mathtt{bbb} & \mathtt{ccc}\\ \mathtt{ccc} & \mathtt{aaa} - \mathtt{bbb}\end{pmatrix}$ (`yy11`〜`yy22`) と $r = Y_f\begin{pmatrix}-M_{23} & M_{13}\\ -M_{24} & M_{14}\end{pmatrix}$。
-  - $\det N \ne 0$ の 4 つの小分岐 ($(c;\ \mathtt{aaa}, \mathtt{bbb}, \mathtt{ccc})$): (i) $|\mathtt{trqk}| \ge 10^{-7}$ かつ $|\mathtt{trqkj2}| \ge 10^{-14}$: $c = 1$、$\mathtt{bbb} = -\mathtt{detn}/(\mathtt{trqj} + \mathtt{trqk})$、$\mathtt{ccc} = 0$、$\mathtt{aaa} = [\mathtt{detn}(1 - 2c^2)/c - \mathtt{bbb}\,\mathtt{trqj}]/\mathtt{trqk}$。(ii) $|\mathtt{trqk}| \ge 10^{-7}$ かつ $|\mathtt{trqkj2}| < 10^{-14}$: $c = 1$、$\mathtt{bbb} = -\mathtt{detn}/(2\,\mathtt{trqj})$、$\mathtt{ccc} = 0$、`aaa` は (i) と同じ式。(iii) $|\mathtt{trqk}| < 10^{-7}$、$|\mathtt{trqj}| \ge 10^{-7}$: $c = 1$、$\mathtt{aaa} = \mathtt{detn}/\mathtt{trqj}$、$\mathtt{bbb} = -\mathtt{detn}/\mathtt{trqj}$、$\mathtt{ccc} = 0$。(iv) $\mathtt{trqk} \approx \mathtt{trqj} \approx 0$: $|\mathtt{trql}| \ge 10^{-7}$ なら $c = 1$、$\mathtt{aaa} = 0$、$\mathtt{bbb} = \mathtt{detn}/\mathtt{trql}$、$\mathtt{ccc} = -\mathtt{detn}/\mathtt{trql}$。3 つとも 0 なら $c = 1/\sqrt2$ で、$\mathtt{detn} > 0$ は $\mathtt{bbb} = \sqrt{\mathtt{detn}/2}$ (他は 0)、$\mathtt{detn} < 0$ は $\mathtt{aaa} = \sqrt{-\mathtt{detn}/2}$ (他は 0)。
-  - $\det N = 0$ の小分岐: $c = 1$ で、$|\mathtt{trqk}| \ge 10^{-7}$ なら $\mathtt{ccc} = 1/\mathtt{trqk}$ (他は 0)、そうでなく $|\mathtt{trqj}| \ge 10^{-7}$ なら $\mathtt{aaa} = -1/\mathtt{trqj}$、そうでなく $|\mathtt{trql}| \ge 10^{-7}$ なら $\mathtt{bbb} = -1/\mathtt{trql}$。3 つとも 0 の場合は $P$ の成分から: $p_3 = M_{21}$、$p_1 = M_{11} - (M_{11} + M_{22})/2$ として、$|p_3| \ge 10^{-7}$ なら $r = (0, M_{24}/p_3, 0, -M_{23}/p_3)$、そうでなく $|p_1| \ge 10^{-7}$ なら $r = (M_{24}/p_1, 0, -M_{23}/p_1, 0)$、どちらも 0 なら $c = 1/\sqrt2$、$r = (1, 0, 0, c)$。
-
-    これらの式は `qmdiag.f` から読み取った表で、**各式がなぜ $RMR^{-1}$ のブロック対角化を与えるかの導出はしていない** (下の数値確認と §11)。
+- **特別** ($|\mathrm{trab2}| \le 10^{-14}$。2 つのモードのトレースが等しい。等しいチューンの結合、すなわち差共鳴の真上): 2 次方程式の判別式が 0 で重根 $\kappa = \tau/(2\det X) = -2/\tau$ ($\tau^2 = -4\det X$)、$c^2 = 1/(2 + \tau\kappa) = 1/0$ と発散するため (12.6) は使えない。K64 は $c = 1$ (または $1/\sqrt2$) とし、$r$ を $M$ の成分の場合分けで与える。分岐の式 (Fortran からの読み取りで、導出はしていない) と数値確認は、[付録 C](#付録-c-qmdiag-の特別な場合の分岐-fortran-からの読み取り)。
 - **不安定** ($\mathrm{trab2} < -10^{-14}$): $\mathrm{trab2} = (\mathrm{tr}A - \mathrm{tr}B)^2$ が負は、$\mathrm{tr}A$、$\mathrm{tr}B$ が複素共役 (実 2×2 ブロックにならない) ことで、**和共鳴** ($\nu_x + \nu_y$ が整数の近く) の不安定。`stab = .false.`、"Sum resonance"。
-
-**数値確認** (同 (b)): Fortran の分岐を numpy に写し、(1) $\mu_x = \mu_y = 0.9$ rad の対角形をシンプレクティックな変換で結合させた縮退した行列 ($\mathrm{trab2} = 4 \times 10^{-33}$) では、分岐は「$\det N \ne 0$、$|\mathtt{trqk}| \ge 10^{-7}$、$|\mathtt{trqkj2}| \ge 10^{-14}$」(上の (i)) で、$c = 1$、$R M R^{-1}$ の非対角ブロック $4.5 \times 10^{-17}$、$R$ のシンプレクティック性 $7 \times 10^{-20}$、$c^2 + \det r - 1 = 0$ と、特別な式が通常の式と同じ性質の $R$ を与える。(2) 結合のない等しいチューンの行列では $\det N = 0$ の分岐で $r = 0$、非対角ブロック 0。(3) $\mu_x = 0.9$、$\mu_y = -0.9$ に $x$–$y$ 結合 ($H$ に $k\,xy$) を足すと、$k = 0.1$、$0.3$ で $\mathrm{trab2} = -2.5 \times 10^{-2}$、$-0.22$、固有値の絶対値の最大が $1.05$、$1.16$ で、`qmdiag` は和共鳴の分岐を返す。**特別な場合の各小分岐の式の導出はしていない** (上の (1) の分岐が $R M R^{-1}$ をブロック対角にすることの数値確認まで。他の小分岐は縮退の特殊な行列でのみ通るため、一般の行列で網羅的に試してはいない)。
 
 ## 6. Twiss パラメータ
 
@@ -499,7 +490,7 @@ $$
 **使った条件**: 電子 3 GeV。8 セルの FODO リング (QF・QD = 0.3 m、K1 = ±0.35・−0.33 [1/m]、偏向 1.2 m × 16 台の扇形、周長 41.6 m、$\nu = (1.9403, 1.0280)$)。放射・RF なし。偏向の端面なし、フリンジなし。結合のテストは数値の行列 ($\nu = (0.31, 0.17)$ の対角形をシンプレクティックな変換で結合)。
 
 **未確認**:
-- `qmdiag` の特別な場合 ($\mathrm{trab2} \approx 0$) の各小分岐の式の導出、$\det r \ge 0.625$ の別の形を K64 のどこで作るか。(12.6) が (12.5) を満たすことは代数的に証明した (§5.3)。
+- `qmdiag` の特別な場合 ($\mathrm{trab2} \approx 0$) の各小分岐の式の導出 (付録 C)、$\det r \ge 0.625$ の別の形を K64 のどこで作るか。(12.6) が (12.5) を満たすことは代数的に証明した (§5.3)。
 - 偏向磁石のあるリングの色収差: 端の縦磁場の項 (12.12a) は、硬い端の扇形の偏向磁石 (E1 = E2 = 0、K1 = 0) の 1 つのリングで確かめただけ (端の角・F1・K1 つきでは確かめていない)。CALC の厚い 6 極の 4 次の分割 (v2、B326) を他のエネルギー・分散の大きい所の強い 6 極・8 極以上で測っていない (k64 は 2 次)。2 次以上の $\delta$ 依存、他のエネルギー・リング。
 - `tecalc` が固有ベクトルから $V$ を得る手続き (`tnorm`・`tsymp`)。$V$ と $H$ の対応は `etwiss2ri`・`tfetwiss` で確認した (§8)。
 - 閉軌道: RADCOD・RADTAPER の分岐 ($dz$ を `trf0` に移す部分、`dptaper`) の導出と確認。Newton 法の収束係数 $C \simeq 250$ (§3.2) を、$f''$ と $(T^* - 1)^{-1}$ から独立に計算して比べてはいない (2 次収束の式と、残差の列から読んだ値の一致のみ)。
@@ -525,7 +516,7 @@ $$
 | `detn` | $\det N = M_{13}M_{24} - M_{14}M_{23}$ (特別な場合の分岐の判定) | `qmdiag.f:84` | (内部) |
 | `trqk`、`trqj`、`trql` | $M_{33} - M_{44}$、$M_{43} - M_{34}$、$M_{34} + M_{43}$ ($K$ のトレースなしの 3 成分。§5.3) | `qmdiag.f:89,92,132` (`detn = 0` では 169〜171) | (内部) |
 | `trqkj2` | $(\mathtt{trqk} + \mathtt{trqj})(\mathtt{trqk} - \mathtt{trqj})$ | `qmdiag.f:93` | (内部) |
-| `aaa`、`bbb`、`ccc` | 特別な場合の $r$ を作る 3 つの係数 ($X_f$、$Y_f$ の成分。§5.3) | `qmdiag.f:120` ほか | (内部) |
+| `aaa`、`bbb`、`ccc` | 特別な場合の $r$ を作る 3 つの係数 ($X_f$、$Y_f$ の成分。付録 C) | `qmdiag.f:120` ほか | (内部) |
 | `r1`〜`r4`、`c` | $r$ の成分 (R1〜R4)、$\mu$ | `qmdiag.f` の出力 | `optics.periodic_r` の `R`、`a` |
 | `amu` | $\sqrt{1 - \det r}$ ((12.3) の $\mu$) | `tffs.f:2588` (`etwiss2ri`) | (内部) |
 | `dethx`、`dethy` | $\det H_x$、$\det H_y$ | `tffs.f:2626` | (内部) |
@@ -555,3 +546,17 @@ $$
 以下の 1 は pysad 側の問題 (K64 の誤りではない。B325 で直した):
 
 1. 偏向磁石のあるリングで、以前の pysad の `Lattice.chromaticity()` と追跡 (Jacobian) の $d\nu/d\delta$ が、水平 $-1.456$ 対 $-0.780$、垂直 $-1.180$ 対 $-0.879$ と大きく違った (§7)。四極だけのリングでは一致。**pysad 独自の `Lattice.chromaticity()` が偏向磁石の寄与を取り違えていた (確定。v2・k64 とも `twiss_table(±δ)` の差分に直した = B325)**: 水平は、追跡 ($-0.7797$) が、独立な厳密なハミルトニアンの写像 ($-0.77973$。DOP853、フリンジなし、閉軌道を分散で動かす) と $10^{-5}$ で一致する。K64 の問題ではない。垂直の追跡値 ($-0.879$) は、厳密な $H$ の写像 ($-0.834$) と 0.045 違い、単独の BEND の追跡が $y \ne 0$ で厳密な $H$ の写像と $p_y$ で $h^2L\delta y$ の程度違うことと整合する (内訳は未確認)。
+
+## 付録 C. `qmdiag` の特別な場合の分岐 (Fortran からの読み取り)
+
+K64 の `qmdiag.f` は、特別な場合 ($|\mathrm{trab2}| \le 10^{-14}$。§5.3) に、$c = 1$ (または $1/\sqrt2$) とし、$r$ を次の量の場合分けで与える (すべて `qmdiag.f` のローカル変数。値は $M$ の成分 `tmij` $= M_{ij}$ から決まり、閾値で分岐する)。
+
+- `detn` $= \det N = M_{13}M_{24} - M_{14}M_{23}$ ($N$ は $M$ の右上 2×2 ブロック。閾値 $10^{-14}$)。$N$ は x–y の結合の強さを表す。
+- `trqk` $= M_{33} - M_{44}$、`trqj` $= M_{43} - M_{34}$、`trql` $= M_{34} + M_{43}$ (閾値 $10^{-7}$)。$M$ の右下ブロック $K = \begin{pmatrix}M_{33}&M_{34}\\M_{43}&M_{44}\end{pmatrix}$ について、$\mathrm{tr}(\sigma_zK) = M_{33} - M_{44}$ ($\sigma_z = \mathrm{diag}(1, -1)$)、$\mathrm{tr}(JK) = M_{43} - M_{34}$、$\mathrm{tr}(\sigma_xK) = M_{34} + M_{43}$ ($\sigma_x = \begin{pmatrix}0&1\\1&0\end{pmatrix}$) で、$K$ のトレースなし部分の 3 成分。Fortran のコメントは右下のブロックを「Q」、2×2 の基底 $\sigma_z$、$J$、$\sigma_x$ を「K」「J」「L」と呼んで `Tr(QK)`・`Tr(QJ)`・`Tr(QL)` と書く (本章の $Q$ は左下ブロックなので、本章ではこの記法を使わない)。`trqkj2` $= (\mathtt{trqk} + \mathtt{trqj})(\mathtt{trqk} - \mathtt{trqj})$ (閾値 $10^{-14}$)。
+- `aaa`、`bbb`、`ccc`: 小分岐ごとに決まる 3 つの数。$\det N \ne 0$ では $X_f = \begin{pmatrix}\mathtt{aaa} & \mathtt{bbb} + \mathtt{ccc}\\ \mathtt{ccc} - \mathtt{bbb} & -\mathtt{aaa}\end{pmatrix}$ (`xx11`〜`xx22`) を作り、$r = X_fN^{-1}$ とする ($N^{-1} = \mathrm{adj}N/\det N$ なので、Fortran の `r1 = (xx11*tm24 - xx12*tm23)/detn` などと同じ。[opt_04_gaps.out.txt](outputs/opt_04_gaps.out.txt) (G))。$\det N = 0$ では $Y_f = \begin{pmatrix}\mathtt{aaa} + \mathtt{bbb} & \mathtt{ccc}\\ \mathtt{ccc} & \mathtt{aaa} - \mathtt{bbb}\end{pmatrix}$ (`yy11`〜`yy22`) と $r = Y_f\begin{pmatrix}-M_{23} & M_{13}\\ -M_{24} & M_{14}\end{pmatrix}$。
+- $\det N \ne 0$ の 4 つの小分岐 ($(c;\ \mathtt{aaa}, \mathtt{bbb}, \mathtt{ccc})$): (i) $|\mathtt{trqk}| \ge 10^{-7}$ かつ $|\mathtt{trqkj2}| \ge 10^{-14}$: $c = 1$、$\mathtt{bbb} = -\mathtt{detn}/(\mathtt{trqj} + \mathtt{trqk})$、$\mathtt{ccc} = 0$、$\mathtt{aaa} = [\mathtt{detn}(1 - 2c^2)/c - \mathtt{bbb}\,\mathtt{trqj}]/\mathtt{trqk}$。(ii) $|\mathtt{trqk}| \ge 10^{-7}$ かつ $|\mathtt{trqkj2}| < 10^{-14}$: $c = 1$、$\mathtt{bbb} = -\mathtt{detn}/(2\,\mathtt{trqj})$、$\mathtt{ccc} = 0$、`aaa` は (i) と同じ式。(iii) $|\mathtt{trqk}| < 10^{-7}$、$|\mathtt{trqj}| \ge 10^{-7}$: $c = 1$、$\mathtt{aaa} = \mathtt{detn}/\mathtt{trqj}$、$\mathtt{bbb} = -\mathtt{detn}/\mathtt{trqj}$、$\mathtt{ccc} = 0$。(iv) $\mathtt{trqk} \approx \mathtt{trqj} \approx 0$: $|\mathtt{trql}| \ge 10^{-7}$ なら $c = 1$、$\mathtt{aaa} = 0$、$\mathtt{bbb} = \mathtt{detn}/\mathtt{trql}$、$\mathtt{ccc} = -\mathtt{detn}/\mathtt{trql}$。3 つとも 0 なら $c = 1/\sqrt2$ で、$\mathtt{detn} > 0$ は $\mathtt{bbb} = \sqrt{\mathtt{detn}/2}$ (他は 0)、$\mathtt{detn} < 0$ は $\mathtt{aaa} = \sqrt{-\mathtt{detn}/2}$ (他は 0)。
+- $\det N = 0$ の小分岐: $c = 1$ で、$|\mathtt{trqk}| \ge 10^{-7}$ なら $\mathtt{ccc} = 1/\mathtt{trqk}$ (他は 0)、そうでなく $|\mathtt{trqj}| \ge 10^{-7}$ なら $\mathtt{aaa} = -1/\mathtt{trqj}$、そうでなく $|\mathtt{trql}| \ge 10^{-7}$ なら $\mathtt{bbb} = -1/\mathtt{trql}$。3 つとも 0 の場合は $P$ の成分から: $p_3 = M_{21}$、$p_1 = M_{11} - (M_{11} + M_{22})/2$ として、$|p_3| \ge 10^{-7}$ なら $r = (0, M_{24}/p_3, 0, -M_{23}/p_3)$、そうでなく $|p_1| \ge 10^{-7}$ なら $r = (M_{24}/p_1, 0, -M_{23}/p_1, 0)$、どちらも 0 なら $c = 1/\sqrt2$、$r = (1, 0, 0, c)$。
+
+これらの式は `qmdiag.f` から読み取った表で、**各式がなぜ $RMR^{-1}$ のブロック対角化を与えるかの導出はしていない** (下の数値確認と §11)。
+
+**数値確認** ([opt_03_qmdiag_etwiss.out.txt](outputs/opt_03_qmdiag_etwiss.out.txt) (b)): Fortran の分岐を numpy に写し、(1) $\mu_x = \mu_y = 0.9$ rad の対角形をシンプレクティックな変換で結合させた縮退した行列 ($\mathrm{trab2} = 4 \times 10^{-33}$) では、分岐は「$\det N \ne 0$、$|\mathtt{trqk}| \ge 10^{-7}$、$|\mathtt{trqkj2}| \ge 10^{-14}$」(上の (i)) で、$c = 1$、$R M R^{-1}$ の非対角ブロック $4.5 \times 10^{-17}$、$R$ のシンプレクティック性 $7 \times 10^{-20}$、$c^2 + \det r - 1 = 0$ と、特別な式が通常の式と同じ性質の $R$ を与える。(2) 結合のない等しいチューンの行列では $\det N = 0$ の分岐で $r = 0$、非対角ブロック 0。(3) $\mu_x = 0.9$、$\mu_y = -0.9$ に $x$–$y$ 結合 ($H$ に $k\,xy$) を足すと、$k = 0.1$、$0.3$ で $\mathrm{trab2} = -2.5 \times 10^{-2}$、$-0.22$、固有値の絶対値の最大が $1.05$、$1.16$ で、`qmdiag` は和共鳴の分岐を返す。**特別な場合の各小分岐の式の導出はしていない** (上の (1) の分岐が $R M R^{-1}$ をブロック対角にすることの数値確認まで。他の小分岐は縮退の特殊な行列でのみ通るため、一般の行列で網羅的に試してはいない)。
