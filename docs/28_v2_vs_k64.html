@@ -616,7 +616,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 </tr>
 <tr>
 <td>SOL 領域内の放射つきの四極・CAVI の追跡 (k64)</td>
-<td>四極は本体が効く (放射のない追跡・Emittance[] と同じ物理)。CAVI は電圧が効く (Emittance[] は電圧のあるリングの Vc に入れる)</td>
+<td>四極は本体が効く (放射のない追跡・Emittance[] と同じ物理)。CAVI は電圧が効く (Emittance[] は電圧のあるリングの Vc に入れる。K64 を直した gs と、追跡が 1e-10、縦のチューンが 1e-9 以内で一致: docs/30 §7)</td>
 <td>K64 の <code>tsol.f</code>: 領域内 (bz≠0) の放射つきの四極 (RAD ON の追跡) は本体が恒等になる (K1 によらない。最後の粒子の bzp の癖で運動量だけ残る。理由は未特定)。CAVI の追跡は <code>tmultiacc</code> を vc=0・w=0・vnominal=1 で呼び (電圧が効かず、出口で基準運動量が質量 1 個ぶん上がる)、Emittance[]・CALC は電圧のないドリフト。pysad の k64 は gs とこれらまで合わせてある (docs/17 §5.4)</td>
 <td>docs/17 §5.4</td>
 </tr>

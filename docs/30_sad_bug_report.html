@@ -3766,6 +3766,12 @@ pysad 自身の不具合は K64 のバグではないのでここには入れな
 <td>インピーダンスが効く場合の行列の値 (比べた 2 例は、どちらも対角の (nω)² だけになる)、<code>OYStability</code> の成長率。k64 モードの zj・dpj は K64 の取り違え (B59) のままで、直した gs とは違う</td>
 </tr>
 <tr>
+<td>SOL 領域内の CAVI の電圧 (B 番号なし。docs/17 §5.4)</td>
+<td>領域内の厚い多極の追跡・行列の呼び出しの引数 (2 つずれていて、電圧が入らない)</td>
+<td>v2 の追跡が 1e-10 以内で一致 (L = 0・0.5、BZ = 0 と 0.8、3 GeV、4 粒子)。Emittance[] の縦のチューンが 1e-9 以内で一致 (BZ = 0.5 のリング。<code>test_sol_cavi_fixed_gs.py</code>)</td>
+<td>放射つき。εx・SIGZ の全桁 (εx は EMITDIV の既定の違いで 5e-4 違う)。k64 モードは電圧が入らない K64 の動作のままで、BZ ≠ 0 では直した gs と違う</td>
+</tr>
+<tr>
 <td>UND の軸外の収束 (B78)</td>
 <td><code>undulator.f</code> の dpds の二重掛け (2 行)</td>
 <td>軸外の粒子の出口の y・py・x が v2 と 10 桁で一致 (6 例)</td>

@@ -176,7 +176,7 @@ v2 の領域内の BEND・MULT・CAVI の条件と確認の範囲: 電子、0.5�
 
 
 記録: [`docs/history/v2_changes_C.md`](history/v2_changes_C.md)・`v2_changes_C2.md`、試験 [`test_v2_C_sol.py`](../pysad/tests/script_tests/test_v2_C_sol.py) (32)・[`test_v2_C2_sol.py`](../pysad/tests/script_tests/test_v2_C2_sol.py) (11)・[`test_v2_C2_solrf.py`](../pysad/tests/script_tests/test_v2_C2_solrf.py) (9)・[`test_v2_C2_spin.py`](../pysad/tests/script_tests/test_v2_C2_spin.py) (17)。例 [`example/07_spin_solenoid_special/elem_SOL_region_elements.sad`](../example/07_spin_solenoid_special/elem_SOL_region_elements.sad)・`elem_SOL_tilt_offset.sad`・`elem_SOL_RF_TRPT.sad`・`spin_tracking_sol_und.sad`。
-**根拠はローレンツ力 dp/ds = (p × B)/pz の数値積分 (scipy の solve_ivp、rtol 1e-13)・Thomas-BMT 方程式・実験室系の座標変換の合成・極限の一致で、gs との数値比較ではない** (K64 には、領域内の放射つきの四極の本体が恒等になる・領域内の CAVI の電圧が効かない、などの癖があり、v2 はそこを変えている: 5.4、docs/28)。条件: 電子、0.5・1・3 GeV、周長 91 m の FODO リングと 4〜6 m の輸送路、ソレノイド 1〜3 T (bz = 0.3〜3 1/m)、空洞 20〜200 MV (1.3 GHz)・4 MV (500 MHz)。**実機の大きなリングでは確かめていない。bz ≥ 3 1/m を超える場は未確認。**
+**根拠はローレンツ力 dp/ds = (p × B)/pz の数値積分 (scipy の solve_ivp、rtol 1e-13)・Thomas-BMT 方程式・実験室系の座標変換の合成・極限の一致で、gs との数値比較ではない** (K64 には、領域内の放射つきの四極の本体が恒等になる・領域内の CAVI の電圧が効かない、などの癖があり、v2 はそこを変えている: 5.4、docs/28)。このうち領域内の CAVI の電圧は、K64 の側の誤り (領域内の厚い多極の呼び出しの引数のずれ) を直した gs と比べてあり、v2 の追跡が 1e-10 以内、Emittance[] の縦のチューンが 1e-9 以内で一致する ([`test_sol_cavi_fixed_gs.py`](../pysad/tests/script_tests/test_sol_cavi_fixed_gs.py)。放射つきと、εx・SIGZ の全桁は比べていない)。条件: 電子、0.5・1・3 GeV、周長 91 m の FODO リングと 4〜6 m の輸送路、ソレノイド 1〜3 T (bz = 0.3〜3 1/m)、空洞 20〜200 MV (1.3 GHz)・4 MV (500 MHz)。**実機の大きなリングでは確かめていない。bz ≥ 3 1/m を超える場は未確認。**
 
 #### 5.3.1 領域内の BEND・MULT・CAVI・APERT (B69、B35)
 

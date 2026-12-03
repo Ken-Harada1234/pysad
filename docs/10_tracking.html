@@ -621,7 +621,7 @@ K64 の <code>tlinit</code>・<code>tlstore</code>・<code>tlresult</code> の�
 <h3 id="94-sol-領域の追跡の限界">9.4 SOL 領域の追跡の限界</h3>
 <p>領域内に置ける要素は両モードで同じ: DRIFT・QUAD・BEND・MULT (ANGLE=0)・CAVI・APERT・SOL・L=0 の要素。ずれて傾いたソレノイド (<code>DX DY DZ CHI1..3</code>・<code>F1</code>) も両モードで使える (<a href="17_sol.html">17_sol.md</a> §1・§3・§5)。違うのは中身である。
 <strong>k64 モード</strong>: K64 の式と癖のまま (BEND は <code>tdrift</code> で、曲がりは設計軌道に入り出口の SOL の座標変換が吸収する。CAVI は電圧が効かない。RAD ON の四極は本体が恒等) で、gs と合う (docs/17 §5.4)。
-<strong>v2 モード</strong>: 領域内の BEND (直線の座標のままの一様な双極磁場)・CAVI (電圧が効く)・放射つきの四極などを物理的な動作にしてある。解析式 (ローレンツ力の数値積分) で確かめたもので、gs との比較は領域内の MULT だけ (9.7、docs/17 §5.3)。
+<strong>v2 モード</strong>: 領域内の BEND (直線の座標のままの一様な双極磁場)・CAVI (電圧が効く)・放射つきの四極などを物理的な動作にしてある。解析式 (ローレンツ力の数値積分) で確かめたもので、受け取ったままの gs との比較は領域内の MULT だけ (9.7、docs/17 §5.3)。領域内の CAVI の電圧は、K64 を直した gs と一致する (docs/30 §7)。
 領域内の SEXT・OCT・DECA・DODECA は、両モードで K_n だけを持つ MULT (領域内の MULT と同じ厚い多極) として追う (追跡。docs/17 §3)。両モードで使えない: 領域内の COORD・BEAMBEAM、ANGLE≠0 の MULT、領域内の BEND の <code>K1</code>・<code>DX</code>・<code>DY</code>、BOUND=0 で BZ≠0 の SOL (docs/17 §3・§7)。</p>
 <h3 id="95-損失の処理">9.5 損失の処理</h3>
 <ul>
