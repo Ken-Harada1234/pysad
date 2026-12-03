@@ -229,7 +229,6 @@ fig = draw_mpl.draw(ffs, "BX BY & EX LAT", region=(1, 40), save="optics.png")   
 - 線の既定色は、gs の X11 では `#000000`、Windows の Tk では `SystemButtonText`。比較では「同じ」とみなした。
 - 既定の `$HaveLaTeX` は `""` (LaTeX がなければ gs も同じ)。
 - `?名前` (Definition) の定義の順は K64 がハッシュ表の順で、再現できない (等高線の始点・向きの差の原因)。
-- `Packages/CSR.n` は読み込め、`CSR[]` のメンバーの値は gs と一致する。`MakeZL` などの流れは `CSRInit` (2 次元 Poisson) と `CSRMatrix` mode 1000 ([15_csr.md](15_csr.md)) で動き、3 周波数の ZL の表が gs と相対 1e-10 以内で一致する (試験は `PYSAD_SLOW=1` の `test_csr_makezl_matches_gs`、約 7 分)。`ScanTrack`・`OYStability` などは未照合。
 
 ## 9. 未対応・限界・未確認
 

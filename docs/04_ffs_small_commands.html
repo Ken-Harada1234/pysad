@@ -183,7 +183,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
   一つずれた書き方に見える (docs/30 B40)。gs と合わせるためそのまま写した。INS の始点 (MARK の DETR・DPX) が変わる。</li>
 <li>SOL は master が 0 なので K64 でも対象にならない (何も起きない)。<strong>CAVI</strong> は (k64 モードでは) K64 の添字のずれで DX・DY ではなく <strong>HARM と PHI</strong> に書く (tcorr.f の <code>le=latt+3</code>、<code>le1=le+1</code>)。add でなければ設計の DX・DY (<code>idvalc+13</code>, <code>+14</code>) から delx・dely を引いた値、add なら -delx・-dely を足す。gs で確かめた (<code>CAVI RFC=(VOLT=1.5e6 HARM=64 DX=1e-5 DY=2e-5)</code>、<code>DELCOR 3 1e-4 1e-4 RFC</code> で HARM=-.00015145432812411818、PHI=.00011480572629164664。pysad は同じ値)。HARM は実数のまま持つ。</li>
 <li>各要素の DX・DY の添字 (QUAD は 5、BEND は 9 など) は gs の結果で合うことを確認 (QUAD・SEXT・BEND)。OCT は対象に含めた DELCOR で、チューンと QF の DX が gs と 12 桁で一致した (2026-11-16 夜)。ただし OC 自体の DX は gs も pysad も 0 を返すので、OCT への効果そのものを見る強い比較ではない。</li>
-<li>'DELCOR' 以外の Rule 系の誤差コマンド (ERROR の DELX など) は従来どおり (docs/29)。</li>
+<li>この節で述べたモードの違いは <code>DELCOR</code> だけのもので、ほかの誤差コマンド (ERROR の DELX など) には及ばない (それらの動作は docs/29)。</li>
 <li><strong>2 回目以降の <code>DELCOR</code> で corlength≠0 の場合、gs と値が一致しない (乱数の列は同じ)。k64 モードのこと。v2 は cv(n) を対称に置くので、この不一致は起きない (gs とは違う値になる)。</strong> K64 の <code>tvcorr</code> の corlength≠0 の枝は <code>cv(n)</code> (最後の要素) を設定しない
   (<code>cv(2..n/2)</code> と <code>cv(n/2+1..n-1)</code> と <code>cv(1)</code> だけ) ので、<code>tcftr</code> は <code>ktaloc</code> で得た記憶の古い内容を読む。1 回目は 0 で pysad (0) と一致するが、2 回目以降は前の確保の中身が入って
   数 % 違う (corlength=0 の枝と ADD の回は一致。確かめた 4 通りの組み合わせ: 0→3 と 3→2 と 3→3 は不一致、3→0 と 0→0 は一致)。再現できないので pysad は 0 のままにし、docs/30 に B62 として残した。</li>

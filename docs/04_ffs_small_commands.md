@@ -87,7 +87,7 @@ corlength = 0 の枝 (ランダムウォーク、1 m あたり分散 1) は両�
   一つずれた書き方に見える (docs/30 B40)。gs と合わせるためそのまま写した。INS の始点 (MARK の DETR・DPX) が変わる。
 - SOL は master が 0 なので K64 でも対象にならない (何も起きない)。**CAVI** は (k64 モードでは) K64 の添字のずれで DX・DY ではなく **HARM と PHI** に書く (tcorr.f の `le=latt+3`、`le1=le+1`)。add でなければ設計の DX・DY (`idvalc+13`, `+14`) から delx・dely を引いた値、add なら -delx・-dely を足す。gs で確かめた (`CAVI RFC=(VOLT=1.5e6 HARM=64 DX=1e-5 DY=2e-5)`、`DELCOR 3 1e-4 1e-4 RFC` で HARM=-.00015145432812411818、PHI=.00011480572629164664。pysad は同じ値)。HARM は実数のまま持つ。
 - 各要素の DX・DY の添字 (QUAD は 5、BEND は 9 など) は gs の結果で合うことを確認 (QUAD・SEXT・BEND)。OCT は対象に含めた DELCOR で、チューンと QF の DX が gs と 12 桁で一致した (2026-11-16 夜)。ただし OC 自体の DX は gs も pysad も 0 を返すので、OCT への効果そのものを見る強い比較ではない。
-- 'DELCOR' 以外の Rule 系の誤差コマンド (ERROR の DELX など) は従来どおり (docs/29)。
+- この節で述べたモードの違いは `DELCOR` だけのもので、ほかの誤差コマンド (ERROR の DELX など) には及ばない (それらの動作は docs/29)。
 - **2 回目以降の `DELCOR` で corlength≠0 の場合、gs と値が一致しない (乱数の列は同じ)。k64 モードのこと。v2 は cv(n) を対称に置くので、この不一致は起きない (gs とは違う値になる)。** K64 の `tvcorr` の corlength≠0 の枝は `cv(n)` (最後の要素) を設定しない
   (`cv(2..n/2)` と `cv(n/2+1..n-1)` と `cv(1)` だけ) ので、`tcftr` は `ktaloc` で得た記憶の古い内容を読む。1 回目は 0 で pysad (0) と一致するが、2 回目以降は前の確保の中身が入って
   数 % 違う (corlength=0 の枝と ADD の回は一致。確かめた 4 通りの組み合わせ: 0→3 と 3→2 と 3→3 は不一致、3→0 と 0→0 は一致)。再現できないので pysad は 0 のままにし、docs/30 に B62 として残した。

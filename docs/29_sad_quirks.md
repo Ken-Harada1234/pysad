@@ -125,6 +125,8 @@
 | D4 | **Bash ツールの heredoc はバックスラッシュが 1 段外れる** → Python パッチは Edit ツールで | 作業メモ | — |
 | D5 | 非コンパイルのファイル (pqcell.f, qquad.f, qthin.f, tdfun.f, tquads.f 等 122 本) を参照しない。qquad/qthin の実体は qtwiss.f 内、tdfun は qdcell.f 内 | mk/sad.obj.mk OBJOBS、obj/AMD64-Linux5 | 直訳元はコンパイル対象のみ |
 
+(D3 は欠番。D4 は SAD の癖ではなく、この翻訳の作業で使う道具の注意。)
+
 ## E. 未解決・要確認
 
 - B6: 損失周の乱数消費は論理が再同期テストで一致するが、最終 seed はカオスで一致しない (history/work_loss_rng2.md)。

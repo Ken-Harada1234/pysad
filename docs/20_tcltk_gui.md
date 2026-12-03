@@ -108,7 +108,7 @@ Checkbutton 4 個、Labelframe 2 個、Menubutton 6 個ができる (SAD と一�
 
 ![KBMainFrame の窓](figures/20_tcltk_gui_kbmainframe_window.png)
 
-図の読み方: 上の台本の実行結果の窓。KBMainFrame の標準の枠 (メニューバー File・Edit・Window・Help、時計、下の状態行) の中に、ラベルがチェックボタン (Enable) になった LabelFrame と、その中の A・B・C のチェックボタンが入る。Enable がオンのとき A・B・C が使える (`KBFHook` が最初にオンにする)。時計は実行時の時刻。
+図の読み方: 上の台本の実行結果の窓。KBMainFrame の標準の枠 (メニューバー (図で文字が読めるのは File・Edit・Window・Help。Menubutton の数は、KEK と Task を含めて 6 個: §6)、時計、下の状態行) の中に、ラベルがチェックボタン (Enable) になった LabelFrame と、その中の A・B・C のチェックボタンが入る。Enable がオンのとき A・B・C が使える (`KBFHook` が最初にオンにする)。時計は実行時の時刻。
 
 描画 ([`test_plot.py`](../pysad/tests/script_tests/test_plot.py)。キャンバスに 43 項目、gs と全部一致):
 

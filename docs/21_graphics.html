@@ -369,7 +369,6 @@ fig <span class="o">=</span> draw_mpl<span class="o">.</span>draw(ffs, <span cla
 <li>線の既定色は、gs の X11 では <code>#000000</code>、Windows の Tk では <code>SystemButtonText</code>。比較では「同じ」とみなした。</li>
 <li>既定の <code>$HaveLaTeX</code> は <code>""</code> (LaTeX がなければ gs も同じ)。</li>
 <li><code>?名前</code> (Definition) の定義の順は K64 がハッシュ表の順で、再現できない (等高線の始点・向きの差の原因)。</li>
-<li><code>Packages/CSR.n</code> は読み込め、<code>CSR[]</code> のメンバーの値は gs と一致する。<code>MakeZL</code> などの流れは <code>CSRInit</code> (2 次元 Poisson) と <code>CSRMatrix</code> mode 1000 (<a href="15_csr.html">15_csr.md</a>) で動き、3 周波数の ZL の表が gs と相対 1e-10 以内で一致する (試験は <code>PYSAD_SLOW=1</code> の <code>test_csr_makezl_matches_gs</code>、約 7 分)。<code>ScanTrack</code>・<code>OYStability</code> などは未照合。</li>
 </ul>
 <h2 id="9-未対応限界未確認">9. 未対応・限界・未確認</h2>
 <ul>
