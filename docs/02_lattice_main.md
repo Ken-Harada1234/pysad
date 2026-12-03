@@ -91,7 +91,7 @@ pysad は `parser.parse_main_commands` (ON/OFF, EMIT, `NAME=値`, TRACK, STOP �
 | 型 (initb1.f) | キーワード (格納順 `ky_*`) | 単位・意味 (根拠) |
 |---|---|---|
 | DRIFT (995-1004) | L, DISKIN, COUPLE, RADIUS, AX, AY, DISRAD | L [m] |
-| BEND (1008-1042) | L, ANGLE, E1, E2, ROTATE, DISRAD, K1, DX, DY, K0, DISFRIN, EPS, RANKICK, F1, FRINGE, COUPLE, DROTATE, AE1, AE2, FB1, FB2, INDEX, AX, AY, LDEV, LRAD, CHI2, DZ | ANGLE [rad] = 基準座標系の偏向角 (phi0)。**K0 [rad] は追加の双極場で、磁場の偏向角は phib = ANGLE+K0** (tbend.f:565, qtwiss.f:281)。**E1/E2 は ANGLE に対する比**: 実エッジ角 psi1 = E1·ANGLE + AE1 (tffs.f:1261)。**K1 は積分値 K1·L [1/m]** (tbend.f:566-573 で tquad に渡す)。ROTATE [rad] = 設計ロール角 (tffs.f:1294 で cos/sin を取る)。DX/DY [m] 据え付けずれ。DISFRIN=0 でフリンジ有効 (tturn.f:342)。FRINGE ≤0 のとき FB1/FB2 を 0 にする (−1 で入口のみ, −2 で出口のみ残す; tffs.f:1271-1278)。F1+FB1/FB2 は有効長補正 `al −= ((φ·fb1)²+(φ·fb2)²)/al/48·sin(w/2)/sin(φ/2)` (tffs.f:1280-1284)。 |
+| BEND (1008-1042) | L, ANGLE, E1, E2, ROTATE, DISRAD, K1, DX, DY, K0, DISFRIN, EPS, RANKICK, F1, FRINGE, COUPLE, DROTATE, AE1, AE2, FB1, FB2, INDEX, AX, AY, LDEV, LRAD, CHI2, DZ | 主なキーワードの意味と根拠の行は、表の下の「BEND のキーワード」。**K0 は追加の双極場 (磁場の偏向角は ANGLE + K0)、E1/E2 は ANGLE に対する比、K1 は積分値 K1·L**。 |
 | QUAD (1044-1073) | L, K1, ROTATE, DX, DY, DISRAD, ACHROMA, DISFRIN, F1, F2, FRINGE, EPS, DISKIN, COUPLE, INDEX, AX, AY, LDEV, LRAD, F1K1F… | **K1 は積分値 K1·L [1/m]**: `akk = K1/al` (tffs.f:1316)、L=0 なら薄レンズ強度 (tquad.f:22-24)。ROTATE [rad] (tffs.f:1312)。 |
 | SEXT/OCT/DECA/DODECA (1076-1106, THIN 共通) | L, K2/K3/K4/K5 (同じスロット `ky_K_THIN`), ROTATE, DX, DY, DISRAD, DISFRIN, COUPLE, INDEX, AX, AY, LDEV, LRAD | K は積分値 (tthine で K/fact(n)/2 のキック; Level 3A で SAD の色収差と一致, docs/history/00_RESUME.md)。 |
 | MULT (1110-) | L, DX, DY, DZ, CHI1, CHI2, CHI3=ROTATE, EPS, DISRAD, DISFRIN, F1, F2, FRINGE, VOLT, DVOLT, HARM, PHI, FREQ, COUPLE, ANGLE(23), K0..K21 (30,32,…), SK0..SK21 (31,33,…) | K_n は積分強度 [1/m^n] (長さで割った密度でなく、要素全体の値。分割数の推定は K/al を使う: tffs.f:1440)。この読みで、追跡が厳密な ODE・gs と一致する (物理ガイド [08 章](../physics_guide/08_mult.md) §1〜§4)。ANGLE≠0 (曲げつき多極) の追跡・Twiss・Emittance[] は docs/19 のとおり gs と一致 (BZ・RF・F1・SK0・FB1/FB2 を伴う Twiss は未対応)。回転キーワードは `ROTATE` (`ROTATION` は gs で Undefined keyword)、`CHI1`・`CHI2`・`DZ` (傾き。追跡・CALC・Emittance[] に入る: docs/17 §5.4)・`TAPER` も読む。 |
@@ -106,6 +106,20 @@ pysad は `parser.parse_main_commands` (ON/OFF, EMIT, `NAME=値`, TRACK, STOP �
 | BEAMBEAM (docs/14) | AX BX AY BY, R1..R4, EMIX EMIY, DP, SIGZ, XANGLE, SLICE, NP, BSTRL など | 強弱ビームのビーム・ビーム。追跡のみ (光学には効かない)。 |
 | PHSROT | (K64 で動作しない: B38) | 行列が全部 0。位相のキーワードは `PSIX`・`PSIY`・`PSIZ` (K64 の名前。pysad は `PX`・`PY`・`PZ` も同じ意味で受ける)。k64 モードの追跡は NotImplementedError、v2 モードは意図された写像を実装した ([10_tracking.md](10_tracking.md) §9.7)。 |
 | INS | (領域の区切り) | INS を含むリングの `Emittance[]` のチューン (相対 1e-15)・`TrackParticles` (1e-13) は gs と一致を 2026-11-16 に確認 (3 セルのリング、BEND E1・E2 付き)。 |
+
+**BEND のキーワード** (上の表の BEND の行の詳細。括弧は K64 のソースの行):
+
+| キーワード | 意味・単位 | K64 のソース |
+|---|---|---|
+| ANGLE | [rad]。基準座標系の偏向角 (phi0) | — |
+| K0 | [rad]。**追加の双極場で、磁場の偏向角は phib = ANGLE+K0** | tbend.f:565, qtwiss.f:281 |
+| E1・E2・AE1 | **E1/E2 は ANGLE に対する比**: 実エッジ角 psi1 = E1·ANGLE + AE1 | tffs.f:1261 |
+| K1 | **積分値 K1·L [1/m]** | tbend.f:566-573 で tquad に渡す |
+| ROTATE | [rad]。設計ロール角 | tffs.f:1294 で cos/sin を取る |
+| DX・DY | [m]。据え付けずれ | — |
+| DISFRIN | DISFRIN=0 でフリンジ有効 | tturn.f:342 |
+| FRINGE | FRINGE ≤0 のとき FB1/FB2 を 0 にする (−1 で入口のみ, −2 で出口のみ残す) | tffs.f:1271-1278 |
+| F1・FB1・FB2 | F1+FB1/FB2 は有効長補正 `al −= ((φ·fb1)²+(φ·fb2)²)/al/48·sin(w/2)/sin(φ/2)` | tffs.f:1280-1284 |
 
 ---
 

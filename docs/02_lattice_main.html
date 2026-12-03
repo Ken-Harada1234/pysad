@@ -189,7 +189,7 @@ pysad は <code>parser.parse_main_commands</code> (ON/OFF, EMIT, <code>NAME=値<
 <tr>
 <td>BEND (1008-1042)</td>
 <td>L, ANGLE, E1, E2, ROTATE, DISRAD, K1, DX, DY, K0, DISFRIN, EPS, RANKICK, F1, FRINGE, COUPLE, DROTATE, AE1, AE2, FB1, FB2, INDEX, AX, AY, LDEV, LRAD, CHI2, DZ</td>
-<td>ANGLE [rad] = 基準座標系の偏向角 (phi0)。<strong>K0 [rad] は追加の双極場で、磁場の偏向角は phib = ANGLE+K0</strong> (tbend.f:565, qtwiss.f:281)。<strong>E1/E2 は ANGLE に対する比</strong>: 実エッジ角 psi1 = E1·ANGLE + AE1 (tffs.f:1261)。<strong>K1 は積分値 K1·L [1/m]</strong> (tbend.f:566-573 で tquad に渡す)。ROTATE [rad] = 設計ロール角 (tffs.f:1294 で cos/sin を取る)。DX/DY [m] 据え付けずれ。DISFRIN=0 でフリンジ有効 (tturn.f:342)。FRINGE ≤0 のとき FB1/FB2 を 0 にする (−1 で入口のみ, −2 で出口のみ残す; tffs.f:1271-1278)。F1+FB1/FB2 は有効長補正 <code>al −= ((φ·fb1)²+(φ·fb2)²)/al/48·sin(w/2)/sin(φ/2)</code> (tffs.f:1280-1284)。</td>
+<td>主なキーワードの意味と根拠の行は、表の下の「BEND のキーワード」。<strong>K0 は追加の双極場 (磁場の偏向角は ANGLE + K0)、E1/E2 は ANGLE に対する比、K1 は積分値 K1·L</strong>。</td>
 </tr>
 <tr>
 <td>QUAD (1044-1073)</td>
@@ -260,6 +260,63 @@ pysad は <code>parser.parse_main_commands</code> (ON/OFF, EMIT, <code>NAME=値<
 <td>INS</td>
 <td>(領域の区切り)</td>
 <td>INS を含むリングの <code>Emittance[]</code> のチューン (相対 1e-15)・<code>TrackParticles</code> (1e-13) は gs と一致を 2026-11-16 に確認 (3 セルのリング、BEND E1・E2 付き)。</td>
+</tr>
+</tbody>
+</table>
+<p><strong>BEND のキーワード</strong> (上の表の BEND の行の詳細。括弧は K64 のソースの行):</p>
+<table>
+<thead>
+<tr>
+<th>キーワード</th>
+<th>意味・単位</th>
+<th>K64 のソース</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ANGLE</td>
+<td>[rad]。基準座標系の偏向角 (phi0)</td>
+<td>—</td>
+</tr>
+<tr>
+<td>K0</td>
+<td>[rad]。<strong>追加の双極場で、磁場の偏向角は phib = ANGLE+K0</strong></td>
+<td>tbend.f:565, qtwiss.f:281</td>
+</tr>
+<tr>
+<td>E1・E2・AE1</td>
+<td><strong>E1/E2 は ANGLE に対する比</strong>: 実エッジ角 psi1 = E1·ANGLE + AE1</td>
+<td>tffs.f:1261</td>
+</tr>
+<tr>
+<td>K1</td>
+<td><strong>積分値 K1·L [1/m]</strong></td>
+<td>tbend.f:566-573 で tquad に渡す</td>
+</tr>
+<tr>
+<td>ROTATE</td>
+<td>[rad]。設計ロール角</td>
+<td>tffs.f:1294 で cos/sin を取る</td>
+</tr>
+<tr>
+<td>DX・DY</td>
+<td>[m]。据え付けずれ</td>
+<td>—</td>
+</tr>
+<tr>
+<td>DISFRIN</td>
+<td>DISFRIN=0 でフリンジ有効</td>
+<td>tturn.f:342</td>
+</tr>
+<tr>
+<td>FRINGE</td>
+<td>FRINGE ≤0 のとき FB1/FB2 を 0 にする (−1 で入口のみ, −2 で出口のみ残す)</td>
+<td>tffs.f:1271-1278</td>
+</tr>
+<tr>
+<td>F1・FB1・FB2</td>
+<td>F1+FB1/FB2 は有効長補正 <code>al −= ((φ·fb1)²+(φ·fb2)²)/al/48·sin(w/2)/sin(φ/2)</code></td>
+<td>tffs.f:1280-1284</td>
 </tr>
 </tbody>
 </table>
