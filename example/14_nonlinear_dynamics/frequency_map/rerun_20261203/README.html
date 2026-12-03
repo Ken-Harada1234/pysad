@@ -103,6 +103,10 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <td>同じ 4×4 の比較を、乱数の誤差つきの KEK-LS (<code>example/kek_ls</code> の誤差のモジュール。試験 <code>test_v24_H3_qcod_robust.py</code> の台本) で。v2、v2 で B345 を切った場合、k64</td>
 </tr>
 <tr>
+<td><code>check_calc6d_vs_tracking_jacobian_6d.py</code>・<code>.astrid2.*</code>・<code>.mpw.*</code>・<code>.kekls.*.out.txt</code></td>
+<td>6 次元の比較: CALC6D・<code>Emittance[]</code> が使う 6×6 の行列 (放射を切ったもの) と、追跡の 6×6 の差分のヤコビアン。ずれた初期値から出た 1 本の軌道の上で、要素ごとに比べる (z の行・δ の列・空洞を含む)。結果の表は docs/27 §7</td>
+</tr>
+<tr>
 <td><code>check_calc_vs_tracking_jacobian_by_type.py</code>・<code>.kekls.*.out.txt</code>・<code>.pf2005.*.out.txt</code>・<code>.ddba.*.out.txt</code></td>
 <td>同じ比較を、リングを選んで、要素の種類ごとにまとめる (大きなリング A、PF の 2005 年の設定、DDBA。v2 と k64)</td>
 </tr>
@@ -364,7 +368,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <p>修正の後は、追跡のチューン (最小振幅の点) が、δ ごとの線形のチューン (CALC) と ADTS の和で 4 桁まで再現される。</p>
 <h2 id="未確認限界">未確認・限界</h2>
 <ul>
-<li>比べたのは ASTRID2・大きなリング A・PF・DDBA の 4 つ (誤差なし、δ = 1% か 2%) と、ASTRID2 のずれ・ロールつきの 3 例、挿入光源つきの 1 例。ずれ・ロールは、同じ値を同じ名前の磁石の全部に入れた例 (乱数の誤差ではない)。SOL のあるリング、RFSW ON の 6 次元では比べていない。結合のない場合だけ (Twiss の表の β・α・μ から 2×2 の行列を作る)。</li>
+<li>比べたのは ASTRID2・大きなリング A・PF・DDBA の 4 つ (誤差なし、δ = 1% か 2%) と、ASTRID2 のずれ・ロールつきの 3 例、挿入光源つきの 1 例。ずれ・ロールは、同じ値を同じ名前の磁石の全部に入れた例 (乱数の誤差ではない)。SOL のあるリングでは比べていない。6 次元は、放射を切った行列だけを比べた。結合のない場合だけ (Twiss の表の β・α・μ から 2×2 の行列を作る)。</li>
 <li>v2 に残る差 (δ = 2% で νy 5e-6、偏向磁石の y 面の行列 4e-7) は、追跡の偏向磁石の端が薄い写像であること (docs/30 の B117) と見ているが、切り分けていない。</li>
 <li>計算時間は、ほかの計算が同じ計算機で動いていたので目安。</li>
 </ul>

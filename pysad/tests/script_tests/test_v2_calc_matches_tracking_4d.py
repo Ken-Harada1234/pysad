@@ -7,7 +7,8 @@ CALC の 4×4 の行列 (lattice._el_cod_step) が、追跡の 1 要素の写像
 この試験は、その整合がどの要素の種類でも保たれていることを見張る (新しい修正で CALC か追跡の片方だけを変えると落ちる)。
 
 場合: ASTRID2 (0.58 GeV、周長 45.7 m) の (1) δ = 2%、(2) 四極に垂直のずれ (垂直の COD、6 極で x–y が結合)、(3) 四極と偏向磁石にずれとロール、
-(4) 挿入光源 (MPW) つきの δ = 1%、(5) 6 極を K2・K3・K1 つきの厚い MULT に替えた δ = 2%。RFSW・RAD OFF。CALC に渡す入口の軌道は追跡の中心の粒子の座標 (同じ軌道の上で比べる)。
+(4) 挿入光源 (MPW) つきの δ = 1%、(5) 6 極を K2・K3・K1 つきの厚い MULT に替えた δ = 2%。
+6 次元 (CALC6D・Emittance[] の経路の行列。z の行・δ の列・空洞を含む) は、ずれた初期値から出た 1 本の軌道の上で比べる。RFSW・RAD OFF。CALC に渡す入口の軌道は追跡の中心の粒子の座標 (同じ軌道の上で比べる)。
 """
 import io
 import os
@@ -109,3 +110,51 @@ def test_k64_differs_as_k64(mode):
     assert worst['Sextupole'] > 5e-5 and worst['Bend'] > 5e-5 and dnu > 5e-4
     worst, dnu, _x, _y = compare('err', 0.0)
     assert worst['Bend'] > 1e-4 and dnu > 5e-5
+
+
+def compare6(case, x0=1e-3, y0=5e-4, d0=5e-3):
+    """6 次元: CALC6D・Emittance[] の経路の 6×6 の行列 (calc6d._turn、放射を切る) と、追跡の 6×6 の差分のヤコビアン (13 粒子)。
+    ずれた初期値 (x0, 0, y0, 0, 1 mm, d0) から出た 1 本の軌道の上で、要素ごとに比べる。RFSW ON・RAD OFF。
+    戻り: {要素の種類: (4×4 の差、δ の列の差、z の行の差) の最大}"""
+    from pysad import calc6d as C6
+    from pysad.emit6d import _Phys
+    src, line = source(case)
+    st, ffs = TrackSetup.from_source(src, line, rad=False, rfsw=True, alost=0.1)
+    ph = _Phys(float(ffs.momentum()), 1.0)
+    c0 = np.array([x0, 0.0, y0, 0.0, 1e-3, d0])
+    h = np.array([1e-7, 1e-7, 1e-7, 1e-7, 1e-6, 1e-7])
+    c = np.tile(c0, (13, 1))
+    for k in range(6):
+        c[1 + 2 * k, k] += h[k]
+        c[2 + 2 * k, k] -= h[k]
+    tr = st.make_run(c, alost=1e30, zlost=1e30)
+    diffs = lambda s: np.array([s[1 + 2 * k, :6] - s[2 + 2 * k, :6] for k in range(6)]).T
+    s0 = state_out(tr.S, tr.n).copy()
+    worst = {}
+    for i in range(1, st.nlat):
+        with np.errstate(all='ignore'):
+            tr.segment(i, i + 1)
+        s1 = state_out(tr.S, tr.n).copy()
+        jac = diffs(s1) @ np.linalg.inv(diffs(s0))
+        el = st.els[i - 1]
+        with np.errstate(all='ignore'):
+            s6 = C6._turn([el], s0[0].copy(), ph, trf0=float(st.trf0), rfsw=True, radcod=False, radiation=False)
+        e = np.abs(np.array(s6.T) - jac)
+        tn = type(el).__name__
+        w = worst.get(tn, (0.0, 0.0, 0.0))
+        worst[tn] = (max(w[0], float(e[:4, :4].max())), max(w[1], float(e[:4, 5].max())), max(w[2], float(e[4, :].max())))
+        s0 = s1
+    return worst
+
+
+def test_v2_6d_matrix_is_tracking_jacobian(mode):
+    """v2: 6 次元の行列 (z の行・δ の列・空洞を含む) も、追跡のヤコビアンと 1e-6 以内 (実際は 3e-8 以下。docs/27 §7)。
+    k64 は、厚い 6 極と K1 ≠ 0 の BEND の 4×4 が 1e-5 以上違う (K64 のまま)"""
+    mode('v2')
+    worst = compare6('nominal')
+    assert 'Cavity' in worst and 'Bend' in worst and 'Sextupole' in worst
+    assert max(max(v) for v in worst.values()) < 1e-6, worst
+    assert max(worst['Cavity']) < 1e-9
+    mode('k64')
+    worst = compare6('nominal')
+    assert worst['Sextupole'][0] > 1e-5 and worst['Bend'][0] > 5e-6

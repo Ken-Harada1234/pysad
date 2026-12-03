@@ -1477,8 +1477,8 @@ py -3.12 -m pytest pysad/tests/script_tests/test_wake.py -q  (1 ファイルだ�
 </tr>
 <tr>
 <td><a href="test_v2_calc_matches_tracking_4d.py"><code>test_v2_calc_matches_tracking_4d.py</code></a></td>
-<td>6</td>
-<td>v2 の CALC の要素ごとの 4×4 の行列が、追跡の写像の差分のヤコビアンと 1e-6 以内で合うこと (docs/27 §7): ASTRID2 の δ = 2%、垂直のずれ、ずれとロール、挿入光源 (MPW) つき、6 極を厚い MULT に替えた変形。k64 は K64 のままの差 (厚い 6 極・K1 ≠ 0 の BEND・ずれた BEND) を持つこと。CALC か追跡の片方だけを変えると落ちる見張り</td>
+<td>7</td>
+<td>v2 の CALC の要素ごとの 4×4 の行列が、追跡の写像の差分のヤコビアンと 1e-6 以内で合うこと (docs/27 §7): ASTRID2 の δ = 2%、垂直のずれ、ずれとロール、挿入光源 (MPW) つき、6 極を厚い MULT に替えた変形。6 次元の行列 (CALC6D・Emittance[] の経路。z の行・δ の列・空洞) も同じ。k64 は K64 のままの差 (厚い 6 極・K1 ≠ 0 の BEND・ずれた BEND) を持つこと。CALC か追跡の片方だけを変えると落ちる見張り</td>
 </tr>
 <tr>
 <td><a href="test_epicssad_readonly.py"><code>test_epicssad_readonly.py</code></a></td>

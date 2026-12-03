@@ -25,6 +25,7 @@
 | `check_calc_vs_tracking_jacobian_by_element.py`・`.v2.out.txt` (と `.v2.before_B345`)・`.k64.out.txt` | δ = 2% の閉軌道のまわりで、要素ごとに CALC の行列と追跡の写像の差分のヤコビアンを比べる (ASTRID2。行列の成分ごと) |
 | `check_calc_vs_tracking_jacobian_4d.py`・`.astrid2.*`・`.astrid2_dy.*`・`.astrid2_err.*`・`.mpw.*`・`.kekls.*.out.txt` | CALC が要素ごとに作る 4×4 の行列をそのまま使う比較 (x–y の結合があってもよい)。δ = 2% の ASTRID2、垂直のずれ、ずれとロール、挿入光源 (MPW) つき、大きなリング A。v2 と k64 |
 | `check_calc_vs_tracking_jacobian_4d_kekls_errors.py`・`.x1.out.txt` | 同じ 4×4 の比較を、乱数の誤差つきの KEK-LS (`example/kek_ls` の誤差のモジュール。試験 `test_v24_H3_qcod_robust.py` の台本) で。v2、v2 で B345 を切った場合、k64 |
+| `check_calc6d_vs_tracking_jacobian_6d.py`・`.astrid2.*`・`.mpw.*`・`.kekls.*.out.txt` | 6 次元の比較: CALC6D・`Emittance[]` が使う 6×6 の行列 (放射を切ったもの) と、追跡の 6×6 の差分のヤコビアン。ずれた初期値から出た 1 本の軌道の上で、要素ごとに比べる (z の行・δ の列・空洞を含む)。結果の表は docs/27 §7 |
 | `check_calc_vs_tracking_jacobian_by_type.py`・`.kekls.*.out.txt`・`.pf2005.*.out.txt`・`.ddba.*.out.txt` | 同じ比較を、リングを選んで、要素の種類ごとにまとめる (大きなリング A、PF の 2005 年の設定、DDBA。v2 と k64) |
 
 ## 確認スクリプトの結果
@@ -107,6 +108,6 @@
 
 ## 未確認・限界
 
-- 比べたのは ASTRID2・大きなリング A・PF・DDBA の 4 つ (誤差なし、δ = 1% か 2%) と、ASTRID2 のずれ・ロールつきの 3 例、挿入光源つきの 1 例。ずれ・ロールは、同じ値を同じ名前の磁石の全部に入れた例 (乱数の誤差ではない)。SOL のあるリング、RFSW ON の 6 次元では比べていない。結合のない場合だけ (Twiss の表の β・α・μ から 2×2 の行列を作る)。
+- 比べたのは ASTRID2・大きなリング A・PF・DDBA の 4 つ (誤差なし、δ = 1% か 2%) と、ASTRID2 のずれ・ロールつきの 3 例、挿入光源つきの 1 例。ずれ・ロールは、同じ値を同じ名前の磁石の全部に入れた例 (乱数の誤差ではない)。SOL のあるリングでは比べていない。6 次元は、放射を切った行列だけを比べた。結合のない場合だけ (Twiss の表の β・α・μ から 2×2 の行列を作る)。
 - v2 に残る差 (δ = 2% で νy 5e-6、偏向磁石の y 面の行列 4e-7) は、追跡の偏向磁石の端が薄い写像であること (docs/30 の B117) と見ているが、切り分けていない。
 - 計算時間は、ほかの計算が同じ計算機で動いていたので目安。

@@ -866,7 +866,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 </ul>
 <p><strong>試験とベンチ</strong>:</p>
 <ul>
-<li>テストは <a href="../pysad/tests/"><code>pysad/tests/</code></a> (<code>test_*.py</code>)。2026-12-04 の未明の通しは、<strong>3224 通過・36 skip・失敗 0</strong> (合計 3260 件。下の <code>--ignore</code> の 3 本と、遅い 1 本 (12 件) を除く <code>test_*.py</code> 250 ファイル。走らせ方と skip の内訳は <a href="27_benchmarks.html">27_benchmarks.md</a> §5.1)。v2 の試験は <code>test_v2_*.py</code> (80 ファイル・1154 件) で <code>compat.set_mode('v2')</code> を明示する。その他は gs との比較なので k64 モードで走る (<a href="../pysad/tests/script_tests/conftest.py"><code>conftest.py</code></a>)。</li>
+<li>テストは <a href="../pysad/tests/"><code>pysad/tests/</code></a> (<code>test_*.py</code>)。2026-12-04 の未明の通しは、<strong>3224 通過・36 skip・失敗 0</strong> (合計 3260 件。下の <code>--ignore</code> の 3 本と、遅い 1 本 (12 件) を除く <code>test_*.py</code> 250 ファイル。走らせ方と skip の内訳は <a href="27_benchmarks.html">27_benchmarks.md</a> §5.1)。v2 の試験は <code>test_v2_*.py</code> (80 ファイル・1155 件) で <code>compat.set_mode('v2')</code> を明示する。その他は gs との比較なので k64 モードで走る (<a href="../pysad/tests/script_tests/conftest.py"><code>conftest.py</code></a>)。</li>
 <li>実行:</li>
 </ul>
 <p><code>py -3.12 -m pytest pysad/tests -q --ignore=pysad/tests/script_tests/test_bend_feeddown.py --ignore=pysad/tests/script_tests/test_coord.py --ignore=pysad/tests/script_tests/test_sext_radiation.py
