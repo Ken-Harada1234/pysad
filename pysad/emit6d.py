@@ -1418,6 +1418,10 @@ def _tbende_core(st: _State, el: Bend, enarad: bool = True):
     drhob = rhob - rho0
     f1r = 0.0
     f2r = 0.0
+    fbits = _lat._bend_k1_fringe_bits(el)
+    if fbits & 8:
+        # v2 (B345): 入口の四極成分の非線形フリンジ (追跡 tbendi.f の ttfrin(…, 4, ak, al, 0) と同じ位置: F1 の線形のフリンジと端の前)
+        st.piece(lambda c: _lat._tqfrie_cod(c, ak, al), jac=lambda c: _jac_tqfrie(c, ak, al))
     if fb1 != 0.0 and (mfring > 0 or mfring == -1):
         dyfr1 = fb1 * phibl**2 / 6.0
         _tblfre(st, fb1**2 * phibl / 24.0, dyfr1, 4.0 * dyfr1 / fb1**2 if fringe_fl else 0.0)
@@ -1515,10 +1519,15 @@ def _tbende_core(st: _State, el: Bend, enarad: bool = True):
         if face_kt is not None:
             # v2 (P2 項目 5): 四極の磁場も端面から始まる模型。半径方向の入口の面で楔形の領域の四極の蹴り (lattice._face_kt)
             st.piece(lambda c: _lat._face_kick_cod(c, face_kt[0]), jac=lambda c: _lat._face_kick_jac(c, face_kt[0]))
+        aln_k, al_k = aln, al0
+        if v2 and (f1r != 0.0 or f2r != 0.0 or al != al0):
+            # v2 (B346): F1 つき (FRINGE ≠ 0) では、追跡 (tbendi.f: alc = al − f1r − f2r、akxn = ak·alx/al) と同じく、長さの補正 (alcorr) の後の al で配る。
+            # K64 の tbende.f は補正の前の al0 で割るので (rbc = 1 − fs/al0、akx = ak·alx/al0)、積分した K1 が al/al0 倍に減り、断片の長さの和も al にならない
+            aln_k, al_k = (al - f1r - f2r) / ndiv, al
         for n in range(n1, n2 + 1):
-            alx, alr = _tbendal(n, ndiv, f1r, f2r, aln)
-            akx = ak * alx / al0
-            phi1 = phi0 * alx / al0
+            alx, alr = _tbendal(n, ndiv, f1r, f2r, aln_k)
+            akx = ak * alx / al_k
+            phi1 = phi0 * alx / al_k
             _tbendecorr(st, (akx + akx0) * 0.5, (alx + alx0) * 0.5, rho0)
             akx0 = akx
             alx0 = alx
@@ -1542,6 +1551,9 @@ def _tbende_core(st: _State, el: Bend, enarad: bool = True):
     if f2r != 0.0:
         dyfr2 = fb2 / rhob**2 / 6.0
         _tblfre(st, -fb2**2 / rhob / 24.0, dyfr2, 4.0 * dyfr2 / fb2**2 if fringe_fl else 0.0)
+    if fbits & 16:
+        # v2 (B345): 出口の四極成分の非線形フリンジ (端と F1 の線形のフリンジの後、−K1)
+        st.piece(lambda c: _lat._tqfrie_cod(c, -ak, al), jac=lambda c: _jac_tqfrie(c, -ak, al))
     if enarad:
         st.tradke(alr, phi1, tin=tin, tout=tout)
 
@@ -1939,7 +1951,8 @@ def _bende_fast(st, el, enarad):
         dx, dy, dz, th, dth, alg, phig = chg
     return _ek.k_bend(st.cod, st.T, st.D, st.B, st.codr0, st.transr, st._S, st.PH, float(el.L), ang, k0, k1,
                       _g0(el, 'E1'), _g0(el, 'E2'), has_chg, dx, dy, dz, th, dth, alg, phig,
-                      enarad, True, True, st.want_jac, st.want_db, st.radcod, _compat.v2(), _compat.bend_ecorr_flags())
+                      enarad, True, True, st.want_jac, st.want_db, st.radcod, _compat.v2(),
+                      _compat.bend_ecorr_flags() | _lat._bend_k1_fringe_bits(el))
 
 
 def _quade_fast(st, el, krad):

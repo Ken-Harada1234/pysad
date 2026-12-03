@@ -221,6 +221,7 @@ v2 モードの実装は、特記がなければ**gs と比べていない** (gs
 | K1≠0 の BEND の K1 の定義 (B160) | 両 | 誤りではなく K1 の暗黙の定義 ((1 + hx)∂b/∂x 一様)。B' 一様の elegant・MAD とは K2 = +hK1 の差。SAD → 他コードは K2 = −hK1 を足す。直さない。要判断は上の K1 の暗黙の定義の行 (docs/29 A59、`history/v23_U1.md`) |
 | `MessageName` の細部 | 両 | gs と違う点が 4 つある (受け取ったままの gs で確認): (1) `General::narg` などの組み込みのメッセージの本文を pysad は持たず、`Undefined MessageName General::"narg"` を返す (gs は本文)。(2) 未定義の `f::usage` の表示が、gs は `General::usage`、pysad は `General::"usage"`。(3) tag に変数を渡した `MessageName[f, tag]` は、gs が tag を保持して `General::tag`、pysad は変数の値を使う。(4) 第 1 引数が文字列の `MessageName["f","usage"]` は、gs が `"f"::"usage"`、pysad は Undefined の文 |
 | QUAD のフリンジ F1 の放射 (追跡) | 両 | K64 と同じ値を返す。**F1 による放射の減りが入っていない** (B344。未修正): QUAD (L = 0.4、K1 = 0.8、FRINGE = 3、F1 = 0.1) の損失が、勾配が線形に立ち上がる模型の式・main trunk より約 9% 大きい (物理ガイド 13 章 §4.7、docs/39 §3.5)。Emittance[] の QUAD・MULT の F1 の放射、ANGLE = 0 の BEND・ANGLE つきの MULT の F1 の放射は、同じ比較をしていない |
+| F1 つき (FRINGE = 3) の K1 ≠ 0 の BEND の、δ ≠ 0 の CALC と追跡 | v2 | 設計軌道 (δ = 0) の差 (K64 の B346) は v2 で直した (行列 4e-12)。δ ≠ 0 では、F1 の大きいときに差が残る (ASTRID2 の偏向磁石に F1 を足した変形、δ = 2%: F1 = 0.05 m で行列の成分 4e-7、0.2 m で 7e-6・チューン 2e-5)。**残りの原因は未確認**。k64 モードは K64 のまま (δ = 0 でも合わない) |
 
 ## 5. gs 側の問題で比べられないもの
 

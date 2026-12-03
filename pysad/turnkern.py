@@ -20,7 +20,7 @@ NP = 16            # P の列数
 #   K_DRIFT: 0 L, 1 is_cavity (RFSW OFF の空洞: 設計軌道上でも _drift_matrix_at_cod を使う)
 #   K_THIN : 0 L, 1 ak, 2 kord, 3 dx, 4 dy, 5 th
 #   K_QUAD : 0 L, 1 K1, 2 fringe, 3 f1in, 4 f2in, 5 f1out, 6 f2out, 7 mfring, 8 dx, 9 dy, 10 th
-#   K_BEND : 0 L, 1 ANGLE, 2 K0, 3 K1, 4 E1, 5 E2, 6 has_chg, 7 dx, 8 dy, 9 dz, 10 th, 11 dth, 12 alg, 13 phig
+#   K_BEND : 0 L, 1 ANGLE, 2 K0, 3 K1, 4 E1, 5 E2, 6 has_chg, 7 dx, 8 dy, 9 dz, 10 th, 11 dth, 12 alg, 13 phig, 14 端の四極成分のフリンジの条件 (B345: 8 = 入口、16 = 出口。klin の bit 32 が立っているときだけ使う)
 
 
 @njit(**NJ)
@@ -123,7 +123,7 @@ def turn4(i0, kind, has_off, P, Mlin, Klin, T0, hasT0, cod, Mtot, mats, cods, de
             T = np.eye(6)
             rc = k_bend(c, T, Z66, Z66, Z6, Z66, S3, PH, P[i, 0], P[i, 1], P[i, 2], P[i, 3], P[i, 4], P[i, 5],
                         P[i, 6] != 0.0, P[i, 7], P[i, 8], P[i, 9], P[i, 10], P[i, 11], P[i, 12], P[i, 13],
-                        False, False, False, True, False, False, v2, klin)
+                        False, False, False, True, False, False, v2, (klin | int(P[i, 14])) if (klin & 32) != 0 else klin)
             if rc != 0:
                 return i, 2
             cod[:] = c

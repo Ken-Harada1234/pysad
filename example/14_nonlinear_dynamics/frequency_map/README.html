@@ -174,6 +174,7 @@ gs を走らせるスクリプト (<code>gs_fmap_compare_*</code>・<code>fmap_c
 <li>D の絶対値の閾値 (D &gt; −5 など) は周回数・窓に依存する (周回数を 2 倍にすると D が約 1 下がる)。別の条件の結果とは比べられない。</li>
 <li>RDT・ADTS の予想は、1 次の RDT が駆動する共鳴だけの場合 ASTRID2 では当たらない。4 次の項・非共鳴の補正を入れても ASTRID2・KEK-LS は改善しなかった。</li>
 <li>追跡の gs との比較は NORFSW・NORAD の座標だけで、pysad を k64 モード (四極 2 次の積分器。gs と同じ) にしたときに一致する。v2 の既定 (四極 4 次) は積分器が違うので一致しない。保存済みの <code>gs_fmap_kekls.*</code> の 8 点は、積分器を変える前の表から選んだ点 (<code>.pysad.txt</code> は v2 の既定で取り直した出力)。K64 に NAFF が無いので、gs の座標に pysad の NAFF をかけている。カオス的な点 (D &gt; −3 など) は初期値の 1e-13 m の摂動の増幅と同じ大きさで食い違いうる。</li>
+<li>保存済みの <code>fmap_variants_*.out.txt</code>・<code>fmap_check_*.out.txt</code> と、その表・図は、v2 の四極の本体の積分器が 2 次 (K64 と同じ) だったときの追跡で作ったもの。今の v2 の既定 (4 次) で同じ台本を走らせ直した標準出力と、差の読み方は <a href="rerun_20261203/README.html"><code>rerun_20261203/</code></a> (D の統計は点数の 1〜2% の範囲で同じ。保存済みの出力は、それを読む試験があるので書き換えていない)。</li>
 <li>補正つき・PF リング・MPW の RDT の予想は未確認。誤差つきの統計は ASTRID2 (補正なし) と KEK-LS (補正なし)。</li>
 <li>保存済みの <code>fmap_astrid2.table.txt</code>・<code>fmap_kekls.table.txt</code> は 4 次の合成の四極の積分器で作ったもの。<code>gs_fmap_*.pysad.txt</code> など一部の保存済みの出力・台本の標準出力の見出しには、作業中の呼び名 (S1・R5 など) が残っている。</li>
 <li>保存済みの <code>.pysad.txt</code> のうち <code>gs_fmap_astrid2</code>・<code>fmap_check_gs_rfsw</code>・<code>fn_FrequencyMap_MomentumAcceptance</code> は現行の v2 で取り直した (保存済みの出力との座標の差は相対 1e-5 程度 (絶対 3e-9 m)。gs との比較の出力 (<code>.out.txt</code>) は取り直していない)。他の台本の出力は取り直していない。</li>

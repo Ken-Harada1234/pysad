@@ -226,6 +226,8 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <li><a href="#b342-端の縦磁場-ψ-の歳差を本体の回転と-1-回で回す-b137-の原因">B342 端の縦磁場 ψ の歳差を本体の回転と 1 回で回す (B137 の原因)</a></li>
 <li><a href="#b343-emittance-の-bend-の出口のフリンジ-f1-の断片の放射">B343 Emittance[] の BEND の出口のフリンジ F1 の断片の放射</a></li>
 <li><a href="#b344-追跡の-quad-の線形フリンジ-f1-の放射">B344 追跡の QUAD の線形フリンジ F1 の放射</a></li>
+<li><a href="#b345-calcemittance-の-k1--0-の-bend-に両端の四極成分の非線形フリンジが無い">B345 CALC・Emittance[] の K1 ≠ 0 の BEND に、両端の四極成分の非線形フリンジが無い</a></li>
+<li><a href="#b346-calcemittance-の-f1-つきの-k1--0-の-bend-はk1-を長さの補正の前の長さで配る">B346 CALC・Emittance[] の F1 つきの K1 ≠ 0 の BEND は、K1 を長さの補正の前の長さで配る</a></li>
 </ul>
 </li>
 <li><a href="#5-開発者への依頼の要点">5. 開発者への依頼の要点</a></li>
@@ -237,7 +239,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <main>
 <div class="meta">元: 30_sad_bug_report.md <span class="nav-links">| <a href="../search.html">検索</a> | <a href="../index.html">入口</a></span></div>
 <h1 id="30-sad-k64-のバグ報告-pysad-移植中に見つかったもの">30. SAD K64 のバグ報告 (pysad 移植中に見つかったもの)</h1>
-<p><strong>載せている番号</strong>: B01〜B167・B180〜B201・B220〜B227・B230〜B243・B250・B260・B270・B290〜B292・B320〜B326・B330〜B337・B340〜B344 を載せる。それ以外の番号は欠番 (使っていない)。B160 は「誤りではなく K1 の暗黙の定義」に再分類、B161 は v2 で直した、B162 は Touschek の損失率の式の適用範囲で v2 は Piwinski 型の式を既定にしている。</p>
+<p><strong>載せている番号</strong>: B01〜B167・B180〜B201・B220〜B227・B230〜B243・B250・B260・B270・B290〜B292・B320〜B326・B330〜B337・B340〜B346 を載せる。それ以外の番号は欠番 (使っていない)。B160 は「誤りではなく K1 の暗黙の定義」に再分類、B161 は v2 で直した、B162 は Touschek の損失率の式の適用範囲で v2 は Piwinski 型の式を既定にしている。</p>
 <blockquote>
 <p>対象: SAD K64 (github KatsOide/SAD、WSL Ubuntu でビルドした <code>bin/gs</code>)。ソースは <code>&lt;SAD&gt;/src</code>、<code>Packages/</code>。
 材料: docs/29_sad_quirks.md、docs/history/work_*.md、docs/history/00_RESUME.md。行番号は 2026-10-13〜16 の照合時点のソース。
@@ -2399,6 +2401,24 @@ pysad 自身の不具合は K64 のバグではないのでここには入れな
 <td>推定 (軌道に沿った古典放射の積分との比較。F1 の場の形は、BEND の追跡と四極の線形フリンジの式からの読み)</td>
 <td>未修正 (両モードとも K64 のまま)</td>
 </tr>
+<tr>
+<td>B345</td>
+<td>CALC・Emittance[] の BEND (ANGLE ≠ 0、K1 ≠ 0) は、両端の四極成分の非線形フリンジを掛けない (追跡 <code>tbendi</code> は <code>ttfrin</code> を両端で掛ける) 〔詳細〕</td>
+<td><code>tbende.f</code> (CALC・Emittance[])・<code>tbendi.f</code> (追跡: <code>ttfrin(…, 4, ±ak, al, 0)</code>)</td>
+<td>複合機能の偏向磁石のあるリングで、δ ≠ 0・COD のある閉軌道のまわりの CALC の光学が、追跡の写像のヤコビアンと K1·x0² の大きさで食い違う。チューンで δ² に比例 (ASTRID2、δ = 2%: νx 4.9e-5、νy 6.3e-4。2 次の色収差の 3%)</td>
+<td>低</td>
+<td>確定 (受け取ったままのソース、要素ごとの CALC の行列と追跡のヤコビアンの比較、運動方程式の独立な積分、解析式)</td>
+<td>v2 で修正 (CALC・Emittance[] に、追跡と同じ条件でフリンジとその線形化を入れる)。k64 モードは K64 のまま</td>
+</tr>
+<tr>
+<td>B346</td>
+<td>CALC・Emittance[] の F1 つき (FRINGE ≠ 0) の K1 ≠ 0 の BEND は、積分した K1 を長さの補正 (alcorr) の前の長さ al0 で配る (追跡 <code>tbendi</code> は補正の後の al)。積分した K1 が al/al0 倍に減る 〔詳細〕</td>
+<td><code>tbende.f</code> (<code>akx=ak*alx/al0</code>、<code>rbc=1.d0-fs/al0</code>)・<code>tbendi.f</code> (<code>akxn(n)=ak*alx(n)/al</code>)</td>
+<td>フリンジ F1 つきの複合機能の偏向磁石のあるリングで、設計軌道 (δ = 0) の CALC のチューンが、K64 自身の追跡と合わない (ASTRID2 の偏向磁石に F1 を足した変形: F1 = 0.05 m で νy 5.9e-4、0.2 m で 7.3e-3)。差は F1 の 2 乗に比例</td>
+<td>中</td>
+<td>確定 (受け取ったままの gs の CALC と TrackParticles の比較、ソース、積分した K1 の比 al/al0 の見積もり)</td>
+<td>v2 で修正 (CALC・Emittance[] も補正の後の al で配る)。k64 モードは K64 のまま</td>
+</tr>
 </tbody>
 </table>
 <h2 id="1-落ちる動かない-重要度-高">1. 落ちる・動かない (重要度 高)</h2>
@@ -3592,6 +3612,7 @@ pysad 自身の不具合は K64 のバグではないのでここには入れな
 <li>影響: 厚い 6 極のあるリングで、CALC の dν/dδ・フィードダウン (軌道のずれ × K2) が追跡と O(K2·x_co·L²) ずれる (K2 L = 0.4 で 4e-4 (相対))。δ = 0 の線形光学や 6 極のない部分には出ない。</li>
 <li>pysad での扱い: <strong>v2 で修正 (k64 は K64 のまま)</strong>: v2 は CALC・Emittance[] の厚い多極 (SEXT・OCT・DECA・DODECA、L ≠ 0) の COD の写像と解析ヤコビアンを、追跡 <code>tthin</code> と同じ 4 次の力勾配型の分割 (L(1/2−α)・キック/2・αL・補正キック・αL・キック/2・L(1/2−α)、α = 1/√12、補正キックの係数は <code>tquad.f</code> の f1〜f5) にした (<code>lattice._tthine_cod</code>・<code>_thin4_corr</code>、<code>emit6d._jac_thin4</code>、<code>elkern._tthine_map</code>・<code>_jac_thin4</code>。行列は 4 次の写像の COD まわりの微分を連鎖律の解析式の積で作る)。L = 0 は変えない。</li>
 <li>確認: CALC の写像は追跡の 1 刻みと 1e-14 以内で一致、行列は厳密な運動方程式の積分と L⁵ で一致 (k64 は L³)、dν/dδ は追跡と 3e-6 (相対) 以内。</li>
+<li>強い 6 極のある小さなリングの例: ASTRID2 (0.58 GeV、周長 45.7 m。6 極は L = 0.15 m・0.075 m、K2 = −11.7・8.7) では、k64 の CALC の dν/dδ が、微小振幅の追跡と x で −0.028、y で −0.040 違う (δ = ±2% のチューンの差 (3.5e-4〜1.6e-3) の、δ に比例する部分)。要素ごとの CALC の行列と追跡のヤコビアンの差は、δ = 2% で 6 極 1 台あたり 1e-4。v2 では 3e-6 以下になり、δ に比例する差が消える。k64 の CALC の値は、受け取ったままの K64 の gs と 2e-7 以内で同じ。残る δ² の差は B345。</li>
 <li>対象外・試験: MULT (<code>tmulke</code> の分割) と BEND の 6 極成分は対象外。試験 <code>test_v250_calc_thick_sext_4th.py</code>・<code>test_v250_chromaticity_bend.py</code>。</li>
 </ul>
 <h3 id="b330-cavi-の端の収束端のエネルギー変化に-1β-が無い">B330 CAVI の端の収束・端のエネルギー変化に 1/β が無い</h3>
@@ -3717,6 +3738,57 @@ pysad 自身の不具合は K64 のバグではないのでここには入れな
 <li>pysad での扱い: <strong>未修正</strong> (両モードとも K64 と同じ値)。直すには、追跡 (Python と numba のカーネル)・Emittance[]・MULT の F1・光子の記録の位置を、同じ模型でそろえて変える必要がある。</li>
 <li>数値: 物理ガイド 13 章 §4.7 の表 (<code>rad_04_fringe_f1_ramp.py</code> の (d))。main trunk は F1 による減りが入る (<a href="39_k64_vs_main_trunk.html">39_k64_vs_main_trunk.md</a> §3.5)。</li>
 </ul>
+<h3 id="b345-calcemittance-の-k1--0-の-bend-に両端の四極成分の非線形フリンジが無い">B345 CALC・Emittance[] の K1 ≠ 0 の BEND に、両端の四極成分の非線形フリンジが無い</h3>
+<ul>
+<li>現象: 複合機能の偏向磁石 (ANGLE ≠ 0、K1 ≠ 0) のあるリングで、δ ≠ 0 の CALC のチューンが、微小振幅の追跡 (NAFF) のチューンと δ² に比例して違う。ASTRID2 (0.58 GeV、周長 45.7 m。偏向磁石 12 台: L = 0.85 m、30°、K1 L = −1.426) で、6 極の分 (B326) を除いた差は、δ = ±1% で (νx, νy) = (1.2e-5, 1.5e-4)、±2% で (4.9e-5, 6.2e-4)。δ = 0 の設計の光学には出ない。</li>
+<li>原因: 追跡の <code>tbendi.f</code> は、K1 ≠ 0 の BEND の入口と出口で、四極の硬い端の非線形フリンジ <code>ttfrin</code> (nord = 4。入口 +K1、出口 −K1。条件は DISFRIN = 0、FRINGE &gt; −4、入口は FRINGE ≠ 2、出口は FRINGE ≠ 1) を掛ける。CALC・Emittance[] の <code>tbende.f</code> は、これに当たるもの (QUAD の <code>tqfrie</code>) を呼ばない。フリンジは x0 = y0 = 0 では恒等写像だが、閉軌道が x0 ≠ 0 のとき、そのまわりの線形化は x 面で [[1 + a, 0], [−g, 1 − a]]、y 面で [[1 − a, 0], [−g, 1 + a]] (a = ±K1 x0²/(4L(1 + δ))、g = 2a px0/x0) になる。</li>
+<li>確度の根拠: 確定。(1) 受け取ったままの K64 のソース (<code>tbendi.f</code> に <code>ttfrin</code> の呼び出しが 2 つ、<code>tbende.f</code> には無い)。(2) 要素ごとの比較: δ = 2% の閉軌道のまわりで、偏向磁石 1 台の CALC の 2×2 の行列と、追跡の写像の差分のヤコビアンが 9e-5 (x)・4e-5 (y) 違い、差は δ² に比例 (δ = 0.5%・1%・2% で 4.0e-6・1.6e-5・6.5e-5)。(3) 偏向磁石 1 台の CALC の写像は、同じ磁場の定義 (docs/29 A59) の運動方程式の独立な数値積分 (フリンジなし) と 1e-10 で合い、追跡から <code>ttfrin</code> の 2 回を除いた写像も同じ値になる。違いは端のフリンジの有無だけ。(4) 解析式 Δνx = Σ (a/2π)(βx px0/x0 − αx)、Δνy = Σ (a/2π)(βy px0/x0 + αy) が、追跡と CALC の差を、垂直で 1〜2%、水平で 3〜8% (絶対値で 4e-6 以下) で再現する (物理ガイド 12 章 §7 の (12.12b))。(5) k64 モードの CALC の値は、受け取ったままの K64 の gs の CALC (<code>DP0</code> = ±0.02 の <code>Twiss["NX"・"NY", "$$$"]</code>) と 2e-7 以内で同じ。(6) 大きなリング A (3 GeV、周長 603.1 m、3563 要素。K1 ≠ 0 の偏向磁石 160 台) でも同じ形になる: δ = +2% の CALC − 追跡 (νx, νy) は、k64 が (−7.3e-5, −6.6e-5)、フリンジを入れない v2 が (−8.3e-6, −2.6e-5)、v2 が (4.7e-7, 1.1e-7)。</li>
+<li>影響: δ ≠ 0 (クロマティシティの 2 次、δ ごとの線形のチューン) と、COD のある閉軌道 (誤差つき) のまわりの CALC・Emittance[] の線形の光学。大きさは K1 x0²/(4L) で、軌道のずれが数 mm のとき行列の成分で 1e-5〜1e-4。設計軌道の光学・エミッタンスには出ない。</li>
+<li>pysad での扱い: <strong>v2 で修正</strong> (<code>compat.bend_k1_fringe_calc()</code>。<code>compat.set_bend_k1_fringe_calc(False)</code> で切って、修正の有無の差を測れる)。<code>lattice._bend_k1_fringe_bits</code> が追跡と同じ条件を旗 (8 = 入口、16 = 出口) にし、CALC の 3 つの経路 (numba の <code>elkern._bend_core</code>、Python の <code>lattice._bend_k1_cod_matrix</code>、Emittance[] の <code>emit6d._tbende_core</code>) が、QUAD と同じ <code>tqfrie</code> の写像と解析ヤコビアンを両端に掛ける。v2 の CALC のチューンは、δ = ±2% で追跡と (3e-7, 6e-6) で合う (偏向磁石 1 台の行列は 4e-7。残りは、追跡の端が薄い写像であること: B117)。k64 モードは K64 のまま。</li>
+<li>試験: <code>test_v2_bend_k1_fringe_calc.py</code> (11 件: v2 の CALC と追跡のヤコビアンの一致 (FRINGE = 0・1・2、端の角つき、ANGLE つきの MULT)、k64 の値が gs と同じこと、旗の条件、3 つの経路の一致、設計の光学が変わらないこと、同じ Lattice で互換モードを切り替えたときの追従)。確認スクリプトと出力は <code>example/14_nonlinear_dynamics/frequency_map/rerun_20261203/</code> と <code>physics_guide/scripts/opt_06_bend_k1_fringe_tune.py</code>。</li>
+<li>限界: 要素ごとの比較は ASTRID2 と、その偏向磁石に FRINGE・端の角を足した変形だけ (チューンの比較は大きなリング A でも行った)。F1 つき (FRINGE = 3) の K1 ≠ 0 の BEND には、これとは別の F1 の 2 乗に比例する差がある (B346。v2 で修正)。DISFRIN = 1 の BEND は、CALC が DISFRIN を見ない (B134) ので合わない。ANGLE ≠ 0・K1 ≠ 0 の MULT は、pysad では BEND と同じ本体を通るので同じ結果になる (ASTRID2 の偏向磁石を MULT に替えた変形で、v2 は 4e-7、k64 は 9e-5)。gs の MULT の CALC とは比べていない。SOL 領域内の BEND は比べていない。main trunk の扱いは調べていない。</li>
+</ul>
+<h3 id="b346-calcemittance-の-f1-つきの-k1--0-の-bend-はk1-を長さの補正の前の長さで配る">B346 CALC・Emittance[] の F1 つきの K1 ≠ 0 の BEND は、K1 を長さの補正の前の長さで配る</h3>
+<ul>
+<li>現象: フリンジ F1 つき (FRINGE ≠ 0) の複合機能の偏向磁石 (ANGLE ≠ 0、K1 ≠ 0) のあるリングで、設計軌道 (δ = 0) の CALC のチューンが、同じ gs の TrackParticles から出したチューンと合わない。ASTRID2 (0.58 GeV、周長 45.7 m) の偏向磁石 12 台 (L = 0.85 m、30°、K1 L = −1.426) に F1 と FRINGE = 3 を足した変形で、受け取ったままの K64 の gs (NORFSW・NORAD):</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>F1 [m]</th>
+<th>gs の CALC (νx, νy の端数)</th>
+<th>gs の TrackParticles の 1 周の差分のヤコビアンのトレースから</th>
+<th>差</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0 (F1 なし)</td>
+<td>0.1799899、0.1401776</td>
+<td>0.1799899、0.1401777</td>
+<td>6e-8、9e-8 (差分の誤差)</td>
+</tr>
+<tr>
+<td>0.05</td>
+<td>0.1799371、0.0825076</td>
+<td>0.1798980、0.0830949</td>
+<td>3.9e-5、5.9e-4</td>
+</tr>
+<tr>
+<td>0.2</td>
+<td>0.1793513、0.0937374</td>
+<td>0.1785196、0.0864149</td>
+<td>8.3e-4、7.3e-3</td>
+</tr>
+</tbody>
+</table>
+<p>(端数は 0〜0.5 に折り返した値。F1 = 0.2 の gs の <code>NY</code> は 1.9063。) 偏向磁石 1 台の CALC の行列と追跡のヤコビアンの差は、F1 = 0.05 で 7.1e-5、0.2 で 9.6e-4 (F1 の 2 乗に比例)。
+- 原因: K64 は、F1 つきの BEND の軌道の長さを al = al0 − ((φ0·fb1)² + (φ0·fb2)²)/(48 al0)·sin((φ0 − e1 − e2)/2)/sin(φ0/2) に補正する (<code>alcorr</code>。al0 は入力の L)。追跡の <code>tbendi.f</code> は、本体の長さを alc = al − f1r − f2r とし、断片ごとの積分した K1 を <code>akxn(n) = ak·alx(n)/al</code> で配るので、和は入力の K1 (= ak) になる。CALC・Emittance[] の <code>tbende.f</code> は、<code>rbc = 1 − fs/al0</code>・<code>alc = al·rbc</code>・<code>akx = ak·alx/al0</code> と、補正の前の al0 で割る。断片の長さの和は al·rbc + fs で al にならず、積分した K1 の和は ak·al/al0 (F1 = 0.05 m で 3.95e-5 だけ小さい。ΔK1L = 5.6e-5) になる。
+- 確度の根拠: 確定。(1) 上の表 (gs だけでの CALC と追跡の比較。F1 = 0 では合う)。(2) 受け取ったままのソースの 3 行。(3) pysad の k64 モードは、CALC も追跡も gs と同じ値 (CALC 2e-7、追跡 5e-7 以内) を出し、同じ差を再現する。(4) CALC の配り方を追跡と同じにすると (v2)、δ = 0 で偏向磁石 1 台の行列が追跡のヤコビアンと 4e-12、チューンが 3e-11 で合う。
+- 影響: フリンジ F1 を FRINGE ≠ 0 で効かせた複合機能の偏向磁石の、CALC・Emittance[] の設計の光学。F1 の 2 乗と K1 L に比例する。F1 = 0 または FRINGE = 0、K1 = 0 の BEND には出ない。
+- pysad での扱い: <strong>v2 で修正</strong> (<code>emit6d._tbende_core</code> の K1 ≠ 0 の分岐: 本体の長さを al − f1r − f2r、K1 と角の配り方を al で割る)。v2 の CALC のチューンは、gs の TrackParticles から出したチューンと 5e-7 以内。k64 モードは K64 のまま (gs の CALC と同じ値)。F1 つきの K1 ≠ 0 の BEND は Python の経路だけを通る (numba の核は F1 = 0 のときだけ)。
+- 試験: <code>test_v2_bend_k1_fringe_calc.py</code> (B346 の 3 件: v2 の一致、k64 が gs と同じこと、FRINGE = 0 では変わらないこと)。
+- 限界: 確認は ASTRID2 の偏向磁石に F1 を足した変形だけ (実在の値ではない)。v2 でも、δ = 2% では F1 = 0.2 m のとき行列の成分で 7e-6、チューンで 2e-5 の差が残る (F1 = 0.05 m では 4e-7。原因は未確認)。K1 = 0 の分岐 (角で配る) は変えていない。放射つき (Emittance[] の U0・減衰) への影響は比べていない (K1 と角の配り方が 4e-5 変わるだけ)。main trunk の扱いは調べていない。</p>
 <h2 id="5-開発者への依頼の要点">5. 開発者への依頼の要点</h2>
 <p>優先して直してほしい順に:</p>
 <ol>

@@ -193,6 +193,7 @@ py -3.12 physics_guide/scripts/ham_01_lorentz_potential.py      # 01a、付録 C
 | `opt_03_qmdiag_etwiss.py` | 12 | 12 章 (12_linear_optics.md) の補完: qmdiag の代数的な証明、特別な場合、拡張 Twiss (etwiss2ri・tfetwiss) |
 | `opt_04_gaps.py` | 12 | 12 章 (12_linear_optics.md) の導出の途中式の確認 (本文の補足の式 (12.10)〜(12.12)と、§3.2・§5・§6・§7・§8 の途中式) |
 | `opt_05_bend_edge_chromaticity.py` | 12 | 偏向磁石の硬い端の縦磁場による垂直の蹴り $\Delta p_y = \mp h\,y\,p_x/p_z$ と、垂直の色収差への寄与 (12_linear_optics.md §7 の (12.12a))。追跡とフリンジなしの写像の差 0.044 の内訳 |
+| `opt_06_bend_k1_fringe_tune.py` | 12 | $K_1 \ne 0$ の偏向磁石の両端の四極のフリンジによる、$\delta^2$ に比例するチューンのずれ (12_linear_optics.md §7 の (12.12b))。式・フリンジの有無の CALC の差・追跡との差の比較 (ASTRID2) |
 | `quad_08_derivations.py` | 04 | 04_quad.md の途中式を sympy・数値で確かめる (本文の「展開」の各行に対応) |
 | `quad_09_fringe_noise.py` | 04 | 04_quad.md §7.2 の検証: 非線形フリンジと Maxwell の場の端の ODE の差 (相対 0.1〜3%) の中身を調べる |
 | `quad_10_gaps.py` | 04 | 04_quad.md の第 2 回の監査で足した途中式 (Q-01〜Q-12) を sympy・mpmath で確かめる |

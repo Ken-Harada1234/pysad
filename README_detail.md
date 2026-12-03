@@ -404,7 +404,7 @@ pysad の試験が走らせる台本と、その gs・pysad の画面表示は [
 | [`24_adts_rdt_primer.md`](docs/24_adts_rdt_primer.md) | **入門**: ADTS・RDT・周波数マップ・LMA を何をどうやって求めたか (25・26 の前に読む。図と数値は `example/14_nonlinear_dynamics/primer/primer_*`) |
 | [`25_resonance_terms_adts.md`](docs/25_resonance_terms_adts.md) | 6 極の共鳴駆動項・ADTS・クロマティシティ。台本の関数 `ResonanceDrivingTerms[]`・`AmplitudeTuneShift[]`・`ChromaticityTerms[]` |
 | [`26_frequency_map_lma.md`](docs/26_frequency_map_lma.md) | 周波数マップと局所運動量アクセプタンス (LMA)。台本の関数 `FrequencyMap[]`・`MomentumAcceptance[]`・`TouschekLifetimeLMA[]` |
-| [`27_benchmarks.md`](docs/27_benchmarks.md) | SAD (K64) との照合ベンチマーク一覧と回帰・試験の現状 |
+| [`27_benchmarks.md`](docs/27_benchmarks.md) | SAD (K64) との照合ベンチマーク一覧と回帰・試験の現状。CALC の光学と追跡の写像の線形化の整合 (δ ≠ 0・COD つき。4 つのリング) |
 | [`28_v2_vs_k64.md`](docs/28_v2_vs_k64.md) | pysad v2 (既定) と k64 (`PYSAD_COMPAT=k64`) の違いの一覧 (機能・動作ごとの表: v2 の動作、k64 の動作、K64 のバグの番号) |
 | [`29_sad_quirks.md`](docs/29_sad_quirks.md) | SAD の癖・仕様・ビルド依存の挙動と pysad での扱い |
 | [`30_sad_bug_report.md`](docs/30_sad_bug_report.md) | pysad の移植中に見つかった SAD K64 のバグ・癖の報告 (B 番号) |

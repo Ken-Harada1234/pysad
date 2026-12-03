@@ -307,7 +307,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 </table>
 <p>フラグ (RAD, RFSW, FLUC/DAMPONLY, CELL/INS, RADCOD, INTRES…) は tffs.f の <code>type flagset</code> と tflag.f。初期値は initb1.f の defflg と track.f のコピー。</p>
 <h2 id="5-pysad-のモジュール地図">5. pysad のモジュール地図</h2>
-<p>pysad は <code>pysad/</code> の 120 本の Python ファイル (計 87170 行。2026-12-03 に実測) でできている。次の表は、SAD の機能ごとにどのモジュールが受け持つか (内容)、行数、翻訳元の SAD のファイル (直訳元) を並べたものである。表は上から、MAIN 部・光学・エミッタンス・マッチング・追跡・機能別・台本・FFS の順に近い。</p>
+<p>pysad は <code>pysad/</code> の 120 本の Python ファイル (計 87255 行。2026-12-04 に実測) でできている。次の表は、SAD の機能ごとにどのモジュールが受け持つか (内容)、行数、翻訳元の SAD のファイル (直訳元) を並べたものである。表は上から、MAIN 部・光学・エミッタンス・マッチング・追跡・機能別・台本・FFS の順に近い。</p>
 <table>
 <thead>
 <tr>
@@ -368,7 +368,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 </tr>
 <tr>
 <td>emit6d.py / teigen.py / emit_extra.py</td>
-<td style="text-align: right;">2931 / 492 / 362</td>
+<td style="text-align: right;">2944 / 492 / 362</td>
 <td>Emittance[] / EMIT: 6D 一周 (T + D、量子励起 B)、tradke、tcave/trf0、tecalc (synchm、固有値 teigen/tnorm の直訳)、close_z、RADCOD、報告の全行、EMITXE.. の下限、Emittance[] のオプション (OneTurnInformation/Matrix)</td>
 <td>temit.f, tturne.f, photons.f tradke, tcave.f, tmulte.f, emit.n</td>
 </tr>
@@ -452,7 +452,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 </tr>
 <tr>
 <td>compat.py</td>
-<td style="text-align: right;">244</td>
+<td style="text-align: right;">268</td>
 <td><strong>互換モード</strong>。<code>mode()</code>・<code>set_mode()</code>・<code>v2()</code>・<code>k64()</code>。環境変数 <code>PYSAD_COMPAT=k64\|v2</code>。docs/12 §16.6、docs/28</td>
 <td>— (pysad 独自)</td>
 </tr>

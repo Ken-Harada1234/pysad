@@ -1909,6 +1909,14 @@ def _bend_core(c, T, D, B, codr0, transr, S, PH, al0, phi0, k0, k1, e1, e2, enar
         nrad = 1 + int(abs(al0 * rbc / EPSRAD * PH[CRAD] * (PH[H0] * b)**2))
         ndiv = max(ndiv, int(nrad * PH[EMIDIV] * PH[EMIDIB]),
                    1 + int(abs(phib * PH[H0] * PH[ANRAD]) / EPSRAD / 1e6 * PH[EMIDIV] * PH[EMIDIB]))
+    if ak != 0.0 and (klin & 8) != 0:
+        # v2 (B345): 入口の四極成分の非線形フリンジ (追跡 tbendi.f の ttfrin。K64 の tbende.f には無い)
+        if want_jac:
+            okf, Jf = _jac_tqfrie(c, ak, al)
+            if not okf:
+                return 1
+            _piece(Jf, T, D, B, want_jac, want_db, symp_fix)
+        _tqfrie(c, ak, al)
     M = _edge_chain(c, rhob, e1, True, edgefix)
     _piece(M, T, D, B, want_jac, want_db, symp_fix)
     # v2 (edgefix): 端の角 e のある面では、場の中の行路が x*tan(e) だけ短い。最初の tradke に入口、最後の tradke に出口の分を渡す
@@ -1957,6 +1965,14 @@ def _bend_core(c, T, D, B, codr0, transr, S, PH, al0, phi0, k0, k1, e1, e2, enar
         c[:] = cn
     M = _edge_chain(c, rhob, e2, False, edgefix)
     _piece(M, T, D, B, want_jac, want_db, symp_fix)
+    if ak != 0.0 and (klin & 16) != 0:
+        # v2 (B345): 出口の四極成分の非線形フリンジ (−K1)
+        if want_jac:
+            okf, Jf = _jac_tqfrie(c, -ak, al)
+            if not okf:
+                return 1
+            _piece(Jf, T, D, B, want_jac, want_db, symp_fix)
+        _tqfrie(c, -ak, al)
     if enarad:
         _tradke(c, T, D, B, codr0, transr, S, PH, alr, phi1, want_jac, want_db, radcod, tin, tout)
     return 0

@@ -135,10 +135,34 @@ def set_bend_dk_fix(m):
     _bend_dk_fix = m
 
 
+# ---------------------------------------------------------------------------------------------
+# B345 (v2): CALC・Emittance[] の K1≠0 の BEND (ANGLE≠0) の両端に、四極成分の非線形フリンジ (追跡 tbendi.f の ttfrin) を入れる。
+# K64 の tbende.f には無く、動いた軌道 (δ≠0・COD) のまわりの線形化が追跡の写像のヤコビアンと食い違う。v2 だけ (k64 は K64 のまま)。
+# _bend_k1_fringe_calc は測定・試験用の上書き (None: v2 なら True、True/False: 強制。k64 では常に False)。
+# ---------------------------------------------------------------------------------------------
+_bend_k1_fringe_calc = None
+
+
+def bend_k1_fringe_calc():
+    """True if CALC and Emittance[] apply the nonlinear quadrupole fringe at both ends of a BEND with K1 nonzero (v2 only; default on).
+    CALC・Emittance[] が K1≠0 の BEND の両端に四極成分の非線形フリンジを入れるなら True (v2 のみ。設定しなければ有効)。"""
+    if mode() != 'v2':
+        return False
+    return True if _bend_k1_fringe_calc is None else bool(_bend_k1_fringe_calc)
+
+
+def set_bend_k1_fringe_calc(m):
+    """Override whether CALC applies the K1 fringe of a BEND (None reverts to the default); for measurements and tests.
+    CALC の BEND の K1 の端のフリンジを入れるかを上書きする (None で既定に戻す)。測定・試験用"""
+    global _bend_k1_fringe_calc
+    _bend_k1_fringe_calc = m
+
+
 def bend_ecorr_flags():
     """Return the integer flags passed to the BEND (K1 nonzero) correction kernel `perfkern_bend.bendecorr` of CALC.
-    CALC の BEND (K1≠0) の補正カーネル (perfkern_bend.bendecorr) に渡す整数の旗: 1 = K1 の定義 'lin' (B160)、2 = B161 の dk の修正"""
-    return (1 if bend_k1_lin() else 0) | (2 if bend_dk_fix() else 0) | (4 if v2() else 0)       # 4 = B250 (xsxkx の符号。bendebody だけが見る。v2 のとき)
+    CALC の BEND (K1≠0) の補正カーネル (perfkern_bend.bendecorr) に渡す整数の旗: 1 = K1 の定義 'lin' (B160)、2 = B161 の dk の修正、
+    4 = B250 (xsxkx の符号。bendebody だけが見る。v2 のとき)、32 = B345 の端のフリンジを使う (turnkern が、要素ごとの条件 8・16 を足すかどうかに使う)"""
+    return (1 if bend_k1_lin() else 0) | (2 if bend_dk_fix() else 0) | (4 if v2() else 0) | (32 if bend_k1_fringe_calc() else 0)
 
 
 # ---------------------------------------------------------------------------------------------

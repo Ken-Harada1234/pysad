@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="generator" content="md_to_html"><meta name="viewport" content="width=device-width,initial-scale=1"><title>周波数マップの統計の取り直し (2026-12-03)</title><style>
+:root { --fg:#1f2328; --muted:#59636e; --line:#d1d9e0; --bg:#ffffff; --bg2:#f6f8fa; --acc:#0969da; }
+@media (prefers-color-scheme: dark) { :root { --fg:#e6edf3; --muted:#9198a1; --line:#3d444d; --bg:#0d1117; --bg2:#151b23; --acc:#4493f8; } }
+* { box-sizing: border-box; }
+body { margin:0; color:var(--fg); background:var(--bg); font:15px/1.7 "Yu Gothic UI","Meiryo","Hiragino Sans",system-ui,sans-serif; }
+nav { position:fixed; top:0; left:0; bottom:0; width:300px; overflow:auto; padding:16px 14px; border-right:1px solid var(--line); background:var(--bg2); font-size:13px; }
+nav ul { list-style:none; margin:0; padding-left:12px; } nav > ul, nav .toc > ul { padding-left:0; }
+nav a { color:var(--fg); text-decoration:none; display:block; padding:2px 4px; border-radius:4px; } nav a:hover { background:var(--line); }
+nav .ttl { font-weight:700; margin-bottom:8px; color:var(--muted); }
+main { margin-left:300px; padding:24px 40px 80px; max-width:1180px; }
+body.nonav main { margin-left:0; margin-right:auto; }
+a { color:var(--acc); }
+h1 { font-size:1.7em; border-bottom:1px solid var(--line); padding-bottom:.3em; }
+h2 { font-size:1.35em; border-bottom:1px solid var(--line); padding-bottom:.25em; margin-top:2em; }
+h3 { font-size:1.12em; margin-top:1.6em; }
+code { background:var(--bg2); padding:.15em .35em; border-radius:4px; font-size:.9em; font-family:Consolas,"Cascadia Mono",monospace; }
+pre { background:var(--bg2); padding:12px 14px; border-radius:6px; overflow:auto; border:1px solid var(--line); }
+pre code { background:none; padding:0; }
+blockquote { margin:1em 0; padding:.6em 1em; border-left:4px solid #d29922; background:var(--bg2); color:var(--fg); }
+table { border-collapse:collapse; margin:1em 0; display:block; overflow:auto; max-width:100%; font-size:13.5px; }
+th, td { border:1px solid var(--line); padding:5px 10px; } th { background:var(--bg2); position:sticky; top:0; cursor:pointer; white-space:nowrap; }
+th:hover { color:var(--acc); } tr:nth-child(even) td { background:var(--bg2); }
+figure { margin:1.2em 0; padding:10px; border:1px solid var(--line); border-radius:6px; background:#fff; }
+figure img { max-width:100%; height:auto; display:block; margin:0 auto; }
+figcaption { color:#59636e; font-size:12.5px; margin-top:6px; text-align:center; }
+details { margin:1em 0; border:1px solid var(--line); border-radius:6px; padding:0 14px; }
+details > summary { cursor:pointer; font-weight:700; padding:10px 0; font-size:1.05em; }
+details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px; }
+.meta { color:var(--muted); font-size:12.5px; margin-bottom:1.5em; } .meta a { color:var(--acc); }
+@media (max-width: 900px) { nav { position:static; width:auto; border-right:0; } main { margin-left:0; padding:16px; } }
+</style></head><body>
+<nav><div class="ttl">目次</div><div class="toc">
+<ul>
+<li><a href="#条件">条件</a></li>
+<li><a href="#ファイル">ファイル</a></li>
+<li><a href="#確認スクリプトの結果">確認スクリプトの結果</a></li>
+<li><a href="#δ-の予想の部分の修正の前後-astrid2">δ の予想の部分の、修正の前後 (ASTRID2)</a></li>
+<li><a href="#未確認限界">未確認・限界</a></li>
+</ul>
+</div>
+</nav>
+<main>
+<div class="meta">元: README.md <span class="nav-links">| <a href="../../../../search.html">検索</a> | <a href="../../../../index.html">入口</a></span></div>
+<h1 id="周波数マップの統計の取り直し-2026-12-03">周波数マップの統計の取り直し (2026-12-03)</h1>
+<p>一つ上のフォルダの保存済みの出力 (<code>fmap_variants_*.out.txt</code> など) は、v2 の四極の本体の積分器が 2 次 (K64 と同じ) だったときに作った。このフォルダは、同じ台本を今の v2 の既定で走らせ直した標準出力と、差の原因を調べた確認スクリプト。保存済みの出力は書き換えていない (それを読む試験がある)。比較の表と読み方は <a href="../../../../docs/26_frequency_map_lma.html">docs/26 §9.9</a>。</p>
+<h2 id="条件">条件</h2>
+<ul>
+<li>pysad の v2 の既定 (四極の本体の積分器 4 次、CALC の厚い 6 極 4 次、δ ≠ 0 の ADTS に偏向磁石の 3 次の項、CALC の K1 ≠ 0 の偏向磁石の端の四極のフリンジ)。RFSW・RAD・FLUC OFF、LOSSAMPL = 0.1 m、1024 周、Hann 窓 (周回数・窓を変える台本を除く)。</li>
+<li>ASTRID2 (0.58 GeV、周長 45.7 m)、大きなリング A (KEK-LS。3 GeV、周長 603.1 m)。格子と振幅の範囲は、一つ上のフォルダの台本のまま。</li>
+<li>台本と引数は、一つ上のフォルダの <code>fmap_variants.py</code> (<code>errors astrid2 1</code>・<code>errors astrid2 3</code>・<code>mpw</code>・<code>delta astrid2 xdp</code>・<code>delta astrid2 ydp</code>・<code>delta kekls xdp</code>・<code>naff astrid2</code>・<code>lambda astrid2</code>・<code>grid astrid2 81 61</code>) と <code>fmap_grid_summary.py</code>。台本を別のフォルダに複製して走らせた (表と図は複製の側に出る。ここには標準出力だけを置く)。</li>
+<li>標準出力の警告の行の先頭にあった計算機の絶対パスは、ファイル名だけにした。ほかは出力のまま。</li>
+<li><strong>δ の台本の出力は 2 つある</strong>。追跡は 1 回だけ (取り直し)。追跡のあとの「δ ごとの線形のチューン・ADTS・共鳴の予想」の部分を、CALC の修正 (docs/30 の B345。下の確認スクリプトで見つけた) の前と後で作った。<code>*.before_B345.out.txt</code> が修正の前、<code>*.out.txt</code> が修正の後 (後は、追跡の表を <code>--reuse</code> で読んで作った)。</li>
+<li>修正の前の δ の出力の行にある「偏向磁石の 3 次は δ ≠ 0 では入らない」は、走らせたときの台本の古い注記で、実際の計算には偏向磁石の 3 次の項が入っている (<code>adts(delta=)</code> の既定。有無で ADTS の値が変わることを確かめた)。台本の注記は直した。</li>
+</ul>
+<h2 id="ファイル">ファイル</h2>
+<table>
+<thead>
+<tr>
+<th>ファイル</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>fmap_variants_errors_astrid2_1.out.txt</code>・<code>_3.out.txt</code></td>
+<td>誤差つき (×1・×3)</td>
+</tr>
+<tr>
+<td><code>fmap_variants_mpw.out.txt</code></td>
+<td>挿入光源 (MPW) つき</td>
+</tr>
+<tr>
+<td><code>fmap_variants_delta_astrid2_xdp.out.txt</code>・<code>_ydp.out.txt</code>・<code>fmap_variants_delta_kekls_xdp.out.txt</code> (と <code>.before_B345</code>)</td>
+<td>x–δ・y–δ の周波数マップと共鳴の予想</td>
+</tr>
+<tr>
+<td><code>fmap_variants_naff_astrid2.out.txt</code></td>
+<td>周回数・窓への依存</td>
+</tr>
+<tr>
+<td><code>fmap_variants_lambda_astrid2.out.txt</code></td>
+<td>6 極の強さを λ 倍</td>
+</tr>
+<tr>
+<td><code>fmap_variants_grid_astrid2_81x61.out.txt</code>・<code>fmap_grid_summary.out.txt</code></td>
+<td>格子の細かさ</td>
+</tr>
+<tr>
+<td><code>check_linear_tune_delta_vs_tracking.py</code>・<code>.astrid2.out.txt</code>・<code>.kekls.out.txt</code></td>
+<td>δ ≠ 0 の CALC のチューンと、微小振幅 (1 μm) の追跡 + NAFF のチューンを比べる。k64、v2 (端の四極のフリンジを CALC に入れない = B345 の修正の前)、v2 (今) の 3 通り</td>
+</tr>
+<tr>
+<td><code>check_calc_vs_tracking_jacobian_by_element.py</code>・<code>.v2.out.txt</code> (と <code>.v2.before_B345</code>)・<code>.k64.out.txt</code></td>
+<td>δ = 2% の閉軌道のまわりで、要素ごとに CALC の行列と追跡の写像の差分のヤコビアンを比べる (ASTRID2。行列の成分ごと)</td>
+</tr>
+<tr>
+<td><code>check_calc_vs_tracking_jacobian_4d.py</code>・<code>.astrid2.*</code>・<code>.astrid2_dy.*</code>・<code>.astrid2_err.*</code>・<code>.mpw.*</code>・<code>.kekls.*.out.txt</code></td>
+<td>CALC が要素ごとに作る 4×4 の行列をそのまま使う比較 (x–y の結合があってもよい)。δ = 2% の ASTRID2、垂直のずれ、ずれとロール、挿入光源 (MPW) つき、大きなリング A。v2 と k64</td>
+</tr>
+<tr>
+<td><code>check_calc_vs_tracking_jacobian_by_type.py</code>・<code>.kekls.*.out.txt</code>・<code>.pf2005.*.out.txt</code>・<code>.ddba.*.out.txt</code></td>
+<td>同じ比較を、リングを選んで、要素の種類ごとにまとめる (大きなリング A、PF の 2005 年の設定、DDBA。v2 と k64)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="確認スクリプトの結果">確認スクリプトの結果</h2>
+<p>δ の周波数マップの台本は、δ ごとの線形のチューンを CALC (<code>lat.twiss_table(delta=δ)</code>) で出す。この値が保存済みの出力と今で違う (δ = ±2% で 4〜10e-4)。原因を調べて、K64 の CALC の 2 つの問題に行き着いた。</p>
+<ul>
+<li><strong>CALC と追跡のチューンの差</strong> (<code>check_linear_tune_delta_vs_tracking</code>): CALC − 追跡 (νx, νy) は次のとおり。ASTRID2:</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>δ</th>
+<th>k64</th>
+<th>v2 (B345 の修正の前)</th>
+<th>v2 (今)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>−2%</td>
+<td>+3.5e-4, −2.2e-5</td>
+<td>−4.8e-5, −6.1e-4</td>
+<td>+4.3e-7, +5.6e-6</td>
+</tr>
+<tr>
+<td>−1%</td>
+<td>+2.0e-4, +1.7e-4</td>
+<td>−1.2e-5, −1.5e-4</td>
+<td>+1.0e-7, +7.5e-7</td>
+</tr>
+<tr>
+<td>0</td>
+<td>−5e-10, −6e-10</td>
+<td>−5e-10, −6e-10</td>
+<td>−5e-10, −6e-10</td>
+</tr>
+<tr>
+<td>+1%</td>
+<td>−2.9e-4, −5.5e-4</td>
+<td>−1.2e-5, −1.5e-4</td>
+<td>+8.9e-8, −5.9e-7</td>
+</tr>
+<tr>
+<td>+2%</td>
+<td>−7.8e-4, −1.6e-3</td>
+<td>−4.9e-5, −6.3e-4</td>
+<td>+3.4e-7, −5.4e-6</td>
+</tr>
+</tbody>
+</table>
+<p>k64 の CALC の値は、受け取ったままの K64 の gs の CALC (<code>DP0</code> を変えた <code>Twiss["NX", "$$$"]</code>) と 6 桁まで同じ。追跡のチューンは v2 と k64 で 5e-5 以内で同じ。</p>
+<p>大きなリング A (3563 要素。K1 ≠ 0 の偏向磁石 160 台):</p>
+<table>
+<thead>
+<tr>
+<th>δ</th>
+<th>k64</th>
+<th>v2 (B345 の修正の前)</th>
+<th>v2 (今)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>−2%</td>
+<td>+2.9e-5, +2.2e-5</td>
+<td>−6.0e-6, −2.1e-5</td>
+<td>+3.1e-7, −4.6e-8</td>
+</tr>
+<tr>
+<td>−1%</td>
+<td>+1.9e-5, +1.6e-5</td>
+<td>−1.5e-6, −5.4e-6</td>
+<td>+7.9e-8, −5.5e-9</td>
+</tr>
+<tr>
+<td>0</td>
+<td>−1.4e-8, −1.6e-8</td>
+<td>−1.4e-8, −1.6e-8</td>
+<td>−1.4e-8, −1.6e-8</td>
+</tr>
+<tr>
+<td>+1%</td>
+<td>−2.9e-5, −2.6e-5</td>
+<td>−1.8e-6, −6.0e-6</td>
+<td>+1.1e-7, +2.6e-8</td>
+</tr>
+<tr>
+<td>+2%</td>
+<td>−7.3e-5, −6.6e-5</td>
+<td>−8.3e-6, −2.6e-5</td>
+<td>+4.7e-7, +1.1e-7</td>
+</tr>
+</tbody>
+</table>
+<p>このリングは軌道のずれが小さい (分散が小さい) ので差も小さいが、同じ形 (k64 は δ に比例する部分 + δ² に比例する部分、修正の前の v2 は δ² に比例する部分だけ) で、修正の後は 5e-7 以内になる。
+- <strong>要素ごとの比較</strong> (<code>check_calc_vs_tracking_jacobian_by_element</code>、ASTRID2、δ = +2%): CALC の 2×2 の行列と追跡のヤコビアンの差の最大の成分 (x 面)。</p>
+<table>
+<thead>
+<tr>
+<th>要素</th>
+<th>k64</th>
+<th>v2 (B345 の修正の前)</th>
+<th>v2 (今)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>厚い 6 極 SD (L = 0.15 m)</td>
+<td>1.1e-4</td>
+<td>2.5e-6</td>
+<td>2.3e-8</td>
+</tr>
+<tr>
+<td>厚い 6 極 SF (L = 0.075 m)</td>
+<td>8.7e-5</td>
+<td>2.8e-6</td>
+<td>2.4e-8</td>
+</tr>
+<tr>
+<td>偏向磁石 BH (L = 0.85 m、30°、K1 ≠ 0)</td>
+<td>9.2e-5</td>
+<td>9.1e-5</td>
+<td>3.5e-9 (y 面は 4.2e-7)</td>
+</tr>
+<tr>
+<td>四極 QF2</td>
+<td>8.4e-6</td>
+<td>2.2e-7</td>
+<td>2.6e-7</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>要素の種類ごとの比較</strong> (<code>check_calc_vs_tracking_jacobian_by_type</code>、大きなリング A の 3563 要素、δ = +2%。軌道のずれは最大 2.8 mm): CALC の行列と追跡のヤコビアンの差の最大の成分。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>要素の種類 (数)</th>
+<th>k64</th>
+<th>v2 (今)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>6 極 (520)</td>
+<td>7.3e-7</td>
+<td>1.0e-8</td>
+</tr>
+<tr>
+<td>偏向磁石 (800。うち K1 ≠ 0 は 160)</td>
+<td>6.1e-7</td>
+<td>5.3e-11</td>
+</tr>
+<tr>
+<td>四極 (440)</td>
+<td>1.3e-8</td>
+<td>5.7e-9</td>
+</tr>
+<tr>
+<td>8 極 (320)</td>
+<td>1.5e-9</td>
+<td>4.1e-10</td>
+</tr>
+<tr>
+<td>ドリフト・空洞・マーカー・モニター</td>
+<td>7e-11 以下</td>
+<td>7e-11 以下</td>
+</tr>
+<tr>
+<td>1 周のチューンの差 (CALC − 追跡のヤコビアン。νx、νy)</td>
+<td>+7.3e-5、+6.7e-5</td>
+<td>−4.8e-7、−1.0e-7</td>
+</tr>
+</tbody>
+</table>
+<p>v2 は、どの種類の要素でも 1e-8 以内で合う。PF (<code>pf_2005_036nmrad.sad</code>、2.5 GeV、187.0 m、δ = 1%) と DDBA (<code>DDBA_03_v05_12.sad</code>、5 GeV、731.4 m、δ = 1%) でも同じ比較をした。1 周のチューンの差 (CALC − 追跡のヤコビアン) は、PF で k64 (+1.2e-5、−3.3e-5)・v2 (−7.5e-8、+3.9e-8)、DDBA で k64 (+3.1e-4、+6.3e-4)・v2 (−1.9e-8、−4.4e-8)。4 つのリングの表は docs/27 §7。COD つきの例 (ASTRID2 の四極 QF3 の 12 台に DX = 0.3 mm、δ = 0。<code>.astrid2_qf3dx.*.out.txt</code>。ラティスは <code>ASTRID2_v01_01.sad</code> の QF3 の定義に <code>DX=0.0003</code> を足したもの) では、k64 (−1.2e-4、−2.2e-4)・v2 (+7.0e-8、+6.5e-8)。
+- <strong>結合のある場合</strong> (<code>check_calc_vs_tracking_jacobian_4d</code>): 要素の行列の差の最大 (種類) と、1 周のチューンの差。</p>
+<table>
+<thead>
+<tr>
+<th>場合</th>
+<th>k64</th>
+<th>v2 (今)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ASTRID2 の四極 12 台に DY = 0.3 mm (y の軌道 1.5 mm)</td>
+<td>8.8e-6 (6 極)、チューン (−7.6e-6, −4.8e-5)</td>
+<td>3.7e-9 (四極)、(+6.0e-9, +3.2e-8)</td>
+</tr>
+<tr>
+<td>四極に DX・DY・ロール、偏向磁石にロール・DY</td>
+<td>7.5e-4 (偏向磁石)、(−1.1e-4, −7.5e-5。結合した 2 つのモード、位相の小さい順)</td>
+<td>5.2e-9 (四極)、(+1.6e-8, +2.3e-8)</td>
+</tr>
+<tr>
+<td>挿入光源 (MPW) つき、δ = 1%</td>
+<td>4.7e-5 (6 極)、(−2.7e-4, −5.4e-4)</td>
+<td>6.5e-8 (四極)、(+8.7e-8, −6.1e-7)</td>
+</tr>
+</tbody>
+</table>
+<p>この方法は、CALC に追跡と同じ入口の軌道を渡すので、出口の軌道の差 (CALC の写像 − 追跡) も出る。v2 は 1e-9 m 以下。k64 は厚い 6 極で 2e-7 m (MPW つき、軌道のずれ 5.9 mm) まで違う。</p>
+<ul>
+<li><strong>読み方</strong>:<ul>
+<li>k64 の差の、δ に比例する部分 (dν/dδ で x −0.028、y −0.040) は、厚い 6 極の CALC の線形化が 2 次の分割であること (docs/30 の B326。v2 は追跡と同じ 4 次の分割)。</li>
+<li>δ² に比例する部分 (νx で −0.12 δ²、νy で −1.5 δ²) は、K1 ≠ 0 の偏向磁石の両端の四極成分の非線形フリンジ。K64 の追跡は掛けるが、K64 の CALC には無い (docs/30 の B345)。偏向磁石 1 台の CALC の写像 (フリンジなし) は、運動方程式の独立な数値積分と 1e-10 で合うので、違いは端のフリンジの有無だけ。v2 は CALC にも入れた。導出と解析式は物理ガイド 12 章 §7 の (12.12b)。</li>
+<li>修正の前の v2 の 6 極の差 (2.5e-6) は、修正の後に 2e-8 になった。CALC の閉軌道が追跡の閉軌道と少しずれていた分と見ている (切り分けはしていない)。四極の差 (2e-7) は修正の前後で変わらない (原因は調べていない)。</li>
+</ul>
+</li>
+</ul>
+<h2 id="δ-の予想の部分の修正の前後-astrid2">δ の予想の部分の、修正の前後 (ASTRID2)</h2>
+<table>
+<thead>
+<tr>
+<th>量</th>
+<th>修正の前</th>
+<th>修正の後</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>δ = −2%・+2% の線形のチューン νx</td>
+<td>0.19386・0.19749</td>
+<td>0.19391・0.19754</td>
+</tr>
+<tr>
+<td>同じく νy</td>
+<td>0.15664・0.15979</td>
+<td>0.15725・0.16041</td>
+</tr>
+<tr>
+<td>最小振幅の点: 追跡のチューンと、線形 + ADTS の差の最大 (νx、νy)。x–δ</td>
+<td>0.0001、0.0007</td>
+<td>0.0000、0.0000 (5e-5 未満)</td>
+</tr>
+<tr>
+<td>同じ量、y–δ</td>
+<td>0.0001、0.0007</td>
+<td>0.0000、0.0000 (5e-5 未満)</td>
+</tr>
+<tr>
+<td>予想した作動点の領域に入る D &gt; −4 の点の割合 (面積、対照、p)。x–δ (16 点)</td>
+<td>0.31 (0.023、0.023、p = 0.013)</td>
+<td>0.38 (0.024、0.024、p = 0.005)</td>
+</tr>
+<tr>
+<td>同じ量、y–δ (5 点)</td>
+<td>1.00 (0.108、0.114、p = 0.025)</td>
+<td>1.00 (0.106、0.113、p = 0.025)</td>
+</tr>
+</tbody>
+</table>
+<p>修正の後は、追跡のチューン (最小振幅の点) が、δ ごとの線形のチューン (CALC) と ADTS の和で 4 桁まで再現される。</p>
+<h2 id="未確認限界">未確認・限界</h2>
+<ul>
+<li>比べたのは ASTRID2・大きなリング A・PF・DDBA の 4 つ (誤差なし、δ = 1% か 2%) と、ASTRID2 のずれ・ロールつきの 3 例、挿入光源つきの 1 例。ずれ・ロールは、同じ値を同じ名前の磁石の全部に入れた例 (乱数の誤差ではない)。SOL のあるリング、RFSW ON の 6 次元では比べていない。結合のない場合だけ (Twiss の表の β・α・μ から 2×2 の行列を作る)。</li>
+<li>v2 に残る差 (δ = 2% で νy 5e-6、偏向磁石の y 面の行列 4e-7) は、追跡の偏向磁石の端が薄い写像であること (docs/30 の B117) と見ているが、切り分けていない。</li>
+<li>計算時間は、ほかの計算が同じ計算機で動いていたので目安。</li>
+</ul>
+</main><script>
+document.querySelectorAll('table').forEach(function (t) {
+  t.querySelectorAll('th').forEach(function (th, i) {
+    th.title = 'クリックで並べ替え';
+    th.addEventListener('click', function () {
+      var tb = t.querySelector('tbody'); if (!tb) return;
+      var rows = Array.from(tb.querySelectorAll('tr')); var asc = th.dataset.asc !== '1'; th.dataset.asc = asc ? '1' : '0';
+      var num = function (s) { var v = parseFloat(String(s).replace(/[,×倍%]/g, '')); return isNaN(v) ? null : v; };
+      rows.sort(function (a, b) {
+        var x = (a.children[i] || {textContent: ''}).textContent.trim(), y = (b.children[i] || {textContent: ''}).textContent.trim();
+        var nx = num(x), ny = num(y);
+        var c = (nx !== null && ny !== null) ? nx - ny : x.localeCompare(y, 'ja'); return asc ? c : -c; });
+      rows.forEach(function (r) { tb.appendChild(r); });
+    });
+  });
+});
+function openTarget() {
+  var id = decodeURIComponent(location.hash.slice(1)); if (!id) return;
+  var el = document.getElementById(id); if (!el) return;
+  for (var p = el.parentElement; p; p = p.parentElement) { if (p.tagName === 'DETAILS') p.open = true; }
+  el.scrollIntoView();
+}
+window.addEventListener('hashchange', openTarget); openTarget();
+</script></body></html>

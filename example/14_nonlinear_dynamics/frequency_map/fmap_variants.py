@@ -288,7 +288,7 @@ def mode_delta(ring, plane, workers):
         np.nanmax(np.abs(ex)), np.nanmax(np.abs(ey)), 'y' if plane == 'xdp' else 'x'))
     ex2 = pred_x[imin, :] - nuxm[imin, :]
     ey2 = pred_y[imin, :] - nuym[imin, :]
-    print('   線形のチューン + ADTS (その点の J) との差の最大 |Δνx| = %.4f、|Δνy| = %.4f (δ ごとの ADTS、6 極 2 次 + 8 極 + 運動学・フリンジ。偏向磁石の 3 次は δ ≠ 0 では入らない)' % (np.nanmax(np.abs(ex2)), np.nanmax(np.abs(ey2))))
+    print('   線形のチューン + ADTS (その点の J) との差の最大 |Δνx| = %.4f、|Δνy| = %.4f (δ ごとの ADTS、6 極 2 次 + 8 極 + 運動学・フリンジ + 偏向磁石の 3 次の項)' % (np.nanmax(np.abs(ex2)), np.nanmax(np.abs(ey2))))
     # (2) 予想したチューンと追跡のチューンの差、共鳴線の近く
     ok = np.isfinite(Dm)
     errp = np.hypot(pred_x - nuxm, pred_y - nuym)

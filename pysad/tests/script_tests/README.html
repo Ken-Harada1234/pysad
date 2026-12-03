@@ -1471,6 +1471,16 @@ py -3.12 -m pytest pysad/tests/script_tests/test_wake.py -q  (1 ファイルだ�
 <td>フリンジ F1 のある BEND の Emittance[] の放射 (B343): v2 の U0 が線形の立ち上がりの式・追跡の損失と合う、K1 → 0 でつながる、k64 は K64 の値</td>
 </tr>
 <tr>
+<td><a href="test_v2_bend_k1_fringe_calc.py"><code>test_v2_bend_k1_fringe_calc.py</code></a></td>
+<td>14</td>
+<td>K1 ≠ 0 の BEND の CALC と追跡の整合 (B345・B346): v2 の CALC の行列が、δ = 2% の閉軌道のまわりで追跡の写像の差分のヤコビアンと合う (FRINGE = 0・1・2、端の角つき、ANGLE つきの MULT、F1 つき)。k64 は K64 のまま (受け取ったままの gs の CALC・TrackParticles の値を固定)。旗の条件、CALC の 3 つの経路の一致、設計の光学が変わらないこと、同じ Lattice でのモードの切り替え。ASTRID2 のラティス (clone のリポジトリにだけある) を使う</td>
+</tr>
+<tr>
+<td><a href="test_v2_calc_matches_tracking_4d.py"><code>test_v2_calc_matches_tracking_4d.py</code></a></td>
+<td>5</td>
+<td>v2 の CALC の要素ごとの 4×4 の行列が、追跡の写像の差分のヤコビアンと 1e-6 以内で合うこと (docs/27 §7): ASTRID2 の δ = 2%、垂直のずれ、ずれとロール、挿入光源 (MPW) つき。k64 は K64 のままの差 (厚い 6 極・K1 ≠ 0 の BEND・ずれた BEND) を持つこと。CALC か追跡の片方だけを変えると落ちる見張り</td>
+</tr>
+<tr>
 <td><a href="test_epicssad_readonly.py"><code>test_epicssad_readonly.py</code></a></td>
 <td>10</td>
 <td>EPICS の関数の読み取り専用版 (<code>pysad/epicssad_readonly.py</code>): 元との一致・書き込みの処理が無いこと・どの設定でも書けないこと</td>

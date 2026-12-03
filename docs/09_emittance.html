@@ -583,6 +583,18 @@ pysad <code>FFS.print_emit</code> はこの全行を同じ書式で出す (docs/
 <td>偏向磁石 24 台のリング (L = 1 m) で U0 が線形の立ち上がりの式 U0 ∝ L − F1/3 と 1e-5 (K64 は F1 = 0.1 で −3.2%)。追跡の損失とも合う。物理ガイド 13 章 §4.7</td>
 </tr>
 <tr>
+<td>B345</td>
+<td>CALC・Emittance[] の BEND (ANGLE ≠ 0、K1 ≠ 0) は、両端の四極成分の非線形フリンジを掛けない (追跡は掛ける)</td>
+<td>追跡と同じ条件 (DISFRIN = 0、FRINGE &gt; −4、入口は FRINGE ≠ 2、出口は FRINGE ≠ 1) でフリンジとその線形化を掛ける</td>
+<td>δ ≠ 0・COD のある閉軌道のまわりの行列が、追跡のヤコビアンと 4e-7 で合う (K64 は 9e-5。ASTRID2、δ = 2%)。設計軌道では変わらない。物理ガイド 12 章 §7</td>
+</tr>
+<tr>
+<td>B346</td>
+<td>CALC・Emittance[] の F1 つき (FRINGE ≠ 0) の K1 ≠ 0 の BEND は、積分した K1 を長さの補正の前の al0 で配る (追跡は補正の後の al)</td>
+<td>追跡と同じく al で配る (本体の長さ al − f1r − f2r)</td>
+<td>δ = 0 の行列が追跡のヤコビアンと 4e-12 で合う (K64 は F1 = 0.05 m で 7e-5、チューン νy で 5.9e-4。gs の CALC と TrackParticles の差と同じ)。F1 = 0・FRINGE = 0 では変わらない</td>
+</tr>
+<tr>
 <td>B14</td>
 <td>tsolqum (放射なしの MULT) の z の dv の項が −0.25·(ap−dv)·aln0</td>
 <td>tsolqu と同じ −dv·aln0</td>

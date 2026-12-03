@@ -320,6 +320,18 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <td>B161</td>
 </tr>
 <tr>
+<td>CALC・Emittance[] の BEND (ANGLE≠0、K1≠0) の両端の四極成分の非線形フリンジ</td>
+<td>(<code>compat.bend_k1_fringe_calc()</code>) 追跡 (<code>tbendi</code> の <code>ttfrin</code>) と同じ条件 (DISFRIN = 0、FRINGE &gt; −4、入口は FRINGE ≠ 2、出口は FRINGE ≠ 1) で、<code>tqfrie</code> の写像と解析ヤコビアンを両端に掛ける。δ ≠ 0・COD のある閉軌道のまわりの行列が、追跡のヤコビアンと 4e-7 で合う (ASTRID2、δ = 2%)</td>
+<td>掛けない (K64 の <code>tbende.f</code> のまま。追跡のヤコビアンと 9e-5 違い、チューンが δ² に比例してずれる)。設計軌道では両モードとも同じ</td>
+<td>B345</td>
+</tr>
+<tr>
+<td>CALC・Emittance[] の F1 つき (FRINGE≠0) の BEND (ANGLE≠0、K1≠0) の、積分した K1 の配り方</td>
+<td>追跡 (<code>tbendi</code>) と同じく、長さの補正の後の al で配る (本体の長さ al − f1r − f2r、<code>akx = ak·alx/al</code>)。積分した K1 の和が入力の K1。δ = 0 の CALC の行列が追跡のヤコビアンと 4e-12 で合う</td>
+<td>補正の前の al0 で配る (K64 の <code>tbende.f</code> のまま。積分した K1 が al/al0 倍に減り、設計の光学が追跡と合わない: F1 = 0.05 m で νy 5.9e-4)。F1 = 0・FRINGE = 0 では両モードとも同じ</td>
+<td>B346</td>
+</tr>
+<tr>
 <td>四極の本体の積分 (CALC・Emittance[]・追跡)</td>
 <td>4 次の合成 (<code>pysad/quadbody.py</code>)。軌道がずれたとき CALC・Emittance[] の四極の行列が 1e-7〜1e-6 変わる</td>
 <td>K64 の 2 次の Strang 分割 (<code>quadbody.set_scheme(0)</code> と同じ)</td>

@@ -620,6 +620,28 @@ def _tblfre_cod(cod: np.ndarray, dxfr: float, dyfr: float, dyfra: float) -> np.n
     return cod
 
 
+def _bend_k1_fringe_bits(el) -> int:
+    """v2 (B345): ANGLE≠0・K1≠0 の BEND の両端の、四極成分の非線形フリンジ (tqfrie) を CALC・Emittance[] に入れるかの旗。
+    追跡 (tbendi.f) は両端で ttfrin (nord = 4、±K1) を掛けるが、K64 の CALC・Emittance[] (tbende.f) には無く、動いた軌道 (δ ≠ 0・COD) の
+    まわりの線形化が追跡と K1·x² の大きさで食い違う。v2 は追跡と同じ条件で入れる。k64 は 0 (K64 のまま)。
+    戻り: 8 = 入口 (DISFRIN = 0 かつ FRINGE > −4 かつ FRINGE ≠ 2)、16 = 出口 (同じく FRINGE ≠ 1)。bend_ecorr_flags() の旗に OR して渡す"""
+    if not _compat.bend_k1_fringe_calc():
+        return 0
+    return _bend_k1_fringe_cond(el)
+
+
+def _bend_k1_fringe_cond(el) -> int:
+    """B345 の、互換モードに依らない要素ごとの条件 (8 = 入口、16 = 出口)。1 周の CALC の表 (turnkern の P[14]) にはこれを入れ、
+    使うかどうかは呼び出しのたびに bend_ecorr_flags() の bit 32 で決める (表を作った後に互換モードを切り替えても追従する)"""
+    g = lambda k: float(getattr(el, k, 0.0) or 0.0)
+    if float(el.ANGLE) == 0.0 or g('K1') == 0.0 or float(el.L) == 0.0:
+        return 0
+    _fb1, _fb2, mfring, fringe = _bend_fringe_params(el)
+    if not fringe or mfring <= -4:
+        return 0
+    return (8 if mfring != 2 else 0) | (16 if mfring != 1 else 0)
+
+
 _RBH = 0.5 + 1.0 / math.sqrt(12.0)
 _RBL = 1.0 / 6.0 / _RBH
 
@@ -2498,6 +2520,12 @@ def _bend_k1_cod_matrix(el, cod: np.ndarray):
     rho0 = al / phi0
     ndiv = 1 + int(abs(phi0 / EPSBEND))
     aln = al / ndiv
+    fbits = _bend_k1_fringe_bits(el)
+    if fbits:
+        from .emit6d import _jac_tqfrie
+    if fbits & 8:
+        # v2 (B345): 入口の四極成分の非線形フリンジ (追跡 tbendi.f の ttfrin と同じ位置: 端の前)
+        st.piece(lambda cc: _tqfrie_cod(cc, ak, al), symp_z=False, jac=lambda cc: _jac_tqfrie(cc, ak, al))
     c, M = _bend_edge_chain(st.cod.copy(), np.eye(6), rhob, g('E1'), True)
     st.cod = c
     st.apply(M)
@@ -2521,6 +2549,9 @@ def _bend_k1_cod_matrix(el, cod: np.ndarray):
     c, M = _bend_edge_chain(st.cod.copy(), np.eye(6), rhob, g('E2'), False)
     st.cod = c
     st.apply(M)
+    if fbits & 16:
+        # v2 (B345): 出口の四極成分の非線形フリンジ (端の後、−K1)
+        st.piece(lambda cc: _tqfrie_cod(cc, -ak, al), symp_z=False, jac=lambda cc: _jac_tqfrie(cc, -ak, al))
     return st.cod.copy(), st.T.copy()
 
 
@@ -2646,7 +2677,7 @@ def _bend_step_fast(el, cod):
     T = np.eye(6)
     r = _ek.k_bend(c, T, _EK_Z66, _EK_Z66, _EK_Z6, _EK_Z66, _EK_S3, _ek_ph4(), float(el.L), ang, k0, k1,
                    g('E1'), g('E2'), has_chg, dx, dy, dz, th, dth, alg, phig,
-                   False, False, False, True, False, False, _compat.v2(), _compat.bend_ecorr_flags())
+                   False, False, False, True, False, False, _compat.v2(), _compat.bend_ecorr_flags() | _bend_k1_fringe_bits(el))
     if r != 0:
         return None
     return c, T
@@ -2874,7 +2905,7 @@ def _el_cod_step_cached(el, cod, delta):
     d = el.__dict__
     ent = _EL_CACHE.get(id(el))
     cb = cod.tobytes()
-    if ent is not None and ent[1] == cb and ent[2] == delta and ent[3] == (RFSW, _compat.v2(), TC_PH) and ent[0] is el and ent[4] == d:
+    if ent is not None and ent[1] == cb and ent[2] == delta and ent[3] == (RFSW, _compat.v2(), TC_PH, _compat.bend_ecorr_flags()) and ent[0] is el and ent[4] == d:
         return ent[5], ent[6].copy()
     M_el, cod_out = _el_cod_step(el, cod, delta)
     for k, v in d.items():
@@ -2887,7 +2918,7 @@ def _el_cod_step_cached(el, cod, delta):
     M_ro.flags.writeable = False
     c_ro = np.array(cod_out, dtype=float)
     c_ro.flags.writeable = False
-    _EL_CACHE[id(el)] = (el, cb, delta, (RFSW, _compat.v2(), TC_PH), dict(d), M_ro, c_ro)      # モード (v2 のフリンジなど) が変わったら使い回さない
+    _EL_CACHE[id(el)] = (el, cb, delta, (RFSW, _compat.v2(), TC_PH, _compat.bend_ecorr_flags()), dict(d), M_ro, c_ro)      # モード (v2 のフリンジなど) が変わったら使い回さない
     return M_ro, c_ro.copy()
 
 
@@ -2957,6 +2988,7 @@ def _pack_el(pk: '_TurnPack', i: int, el, delta: float):
         if chg is not None:
             P[6] = 1.0
             P[7:14] = chg
+        P[14] = float(_bend_k1_fringe_cond(el))      # B345: 両端の四極成分の非線形フリンジの条件 (8 = 入口、16 = 出口。使うのは v2 のときだけ: turnkern)
     elif isinstance(el, Quad):
         K1 = float(getattr(el, 'K1', 0.0))
         if el.L == 0.0:
@@ -2986,7 +3018,7 @@ def _pack_el(pk: '_TurnPack', i: int, el, delta: float):
 def _get_turn_pack(elements, delta: float) -> '_TurnPack':
     """elements の pack を (作って/検証して) 返す。変わった要素 (別のオブジェクト、属性が違う) だけ詰め直す"""
     n = len(elements)
-    key = (n, delta, RFSW, TC_PH is not None)
+    key = (n, delta, RFSW, TC_PH is not None, _compat.v2())       # 互換モードも鍵に入れる (詰めた中身にモードで変わるものがある。同じ Lattice でモードを切り替えても古い表を使わない)
     pk = _TURN_PACKS.get(key)
     if pk is None:
         if len(_TURN_PACKS) >= 8:

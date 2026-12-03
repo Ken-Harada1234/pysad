@@ -30,7 +30,7 @@
 5. [§6 Twiss パラメータ](#6-twiss-パラメータ):
    - [§6.1 2×2 の安定な行列](#61-22-の安定な行列): (12.8) と $BAB^{-1} = P(\mu)$ を成分ごとに確かめる。
    - [§6.2 伝搬](#62-伝搬): (12.9) と位相の進みを導く。
-6. [§7 色収差](#7-色収差): 薄いレンズの $\xi$ から厚い四極の積分 (12.10) へ。四極内の $\beta$ の平均 (12.11) と端の平均の差 (12.12) が、追跡との 4% の差を説明する。偏向磁石のあるリングの比較 (B325) と厚い 6 極 (B326)。 偏向磁石のあるリングでは、端の縦磁場の項 (12.12a) が垂直の色収差に入る。
+6. [§7 色収差](#7-色収差): 薄いレンズの $\xi$ から厚い四極の積分 (12.10) へ。四極内の $\beta$ の平均 (12.11) と端の平均の差 (12.12) が、追跡との 4% の差を説明する。偏向磁石のあるリングの比較 (B325) と厚い 6 極 (B326)。 偏向磁石のあるリングでは、端の縦磁場の項 (12.12a) が垂直の色収差に入る。 $K_1 \ne 0$ の偏向磁石の端の四極のフリンジによる $\delta^2$ のチューンのずれ (12.12b)・(12.12c) と、K64 の CALC にそれが無いこと (B345)。
 7. [§8 6 次元の拡張 Twiss](#8-6-次元の拡張-twiss): (12.13) の $H$ のシンプレクティック性を代数的に示し、`etwiss2ri`・`tfetwiss` と対応させる。
 8. [§9 Fortran の対応](#9-fortran-の対応)、[§10 確認スクリプト](#10-確認スクリプト)、[§12 変数名](#12-この章で使う-fortran-の変数名): 参照用の表。
 
@@ -426,6 +426,50 @@ SAD の `CHROMATICITY` コマンド (`tfchro`) は、ヘルプの「QUAD と SEX
 
 **他の構成** (docs/30 B325): 端面角あり ($E_1 = E_2 = 0.1$: $(-0.6368, -0.8285)$)、$K_1 = 0.02$ の偏向 ($(-0.8275, -0.9457)$) も gs と $10^{-8}$ (相対) で一致する。厚い 6 極 (SF・SD) を足したリングでは、k64 は追跡の Jacobian と $4\times10^{-4}$ (相対) ずれる (gs の CALC とは $10^{-8}$)。原因は K64 の CALC の厚い 6 極 (`tthine`、2 次の分割) と追跡 (`tthin`、4 次) の差 (K64 の誤り、docs/30 B326。[07 章](07_thin_multipole.md) §5) で、v2 は CALC も 4 次にして追跡と $3\times10^{-6}$ (相対) 以内で一致する。K2 = 2 の SF 1 台 ($L$ = 0.2 m) で、$d\nu_x/d\delta$ は追跡 3.32017、薄い 6 極 40〜80 個の極限 3.32016、k64 の CALC 3.32163 (v2 の CALC は 3.32016)。k64 の差は K2 に比例し $L^2$ に比例、薄い 6 極では消える。追跡は gs の `TrackParticles` と $10^{-16}$ で一致。使った条件は、3 GeV、この 1 つのリング構成 (と上の変形)、$\delta$ の 1 次の中心差分だけ。
 
+**$K_1 \ne 0$ の偏向磁石の端の四極のフリンジ ($\delta$ の 2 次)**。複合機能の偏向磁石 (ANGLE $\ne 0$、$K_1 \ne 0$) では、勾配 $k = K_1/L$ も磁石の両端で立ち上がり・立ち下がる。K64 の追跡 (`tbendi.f`) は、両端で四極の硬い端の非線形フリンジ `ttfrin` ([04_quad.md](04_quad.md) §7 と同じ写像。入口は $+k$、出口は $-k$) を掛ける。K64 の CALC (`tbende.f`) にはこれが無い。設計軌道 ($x = y = 0$) ではフリンジは恒等写像なので設計の光学は同じだが、$\delta \ne 0$ の閉軌道は磁石の端で $x_0 = \eta\delta$ だけずれているので、そのまわりの線形化が変わり、チューンが $\delta^2$ に比例して動く。1 段ずつ導く。
+
+1. **フリンジの写像 (最低次)**。$q \equiv k/\bigl(4(1+\delta)\bigr)$、$a \equiv qx^2$、$b \equiv qy^2$ とおくと、`ttfrin` の写像は $a$、$b$ の 1 次までで
+   $$x_1 = x\bigl(1 + \tfrac a3 + b\bigr),\quad y_1 = y\bigl(1 - a - \tfrac b3\bigr),\quad p_{x1} = p_x(1 - a - b) + 2q\,xy\,p_y,\quad p_{y1} = p_y(1 + a + b) - 2q\,xy\,p_x.$$
+   ($p_x$、$p_y$ は $p_0$ で割った正準運動量。Fortran の式は $p_{x1} = (p_x\,yy + p_y\,h)/f$、$p_{y1} = (p_y\,xx - p_x\,h)/f$ で、$xx \simeq 1 + a + b$、$yy \simeq 1 - a - b$、$h \simeq 2q\,xy$、$f \simeq 1$。)
+2. **閉軌道のまわりの線形化**。閉軌道 $(x_0,\ p_{x0},\ y = 0,\ p_y = 0)$ のまわりの微小なずれ $(\xi, \pi_x, \upsilon, \pi_y)$ について、上の式を微分する。$\partial x_1/\partial x = 1 + qx^2 = 1 + a$ ($x(1 + qx^2/3)$ の微分)、$\partial p_{x1}/\partial x = -2q\,x\,p_x$、$\partial y_1/\partial y = 1 - a$、$\partial p_{y1}/\partial y = -2q\,x\,p_x$ なので、$a = qx_0^2$、$g \equiv 2q\,x_0\,p_{x0}$ として
+   $$F_x = \begin{pmatrix}1 + a & 0\\ -g & 1 - a\end{pmatrix},\qquad F_y = \begin{pmatrix}1 - a & 0\\ -g & 1 + a\end{pmatrix}.$$
+   行列式は $1 - a^2$ で、$a$ の 1 次までシンプレクティック。$x$ と $y$ の結合の項は $y = p_y = 0$ では消える。
+3. **チューンのずれ**。その位置から始まる 1 周の行列を $M = \begin{pmatrix}c + \alpha s & \beta s\\ -\gamma s & c - \alpha s\end{pmatrix}$ ($c = \cos\mu$、$s = \sin\mu$) とする。フリンジを挟むと $M F$ になり、$\cos\mu' = \mathrm{tr}(MF)/2$。$F_x = 1 + \Delta F_x$、$\Delta F_x = \begin{pmatrix}a & 0\\ -g & -a\end{pmatrix}$ なので
+   $$\mathrm{tr}(M\,\Delta F_x) = a(c + \alpha s) - g\,\beta s - a(c - \alpha s) = (2a\alpha - g\beta)\,s.$$
+   $\cos\mu' - \cos\mu = -s\,\Delta\mu$ から $\Delta\mu_x = -a\alpha_x + \tfrac12g\beta_x$。$y$ は $\Delta F_y = \begin{pmatrix}-a & 0\\ -g & a\end{pmatrix}$ で $\mathrm{tr}(M\Delta F_y) = (-2a\alpha - g\beta)s$、$\Delta\mu_y = a\alpha_y + \tfrac12g\beta_y$。$g = 2a\,p_{x0}/x_0$ を入れ、偏向磁石の両端について足すと
+
+$$
+\Delta\nu_x = \sum_{\text{端}}\frac{a_i}{2\pi}\Bigl(\beta_x\frac{p_{x0}}{x_0} - \alpha_x\Bigr)_i,\qquad
+\Delta\nu_y = \sum_{\text{端}}\frac{a_i}{2\pi}\Bigl(\beta_y\frac{p_{x0}}{x_0} + \alpha_y\Bigr)_i,\qquad
+a_i = \pm\frac{K_1}{L}\,\frac{x_{0i}^2}{4(1+\delta)}\ \ (\text{入口}\ +,\ \text{出口}\ -).
+\tag{12.12b}
+$$
+
+4. **$\delta$ への依存**。$x_0 = \eta\delta$、$p_{x0} = \eta'\delta$ (最低次) なので $a \propto \delta^2$、(12.12b) は $\delta^2$ に比例する。$\Delta\nu = \tfrac12\xi_2\delta^2$ と書いたときの 2 次の色収差への寄与は
+
+$$
+\Delta\xi_{2x} = \frac{1}{4\pi}\sum_{\text{端}}\pm\frac{K_1}{L}\bigl(\beta_x\eta\eta' - \alpha_x\eta^2\bigr),\qquad
+\Delta\xi_{2y} = \frac{1}{4\pi}\sum_{\text{端}}\pm\frac{K_1}{L}\bigl(\beta_y\eta\eta' + \alpha_y\eta^2\bigr).
+\tag{12.12c}
+$$
+
+   1 次の色収差 $d\nu/d\delta$ ($\delta \to 0$) には効かない。
+5. **数値** ([opt_06_bend_k1_fringe_tune.out.txt](outputs/opt_06_bend_k1_fringe_tune.out.txt))。ASTRID2 (0.58 GeV、周長 45.7 m。偏向磁石 12 台: $L = 0.85$ m、30°、$K_1/L = -1.678$ m⁻²。RFSW・RAD OFF)。(12.12b) の $\beta$・$\alpha$・$x_0$・$p_{x0}$ は、フリンジを入れない CALC の表の値。
+
+   | $\delta$ | (12.12b) $(\Delta\nu_x,\ \Delta\nu_y)$ | CALC の差 (フリンジあり $-$ なし) | 微小振幅の追跡 $-$ CALC (フリンジなし) | 端の $\lvert x_0\rvert$ の最大 |
+   |---|---|---|---|---|
+   | $-2\%$ | $(5.07,\ 61.8)\times10^{-5}$ | $(4.84,\ 61.1)\times10^{-5}$ | $(4.79,\ 60.6)\times10^{-5}$ | 4.78 mm |
+   | $-1\%$ | $(1.22,\ 15.2)\times10^{-5}$ | $(1.19,\ 15.1)\times10^{-5}$ | $(1.18,\ 15.1)\times10^{-5}$ | 2.40 mm |
+   | $+1\%$ | $(1.15,\ 15.2)\times10^{-5}$ | $(1.19,\ 15.3)\times10^{-5}$ | $(1.19,\ 15.4)\times10^{-5}$ | 2.42 mm |
+   | $+2\%$ | $(4.57,\ 62.1)\times10^{-5}$ | $(4.96,\ 62.8)\times10^{-5}$ | $(4.93,\ 63.3)\times10^{-5}$ | 4.88 mm |
+
+   垂直は 3 つの列が 1〜2% で合う。水平は (12.12b) の 2 つの項が打ち消し合って小さく、式と CALC の差の違いは 3〜8% (絶対値で $4\times10^{-6}$ 以下)。CALC の差と追跡の差は、水平で 1% 以内、垂直で 1% 以内 ($6\times10^{-6}$ 以下)。垂直の $\Delta\nu_y \simeq 1.5\,\delta^2$ は、このリングの 2 次の色収差 (追跡から $\tfrac12\xi_{2y} \simeq 47$) の 3% にあたる。
+6. **式に入れていない効果**。(12.12b) は、フリンジを 1 次の摂動として、フリンジなしの光学と閉軌道で評価している。フリンジの写像そのものが閉軌道を動かし ($\Delta p_x = -a\,p_{x0} \sim 10^{-8}$)、動いた閉軌道が 6 極を通ることによる収束の変化は入れていない (大きさの見積もりは $10^{-6}$ 程度で、水平の式と CALC の違いと同じ桁。切り分けはしていない)。
+7. **K64 と pysad**。K64 の CALC・`Emittance[]` (`tbende.f`) は端のフリンジを呼ばないので、$\delta \ne 0$ (または COD のある) 閉軌道のまわりの線形の光学が、追跡の写像のヤコビアンと上の表の大きさで食い違う (docs/30 B345。受け取ったままの K64 のソースで、`tbendi.f` は `ttfrin` を 2 回呼び、`tbende.f` は呼ばないことを確かめた)。偏向磁石 1 台の CALC の写像 (フリンジなし) は、同じ磁場の定義 ($(1 + hx)\,\partial b/\partial x$ が一様。docs/29 A59) の運動方程式を直接積分した結果と $10^{-10}$ で合うので、CALC の本体は正しく、違いは端のフリンジの有無だけである。pysad の v2 は、CALC・`Emittance[]` に追跡と同じ条件 (DISFRIN = 0、FRINGE $> -4$、入口は FRINGE $\ne 2$、出口は FRINGE $\ne 1$) でフリンジとその線形化を入れた。v2 の CALC のチューンは、$\delta = \pm2\%$ で追跡と $(3\times10^{-7},\ 6\times10^{-6})$ で合う (残りは、追跡の端が薄い写像であること: B117)。k64 は K64 のまま。
+8. **限界**。`ttfrin` は直線の四極のフリンジの式で、偏向磁石の曲率による補正は入っていない (K64 の追跡がこの式を使う)。F1 つき (FRINGE $= 3$) の $K_1 \ne 0$ の偏向磁石には、これとは別の違いがある: K64 の CALC は、積分した $K_1$ を長さの補正 (`alcorr`) の前の長さ $L_0$ で配るので (`akx = ak·alx/al0`)、積分した $K_1$ が $L/L_0$ 倍に減り、設計軌道 ($\delta = 0$) でも CALC と追跡が合わない (F1 = 0.05 m で行列の成分 $7\times10^{-5}$、$\nu_y$ で $5.9\times10^{-4}$。受け取ったままの gs の CALC と TrackParticles の比較で確かめた。docs/30 B346)。v2 は追跡と同じ配り方 ($L$ で割る) にして、$\delta = 0$ で $4\times10^{-12}$ で合う。要素ごとの確認は ASTRID2 と、その偏向磁石に FRINGE・F1・端の角を足した変形だけ。チューンの比較は大きなリング A (3 GeV、周長 603.1 m。複合機能の偏向磁石 160 台) でも行い、v2 の CALC は追跡と 5e-7 以内で合う (k64 は 7e-5、フリンジを入れない v2 は 2.6e-5)。
+
+同じリングで、1 次の色収差への厚い 6 極の効果 (上の B326) も大きい: k64 の CALC の $d\nu/d\delta$ は、微小振幅の追跡と水平で $-0.028$、垂直で $-0.040$ 違う ($\delta = \pm2\%$ のチューンの差の、$\delta$ に比例する部分。6 極は $L = 0.15$ m・0.075 m、$K_2 = -11.7$・$8.7$)。v2 では消える。出力は [`example/14_nonlinear_dynamics/frequency_map/rerun_20261203/`](../example/14_nonlinear_dynamics/frequency_map/rerun_20261203/README.md)。
+
 ## 8. 6 次元の拡張 Twiss
 
 ヘルプの extended-Twiss-parameters と definitions: 6 次元の正規モードの行列 $V$ ($\bm U = V\bm u$、$\bm U = (X, P_x, Y, P_y, Z, P_z)$、$\bm u = (x, p_x, y, p_y, z, \delta)$) を
@@ -481,6 +525,7 @@ $$
 | `opt_03_qmdiag_etwiss.py` | (12.6) の代数的な証明に使う恒等式、`qmdiag` の特別な場合、`etwiss2ri`・`tfetwiss` と (12.13)、(12.9) と位相の進み・薄いレンズの色収差 (sympy) | [opt_03_qmdiag_etwiss.out.txt](outputs/opt_03_qmdiag_etwiss.out.txt) |
 | `opt_04_gaps.py` | 導出の途中式の確認: (A) $BAB^{-1}$ の行列の積 (§6.1)、(B) $A_2 = TA_1T^{-1}$ の成分と $\alpha_2$ (§6.2)、(C) 2×2 の恒等式と (F1)〜(F5) (§5.2・§5.3)、(D) 厚い四極の $\bar\beta$ (12.11) と端の平均との差 (12.12)・例のリングの数値 (§7)、(E) Newton 法の収束係数 $C \simeq 250$ (§3.2)、(F) $H$ のシンプレクティック性の手計算の中間式・全ブロックの記号計算と有理数での確認 (§8)、(G) `qmdiag` の $\det N \ne 0$、$= 0$ の分岐の式が $X_fN^{-1}$、$Y_f(\cdots)$ であること (§5.3) | [opt_04_gaps.out.txt](outputs/opt_04_gaps.out.txt) |
 | `opt_05_bend_edge_chromaticity.py` | 偏向磁石の端の縦磁場と垂直の色収差 (§7、(12.12a)): (a) 偏向磁石 1 台の出口の $p_y$ と $h\,y\,p_x/p_z$、(b) リングの端の項の和と、追跡とフリンジなしの写像の $d\nu_y/d\delta$ の差 | [opt_05_bend_edge_chromaticity.out.txt](outputs/opt_05_bend_edge_chromaticity.out.txt) |
+| `opt_06_bend_k1_fringe_tune.py` | $K_1 \ne 0$ の偏向磁石の両端の四極のフリンジによるチューンのずれ (§7、(12.12b)): 式の値、フリンジの有無の CALC の差、微小振幅の追跡と CALC の差 (ASTRID2、$\delta = \pm1\%$・$\pm2\%$) | [opt_06_bend_k1_fringe_tune.out.txt](outputs/opt_06_bend_k1_fringe_tune.out.txt) |
 | `opt_01_linear_optics.py` | (a) 閉軌道の Newton 法 (2 次収束)、(b) 分散 (12.2) と追跡の差分・pysad の Twiss、(c) $BAB^{-1} = P(\mu)$ と (12.9) (sympy)・ドリフトでの伝搬、(d) `qmdiag` の式 (12.6)(12.7) の確認 (ブロック対角、Riccati 式)、(e) 色収差 (偏向あり)、(e2) 四極だけのリングの色収差、(f) ヘルプの $H$ のシンプレクティック性 | [opt_01_linear_optics.out.txt](outputs/opt_01_linear_optics.out.txt) |
 
 実行: リポジトリのルートから `py -3.12 physics_guide/scripts/opt_01_linear_optics.py` (十数秒)。
@@ -492,6 +537,7 @@ $$
 **未確認**:
 - `qmdiag` の特別な場合 ($\mathrm{trab2} \approx 0$) の各小分岐の式の導出 (付録 C)、$\det r \ge 0.625$ の別の形を K64 のどこで作るか。(12.6) が (12.5) を満たすことは代数的に証明した (§5.3)。
 - 偏向磁石のあるリングの色収差: 端の縦磁場の項 (12.12a) は、硬い端の扇形の偏向磁石 (E1 = E2 = 0、K1 = 0) の 1 つのリングで確かめただけ (端の角・F1・K1 つきでは確かめていない)。CALC の厚い 6 極の 4 次の分割 (v2、B326) を他のエネルギー・分散の大きい所の強い 6 極・8 極以上で測っていない (k64 は 2 次)。2 次以上の $\delta$ 依存、他のエネルギー・リング。
+- $K_1 \ne 0$ の偏向磁石の端の四極のフリンジ (§7、(12.12b)): 確認は ASTRID2 の 1 つのリング (0.58 GeV、周長 45.7 m、$\delta = \pm1\%$・$\pm2\%$) だけ。式に入れていない、フリンジによる閉軌道のずれの 6 極でのフィードダウンは見積もりだけ。F1 つきの $K_1 \ne 0$ の偏向磁石は、設計軌道の差 (B346) を v2 で直したあとも、$\delta = 2\%$・F1 = 0.2 m で行列の成分 $7\times10^{-6}$ の差が残る (原因は未確認)。`ttfrin` の式に偏向磁石の曲率の補正が要るかは調べていない。
 - `tecalc` が固有ベクトルから $V$ を得る手続き (`tnorm`・`tsymp`)。$V$ と $H$ の対応は `etwiss2ri`・`tfetwiss` で確認した (§8)。
 - 閉軌道: RADCOD・RADTAPER の分岐 ($dz$ を `trf0` に移す部分、`dptaper`) の導出と確認。Newton 法の収束係数 $C \simeq 250$ (§3.2) を、$f''$ と $(T^* - 1)^{-1}$ から独立に計算して比べてはいない (2 次収束の式と、残差の列から読んだ値の一致のみ)。
 - 色収差の厚い四極 (§7): (12.10)〜(12.12) と数値は偏向のない四極だけのリングの 1 例 (3 GeV、$L = 0.3$ m、$\phi^2 \simeq 0.1$) での確認。偏向磁石の端面・分散に由来する寄与 (偏向磁石のあるリング) は (12.10) の範囲外で、以前の `lat.chromaticity()` と追跡の差はそこにあった (§7。現在の `lat.chromaticity()` は追跡・gs と一致)。
