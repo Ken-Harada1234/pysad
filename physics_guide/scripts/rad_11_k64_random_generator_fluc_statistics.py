@@ -11,6 +11,7 @@
   (b) w を変えたときの、和の分散 / (期待光子数 × <x²>)。理想は 1。周期のほぼ全部を使う個数で調べる。
   (b2) 周期より多く引いたとき (同じ列の繰り返し) に、分散の比が列ごとに決まった値に留まること。
   (c) 同じ統計を numpy の乱数 (PCG64) で取ったもの (手順の確認)。
+  (d) 実際の追跡 (ASTRID2・PF の 1 周) が引く乱数の数。
 
 使い方: py -3.12 physics_guide/scripts/rad_11_k64_random_generator_fluc_statistics.py   (出力は physics_guide/outputs/ の同じ名前の .out.txt。1〜2 分)
 """
@@ -156,4 +157,43 @@ for w in (524, 6288, 60000):
     ex = ANP * w
     out('  %6d  %8d                           %.5f            %.4f      %.5f           %.5f    %.5f        %.4f' % (
         w, nwin, mn / ex, vn / mn, e1 / M1, e2 / M2, m / (ex * M1), v / (ex * M2)))
+# (d) 追跡が 1 周で引く乱数の数: 種の進み (合同法を何回進めたか) から数える
+@njit(cache=False)
+def steps(s0, s1, nmax):
+    s = s0 % 4294967296
+    t = s1 % 4294967296
+    for n in range(nmax):
+        if s == t:
+            return n
+        s = (48828125 * s) % 4294967296
+    return -1
+
+
+ROOT = os.path.abspath(os.path.join(HERE, '..', '..'))
+sys.path.insert(0, ROOT)
+os.environ.setdefault('PYSAD_QUIET', '1')
+import warnings
+warnings.simplefilter('ignore')
+from pysad import compat
+from pysad.trksetup import TrackSetup
+import pysad.track6 as T6
+
+out()
+out('(d) FLUC ON の追跡が 1 周で引く乱数の数 (粒子 2000 個を 1 周追跡して、種が何回進んだかを数える。RFSW ON)')
+for lab, rel in (('ASTRID2 (0.58 GeV。偏向磁石 12 台が勾配つき)', ('example', 'astrid', 'lattice', 'ASTRID2_v01_01.sad')),
+                 ('PF (2.5 GeV。偏向磁石 28 台が勾配なし)', ('example', 'pf', 'lattice', 'pf_2005_036nmrad.sad'))):
+    src = io.open(os.path.join(ROOT, *rel), encoding='utf8', errors='replace').read()
+    for mode in ('v2', 'k64'):
+        compat.set_mode(mode)
+        st, ffs = TrackSetup.from_source(src, 'RING', rad=True, rfsw=True, fluc=True, alost=0.1)
+        st.seed = None
+        T6.RNG.restore(20261205)
+        s0 = int(T6.RNG.seed)
+        tr = st.make_run(np.zeros((2000, 6)), alost=1e30, zlost=1e30)
+        with np.errstate(all='ignore'):
+            tr.segment(1, len(st.els) + 1)
+        s1 = int(tr.rs[0]) if hasattr(tr, 'rs') else int(T6.RNG.seed)          # 追跡の中の乱数の状態
+        n = steps(s0, s1, P30)
+        out('  %s、%s: 粒子 1 個・1 周あたり %.0f 個。周期 2^30 を使い切るのは %.1f 万粒子・1 周' % (lab, mode, n / 2000.0, P30 / (n / 2000.0) / 1e4))
+compat.set_mode('v2')
 io.open(OUT, 'w', encoding='utf8', newline='\n').write('\n'.join(lines) + '\n')

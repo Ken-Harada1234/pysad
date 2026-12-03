@@ -210,6 +210,7 @@ py -3.12 physics_guide/scripts/ham_01_lorentz_potential.py      # 01a、付録 C
 | `rad_11_k64_random_generator_fluc_statistics.py` | 13 | K64 の乱数の周期 (2^30、数列 2 本) と、追跡と同じ手順で抽出した光子のエネルギーの和の統計 (13_radiation.md §6.4 の (8)。docs/29 の B8) |
 | `rad_12_fluc_tracking_beyond_rng_period.py` | 13 | FLUC ON の 1 周の追跡の ⟨δ²⟩ を、粒子数と乱数の列を変えて比べる (周期を超えると精度が上がらない。13_radiation.md §6.4 の (8)) |
 | `rad_13_tracking_damping_rates_vs_emit.py` | 13 | 追跡の 1 周の写像のヤコビアンの固有値から出した減衰率と `Emittance[]`。v2・k64・gs。K64 の追跡で作る平衡の水平エミッタンスの比 (13_radiation.md §6.4 の (9)。docs/30 の B76) |
+| `rad_14_one_turn_excitation_pf_k1_zero_bends.py` | 13 | 勾配なしの偏向磁石のリング (PF) の 1 周の追跡 (FLUC ON) の共分散と `Emittance[]` の励起の行列。v2・k64 とも合う (13_radiation.md §6.4 の (7)) |
 | `sol_03_derivations.py` | 09 | ソレノイドの章 (09_solenoid.md) の展開の補完 |
 | `sol_04_rotation_branches.py` | 09 | 領域と座標の切替 (09_solenoid.md §8、11_misalignment_and_coord.md §7) の式の確認 |
 | `sol_05_gaps.py` | 09 | 09 章 (09_solenoid.md) の途中式の確認 (本文に書いた中間式を 1 つずつ確かめる) |
