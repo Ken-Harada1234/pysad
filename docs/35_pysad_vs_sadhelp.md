@@ -79,7 +79,7 @@ SAD 自身の .n を pysad のインタプリタで動かす (同梱の SAD の�
 
 ## 2. SADScript / FFS の関数 (94、pysad 実装 86)
 
-数え方: 94 は `functions` 節の分類の中の関数の数 (CERN の SADHelp 1.4.0.0k64 の目次で 2026-11-17 に数えた)。分類に入らない `DownhillSimplex` (pysad 実装) を加えると 95。FFS-dedicated-functions は関数 28 と下位項目 3 (見出しの 31)。
+数え方: 94 は、`functions` 節の分類の中の関数 93 と、分類に入らない `DownhillSimplex` 1 (下の「(直下)」) の合計 (CERN の SADHelp 1.4.0.0k64 の目次で 2026-11-17 に数えた)。docs/34 の小見出しの数は、関数でない項目も数えているので、これより多い所がある: functional-operations の 15 は関数 14 + 引数の説明の項 `level-spec`、FFS-dedicated-functions の 31 は関数 28 + 下位項目 3。`functions` 全体の 108 の内訳は docs/34 の「数え方」。
 
 ### Data-Manipulation (6、pysad 実装 6)
 

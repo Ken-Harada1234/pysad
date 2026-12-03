@@ -221,7 +221,7 @@ fig = draw_mpl.draw(ffs, "BX BY & EX LAT", region=(1, 40), save="optics.png")   
 - **BeamPlot は gs の `SIG*`・`SIZE*` が 0 で、比較できない**。`CALC` のみ、`EMIT`、`Emittance[]`、`EMITX=…; EMITY=…; SIGE=…` を与えた場合の
   どれでも、gs の `LINE["SIZEXX","QF.5"]`・`LINE["SIGXX","QF.5"]` などが 0 を返す。このため `BeamPlot` の楕円の半径が 0 になり、
   gs が返す `Graphics` の線は `{座標, NaN}` の列 (`EMIT` や `Emittance[]` のあとは 33 点が `{-10.864…, NaN}`) で、描いても意味のある形にならない。
-  pysad は、`EMIT` のあとは値を返す (`SIGXX` = 2.03e-6、`SIGYY` = 7.1e-9。gs は 0) ので、**結果が gs と食い違う**。どちらが正しいかは確認していない
+  pysad は、`EMIT` のあとは `SIG*` に値を返す (`example/11_graphics/fn_BeamPlot.sad` の `QF.5` で、v2 は `SIGXX` = 1.678e-6、`SIGYY` = 3.41e-9、k64 モードは 1.657e-6、3.33e-9。`SIZEXX` は pysad も 0。gs は `SIG*` も 0) ので、**結果が gs と食い違う**。どちらが正しいかは確認していない
   (K64 の `LINE["SIG…"]` の仕様か、この gs のビルド 2026-10-19 の不具合かは未確認)。
   また `EMIT` なしでは、pysad は `???Set: list assignment length mismatch` を出して `BeamPlot` が戻らない (gs は NaN の線を含む `Graphics` を返す)。この差は直していない。
 - gs は X11 の `-usebg` を持つ改造版の Tk を使う。標準の Tk にない `-usebg` は pysad が落とす (文字の背景は塗らない)。

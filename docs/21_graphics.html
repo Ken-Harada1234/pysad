@@ -361,7 +361,7 @@ fig <span class="o">=</span> draw_mpl<span class="o">.</span>draw(ffs, <span cla
 <li><strong>BeamPlot は gs の <code>SIG*</code>・<code>SIZE*</code> が 0 で、比較できない</strong>。<code>CALC</code> のみ、<code>EMIT</code>、<code>Emittance[]</code>、<code>EMITX=…; EMITY=…; SIGE=…</code> を与えた場合の
   どれでも、gs の <code>LINE["SIZEXX","QF.5"]</code>・<code>LINE["SIGXX","QF.5"]</code> などが 0 を返す。このため <code>BeamPlot</code> の楕円の半径が 0 になり、
   gs が返す <code>Graphics</code> の線は <code>{座標, NaN}</code> の列 (<code>EMIT</code> や <code>Emittance[]</code> のあとは 33 点が <code>{-10.864…, NaN}</code>) で、描いても意味のある形にならない。
-  pysad は、<code>EMIT</code> のあとは値を返す (<code>SIGXX</code> = 2.03e-6、<code>SIGYY</code> = 7.1e-9。gs は 0) ので、<strong>結果が gs と食い違う</strong>。どちらが正しいかは確認していない
+  pysad は、<code>EMIT</code> のあとは <code>SIG*</code> に値を返す (<code>example/11_graphics/fn_BeamPlot.sad</code> の <code>QF.5</code> で、v2 は <code>SIGXX</code> = 1.678e-6、<code>SIGYY</code> = 3.41e-9、k64 モードは 1.657e-6、3.33e-9。<code>SIZEXX</code> は pysad も 0。gs は <code>SIG*</code> も 0) ので、<strong>結果が gs と食い違う</strong>。どちらが正しいかは確認していない
   (K64 の <code>LINE["SIG…"]</code> の仕様か、この gs のビルド 2026-10-19 の不具合かは未確認)。
   また <code>EMIT</code> なしでは、pysad は <code>???Set: list assignment length mismatch</code> を出して <code>BeamPlot</code> が戻らない (gs は NaN の線を含む <code>Graphics</code> を返す)。この差は直していない。</li>
 <li>gs は X11 の <code>-usebg</code> を持つ改造版の Tk を使う。標準の Tk にない <code>-usebg</code> は pysad が落とす (文字の背景は塗らない)。</li>
