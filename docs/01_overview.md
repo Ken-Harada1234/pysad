@@ -131,7 +131,7 @@ MAIN 層 (toplvl.f)   要素定義 / LINE / 数値代入 / FFS, TRACK, EMIT の�
 
 ## 5. pysad のモジュール地図
 
-pysad は `pysad/` の 120 本の Python ファイル (計 87166 行。2026-12-03 に実測) でできている。次の表は、SAD の機能ごとにどのモジュールが受け持つか (内容)、行数、翻訳元の SAD のファイル (直訳元) を並べたものである。表は上から、MAIN 部・光学・エミッタンス・マッチング・追跡・機能別・台本・FFS の順に近い。
+pysad は `pysad/` の 120 本の Python ファイル (計 87170 行。2026-12-03 に実測) でできている。次の表は、SAD の機能ごとにどのモジュールが受け持つか (内容)、行数、翻訳元の SAD のファイル (直訳元) を並べたものである。表は上から、MAIN 部・光学・エミッタンス・マッチング・追跡・機能別・台本・FFS の順に近い。
 
 | モジュール | 行数 | 内容 | 直訳元 |
 |---|---:|---|---|
@@ -143,7 +143,7 @@ pysad は `pysad/` の 120 本の Python ファイル (計 87166 行。2026-12-0
 | radint.py | 853 | RADINT (放射積分 I1〜I5、結合・色収差) | INTGRL.f |
 | wake.py / wakeopt.py | 311 / 202 | 追跡へのウェイク場の適用 (WakeFunction、LWAKE/TWAKE。txwake、spsort。TrackParticles の TRPT のみ。RF のある MULT は track6n_ext.mult_full)、光学の wake (WAKEOPT) と InitialOrbits ([13_wake.md](13_wake.md)) | txwake.f, spkick.f, tffswake.f (tffssetupwake), tmulti.f tmultiacc, tcav.f / tturn.f の呼び出し箇所 |
 | trptacc.py | 360 | TRPT の加速 (CAVI と VOLT 付き MULT の gammab 分布、tcave/tmulte の acc 部分) | tfgeo1 tfacc, tcave.f, tmulte.f |
-| emit6d.py / teigen.py / emit_extra.py | 2927 / 492 / 362 | Emittance[] / EMIT: 6D 一周 (T + D、量子励起 B)、tradke、tcave/trf0、tecalc (synchm、固有値 teigen/tnorm の直訳)、close_z、RADCOD、報告の全行、EMITXE.. の下限、Emittance[] のオプション (OneTurnInformation/Matrix) | temit.f, tturne.f, photons.f tradke, tcave.f, tmulte.f, emit.n |
+| emit6d.py / teigen.py / emit_extra.py | 2931 / 492 / 362 | Emittance[] / EMIT: 6D 一周 (T + D、量子励起 B)、tradke、tcave/trf0、tecalc (synchm、固有値 teigen/tnorm の直訳)、close_z、RADCOD、報告の全行、EMITXE.. の下限、Emittance[] のオプション (OneTurnInformation/Matrix) | temit.f, tturne.f, photons.f tradke, tcave.f, tmulte.f, emit.n |
 | solmap.py | 130 | SOL 領域の COD 写像と行列 (CALC/INS の Twiss。追跡のカーネルを数値微分。docs/17) | tsole.f tsole1 |
 | solemit.py | 523 | SOL 領域の放射込みの 1 周 (Emittance[]・EMIT: bz 付き tradke、tsolque の刻み。docs/17) | tsole.f, tsolque.f, tqente.f, photons.f tradke |
 | multa.py / multae.py | 208 / 251 | MULT ANGLE≠0 (追跡 / COD 写像・行列。docs/19) | tmulta.f (tmulta, tmultae) |
@@ -245,7 +245,7 @@ MON / MCOD / TCOD はこの SAD ビルドでは何もしない (式として評�
 
 **試験とベンチ**:
 
-- テストは [`pysad/tests/`](../pysad/tests/) (`test_*.py`)。2026-12-03 の通しは、**3162 通過・35 skip・失敗 0** (合計 3197 件。下の `--ignore` の 3 本を除く `test_*.py` 241 ファイル。走らせ方と skip の内訳は [27_benchmarks.md](27_benchmarks.md) §5.1)。通しのあとに足された `test_phsrot_psi.py` (1 件) は単独で通過。v2 の試験は `test_v2_*.py` (77 ファイル・1122 件) で `compat.set_mode('v2')` を明示する。その他は gs との比較なので k64 モードで走る ([`conftest.py`](../pysad/tests/script_tests/conftest.py))。
+- テストは [`pysad/tests/`](../pysad/tests/) (`test_*.py`)。2026-12-03 の夜の通しは、**3217 通過・35 skip・失敗 0** (合計 3252 件。下の `--ignore` の 3 本を除く `test_*.py` 249 ファイル。うち遅い 1 本の 12 件は同じ日の午前の結果。走らせ方と skip の内訳は [27_benchmarks.md](27_benchmarks.md) §5.1)。v2 の試験は `test_v2_*.py` (78 ファイル・1134 件) で `compat.set_mode('v2')` を明示する。その他は gs との比較なので k64 モードで走る ([`conftest.py`](../pysad/tests/script_tests/conftest.py))。
 - 実行:
 
   ```

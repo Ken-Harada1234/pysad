@@ -1485,9 +1485,13 @@ def _tbende_core(st: _State, el: Bend, enarad: bool = True):
         for n in range(n1, n2 + 1):
             if n == 0 or n == ndiv + 1:
                 fb, rb, kr = (fb1, _lat._RBL, True) if n == 0 else (fb2, _lat._RBH, False)
-                for _ in range(2):
+                for j in range(2):
                     fl = 0.5 * fb * rb
-                    body0(phi0 * fl / al0, fl, 0.5 * fb, enarad and kr, first and n == 0 and rb < 0.5)
+                    # v2: 出口の F1 の 1 つめの断片 (rbh) も放射する。K64 は出口の 2 つの断片を放射なし (tbendef1 の enarad = .false.) で通し、
+                    # 最後の tradke が 2 つめの断片 (rbl) の角だけを使うので、1 つめの断片の放射 (∫g² の rbh²·F1/2 = 0.311 F1) が落ちる。
+                    # 入口と K1≠0 の分岐は、断片ごとに放射する (rbl + rbh = 1、rbl² + rbh² = 2/3、rbl³ + rbh³ = 1/2 が、線形の立ち上がりの ∫g・∫g²・∫g³ に当たる)
+                    kr_j = kr or (v2 and n == ndiv + 1 and j == 0)
+                    body0(phi0 * fl / al0, fl, 0.5 * fb, enarad and kr_j, first and n == 0 and rb < 0.5)
                     rb = 1.0 / 6.0 / rb
                 if n == ndiv + 1:
                     alr = f2r

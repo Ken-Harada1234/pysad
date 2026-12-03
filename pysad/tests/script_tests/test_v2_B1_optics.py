@@ -128,11 +128,12 @@ def test_emittance_tunes_equal_calc_tunes_with_bend_f1(mode, bend):
 
 
 def test_bend_f1_changes_u0_in_v2(v2_mode):
-    """v2: F1 の BEND の U0・チューンが F1 なしと違い、gs の比 (F1 あり/なし = 739673.74/781633.07 = 0.94632) と 2e-3 で合う
-    (v2 は端の角の場の中の行路の補正で gs と絶対値が少し違う)"""
+    """v2: F1 の BEND の U0 が、線形の立ち上がりの式 (F1 あり/なし = 1 − F1/(3L) = 0.97222) と 5e-5 で合う (B343: 出口の F1 の
+    1 つめの断片も放射する。docs/30、物理ガイド 13 章 §4.7)。K64 の gs の比は 739673.74/781633.07 = 0.94632 (その断片の放射が無い) で、v2 はこれと 2.7% 違う"""
     u1 = _emit_rule(_f1_emit('F1=0.1 FRINGE=3'), 'EnergyLossU0')[0]
     u0 = _emit_rule(_f1_emit(''), 'EnergyLossU0')[0]
-    assert abs(u1 / u0 / 0.94632 - 1) < 2e-3, (u1, u0)
+    assert abs(u1 / u0 / (1 - 0.1 / 3.6) - 1) < 5e-5, (u1, u0)
+    assert abs(u1 / u0 / 0.94632 - 1) > 2e-2, (u1, u0)
 
 
 def _ring_a_f1(flags):

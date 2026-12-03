@@ -6,6 +6,7 @@ r"""フリンジ F1 のある磁石の放射 (13_radiation.md §4.5、docs/39_k6
 (a) 線形の立ち上がりの積分 (sympy): ∫g ds = L (曲げ角は変わらない)、∫g² ds = L − F1/3、∫g³ ds = L − F1/2。
 (b) BEND 1 台の追跡 (pysad、RAD・NOFLUC) の損失と、古典放射の式 Δδ = −(2/3) r_e γ0³ κ0² (L − F1/3)。
 (c) 偏向磁石 24 台のリングの Emittance[] の U0・σE と、式 (U0 ∝ L − F1/3、σE ∝ sqrt((L − F1/2)/(L − F1/3)))。
+    k64 モードは K64 と同じ (出口の F1 の 1 つめの断片の放射が落ちる: docs/30 の B343)。v2 は直してある。
 (d) QUAD 1 台の追跡の損失と、勾配が線形に立ち上がる場の中の軌道に沿った古典放射の積分。
 図: figures/rad_fringe_f1_u0.png (U0 と F1)。
 
@@ -80,7 +81,7 @@ for f1 in (0.0, 0.1, 0.2):
 print('\n== (c) 偏向磁石 24 台のリングの Emittance[] ==')
 RSRC = '''MOMENTUM = 3 GEV;
 DRIFT D1 = (L=0.5) D2 = (L=0.3);
-QUAD QF = (L=0.3 K1=0.45) QD = (L=0.3 K1=-0.45);
+QUAD QF = (L=0.15 K1=0.225) QD = (L=0.3 K1=-0.45);
 BEND BB = (L=1.0 ANGLE=%r FRINGE=3 F1=%r);
 CAVI RF = (L=0 VOLT=3e6 FREQ=5e8 PHI=0);
 MARK ORG = ();
@@ -92,7 +93,7 @@ CELL; CALC;
 RFSW; RAD; NOFLUC;
 e = Emittance[];
 $FORM = "20.14";
-Print["TAG ", EnergyLossU0/.e, " ", MomentumSpread/.e];
+Print["TAG ", EnergyLossU0/.e, " ", MomentumSpread/.e, " ", DampingRate/.e];
 '''
 u0_formula0 = 24 * base * P0
 print('U0 の式 (F1 = 0): 24 台 × (2/3) r_e γ0³ θ²/L × p0c = %.2f eV' % u0_formula0)
@@ -104,9 +105,14 @@ for f1 in (0.0, 0.1, 0.2):
     u_ana = u0_formula0 * (1 - f1 / 3.0)
     s_ana = se0 * math.sqrt((1 - f1 / 2.0) / (1 - f1 / 3.0))
     k, v = emit[f1]['k64'], emit[f1]['v2']
-    print('F1 = %.1f: U0 式 %.1f、Emittance[] k64 %.1f・v2 %.1f (式との比 %.4f)、追跡 24 台ぶん %.1f | σE 式 %.4e、k64 %.4e・v2 %.4e' % (
-        f1, u_ana, k[0], v[0], v[0] / u_ana, 24 * trk[f1] * P0, s_ana, k[1], v[1]))
-print('  (σE の式は、F1 = 0 の v2 の値に sqrt((L − F1/2)/(L − F1/3)) を掛けたもの。I4 の変化は入れていない)')
+    print('F1 = %.1f: U0 式 %.1f、Emittance[] k64 %.1f (式との比 %.4f)・v2 %.1f (式との比 %.5f)、追跡 24 台ぶん %.1f | σE 式 %.4e、k64 %.4e・v2 %.4e' % (
+        f1, u_ana, k[0], k[0] / u_ana, v[0], v[0] / u_ana, 24 * trk[f1] * P0, s_ana, k[1], v[1]))
+print('  (σE の式は、F1 = 0 の v2 の値に sqrt((L − F1/2)/(L − F1/3)) を掛けたもの。減衰分配 Jz の変化は入れていない)')
+jz = {f: -2 * emit[f]['v2'][4] * P0 / emit[f]['v2'][0] for f in emit}
+for f1 in (0.1, 0.2):
+    full = se0 * math.sqrt((1 - f1 / 2.0) / (1 - f1 / 3.0) * jz[0.0] / jz[f1])
+    print('F1 = %.1f: Jz (v2 の縦の減衰率から) %.5f (F1 = 0 は %.5f)。σE の式に Jz の比を入れると %.5e (Emittance[] v2 との比 %.6f)' % (
+        f1, jz[f1], jz[0.0], full, emit[f1]['v2'][1] / full))
 
 # ------------------------------------------------------------------ (d)
 print('\n== (d) QUAD 1 台の追跡の損失と、線形に立ち上がる勾配の中の古典放射 ==')
@@ -172,7 +178,8 @@ fs = np.linspace(0, 0.2, 21)
 fig, ax = plt.subplots(figsize=(6.4, 4.2))
 ax.plot(fs, u0_formula0 * (1 - fs / 3.0) / 1e3, '-', color='0.3', label='式: U0 ∝ L − F1/3')
 ax.plot(list(trk), [24 * trk[f] * P0 / 1e3 for f in trk], 'o', ms=9, mfc='none', color='C0', label='pysad の追跡 (BEND 1 台の損失 × 24)')
-ax.plot(list(emit), [emit[f]['v2'][0] / 1e3 for f in emit], 's', color='C3', label='pysad の Emittance[] (v2・k64 とも。K64 と同じ)')
+ax.plot(list(emit), [emit[f]['v2'][0] / 1e3 for f in emit], 'x', ms=9, mew=2, color='C2', label='pysad の Emittance[] (v2)')
+ax.plot(list(emit), [emit[f]['k64'][0] / 1e3 for f in emit], 's', color='C3', label='pysad の Emittance[] (k64 = K64 の gs と同じ)')
 ax.set_xlabel('BEND のフリンジ F1 [m] (L = 1 m)')
 ax.set_ylabel('1 周の放射損失 U0 [keV]')
 ax.set_title('F1 つきの偏向磁石 24 台のリングの U0 (3 GeV)')

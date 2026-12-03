@@ -557,7 +557,7 @@ pysad <code>FFS.print_emit</code> はこの全行を同じ書式で出す (docs/
 <p>(番号は docs/30 の B 番号。B72〜B77 と B106〜B110 は v2 の作業で採番した K64 のバグ。)</p>
 <p><strong>(b) Jx (減衰分配) の差と MomentumCompaction</strong> (旧 docs/31 の「RADINT と EMIT の Jx の差」「BUCKET HIGHT の差」の結論)</p>
 <ul>
-<li><strong>物理として正しいのは RADINT の Jx = 1 − I4/I2。</strong> K64 の Emittance[]・EMIT と追跡は、偏向磁石の端の角 e の蹴りを偏向角に入れるが場の中の行路 al1 を変えないので、放射 ∝ θ²/al1 の I4 の端の項 −η tan(e)/ρ² が 2 倍になる (矩形磁石のリングで Jx = 1.097、正しくは 1.006)。v2 は端の角のある面で場の中の行路を x·tan(e) だけ短くする (B75)。</li>
+<li><strong>物理として正しいのは RADINT の Jx = 1 − I4/I2。</strong> K64 の Emittance[]・EMIT と追跡は、偏向磁石の端の角 e の蹴りを偏向角に入れるが場の中の行路 al1 を変えないので、放射 ∝ θ²/al1 の I4 の端の項 −η tan(e)/ρ² が 2 倍になる (矩形磁石のリングで Jx = 1.097、正しくは 1.006)。v2 は端の角のある面で場の中の行路を x·tan(e) だけ短くする (B75)。 端の項の導出 (磁場の中の行路が端 1 つにつき x·tan e 短いことから I4 の端の項を出す) と、K64 が 2 倍に数える理由、偏向磁石 24 台のリングでの確認 (v2 は式と 5e-5) は、物理ガイド 13 章 §4.8。</li>
 <li>確認 (自前の I4/I2 と、硬い端の厳密な幾何で運動量のずれた閉軌道を求めた Je = 2 + dln l/dδ が 2e-6 で一致): E1=E2=0 で 0.920824、0.1309 で 0.941466、0.5 (矩形) で 1.005751。RADINT はこれと一致。Emittance[] は k64 が 0.92234 / 0.9648 / 1.09735、v2 が 0.92234 / 0.94263 / 1.00586 (<code>EMITDIV=100</code> で 0.94154 / 1.00580)。追跡の一周写像の固有値 (E1=E2=0.5) は k64 1.0964、v2 1.0033。K64 の中でも EMIT と RADINT で Jx が食い違う (Emittance[] の DampingRate は Jx = 1.0974、RADINT は 1.00575100)。正しいのは RADINT。</li>
 <li>影響: K64 の Emittance[] は、端の角のある偏向磁石のリングで εx を (矩形磁石の例で) 8% 小さく、σδ を 2% 大きく出す。v2 は RADINT と合う。</li>
 <li>v2 の既定の分割は EMITDIV=4 (<code>pysad/compat.py</code>。k64 は 1。環境変数 <code>PYSAD_EMITDIV_DEFAULT</code> で変えられる)。EMITDIV=1 (K64 と同じ分割) では v2 の Emittance[] の Jx が解析値より 1.5e-3 大きい (放射の刻みが粗い: K64 の精度)。既定の EMITDIV=4 での Jx の差は未確認 (εx の誤差は 2e-4 以下: <code>pysad/compat.py</code> の注記)。<code>EMITDIV=20;</code> で 1e-4。Jx+Jy+Je は 3.9990 (4 との差 2.5e-4 = U0/2E の 2 次の効果)。</li>
@@ -576,6 +576,12 @@ pysad <code>FFS.print_emit</code> はこの全行を同じ書式で出す (docs/
 </tr>
 </thead>
 <tbody>
+<tr>
+<td>B343</td>
+<td>Emittance[]・EMIT の BEND (K1 = 0) の出口のフリンジ F1 の 2 つの断片のうち、1 つめの放射を呼ばない</td>
+<td>2 つとも放射する (入口・K1 ≠ 0 の分岐と同じ)</td>
+<td>偏向磁石 24 台のリング (L = 1 m) で U0 が線形の立ち上がりの式 U0 ∝ L − F1/3 と 1e-5 (K64 は F1 = 0.1 で −3.2%)。追跡の損失とも合う。物理ガイド 13 章 §4.7</td>
+</tr>
 <tr>
 <td>B14</td>
 <td>tsolqum (放射なしの MULT) の z の dv の項が −0.25·(ap−dv)·aln0</td>
@@ -749,7 +755,7 @@ pysad <code>FFS.print_emit</code> はこの全行を同じ書式で出す (docs/
 <tr>
 <td><strong>BEND の F1・FRINGE・FB1・FB2</strong> の Emittance[]・EMIT・CALC6D</td>
 <td>両 (K64 の動作の追加)</td>
-<td><code>F1=0.1 FRINGE=3</code> など (FRINGE = 1・2・3・−1 (入口側だけ)・−2 (出口側だけ)、F1 + FB1 + FB2、K1≠0 (tbendebody の分割)、K0、RADCOD、DX・DY・ROTATE・DROTATE、POL ON の減衰率)。K64 の <code>tbende</code> の長さ補正 <code>alcorr</code>・入口の <code>tblfre</code>・断片 (K1=0 は n = 0 と ndiv+1 に <code>tbendef1</code>、K1≠0 は n = −1, 0 と ndiv+1, ndiv+2 の <code>tbendal</code>) の直訳。<strong>周長に F1 の長さ補正が入る</strong> (ω0・運動量圧縮・周回周波数)。12 セル FODO (3 GeV、F1 = 0.1 FRINGE = 3) で U0 は 739673.742271 eV (F1 なし 781633 eV)、大きなリング A (全 BEND に <code>F1=0.03 FRINGE=3</code>) で U0 は 285476.566791 eV (F1 なし 296074.86 eV)。k64 は K64 と一致 (§6)。放射・RF なしの Emittance[] のチューン = CALC のチューン (1e-9)。</td>
+<td><code>F1=0.1 FRINGE=3</code> など (FRINGE = 1・2・3・−1 (入口側だけ)・−2 (出口側だけ)、F1 + FB1 + FB2、K1≠0 (tbendebody の分割)、K0、RADCOD、DX・DY・ROTATE・DROTATE、POL ON の減衰率)。K64 の <code>tbende</code> の長さ補正 <code>alcorr</code>・入口の <code>tblfre</code>・断片 (K1=0 は n = 0 と ndiv+1 に <code>tbendef1</code>、K1≠0 は n = −1, 0 と ndiv+1, ndiv+2 の <code>tbendal</code>) の直訳。<strong>v2 は、K1 = 0 の出口の断片 (<code>tbendef1</code>) の 1 つめも放射する</strong> (K64 は放射を呼ばず、U0 が小さい: B343。v2 の U0 は線形の立ち上がりの式 U0 ∝ L − F1/3 と 1e-5)。<strong>周長に F1 の長さ補正が入る</strong> (ω0・運動量圧縮・周回周波数)。12 セル FODO (3 GeV、F1 = 0.1 FRINGE = 3) で U0 は 739673.742271 eV (F1 なし 781633 eV)、大きなリング A (全 BEND に <code>F1=0.03 FRINGE=3</code>) で U0 は 285476.566791 eV (F1 なし 296074.86 eV)。k64 は K64 と一致 (§6)。放射・RF なしの Emittance[] のチューン = CALC のチューン (1e-9)。</td>
 <td>CALC の解析行列と <code>tbende</code> は DISFRIN=1 でも Maxwell のフリンジを入れる (追跡の tbendi は DISFRIN に従う。B134)。逆向きの要素 (<code>direlc&lt;0</code>) は、parser が FB1↔FB2・FRINGE の 1↔2 を入れ替える (docs/31 §4 の「逆向きに置いた要素」の行)。F1 つきの逆向きの BEND を gs と比べてはいない。隣り合う BEND の <code>bradprev</code> は tbende では使われない。<strong>TrackParticles の F1 は ANGLE=0 の BEND・MULT で未対応</strong></td>
 </tr>
 <tr>

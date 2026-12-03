@@ -307,7 +307,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 </table>
 <p>フラグ (RAD, RFSW, FLUC/DAMPONLY, CELL/INS, RADCOD, INTRES…) は tffs.f の <code>type flagset</code> と tflag.f。初期値は initb1.f の defflg と track.f のコピー。</p>
 <h2 id="5-pysad-のモジュール地図">5. pysad のモジュール地図</h2>
-<p>pysad は <code>pysad/</code> の 120 本の Python ファイル (計 87166 行。2026-12-03 に実測) でできている。次の表は、SAD の機能ごとにどのモジュールが受け持つか (内容)、行数、翻訳元の SAD のファイル (直訳元) を並べたものである。表は上から、MAIN 部・光学・エミッタンス・マッチング・追跡・機能別・台本・FFS の順に近い。</p>
+<p>pysad は <code>pysad/</code> の 120 本の Python ファイル (計 87170 行。2026-12-03 に実測) でできている。次の表は、SAD の機能ごとにどのモジュールが受け持つか (内容)、行数、翻訳元の SAD のファイル (直訳元) を並べたものである。表は上から、MAIN 部・光学・エミッタンス・マッチング・追跡・機能別・台本・FFS の順に近い。</p>
 <table>
 <thead>
 <tr>
@@ -368,7 +368,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 </tr>
 <tr>
 <td>emit6d.py / teigen.py / emit_extra.py</td>
-<td style="text-align: right;">2927 / 492 / 362</td>
+<td style="text-align: right;">2931 / 492 / 362</td>
 <td>Emittance[] / EMIT: 6D 一周 (T + D、量子励起 B)、tradke、tcave/trf0、tecalc (synchm、固有値 teigen/tnorm の直訳)、close_z、RADCOD、報告の全行、EMITXE.. の下限、Emittance[] のオプション (OneTurnInformation/Matrix)</td>
 <td>temit.f, tturne.f, photons.f tradke, tcave.f, tmulte.f, emit.n</td>
 </tr>
@@ -866,7 +866,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 </ul>
 <p><strong>試験とベンチ</strong>:</p>
 <ul>
-<li>テストは <a href="../pysad/tests/"><code>pysad/tests/</code></a> (<code>test_*.py</code>)。2026-12-03 の通しは、<strong>3162 通過・35 skip・失敗 0</strong> (合計 3197 件。下の <code>--ignore</code> の 3 本を除く <code>test_*.py</code> 241 ファイル。走らせ方と skip の内訳は <a href="27_benchmarks.html">27_benchmarks.md</a> §5.1)。通しのあとに足された <code>test_phsrot_psi.py</code> (1 件) は単独で通過。v2 の試験は <code>test_v2_*.py</code> (77 ファイル・1122 件) で <code>compat.set_mode('v2')</code> を明示する。その他は gs との比較なので k64 モードで走る (<a href="../pysad/tests/script_tests/conftest.py"><code>conftest.py</code></a>)。</li>
+<li>テストは <a href="../pysad/tests/"><code>pysad/tests/</code></a> (<code>test_*.py</code>)。2026-12-03 の夜の通しは、<strong>3217 通過・35 skip・失敗 0</strong> (合計 3252 件。下の <code>--ignore</code> の 3 本を除く <code>test_*.py</code> 249 ファイル。うち遅い 1 本の 12 件は同じ日の午前の結果。走らせ方と skip の内訳は <a href="27_benchmarks.html">27_benchmarks.md</a> §5.1)。v2 の試験は <code>test_v2_*.py</code> (78 ファイル・1134 件) で <code>compat.set_mode('v2')</code> を明示する。その他は gs との比較なので k64 モードで走る (<a href="../pysad/tests/script_tests/conftest.py"><code>conftest.py</code></a>)。</li>
 <li>実行:</li>
 </ul>
 <p><code>py -3.12 -m pytest pysad/tests -q --ignore=pysad/tests/script_tests/test_bend_feeddown.py --ignore=pysad/tests/script_tests/test_coord.py --ignore=pysad/tests/script_tests/test_sext_radiation.py

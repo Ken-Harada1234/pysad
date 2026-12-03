@@ -258,7 +258,7 @@ k64 モードは K64 (gs) と同じ。v2 モード (既定) は下の表の「v2
 
 **(b) Jx (減衰分配) の差と MomentumCompaction** (旧 docs/31 の「RADINT と EMIT の Jx の差」「BUCKET HIGHT の差」の結論)
 
-- **物理として正しいのは RADINT の Jx = 1 − I4/I2。** K64 の Emittance[]・EMIT と追跡は、偏向磁石の端の角 e の蹴りを偏向角に入れるが場の中の行路 al1 を変えないので、放射 ∝ θ²/al1 の I4 の端の項 −η tan(e)/ρ² が 2 倍になる (矩形磁石のリングで Jx = 1.097、正しくは 1.006)。v2 は端の角のある面で場の中の行路を x·tan(e) だけ短くする (B75)。
+- **物理として正しいのは RADINT の Jx = 1 − I4/I2。** K64 の Emittance[]・EMIT と追跡は、偏向磁石の端の角 e の蹴りを偏向角に入れるが場の中の行路 al1 を変えないので、放射 ∝ θ²/al1 の I4 の端の項 −η tan(e)/ρ² が 2 倍になる (矩形磁石のリングで Jx = 1.097、正しくは 1.006)。v2 は端の角のある面で場の中の行路を x·tan(e) だけ短くする (B75)。 端の項の導出 (磁場の中の行路が端 1 つにつき x·tan e 短いことから I4 の端の項を出す) と、K64 が 2 倍に数える理由、偏向磁石 24 台のリングでの確認 (v2 は式と 5e-5) は、物理ガイド 13 章 §4.8。
 - 確認 (自前の I4/I2 と、硬い端の厳密な幾何で運動量のずれた閉軌道を求めた Je = 2 + dln l/dδ が 2e-6 で一致): E1=E2=0 で 0.920824、0.1309 で 0.941466、0.5 (矩形) で 1.005751。RADINT はこれと一致。Emittance[] は k64 が 0.92234 / 0.9648 / 1.09735、v2 が 0.92234 / 0.94263 / 1.00586 (`EMITDIV=100` で 0.94154 / 1.00580)。追跡の一周写像の固有値 (E1=E2=0.5) は k64 1.0964、v2 1.0033。K64 の中でも EMIT と RADINT で Jx が食い違う (Emittance[] の DampingRate は Jx = 1.0974、RADINT は 1.00575100)。正しいのは RADINT。
 - 影響: K64 の Emittance[] は、端の角のある偏向磁石のリングで εx を (矩形磁石の例で) 8% 小さく、σδ を 2% 大きく出す。v2 は RADINT と合う。
 - v2 の既定の分割は EMITDIV=4 (`pysad/compat.py`。k64 は 1。環境変数 `PYSAD_EMITDIV_DEFAULT` で変えられる)。EMITDIV=1 (K64 と同じ分割) では v2 の Emittance[] の Jx が解析値より 1.5e-3 大きい (放射の刻みが粗い: K64 の精度)。既定の EMITDIV=4 での Jx の差は未確認 (εx の誤差は 2e-4 以下: `pysad/compat.py` の注記)。`EMITDIV=20;` で 1e-4。Jx+Jy+Je は 3.9990 (4 との差 2.5e-4 = U0/2E の 2 次の効果)。
@@ -270,6 +270,7 @@ k64 モードは K64 (gs) と同じ。v2 モード (既定) は下の表の「v2
 
 | ID | K64 の動作 | v2 の動作 | 根拠 |
 |---|---|---|---|
+| B343 | Emittance[]・EMIT の BEND (K1 = 0) の出口のフリンジ F1 の 2 つの断片のうち、1 つめの放射を呼ばない | 2 つとも放射する (入口・K1 ≠ 0 の分岐と同じ) | 偏向磁石 24 台のリング (L = 1 m) で U0 が線形の立ち上がりの式 U0 ∝ L − F1/3 と 1e-5 (K64 は F1 = 0.1 で −3.2%)。追跡の損失とも合う。物理ガイド 13 章 §4.7 |
 | B14 | tsolqum (放射なしの MULT) の z の dv の項が −0.25·(ap−dv)·aln0 | tsolqu と同じ −dv·aln0 | 同じ K1・L の QUAD と MULT の z が 1e-12 (K64 は 1.25·dv·L ずれる。20 MeV・L=0.5 m で 1.9e-5 m) |
 | B08 | tsolqur (RAD、SOL 領域内の四極) が最後の半ステップで最後の粒子の bzp を全粒子に使う | 粒子ごとの BZ/(1+δ) | 1 粒子の結果が一緒に追う粒子に依らない (K64 は 2.6e-6) |
 | B39 | tradke (SOL 内) の dbeam(8) が B12 − B44 + b·B13 | B12 − B34 + b·B13 | 力学的運動量 (px + b y, py − b x) の共分散 |
@@ -311,7 +312,7 @@ k64 モードは K64 (gs) と同じ。v2 モード (既定) は下の表の「v2
 
 | 機能 | モード | 使い方・使える範囲と条件 | 使えない・未確認 |
 |---|---|---|---|
-| **BEND の F1・FRINGE・FB1・FB2** の Emittance[]・EMIT・CALC6D | 両 (K64 の動作の追加) | `F1=0.1 FRINGE=3` など (FRINGE = 1・2・3・−1 (入口側だけ)・−2 (出口側だけ)、F1 + FB1 + FB2、K1≠0 (tbendebody の分割)、K0、RADCOD、DX・DY・ROTATE・DROTATE、POL ON の減衰率)。K64 の `tbende` の長さ補正 `alcorr`・入口の `tblfre`・断片 (K1=0 は n = 0 と ndiv+1 に `tbendef1`、K1≠0 は n = −1, 0 と ndiv+1, ndiv+2 の `tbendal`) の直訳。**周長に F1 の長さ補正が入る** (ω0・運動量圧縮・周回周波数)。12 セル FODO (3 GeV、F1 = 0.1 FRINGE = 3) で U0 は 739673.742271 eV (F1 なし 781633 eV)、大きなリング A (全 BEND に `F1=0.03 FRINGE=3`) で U0 は 285476.566791 eV (F1 なし 296074.86 eV)。k64 は K64 と一致 (§6)。放射・RF なしの Emittance[] のチューン = CALC のチューン (1e-9)。 | CALC の解析行列と `tbende` は DISFRIN=1 でも Maxwell のフリンジを入れる (追跡の tbendi は DISFRIN に従う。B134)。逆向きの要素 (`direlc<0`) は、parser が FB1↔FB2・FRINGE の 1↔2 を入れ替える (docs/31 §4 の「逆向きに置いた要素」の行)。F1 つきの逆向きの BEND を gs と比べてはいない。隣り合う BEND の `bradprev` は tbende では使われない。**TrackParticles の F1 は ANGLE=0 の BEND・MULT で未対応** |
+| **BEND の F1・FRINGE・FB1・FB2** の Emittance[]・EMIT・CALC6D | 両 (K64 の動作の追加) | `F1=0.1 FRINGE=3` など (FRINGE = 1・2・3・−1 (入口側だけ)・−2 (出口側だけ)、F1 + FB1 + FB2、K1≠0 (tbendebody の分割)、K0、RADCOD、DX・DY・ROTATE・DROTATE、POL ON の減衰率)。K64 の `tbende` の長さ補正 `alcorr`・入口の `tblfre`・断片 (K1=0 は n = 0 と ndiv+1 に `tbendef1`、K1≠0 は n = −1, 0 と ndiv+1, ndiv+2 の `tbendal`) の直訳。**v2 は、K1 = 0 の出口の断片 (`tbendef1`) の 1 つめも放射する** (K64 は放射を呼ばず、U0 が小さい: B343。v2 の U0 は線形の立ち上がりの式 U0 ∝ L − F1/3 と 1e-5)。**周長に F1 の長さ補正が入る** (ω0・運動量圧縮・周回周波数)。12 セル FODO (3 GeV、F1 = 0.1 FRINGE = 3) で U0 は 739673.742271 eV (F1 なし 781633 eV)、大きなリング A (全 BEND に `F1=0.03 FRINGE=3`) で U0 は 285476.566791 eV (F1 なし 296074.86 eV)。k64 は K64 と一致 (§6)。放射・RF なしの Emittance[] のチューン = CALC のチューン (1e-9)。 | CALC の解析行列と `tbende` は DISFRIN=1 でも Maxwell のフリンジを入れる (追跡の tbendi は DISFRIN に従う。B134)。逆向きの要素 (`direlc<0`) は、parser が FB1↔FB2・FRINGE の 1↔2 を入れ替える (docs/31 §4 の「逆向きに置いた要素」の行)。F1 つきの逆向きの BEND を gs と比べてはいない。隣り合う BEND の `bradprev` は tbende では使われない。**TrackParticles の F1 は ANGLE=0 の BEND・MULT で未対応** |
 | **ANGLE=0 の BEND (補正磁石・挿入光源の極) と MULT の F1** の Emittance[]・EMIT・CALC | 両 | ステアリング (`tsteee`: fb1 = F1 + FB1、fb2 = F1 + FB2、入口の `tblfre`・断片) と MULT (`tmulte`: F1・F2 は L≠0 かつ K1≠0 のときだけ、`tqfrie`・`tbfrme`・`tqlfre`・`tradke(f1in)` の順、`tbfrmle` の線形フリンジ)。k64 は K64 と全桁一致 (§6)。F1 の効果は U0 で −4.4 eV (ステアリング)、運動量圧縮で 2e-3 (MULT) | (MULT の AE1・AE2 と、ANGLE≠0 の MULT の `FB1/FB2` (`multae.py`) は実装済み: docs/31 §2。) ステアリングに ROTATE と DX/DY を同時に付けると gs と CALC のチューンが 1e-4 違う (既存・未調査) |
 | **ANGLE=0 の BEND の端の角 AE1・AE2 (B108)** | v2 | 行路を x tan(e) だけ短くする。k64 は K64 のまま (端の項が約 2 倍) | 傾き 5 mrad の極で独立な値と 3〜4%、30 mrad で 2〜3% |
 | **RADINT の K0 の極 (B115)・四極のずれ (B126)・BMAG (B107)** | v2 | 上の表と使える範囲の表 | |

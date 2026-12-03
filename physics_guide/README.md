@@ -173,6 +173,7 @@ py -3.12 physics_guide/scripts/ham_01_lorentz_potential.py      # 01a、付録 C
 | `emit_02_syncbeta.py` | 14 | 平衡エミッタンス (14_emittance.md) の補足の確認: 有限のシンクロトロンチューンの補正、tnorm・tsymp、btr、結合のあるリング |
 | `emit_03_derivations.py` | 14 | 14_emittance.md の補足の代数 (sympy): tsymp の収束、btr の対角の置き換え、縦 2x2 の κ と νs、有限の νs の効果で使う 1 次の摂動の式 |
 | `emit_04_gaps.py` | 14 | 14_emittance.md の途中式の補足 (sympy・numpy。pysad は使わない) |
+| `emit_05_damping_sum.py` | 14 | `tecalc` の減衰率 (1 次の摂動) と厳密な対数減衰率、Robinson の和 2U0/E0。1 周の励起の δδ 成分が局所の励起の和より $J_zU_0/E_0$ 小さいこと (14_emittance.md §3.2・§4.2) |
 | `ham_08_bch_jacobi.py` | 付録 C | 付録 C の途中式の確認 (本文に書き足した展開) |
 | `ham_09_derivation_steps.py` | 01a | 01a 章の途中式の確認 (本文に書き足した展開) |
 | `ham_10_audit_steps.py` | 付録 C | 付録 C の途中式の確認 (本文に書き足した展開) |
@@ -191,12 +192,14 @@ py -3.12 physics_guide/scripts/ham_01_lorentz_potential.py      # 01a、付録 C
 | `opt_02_chromaticity.py` | 12 | 偏向磁石のあるリングの色収差 (12_linear_optics.md §7、付録 B) |
 | `opt_03_qmdiag_etwiss.py` | 12 | 12 章 (12_linear_optics.md) の補完: qmdiag の代数的な証明、特別な場合、拡張 Twiss (etwiss2ri・tfetwiss) |
 | `opt_04_gaps.py` | 12 | 12 章 (12_linear_optics.md) の導出の途中式の確認 (本文の補足の式 (12.10)〜(12.12)と、§3.2・§5・§6・§7・§8 の途中式) |
+| `opt_05_bend_edge_chromaticity.py` | 12 | 偏向磁石の硬い端の縦磁場による垂直の蹴り $\Delta p_y = \mp h\,y\,p_x/p_z$ と、垂直の色収差への寄与 (12_linear_optics.md §7 の (12.12a))。追跡とフリンジなしの写像の差 0.044 の内訳 |
 | `quad_08_derivations.py` | 04 | 04_quad.md の途中式を sympy・数値で確かめる (本文の「展開」の各行に対応) |
 | `quad_09_fringe_noise.py` | 04 | 04_quad.md §7.2 の検証: 非線形フリンジと Maxwell の場の端の ODE の差 (相対 0.1〜3%) の中身を調べる |
 | `quad_10_gaps.py` | 04 | 04_quad.md の第 2 回の監査で足した途中式 (Q-01〜Q-12) を sympy・mpmath で確かめる |
 | `rad_02_derivations.py` | 13 | 放射の章 (13_radiation.md) の補完 |
 | `rad_03_gaps.py` | 13 | 放射の章 (13_radiation.md) の途中式の確認 (本文の各式を 1 行ずつ確かめる) |
 | `rad_04_fringe_f1_ramp.py` | 13 | フリンジ F1 のある BEND・QUAD の放射。線形の立ち上がりの模型の式と、pysad の追跡・`Emittance[]` の比較 (13_radiation.md §4.7)。図 `figures/rad_fringe_f1_u0.png` |
+| `rad_05_edge_angle_damping.py` | 13 | 端の角のある偏向磁石の、放射積分 $I_4$ の端の項と減衰分配 $J_x$。v2 は式と 5e-5、k64 は端の項を 2 倍にした値と 3e-4 (13_radiation.md §4.8) |
 | `sol_03_derivations.py` | 09 | ソレノイドの章 (09_solenoid.md) の展開の補完 |
 | `sol_04_rotation_branches.py` | 09 | 領域と座標の切替 (09_solenoid.md §8、11_misalignment_and_coord.md §7) の式の確認 |
 | `sol_05_gaps.py` | 09 | 09 章 (09_solenoid.md) の途中式の確認 (本文に書いた中間式を 1 つずつ確かめる) |

@@ -110,13 +110,13 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <td>U0 の減りが約 2 倍</td>
 <td>main trunk (強い)</td>
 <td>K64 と同じ</td>
-<td><strong>K64 と同じ (未修正)</strong></td>
+<td>式・main trunk と 1e-5 (B343 の修正)</td>
 </tr>
 <tr>
 <td>端の角 (E1・E2) つきの BEND の EMIT (εx・σE)</td>
 <td>放射積分と 6 桁</td>
 <td>εx が −15%、σE が +4.7%</td>
-<td>main trunk (暫定。根拠が弱い)</td>
+<td>main trunk (比較の成果物では暫定。pysad の側の根拠 B75 で確定)</td>
 <td>K64 と同じ</td>
 <td>main trunk と 2e-5 (端の角の放射の扱いの修正: B75 ほか)</td>
 </tr>
@@ -126,7 +126,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <td>入らない (約 9% 大きい)</td>
 <td>main trunk (強い。模型の読みを除く)</td>
 <td>K64 と同じ</td>
-<td><strong>K64 と同じ (未修正)</strong></td>
+<td><strong>K64 と同じ (未修正。B344)</strong></td>
 </tr>
 <tr>
 <td>ANGLE つきの MULT (偏向 MULT) の追跡</td>
@@ -162,7 +162,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 </tr>
 </tbody>
 </table>
-<p><strong>K64 が常に正しいわけではない</strong>。K64 の EMIT の偏向磁石の端 (F1・端の角) と、RAD ありのソレノイド領域内の QUAD は、K64 の側の誤りである。k64 モードはそれも再現する。v2 モードは、端の角とソレノイド領域内の QUAD は直してあるが、<strong>F1 の 2 項目 (BEND の EMIT、QUAD の追跡の放射) は K64 のまま</strong>である (§3.3・§3.5)。</p>
+<p><strong>K64 が常に正しいわけではない</strong>。K64 の EMIT の偏向磁石の端 (F1・端の角) と、RAD ありのソレノイド領域内の QUAD は、K64 の側の誤りである。k64 モードはそれも再現する。v2 モードは、端の角・BEND の F1 (EMIT)・ソレノイド領域内の QUAD を直してあるが、<strong>QUAD の F1 の放射 (追跡) は K64 のまま</strong>である (§3.5)。</p>
 <h2 id="3-項目ごとの数値">3. 項目ごとの数値</h2>
 <h3 id="31-mult-の放射">3.1 MULT の放射</h3>
 <ul>
@@ -177,7 +177,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <li>限界: K64 の <code>tradk</code> は、要素全体を 1 つの円弧とみなす近似。L = 0.4・0.8 の QUAD で確かめただけ。</li>
 </ul>
 <h3 id="33-bend-のフリンジ-f1-の放射-emit">3.3 BEND のフリンジ F1 の放射 (EMIT)</h3>
-<p>磁場が端を中心に F1 の幅で線形に立ち上がるとすると、∫B² は (L − F1/3) に、∫|B|³ は (L − F1/2) に比例する (導出と、pysad での確認は <a href="../physics_guide/13_radiation.html">物理ガイド 13 章 §4.7</a>)。偏向磁石だけのトイリング (24 台、L = 1 m、ANGLE = π/24) の EMIT:</p>
+<p>磁場が端を中心に F1 の幅で線形に立ち上がるとすると、∫B² は (L − F1/3) に、∫|B|³ は (L − F1/2) に比例する (導出と、pysad での確認は <a href="../physics_guide/13_radiation.html">物理ガイド 13 章 §4.7</a>)。偏向磁石だけのトイリング (24 台、L = 1 m、ANGLE = π/24) の EMIT (このリングは垂直の運動が不安定で、垂直のエミッタンスは出ない。ここで比べる U0・σE は、設計軌道と水平・縦の運動だけで決まる量である。x・y とも安定なリングでの同じ確認は、物理ガイド 13 章 §4.7):</p>
 <table>
 <thead>
 <tr>
@@ -204,7 +204,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <td>453350</td>
 <td>438765</td>
 <td>438765</td>
-<td>438765</td>
+<td>453350</td>
 </tr>
 <tr>
 <td>0.2</td>
@@ -212,15 +212,15 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <td>437726</td>
 <td>408554</td>
 <td>408554</td>
-<td>408554</td>
+<td>437725</td>
 </tr>
 </tbody>
 </table>
 <ul>
-<li>σE (式は σE ∝ √(I3/I2)): F1 = 0.2 で、式 9.067e-4、main trunk 9.063e-4、K64 9.209e-4、pysad v2 9.210e-4。</li>
+<li>σE (式は σE ∝ √(I3/I2)): F1 = 0.2 で、式 9.067e-4、main trunk 9.063e-4、K64 9.209e-4、pysad v2 9.065e-4。</li>
 <li><strong>K64 の EMIT は、K64 自身の追跡とも合わない</strong>: 追跡 (RAD) の損失は、K64 も main trunk も式のとおり (1 − F1/3L) 倍に減る。pysad の追跡も同じ (L = 1、F1 = 0.2 で 0.93336 倍。両モード)。EMIT の U0 だけが、約 2 倍減る (0.871 倍)。</li>
-<li>pysad: <code>Emittance[]</code> の U0・σE は、両モードとも K64 の値。<strong>v2 でも直していない</strong>。F1 の大きい BEND を持つリングでは、<code>Emittance[]</code> の U0 が小さく出る (上の例で F1/L = 0.1 のとき −3.2%)。</li>
-<li>K64 の側の原因は、ソースでは特定していない (<code>trade.f</code> のフリンジの放射の重みの扱いとみられる)。</li>
+<li>原因 (docs/30 の B343): K64 の <code>tbende</code> の K1 = 0 の分岐は、出口の F1 の 2 つの断片のうち 1 つめの放射を呼ばない (入口と K1 ≠ 0 の分岐は呼ぶ)。同じ BEND に K1 = 1e-9 を付けると、K64 の U0 は 453344 eV になり、K1 = 0 の値 (438765) から 3% 跳ぶ。</li>
+<li>pysad: k64 モードは K64 の値 (F1/L = 0.1 のとき U0 が 3.2% 小さい)。<strong>v2 は直してあり</strong>、式・main trunk と 1e-5 で合う (出口だけ・入口だけのフリンジ、FB1・FB2、端の角つきでも同じ)。</li>
 </ul>
 <h3 id="34-端の角-e1e2-つきの-bend-の-emit">3.4 端の角 (E1・E2) つきの BEND の EMIT</h3>
 <p>x・y とも安定なトイリング (RF なし) で、放射積分 (εx = C_q γ² I5/(J_x I2)、σE² = C_q γ² I3/(J_ε I2)。I4 の端の項は pyAT の評価) と比べた。</p>
@@ -254,7 +254,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <ul>
 <li>K64 は、端の角のある偏向磁石で εx が 15% 小さく、σE が 4.7% 大きい。端の角の無い BEND でも εx が 0.06% ずれる。</li>
 <li>pysad: k64 モードは K64 と同じ (表示の全桁)。v2 は main trunk と 2e-5 で合う (v2 は、Emittance[] の端の角の放射の扱いを直している: docs/30 の B75 ほか、<a href="09_emittance.html">09_emittance.md</a> の「v2 モードで変わった放射・エミッタンス」)。</li>
-<li><strong>この判定は暫定</strong>: I4 の端の項を独立に導いてはおらず、pyAT の評価に頼っている。v2 の修正の根拠は別にある (docs/30 の該当の項)。</li>
+<li><strong>比較の成果物の判定は暫定</strong> (I4 の端の項を独立に導いてはおらず、pyAT の評価に頼っている)。ただし、pysad の側には別の根拠がある (docs/30 の B75): K64 の放射は、端の角の蹴りを偏向角に入れるが、場の中の行路の長さを変えない。放射は (曲げ角)²/(長さ) に比例するので、I4 の端の項 −η tan e/ρ² が 2 倍になる。厳密な幾何と Robinson の式、および K64 自身の RADINT (J_x = 1.006) は一致し、K64 の EMIT (J_x = 1.097) だけが外れる。この根拠では、K64 の EMIT の誤りは確定で、上の表の main trunk・v2 の値はそれと合う向きである。端の項の導出と、同じ型のリングでの確認 (v2 の J_x は放射積分の式と 5e-5、k64 は端の項を 2 倍にした値と 3e-4。矩形の磁石で εx が −15%、σE が +4.7%) は、物理ガイド 13 章 §4.8。</li>
 </ul>
 <h3 id="35-quad-のフリンジ-f1-の放射-追跡">3.5 QUAD のフリンジ F1 の放射 (追跡)</h3>
 <ul>
@@ -296,11 +296,11 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <ul>
 <li><strong>確かめていない機能</strong>: スピン・偏極、バンチ内散乱、Touschek、ビーム・ビーム、CSR、ウェイク・空間電荷、ダイナミックアパーチャの細部、フィット、SADScript の言語機能、GUI。この文書の「同じ」「違う」は、§1 の台本の範囲だけである。</li>
 <li><strong>未判定</strong>: 実リングの εy の 1.6 倍、偏向 MULT の FB1・FB2・傾き、ソレノイド領域内の DRIFT・MULT の放射の大きさ、領域内の QUAD に DX・DY・ROTATE を付けたときの 2e-3 の差。</li>
-<li><strong>根拠が弱いもの</strong>: 端の角つきの BEND の EMIT (§3.4。暫定)。</li>
-<li><strong>原因を特定していないもの</strong>: K64 の EMIT の F1 (§3.3)、K64 の QUAD の F1 の放射 (§3.5)、main trunk の QUAD の放射の δ 依存 (§3.2)。</li>
+<li><strong>根拠の出どころが違うもの</strong>: 端の角つきの BEND の EMIT (§3.4)。比較の成果物の判定は暫定で、確定の根拠は pysad の側 (docs/30 の B75) にある。</li>
+<li><strong>原因を特定していないもの</strong>: main trunk の QUAD の放射の δ 依存 (§3.2)。K64 の QUAD の F1 の放射 (§3.5) は、原因の読みまで (docs/30 の B344)。</li>
 <li><strong>pysad の値を確かめた範囲</strong>: §3.1〜§3.7 の表と数値に「pysad」と書いたものだけ (トイリング 5 本の EMIT、1 要素の追跡 9 本、F1 つきの BEND の追跡 1 本。2026-12-03)。k64 モードは、どの台本でも受け取ったままの K64 の出力と表示の全桁、または 3e-10 以内で合った。</li>
 <li><strong>条件</strong>: 電子 3 GeV、トイリングは L = 1 m・ANGLE = π/24 (または 0.1309) の偏向磁石。ソレノイド領域は BZ = 0.8・0.9。台本と両方の gs の出力は、pysad のリポジトリには入れていない。</li>
-<li><strong>pysad に残る課題</strong> (この比較から): <code>Emittance[]</code> の BEND の F1 (§3.3) と、追跡の QUAD の F1 の放射 (§3.5) は、v2 でも K64 と同じ値を返す (<a href="31_unimplemented_and_unverified.html">31_unimplemented_and_unverified.md</a> §4)。</li>
+<li><strong>pysad に残る課題</strong> (この比較から): 追跡の QUAD の F1 の放射 (§3.5) は、v2 でも K64 と同じ値を返す (<a href="31_unimplemented_and_unverified.html">31_unimplemented_and_unverified.md</a> §4)。<code>Emittance[]</code> の BEND の F1 (§3.3) は v2 で直した。</li>
 </ul>
 </main><script>
 document.querySelectorAll('table').forEach(function (t) {
