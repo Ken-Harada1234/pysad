@@ -800,7 +800,8 @@ def trcod_fix(ffs, measp):
     for k in range(measp):
         for j, a in enumerate(_COD8):
             v = float(getattr(rows[k], a, 0.0))
-            setattr(ref[k], a, v)
+            if not compat.k64():          # k64: trcodf は twiss(*,ndim,*) と私用の写しに書き、Twiss["RDX"] の参照 (REFERENCE の層) には書かない (直した gs で確認)
+                setattr(ref[k], a, v)
             sav[k, j] = v
     ffs._trcod_sav = sav
     ffs._trcod_sav_n = max(int(getattr(ffs, '_trcod_sav_n', 0)), measp)
@@ -817,7 +818,8 @@ def trcod_move(ffs, pos):
         sav = None
     for j in range(4, 8):
         v = float(getattr(rows[pos - 1], _COD8[j], 0.0))
-        setattr(ref[pos - 1], _COD8[j], v)
+        if not compat.k64():              # k64: 参照の層には書かない (trcod_fix)
+            setattr(ref[pos - 1], _COD8[j], v)
         if sav is not None:
             sav[pos - 1, j] = v
 
@@ -832,6 +834,8 @@ def trcod_restore(ffs):
         ffs.write(' TRCOD STNCOD: no reference orbit is saved for this beam line (TRCOD FIXCOD first); nothing is done.' + chr(10))
         return False
     ref = _ref_rows(ffs)
+    if compat.k64():                      # k64: trcods は twiss(*,ndim,*) を戻すだけで、Twiss["RDX"] の参照の層は変わらない (直した gs で確認)
+        return True
     for k in range(int(getattr(ffs, '_trcod_sav_n', 0))):
         for j, a in enumerate(_COD8):
             setattr(ref[k], a, float(sav[k, j]))
