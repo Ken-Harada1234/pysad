@@ -131,7 +131,7 @@ MAIN 層 (toplvl.f)   要素定義 / LINE / 数値代入 / FFS, TRACK, EMIT の�
 
 ## 5. pysad のモジュール地図
 
-pysad は `pysad/` の 120 本の Python ファイル (計 87149 行。2026-12-03 に実測) でできている。次の表は、SAD の機能ごとにどのモジュールが受け持つか (内容)、行数、翻訳元の SAD のファイル (直訳元) を並べたものである。表は上から、MAIN 部・光学・エミッタンス・マッチング・追跡・機能別・台本・FFS の順に近い。
+pysad は `pysad/` の 120 本の Python ファイル (計 87153 行。2026-12-03 に実測) でできている。次の表は、SAD の機能ごとにどのモジュールが受け持つか (内容)、行数、翻訳元の SAD のファイル (直訳元) を並べたものである。表は上から、MAIN 部・光学・エミッタンス・マッチング・追跡・機能別・台本・FFS の順に近い。
 
 | モジュール | 行数 | 内容 | 直訳元 |
 |---|---:|---|---|
@@ -193,7 +193,7 @@ pysad は `pysad/` の 120 本の Python ファイル (計 87149 行。2026-12-0
 | ffsextra.py | 510 | FFS の VARIABLES・ATTRIBUTE・MATRIX・SHOW・VARY・RECOVER・REVERSE・STATUS・PRINT・EXECUTE・OUTPUT/APPEND/CLOSE・INPUT/READ (docs/04) | tfvars.f, tfattr.f, tfmat.f, tshow.f, tffsa.f |
 | spin.py | 1041 | POL (スピン): tradke のスピン部・tchge の srot 回転・spnorm・srequpol/spdepol・Emittance[]/EMIT の PolarizationTime/SpinTune/PolarizationVector (MULT・空洞・SOL まで。`Polarization` は K64 が NaN: B55。docs/16) | photons.f (tradke, tspin), tchge.f, temit.f |
 | synchrobeta.py | 736 | SynchroBetaEmittance1 (シンクロ・ベータ結合のエミッタンス。運動量のずれごとの閉軌道と tturne を取り方位角モード展開を解く) | tfemit.f tfemits, temits.f ほか |
-| measure.py | 1127 | MEASURE・TRCOD・LOGMEASURE・ORBITJITTER・PUTMEASURE・GETMEASURE (v2 モードだけ。K64 のソースの読み。MEASURE の統計は、呼び出しを直したビルドの gs と一致。ほかは gs との比較が無い: docs/03) と tlum / tluma (ルミノシティの推定。解析値との比較のみ) | trackb.f, tracke.f, trcoda.f, ttinit.f, ttstat.f, tbdecoup.f, tlum.f |
+| measure.py | 1131 | MEASURE・TRCOD・LOGMEASURE・ORBITJITTER・PUTMEASURE・GETMEASURE (v2 モードだけ。K64 のソースの読み。MEASURE の統計は、呼び出しを直したビルドの gs と一致。ほかは gs との比較が無い: docs/03) と tlum / tluma (ルミノシティの推定。解析値との比較のみ) | trackb.f, tracke.f, trcoda.f, ttinit.f, ttstat.f, tbdecoup.f, tlum.f |
 | csr.py | 1093 | CSRTrack・CSRHaissin・CSRSetupOY・CSROYMatrix・CSRMatrix (mode 1000 = csrhelmat を含む)・CSRConvert (= tfcsrvec)・CSRInit と実FFT・spline1 (docs/15。ScanTrack・OYStability は未照合) | csrtrack.f, csroy.f, csrtest.f, tcftr.f, spline.f |
 | tkcanvas.py | 434 | Tk のキャンバスの組み込み関数 (TkCanvasCreateItem、CanvasClipLine、CanvasSymbolDirect …)。ListPlot・Plot の描画 (docs/21) | tfTkInter_.c, tfcanvasclip.f |
 | vecfn.py | 56 | Vector・ReleaseVector (ベクトル評価。Plots.n の PlotInterpolate) | — |

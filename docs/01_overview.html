@@ -307,7 +307,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 </table>
 <p>フラグ (RAD, RFSW, FLUC/DAMPONLY, CELL/INS, RADCOD, INTRES…) は tffs.f の <code>type flagset</code> と tflag.f。初期値は initb1.f の defflg と track.f のコピー。</p>
 <h2 id="5-pysad-のモジュール地図">5. pysad のモジュール地図</h2>
-<p>pysad は <code>pysad/</code> の 120 本の Python ファイル (計 87149 行。2026-12-03 に実測) でできている。次の表は、SAD の機能ごとにどのモジュールが受け持つか (内容)、行数、翻訳元の SAD のファイル (直訳元) を並べたものである。表は上から、MAIN 部・光学・エミッタンス・マッチング・追跡・機能別・台本・FFS の順に近い。</p>
+<p>pysad は <code>pysad/</code> の 120 本の Python ファイル (計 87153 行。2026-12-03 に実測) でできている。次の表は、SAD の機能ごとにどのモジュールが受け持つか (内容)、行数、翻訳元の SAD のファイル (直訳元) を並べたものである。表は上から、MAIN 部・光学・エミッタンス・マッチング・追跡・機能別・台本・FFS の順に近い。</p>
 <table>
 <thead>
 <tr>
@@ -668,7 +668,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 </tr>
 <tr>
 <td>measure.py</td>
-<td style="text-align: right;">1127</td>
+<td style="text-align: right;">1131</td>
 <td>MEASURE・TRCOD・LOGMEASURE・ORBITJITTER・PUTMEASURE・GETMEASURE (v2 モードだけ。K64 のソースの読み。MEASURE の統計は、呼び出しを直したビルドの gs と一致。ほかは gs との比較が無い: docs/03) と tlum / tluma (ルミノシティの推定。解析値との比較のみ)</td>
 <td>trackb.f, tracke.f, trcoda.f, ttinit.f, ttstat.f, tbdecoup.f, tlum.f</td>
 </tr>

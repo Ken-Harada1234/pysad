@@ -218,7 +218,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <tr>
 <td>空間電荷 (SPAC・PSPAC・SELFCOD) の追跡</td>
 <td>追跡に入らない (K64 の SPAC は力が 1/γ 倍に弱い: B89 など。ビット単位で再現する翻訳はしていない)。WSPAC は Emittance[]・EMIT に入る (gs と全桁)。<strong>PSPAC は K64 の形状関数で入る</strong> (gs と rms が 12 桁以上。NPARA = 1。B147・B148)</td>
-<td>実装 (SPAC は解析式・Laslett の式、PSPAC は gs と 3〜4 桁、WSPAC は gs と 1%。粗いメッシュの PSPAC は警告。WSPAC の CALC・CALC6D にも入る)</td>
+<td>実装 (SPAC は解析式・Laslett の式。3 次元ガウス束の蹴りは、導体の管の中の解析式と傾きが 0.5% 以内: 物理ガイド 17 章 §7.5。K64 の γ の因子を直した gs とは合わない: docs/30 §7。PSPAC は gs と 3〜4 桁、WSPAC は gs と 1%。粗いメッシュの PSPAC は警告。WSPAC の CALC・CALC6D にも入る)</td>
 <td>example/05_tracking/flag_SPAC_MULT_radius.sad、flag_WSPAC_tune_shift.sad、05_tracking/flag_SPAC</td>
 </tr>
 <tr>
@@ -513,7 +513,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <tr>
 <td>MEASURE・TRCOD (v2)</td>
 <td>v2</td>
-<td><strong>受け取ったままの gs とは比べられない</strong> (MEASURE が無出力・先頭の MARK 以外の位置で追跡が全粒子を落とす: B42・B151)。<code>tracke.f</code>・<code>trcoda.f</code>・<code>ttinit.f</code> の呼び出しを直したビルドの gs とは、MEASURE の統計のブロック (重心・分散行列・ε・Twiss・ビームサイズ) が表示の全桁で一致 (1 GeV の輸送路、途中の位置 (NP = 500) と、MARK に DP = 0 と書いた <code>$$$</code> (NP = 20000)。<code>test_measure_gs_fixed.py</code>)。MEASURE は先頭の MARK の定義の DP を使う (無ければ大域変数 DP)。<strong>同じ gs と合わないもの</strong>: <code>TRCOD MVCOD</code>・<code>STNCOD</code> の値と、TRCOD の粒子数 (gs は 1000、v2 は NP)。この差は調査中。<code>TRCOD FIXCOD</code> は、ステアリングのあとの DX・RDX (−4.68118e-4。解析式と同じ) が同じ gs と一致する。ORBITJITTER・ALIGN は同じ gs と比べていない。</td>
+<td><strong>受け取ったままの gs とは比べられない</strong> (MEASURE が無出力・先頭の MARK 以外の位置で追跡が全粒子を落とす: B42・B151)。<code>tracke.f</code>・<code>trcoda.f</code>・<code>ttinit.f</code> の呼び出しを直したビルドの gs とは、MEASURE の統計のブロック (重心・分散行列・ε・Twiss・ビームサイズ) が表示の全桁で一致 (1 GeV の輸送路、途中の位置 (NP = 500) と、MARK に DP = 0 と書いた <code>$$$</code> (NP = 20000)。<code>test_measure_gs_fixed.py</code>)。MEASURE は先頭の MARK の定義の DP を使う (無ければ大域変数 DP)。<strong>TRCOD</strong>: <code>TRCOD</code> の <code>FIXCOD</code>・<code>MVCOD</code>・<code>STNCOD</code> は、k64 モードが同じ gs と 9 手順の出力の全行で一致する (<code>test_trcod_fixed_gs.py</code>)。v2 は、これらが参照 (<code>Twiss["RDX"]</code>・<code>Twiss["DDX"]</code>) を更新する設計 (K64 のソースの読み) で、直した gs (参照を変えるのは <code>REF</code> だけ) とは違う。<code>TRCOD;</code> だけの統計は、粒子数が gs は 1000、v2 は NP (= 500) で合わない (調査中)。ORBITJITTER・ALIGN は同じ gs と比べていない。</td>
 <td>example/02_optics_cod/fn_PUTMEASURE_GETMEASURE.sad、02_optics_cod/flag_TRCOD_orbit.sad</td>
 </tr>
 <tr>
@@ -525,7 +525,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <tr>
 <td>MEASURE・TRCOD (v2): 未確認と K64 との違い</td>
 <td>v2</td>
-<td><strong>MEASURE の入口が DETR ≥ 1 の場合は未確認</strong> (gs は先頭の MARK の位置だけ動き、MARK の生の DETR が gs で効かない: B159)。TWAKE / LWAKE ON は z の分布を作る (K64 は全粒子 z = 0)。MEASURE の TRPT は追跡の間だけ ON にして戻す (K64 は戻さない)。MAIN の <code>TRACK TURNS=-1</code> は粒子種の語 (PROTON など) を見ない。TRGAUSS OFF の分布と表示の桁 (autofg) は gs の実出力と比べていない。TRCOD の途中の統計は出さない。周期解を matched 分布として 1 周追う試験は δ が大きいと崩れる (DP = 1e-3 で 40%)。QUIET の重心合わせ (B87) と TWAKE/LWAKE の z = 0 (B88) は K64 の誤りと判断して v2 で修正している (推定)。k64 の <code>FFS["MEASURE"]</code> の追加の規則 (先頭以外は無出力) は先頭の位置の実験 (4 つのリング) から決めた。TRCOD FIXCOD などの k64 の実装は無い。GETMEASURE・FIFO は未確認</td>
+<td><strong>MEASURE の入口が DETR ≥ 1 の場合は未確認</strong> (gs は先頭の MARK の位置だけ動き、MARK の生の DETR が gs で効かない: B159)。TWAKE / LWAKE ON は z の分布を作る (K64 は全粒子 z = 0)。MEASURE の TRPT は追跡の間だけ ON にして戻す (K64 は戻さない)。MAIN の <code>TRACK TURNS=-1</code> は粒子種の語 (PROTON など) を見ない。TRGAUSS OFF の分布と表示の桁 (autofg) は gs の実出力と比べていない。TRCOD の途中の統計は出さない。周期解を matched 分布として 1 周追う試験は δ が大きいと崩れる (DP = 1e-3 で 40%)。QUIET の重心合わせ (B87) と TWAKE/LWAKE の z = 0 (B88) は K64 の誤りと判断して v2 で修正している (推定)。k64 の <code>FFS["MEASURE"]</code> の追加の規則 (先頭以外は無出力) は先頭の位置の実験 (4 つのリング) から決めた。TRCOD の FIXCOD・MVCOD・STNCOD は k64 モードにもあり、直した gs と一致する (上の「MEASURE・TRCOD (v2)」の行)。GETMEASURE・FIFO は未確認</td>
 <td></td>
 </tr>
 <tr>

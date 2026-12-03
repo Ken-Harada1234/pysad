@@ -164,6 +164,7 @@ py -3.12 physics_guide/scripts/ham_01_lorentz_potential.py      # 01a、付録 C
 | `coll_09_touschek_closed.py` | 17 | Touschek の式の補足の確認 (17_collective.md §8.2・§8.5): H(ε) の閉じた形と D(ε)、同種の電子の断面積、Rutherford 散乱の b と θ、修正 Bessel 関数のロンスキアン |
 | `coll_10_sr_spectrum_steps.py` | 17、13 | シンクロトロン放射のスペクトルの導出の各段の確認 (17_collective.md §10.1、13_radiation.md §3.1): 放射積分の恒等式、Larmor・Liénard、Airy 関数の 2 乗の角度の積分、F(y) の 3 つの形、ψ 積分 |
 | `coll_11_csr_duct_operator.py` | 17 | ダクトの中の CSR の場の方程式 (K64 の CSRMatrix の差分行列) の確認 (17_collective.md §10.5): 導波管のモードの固有値、曲がったダクトの係数、E_r と結合の係数 |
+| `coll_12_spac_gaussian_pipe.py` | 17 | 3 次元ガウス束の空間電荷の蹴りの平均 (自由空間と導体の管の中) と、pysad (v2) の SPAC の追跡の確認 (17_collective.md §7.5)。粒子ごとの数値積分の落とし穴の例を含む |
 | `drift_05_expansions.py` | 02 | 02 章 (ドリフト) の途中式を sympy で確かめる (本文に書き足した展開の確認) |
 | `drift_06_steps.py` | 02 | 02 章の途中式の確認 (本文に書き足した展開) |
 | `edge_05_derivation_steps.py` | 06 | 端部 (06_edge_fringe.md) の途中式の確認 (sympy) |

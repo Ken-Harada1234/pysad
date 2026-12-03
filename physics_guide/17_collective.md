@@ -42,7 +42,7 @@
     - [§4.3 線形のレンズ `twspace`](#43-線形のレンズ-twspace) (17.13)、[§4.4 チューンシフト](#44-チューンシフト-標準の式) (17.14)・(17.15)。
 4. [§5 ウェイク](#5-ウェイク): [§5.1](#51-ウェイク関数の定義と-1-個の源のキック) 定義と 1 個の源のキック (17.16)、[§5.2](#52-バンチ全体のキック) バンチ全体のキック (17.17)〜(17.19)、[§5.3 K64 の `txwake`: 切片と補間](#53-k64-の方法-txwake-切片と補間) (17.20)・(17.21)。
 5. [§6 ウェイクの確認](#6-ウェイクの確認): 横ウェイクと、切片の粗視化による過大評価 (17.22)。
-6. [§7 空間電荷 SPAC・PSPAC](#7-空間電荷-spacpspac): [§7.1](#71-静止系の-poisson-方程式から実験室系のキックへ) 静止系から実験室系へ (17.23)、[§7.2](#72-一様な円柱とペルビアンス縦の電場) 円柱とペルビアンス (17.24)、[§7.3](#73-長いバンチの極限-3-次元ガウス分布) 長いバンチの極限 (17.25)、[§7.4](#74-pspac-接地した矩形の箱の中の-2-次元-poisson-方程式) 矩形の箱の 2 次元 Poisson 方程式。
+6. [§7 空間電荷 SPAC・PSPAC](#7-空間電荷-spacpspac): [§7.1](#71-静止系の-poisson-方程式から実験室系のキックへ) 静止系から実験室系へ (17.23)、[§7.2](#72-一様な円柱とペルビアンス縦の電場) 円柱とペルビアンス (17.24)、[§7.3](#73-長いバンチの極限-3-次元ガウス分布) 長いバンチの極限 (17.25)、[§7.4](#74-pspac-接地した矩形の箱の中の-2-次元-poisson-方程式) 矩形の箱の 2 次元 Poisson 方程式、[§7.5](#75-ガウス束の蹴りの平均とspac-の確認) ガウス束の蹴りの平均 (自由空間と導体の管の中) と pysad の SPAC の確認 (17.25a)〜(17.25f)。
 7. [§8 Touschek 効果](#8-touschek-効果): [§8.1](#81-静止系での散乱と損失の条件) 損失の条件 (17.26)、[§8.2](#82-クーロン散乱の断面積-出発点) 断面積 (17.27)、[§8.3](#83-損失の立体角の積分-wkappa) 立体角の積分 (17.28)・(17.29)、[§8.4](#84-損失率-数え上げと運動量の平均) 損失率 (17.30)〜(17.32)、[§8.5](#85-平坦ビームの極限と-k64-の-touckf) 平坦ビームの極限と `touckf` (17.33)、[§8.6](#86-条件と限界) 条件と限界。
 8. [§9 バンチ内多重散乱 (IBS、`INTRA`)](#9-バンチ内多重散乱-ibsintra): 拡散と摩擦 (17.34)、Coulomb 対数 (17.35)、K64 の拡散行列 (17.36)、限界 (§9.4)。
 9. [§10 CSR: 自由空間の定常ウェイク](#10-csr-自由空間の定常ウェイク): [§10.1](#101-出発点-単一電子のパワースペクトル) 単一電子のスペクトル (17.37)〜(17.39)、[§10.2](#102-コヒーレントな放射とインピーダンス) インピーダンス (17.40)〜(17.42)、[§10.3](#103-因果律と時間領域のウェイク) 因果律と時間領域のウェイク (17.43)〜(17.46)、[§10.4](#104-k64-の-csr-の追跡との関係と限界) K64 の追跡との関係と限界、[§10.5](#105-ダクトの中の場の方程式-k64-の-csrmatrix) ダクトの中の場の方程式 (17.46a)〜(17.46c)。
@@ -481,6 +481,113 @@ PSPAC は、横 2 次元の Poisson 方程式を矩形の箱 (一辺 $a\times b$
 | 80 | 1.00000 | 1.00000 | 1.00003 |
 
 (箱 / 自由空間の比)。像の電荷による差は、正方形の 4 回対称のため $(r/a)^4$ に比例する (表の差は、$a$ を 2 倍にすると約 16 分の 1)。規格化と係数が合っている。K64・pysad (`Solver2D`) はこの連続の固有値の代わりに、5 点差分の固有値 $(2-2\cos(\pi p/n_x))/\Delta x^2$ ($\simeq(p\pi/a)^2[1 - (p\pi/n_x)^2/12]$) を使う (メッシュが粗いと差が出る: [docs/10_tracking.md](../docs/10_tracking.md) の PSPAC の警告)。K64 の PSPAC の誤り (B93〜B96) は本節の式とは別。
+
+### 7.5 ガウス束の蹴りの平均と、SPAC の確認
+
+(17.25) の電位から、束の全粒子で平均した蹴りの傾き $\langle x\,\Delta p_x\rangle/\langle x^2\rangle$ (横) と $\langle z\,\Delta\delta\rangle/\langle z^2\rangle$ (縦) を閉じた形で出し、pysad の SPAC の追跡と比べる。条件は、丸い束 ($\sigma_x = \sigma_y = \sigma$)、長さ $L$ のドリフトの間に粒子が動かないとする近似。
+
+**段 1: (17.25) の積分変数を取り替える**。$t = 1/\tau^2$ とおく。$d\tau = -\tfrac12t^{-3/2}dt$、$1 + 2\sigma_i^2\tau^2 = (t + 2\sigma_i^2)/t$、$\dfrac{x_i^2\tau^2}{1 + 2\sigma_i^2\tau^2} = \dfrac{x_i^2}{t + 2\sigma_i^2}$。3 方向の $1/\sqrt{1 + 2\sigma_i^2\tau^2}$ の積は $t^{3/2}/\sqrt{\prod_i(t + 2\sigma_i^2)}$ で、$d\tau$ の $t^{-3/2}$ と打ち消す。$a \equiv 2\sigma^2$、$c \equiv 2\sigma_\zeta^2 = 2(\gamma\sigma_z)^2$ と書くと
+
+$$
+\phi(x,y,\zeta) = \frac{Q}{4\pi\epsilon_0}\,\frac{1}{\sqrt\pi}\int_0^\infty dt\,\frac{\exp\!\bigl[-(x^2+y^2)/(a+t) - \zeta^2/(c+t)\bigr]}{(a+t)\sqrt{c+t}}
+\tag{17.25a}
+$$
+
+**段 2: 蹴り**。静止系の場は $E'_x = -\partial\phi/\partial x$、$E'_\zeta = -\partial\phi/\partial\zeta$。(17.25a) の指数を微分して
+
+$$
+E'_x = \frac{Q}{4\pi\epsilon_0}\,f_x,\quad f_x = \frac{1}{\sqrt\pi}\int_0^\infty dt\,\frac{2x}{a+t}\,\frac{e^{-(\cdots)}}{(a+t)\sqrt{c+t}},\qquad
+E'_\zeta = \frac{Q}{4\pi\epsilon_0}\,f_\zeta,\quad f_\zeta = \frac{1}{\sqrt\pi}\int_0^\infty dt\,\frac{2\zeta}{c+t}\,\frac{e^{-(\cdots)}}{(a+t)\sqrt{c+t}}
+$$
+
+実験室系で束と一緒に動く粒子の横の力は $eE'_x/\gamma$、縦の力は $eE'_\zeta$ (§7.1)。$L$ を進む時間は $L/(\beta c)$、$p_0 = \gamma m\beta c$、$Q = Ne$、$r_e = e^2/(4\pi\epsilon_0mc^2)$ なので
+
+$$
+\Delta p_x = \frac{eE'_x}{\gamma}\frac{L}{\beta c\,p_0} = \frac{Nr_eL}{\gamma^2\beta^2}\,f_x,\qquad
+\Delta\delta = eE'_\zeta\,\frac{L}{\beta c\,p_0} = \frac{Nr_eL}{\gamma\beta^2}\,f_\zeta
+$$
+
+**段 3: ガウス分布での平均 (1 方向ずつ)**。$x$ は分散 $\sigma^2 = a/2$ のガウス分布。指数の和は $-x^2\left(\dfrac1{a+t} + \dfrac1a\right) = -x^2\dfrac{2a+t}{a(a+t)}$ で、これは分散 $s^2 = \dfrac{a(a+t)}{2(2a+t)} = \sigma^2\dfrac{a+t}{2a+t}$ のガウス関数。$\int x^2e^{-x^2/2s^2}dx = \sqrt{2\pi}\,s^3$、$\int e^{-x^2/2s^2}dx = \sqrt{2\pi}\,s$ を $\sqrt{2\pi}\,\sigma$ で割って
+
+$$
+\Bigl\langle x^2e^{-x^2/(a+t)}\Bigr\rangle = \frac{s^3}{\sigma} = \sigma^2\left(\frac{a+t}{2a+t}\right)^{3/2},\qquad
+\Bigl\langle e^{-y^2/(a+t)}\Bigr\rangle = \frac{s}{\sigma} = \left(\frac{a+t}{2a+t}\right)^{1/2}
+$$
+
+$\zeta$ も同じ形で、$\bigl\langle e^{-\zeta^2/(c+t)}\bigr\rangle = \left(\dfrac{c+t}{2c+t}\right)^{1/2}$、$\bigl\langle\zeta^2e^{-\zeta^2/(c+t)}\bigr\rangle = \sigma_\zeta^2\left(\dfrac{c+t}{2c+t}\right)^{3/2}$。
+
+**段 4: 横の傾き**。$\langle x f_x\rangle$ の被積分関数は、段 3 の 3 つの平均の積に $\dfrac{2}{(a+t)^2\sqrt{c+t}}$ を掛けたもの:
+$\dfrac{2}{(a+t)^2\sqrt{c+t}}\cdot\sigma^2\dfrac{(a+t)^2}{(2a+t)^2}\cdot\dfrac{\sqrt{c+t}}{\sqrt{2c+t}} = \dfrac{2\sigma^2}{(2a+t)^2\sqrt{2c+t}}$。$\langle x^2\rangle = \sigma^2$ で割って
+
+$$
+\frac{\langle x\,\Delta p_x\rangle}{\langle x^2\rangle} = \frac{Nr_eL}{\gamma^2\beta^2}\,\frac{2}{\sqrt\pi}\int_0^\infty\frac{dt}{(2a+t)^2\sqrt{2c+t}}
+\tag{17.25b}
+$$
+
+長い束 ($c \gg a$、つまり $\gamma\sigma_z \gg \sigma$) では、被積分関数が効くのは $t \lesssim a$ で、そこでは $\sqrt{2c+t} \simeq \sqrt{2c} = 2\gamma\sigma_z$。$\int_0^\infty dt/(2a+t)^2 = 1/(2a) = 1/(4\sigma^2)$ なので
+
+$$
+\frac{\langle x\,\Delta p_x\rangle}{\langle x^2\rangle} \simeq \frac{Nr_eL}{4\sqrt\pi\,\gamma^3\beta^2\,\sigma_z\sigma^2}
+\tag{17.25c}
+$$
+
+これは 2 次元の式と同じである: (17.24) のペルビアンス $K = 2r_e\lambda/(\beta^2\gamma^3)$ で、丸いガウス分布の rms の意味の線形の力は $x'' = Kx/(4\sigma^2)$、線密度の束での平均は $\langle\lambda\rangle = N/(2\sqrt\pi\,\sigma_z)$ (ガウス分布の 2 乗の積分)。$K$ の $\lambda$ を $\langle\lambda\rangle$ に置き換えた $KL/(4\sigma^2)$ が (17.25c) になる。
+
+**段 5: 縦の傾き (自由空間)**。同じく $\langle\zeta f_\zeta\rangle$ の被積分関数は $\dfrac{2}{(a+t)(c+t)^{3/2}}\cdot\dfrac{a+t}{2a+t}\cdot\sigma_\zeta^2\dfrac{(c+t)^{3/2}}{(2c+t)^{3/2}} = \dfrac{2\sigma_\zeta^2}{(2a+t)(2c+t)^{3/2}}$。$z = \zeta/\gamma$、$\langle z^2\rangle = \sigma_\zeta^2/\gamma^2$ なので、$\langle z\Delta\delta\rangle/\langle z^2\rangle = \gamma\langle\zeta\Delta\delta\rangle/\sigma_\zeta^2$ で
+
+$$
+\frac{\langle z\,\Delta\delta\rangle}{\langle z^2\rangle} = \frac{Nr_eL}{\beta^2}\,\frac{2}{\sqrt\pi}\int_0^\infty\frac{dt}{(2a+t)(2c+t)^{3/2}}
+\tag{17.25d}
+$$
+
+この積分は初等関数で出る。$w = \sqrt{\beta_1 + t}$ ($\alpha_1 \equiv 2a$、$\beta_1 \equiv 2c$、$q^2 \equiv \beta_1 - \alpha_1$) とおくと $dt = 2w\,dw$ で、$\displaystyle\int_{\sqrt{\beta_1}}^\infty\frac{2\,dw}{(w^2 - q^2)w^2}$。部分分数 $\dfrac{1}{(w^2-q^2)w^2} = \dfrac1{q^2}\left[\dfrac1{w^2-q^2} - \dfrac1{w^2}\right]$、$\displaystyle\int_{\sqrt{\beta_1}}^\infty\frac{dw}{w^2-q^2} = \frac1{2q}\ln\frac{\sqrt{\beta_1}+q}{\sqrt{\beta_1}-q}$、$\displaystyle\int_{\sqrt{\beta_1}}^\infty\frac{dw}{w^2} = \frac1{\sqrt{\beta_1}}$ から
+
+$$
+\int_0^\infty\frac{dt}{(\alpha_1+t)(\beta_1+t)^{3/2}} = \frac{2}{q^2}\left[\frac{1}{2q}\ln\frac{\sqrt{\beta_1}+q}{\sqrt{\beta_1}-q} - \frac{1}{\sqrt{\beta_1}}\right]
+\simeq \beta_1^{-3/2}\left[\ln\frac{4\beta_1}{\alpha_1} - 2\right]\quad(\alpha_1 \ll \beta_1)
+$$
+
+(近似は $q \simeq \sqrt{\beta_1}\,(1 - \alpha_1/2\beta_1)$ から $\sqrt{\beta_1} - q \simeq \alpha_1/(2\sqrt{\beta_1})$、$\sqrt{\beta_1} + q \simeq 2\sqrt{\beta_1}$。) $(2c)^{3/2} = 8\gamma^3\sigma_z^3$ なので
+
+$$
+\frac{\langle z\,\Delta\delta\rangle}{\langle z^2\rangle} \simeq \frac{Nr_eL}{4\sqrt\pi\,\gamma^3\beta^2\,\sigma_z^3}\left[\ln\frac{4c}{a} - 2\right]\qquad(\text{自由空間})
+\tag{17.25e}
+$$
+
+**段 6: 半径 $b$ の導体の管の中**。静止系の束が管の半径より十分長い ($\gamma\sigma_z \gg b$) とき、各 $\zeta$ での電位は、壁で 0 になる 2 次元の解になる: $\phi = \dfrac{e\lambda'(\zeta)}{4\pi\epsilon_0}\,g(r)$、$g(r) = \mathrm{Ein}\!\left(\dfrac{b^2}{2\sigma^2}\right) - \mathrm{Ein}\!\left(\dfrac{r^2}{2\sigma^2}\right)$、$\mathrm{Ein}(u) = \displaystyle\int_0^u\frac{1-e^{-s}}{s}ds$ ((17.10) の壁を基準にした電位と同じ形。[coll_05_spac_pspac.out.txt](outputs/coll_05_spac_pspac.out.txt) (b))。横の場は壁に依らない (中心に置いた丸い束では、壁の像の電荷は内部に場を作らない)。縦は、静止系の線密度 $\lambda' = \lambda_N/\gamma$ ($\lambda_N$ は実験室系の個数の線密度) と $d/d\zeta = \gamma^{-1}d/dz$ から $E'_\zeta = -\dfrac{e\,g(r)}{4\pi\epsilon_0\gamma^2}\dfrac{d\lambda_N}{dz}$ で
+
+$$
+\Delta\delta = -\frac{r_eL}{\beta^2\gamma^3}\,g(r)\,\frac{d\lambda_N}{dz}
+$$
+
+平均は 2 つに分かれる。(i) $\lambda_N = \dfrac{N}{\sqrt{2\pi}\sigma_z}e^{-z^2/2\sigma_z^2}$、$d\lambda_N/dz = -z\lambda_N/\sigma_z^2$。段 3 の式で $t = 0$ とおくと $\langle z^2e^{-z^2/2\sigma_z^2}\rangle = \sigma_z^2/2^{3/2}$ なので $\langle z\,d\lambda_N/dz\rangle = -\dfrac{N}{\sqrt{2\pi}\sigma_z}\dfrac{1}{2^{3/2}} = -\dfrac{N}{4\sqrt\pi\,\sigma_z}$。(ii) $u = r^2/2\sigma^2$ は平均 1 の指数分布に従う。部分積分で $\langle\mathrm{Ein}(u)\rangle = \displaystyle\int_0^\infty e^{-u}\mathrm{Ein}(u)\,du = \int_0^\infty\frac{e^{-u} - e^{-2u}}{u}du = \ln2$ (最後は Frullani の積分)。したがって
+
+$$
+\frac{\langle z\,\Delta\delta\rangle}{\langle z^2\rangle} = \frac{Nr_eL}{4\sqrt\pi\,\gamma^3\beta^2\,\sigma_z^3}\,\langle g\rangle,\qquad \langle g\rangle = \mathrm{Ein}\!\left(\frac{b^2}{2\sigma^2}\right) - \ln2\qquad(\text{導体の管の中})
+\tag{17.25f}
+$$
+
+(17.25e) の係数 $\ln(4c/a) - 2$ が $\langle g\rangle$ に替わるだけである。管の壁は縦の場を弱める: 遠くの電荷の作る場を、壁の像の電荷が打ち消す。
+
+**数値** ([coll_12_spac_gaussian_pipe.out.txt](outputs/coll_12_spac_gaussian_pipe.out.txt)。電子、200 MeV/c ($\gamma = 391.39$)、$N = 10^{11}$、$\sigma = 1$ mm、$\sigma_z = 2$ mm、$L = 0.5$ m。$\gamma\sigma_z = 0.783$ m):
+
+- 横: (17.25b) の積分 $1.657299\times10^{-4}$、(17.25c) $1.657317\times10^{-4}$ (比 0.999990)。
+- 縦 (自由空間): (17.25d) の積分 $5.266968\times10^{-4}$、(17.25e) $5.266955\times10^{-4}$ (係数 $\ln(4c/a) - 2 = 12.712$)。
+- 縦 (管の中): $b = 5$・20・50 mm で $\langle g\rangle = 2.410$・5.182・7.015、傾き $0.998\times10^{-4}$・$2.147\times10^{-4}$・$2.907\times10^{-4}$ (自由空間の 0.19・0.41・0.55 倍)。$\langle\mathrm{Ein}\rangle = \ln2$ は数値積分と 12 桁一致。
+
+**pysad の SPAC との比較** (同じ出力の (d)。v2 モード、DRIFT の `RADIUS` $= b$、`RFSW`、10 万粒子、乱数の種は 1 つ):
+
+| `RADIUS` [m] | 横の傾き (x・y) / (17.25c) | rms($\Delta p_x$) / 解析 | 縦の傾き / (17.25f) | rms($\Delta\delta$) / 解析 |
+|---|---|---|---|---|
+| 0.005 | 1.0045・1.0003 | 0.9999 | 1.0038 | 1.021 |
+| 0.02 | 1.0044・1.0002 | 0.9999 | 1.0044 | 1.019 |
+| 0.05 | 1.0044・1.0002 | 0.9999 | 1.0041 | 1.016 |
+
+pysad の SPAC は、導体の管の中の式と、傾きが 0.5% 以内、rms が 2% 以内で合う (rms が 1 より大きいのは、粒子の数が有限であることによる雑音とみられる: `RADIUS` = 0.02 で、2 万粒子では 1.12 倍、10 万粒子では 1.02 倍)。縦の蹴りは `RADIUS` に依り、自由空間の値 (17.25e) の 0.19〜0.55 倍になる。pysad の SPAC が解いているのは管の中の場なので、自由空間の式と比べると縦だけが小さく見える。
+
+**数値積分の注意**。(17.25a) の勾配を粒子ごとに数値積分して基準を作るとき、被積分関数には幅 $t \sim \sigma^2$ ($10^{-6}$ m²) の細い山と、$t \sim (\gamma\sigma_z)^2$ (1 m²) まで続く裾がある。$[0, \infty)$ を 1 回の求積 (`scipy.integrate.quad`) で積分すると、この例では横の傾きが $1.219\times10^{-4}$ (正しい値の 0.736 倍) と小さく出る (同じ出力の (b)。警告は出る)。積分の区間を尺度ごとに分けると $1.698\times10^{-4}$ (同じ 1500 粒子。正しい値との差 2.4% は粒子の数による揺らぎ) になる。平均を先に取った (17.25b)・(17.25d) は 1 次元の滑らかな積分で、この問題が起きない。
+
+**限界**: 確かめたのは 1 つの条件 (上の値) と `RADIUS` の 3 通りだけ。粒子が $L$ の間に動かない近似、$\gamma\sigma_z \gg b$ (管の中の式)、$b \gg \sigma$ ((17.25f) の $\langle\mathrm{Ein}\rangle = \ln2$ は壁の外に粒子が無いことを使う) の範囲。偏平な束、中心からずれた束、短い束 ($\gamma\sigma_z \lesssim b$) は比べていない。K64 の SPAC (gs) との比較ではない。
 
 ## 8. Touschek 効果
 
@@ -1133,6 +1240,7 @@ K64 の `tfcsrhaissin` は `aw = rbody(2)/r65/sigz**2` (`rbody(2)` = `inten`、`
 | `coll_06_ibs.py` | IBS の拡散の核 (17.36) と (17.35) の平均のモンテカルロ | [coll_06_ibs.out.txt](outputs/coll_06_ibs.out.txt) |
 | `coll_07_wake_slices.py` | 切片の粗視化の誤差の粒子数依存 | [coll_07_wake_slices.out.txt](outputs/coll_07_wake_slices.out.txt) |
 | `coll_11_csr_duct_operator.py` | ダクトの中の場の方程式 (§10.5): (a) 直線の矩形のダクトの固有値と導波管のモード、(b) 曲がったダクトの $E_y$ の係数、(c) 固有値と動径の常微分方程式、(d) $E_r$ と結合の係数 | [coll_11_csr_duct_operator.out.txt](outputs/coll_11_csr_duct_operator.out.txt) |
+| `coll_12_spac_gaussian_pipe.py` | ガウス束の蹴りの平均 (§7.5): (a) 自由空間の平均の積分と長い束の式、(b) 粒子ごとの数値積分の区間の取り方、(c) 導体の管の中の式と $\langle\mathrm{Ein}\rangle = \ln2$、(d) pysad (v2) の SPAC の追跡との比較 (`RADIUS` 3 通り) | [coll_12_spac_gaussian_pipe.out.txt](outputs/coll_12_spac_gaussian_pipe.out.txt) |
 | `coll_10_sr_spectrum_steps.py` | シンクロトロン放射のスペクトルの導出 (§10.1): (a) 放射積分の部分積分の恒等式、(b) Larmor の角度の積分と Liénard の不変量、(c) $\int{\rm Ai}^2(x+u^2)du$、(d) $S(x)$、(e) $F(y)$ の 3 つの形、(f) $\psi$ 積分、(g) ${\rm Ai}^2$ の 1 重の積分の表示 | [coll_10_sr_spectrum_steps.out.txt](outputs/coll_10_sr_spectrum_steps.out.txt) |
 | `coll_09_touschek_closed.py` | Touschek と散乱の補足: (a) $H(\varepsilon)$ の閉じた形 (17.33a) と $D(\varepsilon)$ (17.33b)、(b) (17.33) と標準の式 (17.33c)、(c) 同種の電子の断面積の 3 項、(d) クーロンポテンシャルのフーリエ変換、(e) Rutherford 散乱の $b$ と $\theta$ (運動方程式の積分)、(f) 修正 Bessel 関数のロンスキアン | [coll_09_touschek_closed.out.txt](outputs/coll_09_touschek_closed.out.txt) |
 | `coll_08_derivation_steps.py` | 途中式の検算: (a) 自己項の 1/2、(b) ガウスの畳み込みの平方完成、(c) 円筒壁の Green 関数 (フーリエ表示・加法定理・$r=R$ での消滅)、(d) Rutherford の小角 ($\theta$ と $b$)、(e) CSR の角度分布の $\psi$ 積分と Airy 積分、(f) $(-ik)^{1/3}$ の有限部分と部分積分 | [coll_08_derivation_steps.out.txt](outputs/coll_08_derivation_steps.out.txt) |

@@ -2721,7 +2721,7 @@ pysad 自身の不具合は K64 のバグではないのでここには入れな
 <ul>
 <li>現象: gs の 10-19 ビルドは MEASURE を出力する (先頭の要素 = 入口の MARK の位置だけ。それ以外は無出力、TRCOD は SIGSEGV)。詳しくは B151。</li>
 <li>pysad での扱い: v2 で MEASURE・TRCOD・LOGMEASURE・MAIN の <code>TRACK TURNS=-1</code> を実装 (ソースの読み + 解析式・pysad の独立な経路で確認。v2 の追跡を通した値は、受け取ったままの gs とは比べられない。K64 を直した gs との照合は下)。k64 は先頭の位置の MEASURE・TRCOD・LOGMEASURE を gs と同じ統計 (4 桁) で実装した (B151・B152・B154)。先頭以外は無出力・警告。</li>
-<li>K64 を直した gs との照合 (§7): <code>tracke.f</code>・<code>trcoda.f</code>・<code>ttinit.f</code> の追跡の呼び出しを直すと、gs の MEASURE が先頭以外の位置でも出力し、TRCOD が落ちなくなる。MEASURE の統計のブロックは、v2 と表示の全桁で一致する (1 GeV の輸送路。途中の位置の 500 粒子と、<code>$$$</code> の 20000 粒子。<code>test_measure_gs_fixed.py</code>)。<code>TRCOD FIXCOD</code> の DX・RDX (−4.68118e-4。解析式 −θ√(β1β2) sin(ψ2−ψ1) と同じ) も一致する。TRCOD だけの統計は合わない (gs は 1000 粒子、v2 は NP = 500 粒子。調査中: docs/31 §2)。MAIN の <code>TRACK</code> (B01) は、直した gs でも動かない。</li>
+<li>K64 を直した gs との照合 (§7): <code>tracke.f</code>・<code>trcoda.f</code>・<code>ttinit.f</code> の追跡の呼び出しを直すと、gs の MEASURE が先頭以外の位置でも出力し、TRCOD が落ちなくなる。MEASURE の統計のブロックは、v2 と表示の全桁で一致する (1 GeV の輸送路。途中の位置の 500 粒子と、<code>$$$</code> の 20000 粒子。<code>test_measure_gs_fixed.py</code>)。<code>TRCOD</code> の <code>FIXCOD</code>・<code>MVCOD</code>・<code>STNCOD</code> は、k64 モードが同じ gs と 9 手順の出力の全行で一致する (<code>test_trcod_fixed_gs.py</code>)。v2 は、これらが参照 (<code>Twiss["RDX"]</code>・<code>Twiss["DDX"]</code>) を更新する設計 (K64 のソースの読み) で、直した gs (参照を変えるのは <code>REF</code> だけ) とは違う。<code>TRCOD;</code> だけの統計は、粒子数が gs は 1000、v2 は NP (= 500) で合わない (調査中)。ORBITJITTER・ALIGN は同じ gs と比べていない。MAIN の <code>TRACK</code> (B01) は、直した gs でも動かない。</li>
 </ul>
 <h3 id="b53-besselfresnelairy-が大きい引数で不正確">B53 Bessel・Fresnel・Airy が大きい引数で不正確</h3>
 <ul>
@@ -2911,6 +2911,7 @@ pysad 自身の不具合は K64 のバグではないのでここには入れな
 <ul>
 <li>現象: SPAC の力が 1/γ 倍に弱い。spfield は静止系の電位 φ' (= Σ 個数/r') の勾配をそのまま実験室系の場として使う (<code>ex = −∂φ'/∂x</code>、<code>ez = −∂φ'/∂ζ / γ</code>)。正しくは E⊥ = γ E'⊥、E_z = E'_ζ で、どちらも γ が 1 つ足りない。</li>
 <li>確度の根拠: 確定 (gs で実測: 5 MeV・1e11 個の rms x 0.6226 mm は K/γ の式 0.645 mm に近く、K の式 1.639 mm と合わない)。</li>
+<li>K64 を直した gs との照合 (§7): γ の因子を直した gs の蹴りは、直す前の γ 倍になる。3 次元ガウス束 (200 MeV/c、N = 1e11、σ = 1 mm、σz = 2 mm、DRIFT L = 0.5 m・<code>RADIUS</code> = 0.02、10 万粒子) では、直した gs の横の傾き ⟨x Δpx⟩/⟨x²⟩ は 1.236e-4・1.213e-4 で、解析値 1.657e-4 より 25〜27% 小さい。縦の傾き ⟨z Δδ⟩/⟨z²⟩ は 5.42e-4 で、自由空間の解析値 5.27e-4 に近く、導体の管の中の解析値 2.15e-4 の 2.5 倍。v2 は、同じ束で、導体の管の中の解析値と横・縦とも傾きが 0.5% 以内で合う (導出と数値は物理ガイド 17 章 §7.5)。v2 と直した gs の差の原因 (K64 の格子の粗さ、管の壁の扱い) は調べていない。</li>
 </ul>
 <h3 id="b91-mult-の-radius-の空間電荷は-spkick-の呼び出しの引数が合っていない">B91 MULT の RADIUS の空間電荷は spkick の呼び出しの引数が合っていない</h3>
 <ul>
@@ -3726,8 +3727,8 @@ pysad 自身の不具合は K64 のバグではないのでここには入れな
 <tr>
 <td>MEASURE・TRCOD (B42・B151)</td>
 <td>追跡の呼び出し (3 ファイル)</td>
-<td>MEASURE の統計が v2 と表示の全桁で一致 (2 例)。<code>TRCOD FIXCOD</code> の DX・RDX も一致</td>
-<td>TRCOD だけの統計 (粒子数が gs 1000・v2 500)、<code>MVCOD</code>・<code>STNCOD</code> の値。MAIN の <code>TRACK</code> (B01) は未修正</td>
+<td>MEASURE の統計が v2 と表示の全桁で一致 (2 例)。<code>TRCOD</code> の <code>FIXCOD</code>・<code>MVCOD</code>・<code>STNCOD</code> は、k64 モードが 9 手順の出力の全行で一致</td>
+<td>v2 の <code>FIXCOD</code>・<code>MVCOD</code>・<code>STNCOD</code> (参照を更新する設計で、gs と違う)。<code>TRCOD;</code> だけの統計 (粒子数が gs 1000・v2 500)。MAIN の <code>TRACK</code> (B01) は未修正</td>
 </tr>
 <tr>
 <td><code>RadiationField</code> (B49)</td>
@@ -3770,6 +3771,12 @@ pysad 自身の不具合は K64 のバグではないのでここには入れな
 <td>領域内の厚い多極の追跡・行列の呼び出しの引数 (2 つずれていて、電圧が入らない)</td>
 <td>v2 の追跡が 1e-10 以内で一致 (L = 0・0.5、BZ = 0 と 0.8、3 GeV、4 粒子)。Emittance[] の縦のチューンが 1e-9 以内で一致 (BZ = 0.5 のリング。<code>test_sol_cavi_fixed_gs.py</code>)</td>
 <td>放射つき。εx・SIGZ の全桁 (εx は EMITDIV の既定の違いで 5e-4 違う)。k64 モードは電圧が入らない K64 の動作のままで、BZ ≠ 0 では直した gs と違う</td>
+</tr>
+<tr>
+<td>SPAC の力 (B89)</td>
+<td>静止系の場を実験室系の力に直す γ の因子 (1 ファイル)</td>
+<td>直した gs の蹴りは、直す前の γ 倍。<strong>v2 とは合わない</strong>: 3 次元ガウス束の 1 例 (200 MeV/c、N = 1e11、σ = 1 mm、σz = 2 mm、<code>RADIUS</code> = 0.02) で、直した gs の横の傾きは v2 の 0.74 倍、縦の傾きは 2.5 倍。v2 は、導体の管の中の解析式と傾きが 0.5% 以内で合う (物理ガイド 17 章 §7.5)</td>
+<td>直した gs と v2 の差の原因 (K64 の格子の粗さ、管の壁の扱い) は調べていない</td>
 </tr>
 <tr>
 <td>UND の軸外の収束 (B78)</td>

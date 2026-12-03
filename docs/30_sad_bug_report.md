@@ -602,7 +602,7 @@ B20〜B30 は、重要度が低いもの・調査中のもの。B31 以降は、
 
 - 現象: gs の 10-19 ビルドは MEASURE を出力する (先頭の要素 = 入口の MARK の位置だけ。それ以外は無出力、TRCOD は SIGSEGV)。詳しくは B151。
 - pysad での扱い: v2 で MEASURE・TRCOD・LOGMEASURE・MAIN の `TRACK TURNS=-1` を実装 (ソースの読み + 解析式・pysad の独立な経路で確認。v2 の追跡を通した値は、受け取ったままの gs とは比べられない。K64 を直した gs との照合は下)。k64 は先頭の位置の MEASURE・TRCOD・LOGMEASURE を gs と同じ統計 (4 桁) で実装した (B151・B152・B154)。先頭以外は無出力・警告。
-- K64 を直した gs との照合 (§7): `tracke.f`・`trcoda.f`・`ttinit.f` の追跡の呼び出しを直すと、gs の MEASURE が先頭以外の位置でも出力し、TRCOD が落ちなくなる。MEASURE の統計のブロックは、v2 と表示の全桁で一致する (1 GeV の輸送路。途中の位置の 500 粒子と、`$$$` の 20000 粒子。`test_measure_gs_fixed.py`)。`TRCOD FIXCOD` の DX・RDX (−4.68118e-4。解析式 −θ√(β1β2) sin(ψ2−ψ1) と同じ) も一致する。TRCOD だけの統計は合わない (gs は 1000 粒子、v2 は NP = 500 粒子。調査中: docs/31 §2)。MAIN の `TRACK` (B01) は、直した gs でも動かない。
+- K64 を直した gs との照合 (§7): `tracke.f`・`trcoda.f`・`ttinit.f` の追跡の呼び出しを直すと、gs の MEASURE が先頭以外の位置でも出力し、TRCOD が落ちなくなる。MEASURE の統計のブロックは、v2 と表示の全桁で一致する (1 GeV の輸送路。途中の位置の 500 粒子と、`$$$` の 20000 粒子。`test_measure_gs_fixed.py`)。`TRCOD` の `FIXCOD`・`MVCOD`・`STNCOD` は、k64 モードが同じ gs と 9 手順の出力の全行で一致する (`test_trcod_fixed_gs.py`)。v2 は、これらが参照 (`Twiss["RDX"]`・`Twiss["DDX"]`) を更新する設計 (K64 のソースの読み) で、直した gs (参照を変えるのは `REF` だけ) とは違う。`TRCOD;` だけの統計は、粒子数が gs は 1000、v2 は NP (= 500) で合わない (調査中)。ORBITJITTER・ALIGN は同じ gs と比べていない。MAIN の `TRACK` (B01) は、直した gs でも動かない。
 
 ### B53 Bessel・Fresnel・Airy が大きい引数で不正確
 
@@ -793,6 +793,7 @@ B72 以降は、表 (§0) に要点を、この節の B 番号ごとの項 (表�
 
 - 現象: SPAC の力が 1/γ 倍に弱い。spfield は静止系の電位 φ' (= Σ 個数/r') の勾配をそのまま実験室系の場として使う (`ex = −∂φ'/∂x`、`ez = −∂φ'/∂ζ / γ`)。正しくは E⊥ = γ E'⊥、E_z = E'_ζ で、どちらも γ が 1 つ足りない。
 - 確度の根拠: 確定 (gs で実測: 5 MeV・1e11 個の rms x 0.6226 mm は K/γ の式 0.645 mm に近く、K の式 1.639 mm と合わない)。
+- K64 を直した gs との照合 (§7): γ の因子を直した gs の蹴りは、直す前の γ 倍になる。3 次元ガウス束 (200 MeV/c、N = 1e11、σ = 1 mm、σz = 2 mm、DRIFT L = 0.5 m・`RADIUS` = 0.02、10 万粒子) では、直した gs の横の傾き ⟨x Δpx⟩/⟨x²⟩ は 1.236e-4・1.213e-4 で、解析値 1.657e-4 より 25〜27% 小さい。縦の傾き ⟨z Δδ⟩/⟨z²⟩ は 5.42e-4 で、自由空間の解析値 5.27e-4 に近く、導体の管の中の解析値 2.15e-4 の 2.5 倍。v2 は、同じ束で、導体の管の中の解析値と横・縦とも傾きが 0.5% 以内で合う (導出と数値は物理ガイド 17 章 §7.5)。v2 と直した gs の差の原因 (K64 の格子の粗さ、管の壁の扱い) は調べていない。
 
 ### B91 MULT の RADIUS の空間電荷は spkick の呼び出しの引数が合っていない
 
@@ -1586,7 +1587,7 @@ B72 以降は、表 (§0) に要点を、この節の B 番号ごとの項 (表�
 | wake の SIGSEGV (B31・B32) | wake の表の有無の判定と、SOL 領域の始点のウェイクの呼び出しの順 (`history/sad_patch/wake_sigsegv_fixes.patch`) | 始点だけのウェイクでも、領域内との併用でも、追跡が 10 桁以上一致 | — |
 | SOL 領域内の SEXT・OCT (B35) | `tsol` の呼び出しの引数と、領域内の SEXT・OCT の枝 | SEXT・OCT、BZ = 0 と 0.8、3 GeV、4 粒子の追跡で、k64 は 1e-15、v2 は 1e-6 以内 (docs/17 §3) | COORD・BEAMBEAM は直した gs でも未対応 |
 | PHSROT (B38) | `matrix.f` の行列の積 (出力が入力と重なる) | 位相の回転だけの PHSROT の追跡 (4 粒子) が、v2 と表示の全桁で一致 | CALC・Emittance[] (K64 は PHSROT を無視する)、RAD・FLUC |
-| MEASURE・TRCOD (B42・B151) | 追跡の呼び出し (3 ファイル) | MEASURE の統計が v2 と表示の全桁で一致 (2 例)。`TRCOD FIXCOD` の DX・RDX も一致 | TRCOD だけの統計 (粒子数が gs 1000・v2 500)、`MVCOD`・`STNCOD` の値。MAIN の `TRACK` (B01) は未修正 |
+| MEASURE・TRCOD (B42・B151) | 追跡の呼び出し (3 ファイル) | MEASURE の統計が v2 と表示の全桁で一致 (2 例)。`TRCOD` の `FIXCOD`・`MVCOD`・`STNCOD` は、k64 モードが 9 手順の出力の全行で一致 | v2 の `FIXCOD`・`MVCOD`・`STNCOD` (参照を更新する設計で、gs と違う)。`TRCOD;` だけの統計 (粒子数が gs 1000・v2 500)。MAIN の `TRACK` (B01) は未修正 |
 | `RadiationField` (B49) | `tlcalc` の番地の計算 (1 行) | ドリフトだけの軌道で、観測時刻が全点で一致、`RadiationField` の場が相対 1e-6 以内 (docs/18 §5.1) | BEND を含む軌道 |
 | 複素の `FindRoot` (B61) | `Fit.n` の `FR$Newton` に複素の Newton 法 | 複素の初期値の根が一致 (1 変数 2 例は 1e-11 以内、2 変数 1 例は 13 桁) | 正則でない式 |
 | `MessageName` の関数形 (B70) | `MessageName.n` に 1 行 | 関数形 `MessageName[f,"usage"]` が本文を返す点が v2 と同じ | 組み込みの本文・未定義のときの表示・変数の tag (docs/31 §4) |
@@ -1594,6 +1595,7 @@ B72 以降は、表 (§0) に要点を、この節の B 番号ごとの項 (表�
 | L≠0 の TCAVI の Emittance[] (B36) | `ttcave.f` のキックの後のドリフトに渡す放射の長さ (1 行) | k64 モードの U0 が 1e-10、εx・エネルギー広がり・バンチ長・チューン・運動量圧縮因子が 1e-9 以内で一致 (3 GeV、12 セル、L = 0.4 ほか 5 例。`test_tcav_emit_fixed_gs.py`) | v2 (EMITDIV の既定の違いで εx が 0.2% 違う)。FLUC、ずれ・ROTATE つきの TCAVI |
 | `CSRSetupOY`・`CSROYMatrix` (B59・B60) | `tfcsroysetup` の zj・dpj の配列の先頭の位置 (2 行) | `CSRSetupOY` の出力 (J・ω・ρ_J・zj) が v2 と 14 桁で一致。インピーダンス 0 の `CSROYMatrix` の対角 ((nω)²) は両モードで全桁一致 | インピーダンスが効く場合の行列の値 (比べた 2 例は、どちらも対角の (nω)² だけになる)、`OYStability` の成長率。k64 モードの zj・dpj は K64 の取り違え (B59) のままで、直した gs とは違う |
 | SOL 領域内の CAVI の電圧 (B 番号なし。docs/17 §5.4) | 領域内の厚い多極の追跡・行列の呼び出しの引数 (2 つずれていて、電圧が入らない) | v2 の追跡が 1e-10 以内で一致 (L = 0・0.5、BZ = 0 と 0.8、3 GeV、4 粒子)。Emittance[] の縦のチューンが 1e-9 以内で一致 (BZ = 0.5 のリング。`test_sol_cavi_fixed_gs.py`) | 放射つき。εx・SIGZ の全桁 (εx は EMITDIV の既定の違いで 5e-4 違う)。k64 モードは電圧が入らない K64 の動作のままで、BZ ≠ 0 では直した gs と違う |
+| SPAC の力 (B89) | 静止系の場を実験室系の力に直す γ の因子 (1 ファイル) | 直した gs の蹴りは、直す前の γ 倍。**v2 とは合わない**: 3 次元ガウス束の 1 例 (200 MeV/c、N = 1e11、σ = 1 mm、σz = 2 mm、`RADIUS` = 0.02) で、直した gs の横の傾きは v2 の 0.74 倍、縦の傾きは 2.5 倍。v2 は、導体の管の中の解析式と傾きが 0.5% 以内で合う (物理ガイド 17 章 §7.5) | 直した gs と v2 の差の原因 (K64 の格子の粗さ、管の壁の扱い) は調べていない |
 | UND の軸外の収束 (B78) | `undulator.f` の dpds の二重掛け (2 行) | 軸外の粒子の出口の y・py・x が v2 と 10 桁で一致 (6 例) | 光学・放射 (K64 は UND を光学で恒等にする) |
 | WSPAC の最後のスライス (B127) | (修正ではなく、`tintrb.f` の複製に出力を足して再ビルド) | 一周の最後のスライスだけレンズが 8.0 倍になることを確認 | — |
 
