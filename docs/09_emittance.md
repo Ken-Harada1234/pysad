@@ -303,7 +303,7 @@ k64 モードは K64 (gs) と同じ。v2 モード (既定) は下の表の「v2
 | CALC のチューン・結合 (ロール + ずれのある BEND・6 極・薄い四極・空洞) | 追跡の一周写像と一致 (6 極 1e-9、BEND 4e-6) | ずれた BEND の CALC は v2 で追跡と一致 (B114。矩形磁石 1 台の DX = 2 mm でチューンが動かない。k64 は 2.7e-5 動く)。K1≠0 の BEND は B117 の修正で追跡と 4e-8。CALC の解析行列は y ≠ 0 の軌道で自身の写像の数値微分と y = 2 mm で 1.5e-6 違う |
 | Polarization (POL) | docs/16 | docs/16 |
 
-**要判断・直していない**: K1=0 の BEND の追跡のスピン (tbend + tradk) が Emittance[]・tbendi (v2) と 2.2e-5 rad 違う (放射の分割が粗く、スライスの前のエネルギーで歳差を計算する。K64 の精度の範囲)、tthine (長さのある6 極など) の bsir0 (B110。次元が合わない式だが放射なしで呼ばれ入口と出口で打ち消すので影響なし)、RADCOD の 1 周の解析 T と写像の数値微分の 2e-3 の差 (K64 の tradke の微分が近似)、RADINT の SEXT・BEND のずれ。詳細は docs/28 と docs/31。(tradke の符号 (B111) は、放射反作用つきのローレンツ力の数値積分で確かめて決まった。RADTAPER の BEND の重みは (δ_l + δ_l+1)/2 に決めた。どちらも docs/30 の B111。v2 の Emittance[] (RADCOD) が gs と 1e-4〜1e-3 違うのは、この修正による。)
+**要判断・直していない**: K1=0 の BEND の追跡のスピン (tbend + tradk) が Emittance[]・tbendi (v2) と 2.2e-5 rad 違う (放射の分割が粗く、スライスの前のエネルギーで歳差を計算する。K64 の精度の範囲)、tthine (長さのある6 極など) の bsir0 (B110。次元が合わない式だが放射なしで呼ばれ入口と出口で打ち消すので影響なし)、RADINT の SEXT・BEND のずれ。詳細は docs/28 と docs/31。(tradke の符号 (B111) は、放射反作用つきのローレンツ力の数値積分で確かめて決まった。RADTAPER の BEND の重みは (δ_l + δ_l+1)/2 に決めた。どちらも docs/30 の B111。v2 の Emittance[] (RADCOD) が gs と 1e-4〜1e-3 違うのは、この修正による。)
 
 ### F1・FRINGE・K0 の極・WSPAC・SynchroBeta の警告
 

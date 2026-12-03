@@ -1,6 +1,6 @@
 # 30. SAD K64 のバグ報告 (pysad 移植中に見つかったもの)
 
-最終更新: 2026-12-03 (現状のスナップショット。B01〜B167・B180〜B201・B220〜B227・B230〜B243・B250・B260・B270・B290〜B292・B320〜B326・B330〜B337・B340〜B342 を載せる。それ以外の番号は欠番 (使っていない)。B160 は「誤りではなく K1 の暗黙の定義」に再分類、B161 は v2 で直した、B162 は Touschek の損失率の式の適用範囲で v2 は Piwinski 型の式を既定にしている)
+**載せている番号**: B01〜B167・B180〜B201・B220〜B227・B230〜B243・B250・B260・B270・B290〜B292・B320〜B326・B330〜B337・B340〜B342 を載せる。それ以外の番号は欠番 (使っていない)。B160 は「誤りではなく K1 の暗黙の定義」に再分類、B161 は v2 で直した、B162 は Touschek の損失率の式の適用範囲で v2 は Piwinski 型の式を既定にしている。
 
 > 対象: SAD K64 (github KatsOide/SAD、WSL Ubuntu でビルドした `bin/gs`)。ソースは `<SAD>/src`、`Packages/`。
 > 材料: docs/29_sad_quirks.md、docs/history/work_*.md、docs/history/00_RESUME.md。行番号は 2026-10-13〜16 の照合時点のソース。
@@ -233,7 +233,7 @@
 | B242 | 端の縦磁場の積分 ψ (bsi・bsir0) が運動量 (1+δ) で規格化されない (B58・B64・B165 の続き) 〔詳細〕 | tradk の sprot・tradke (photons.f) | δ = 0.02 の QUAD で R01 が Maxwell 場の積分と 1.2e-7。スピン軌道結合の δ 微分に効く | 低 | 確定 (B230 の独立な基準に運動量 (1+δ) の粒子を入れた) | v2 で修正 (`track6._sprot` と `spin.tradke_spin` で bsi・bsir0 を (1+δ) で割る)。k64 は K64 のまま |
 | B243 | K64 の CALC (tsolque) と追跡 (tsolqu) の四極の本体の刻みの基準が違う (CALC ε = 0.1、追跡 ε = 0.2) 〔詳細〕 | tsolque.f・tsolqu.f | 軌道がずれた四極 (ステアリング K0 の閉軌道) | 低 | 確定 (B226 の 1 台のヤコビアンの比較) | **v2 で緩和** (B226 の 4 次の合成。追跡の ε を 0.1、CALC の ε を 0.05 にして、追跡と CALC の 1 台のヤコビアンの差は 5.3e-7 → 7.4e-9)。k64 は K64 のまま |
 | B250 | tbendi (K1≠0 の BEND の追跡・CALC) の `xsxkx` (行路 z の積分に入る) の符号が、akxsq < 0 の枝 (K1 > 0 の集束) で他の枝と逆 〔詳細〕 | tbendi.f の tbendiinit | 行路 z だけ (ASTRID2 の BH で 3e-7 δ m) | 低 | 確定 (連続な式との比較) | v2 で修正 (追跡・Emittance[]・CALC を連続な式にした)。k64 は K64 のまま |
-| B260 | K64 の `qcod` (周期閉軌道の探索) は収束の保証がない (最大 10 回の、大域化のない Newton 法。収束しなければ最後に評価した点のまま続行する) 〔詳細〕 | `qtwiss.f` (qcod) | 誤差の大きい低エミッタンスのリングで破綻する (KEK-LS v03_68 に誤差を 1.5 倍で与えると、gs でも COD がゼロ・チューンが設計値のままになる) | (元の行に記載なし) | (元の行に記載なし。gs で確かめた例は詳細の項) | v2 は K64 の反復が収束しなかったときだけ `lattice._qcod_robust` にフォールバックする。k64 は不変 (gs と同じ失敗を再現) |
+| B260 | K64 の `qcod` (周期閉軌道の探索) は収束の保証がない (最大 10 回の、大域化のない Newton 法。収束しなければ最後に評価した点のまま続行する) 〔詳細〕 | `qtwiss.f` (qcod) | 誤差の大きい低エミッタンスのリングで破綻する (KEK-LS v03_68 に誤差を 1.5 倍で与えると、gs でも COD がゼロ・チューンが設計値のままになる) | 中 (誤差の大きいリングだけ。収束しなくても計算が続く) | 確定 (gs で再現した例は詳細の項。基準は追跡の写像の不動点) | v2 は K64 の反復が収束しなかったときだけ `lattice._qcod_robust` にフォールバックする。k64 は不変 (gs と同じ失敗を再現) |
 | B270 | pysad 自身の誤り (K64 のバグではない): 台本の `Emittance[]` (`emit_extra._turn_record`) が、L ≠ 0 の 6 極・8 極に v2 の B240 を渡さない 〔詳細〕 | pysad/emit_extra.py | v2 で POL ON の台本の Emittance[] (軌道が 6 極の中心からずれるとき): ASTRID2 の SpinTune の差 3.6e-3 | 中 | 確定 (台本の `SpinTune` が `emittance6d` の nup と 1e-9 以内) | **v2 で修正** (`_tthine(st, el, enarad=True)`。試験 `test_v241_pol_fluc.py::test_b270_*`) |
 | B290 | ANGLE=0・K1≠0・K0≠0 の BEND (B02) の原因: 追跡 `tbend` の `tmulti` 呼び出しは rtaper = 0 を渡し、CALC・Emittance[] の `tbende` の `tmulte` 呼び出しは引数が 2 個足りない 〔詳細〕 | tbend.f:584・tbende.f:403 | gs の追跡はこの BEND を長さ L のただのドリフトにする。CALC (Twiss・Emittance[]) は SIGSEGV で落ちる | 中 (補正用の複合機能磁石に使うと CALC が落ちる) | 確定 (実行とソースの引数の数) | 直す (v2・k64 とも): 同じ K0・K1・L の MULT と同じ値で計算する (gs の MULT と全桁一致) |
 | B291 | 6 極・8 極 (L≠0) と MULT の n ≥ 2 の端の非線形フリンジ ttfrin が CALC・Emittance[] に入らない (追跡は入れる) 〔詳細〕 | tthine.f・tmulte.f (追跡: tthin・tmulti の ttfrin) | 軌道が 6 極の中心からずれると、CALC・Emittance[] の一周写像が追跡とずれる (ステアリング K0 = 0.012 でチューンが 1.9e-3 違う) | 中 (軌道誤差のあるリングの 6 極) | 確定 (追跡の一周写像の固有値と CALC・Emittance[] のチューン) | v2 で修正 (追跡と同じ式を入れる。差 1.9e-3 → 4e-5)。k64 は K64 のまま |
@@ -553,7 +553,7 @@ B20〜B30 は、重要度が低いもの・調査中のもの。B31 以降は、
 ### B30 MAIN の `OFF RFSW` が FFS の RFSW に届かない
 
 - 現象: MAIN 部 (FFS; の前) に `OFF RAD FLUC COD RFSW RADCOD;` と書くと、FFS 入口の表は `RFSW … F` と出るが、FFS 内の `FLAG[{"RFSW"}]` は 1 で、TrackParticles は空洞ありの結果 (z≠0、dp が位相で変わる) になる。RAD/FLUC/COD/RADCOD/INTRA/POL は MAIN の ON/OFF が届く。
-- 再現: `<repo>/<work-item>/mflag1〜6.sad` (MAIN の ON/OFF の 6 通り → FFS で FLAG[] を表示)、`zdp_chk2_full.sad` (FFS 内の `NORFSW;`/`RFSW;` で TrackParticles の z/dp が変わる)。
+- 再現: 台本 `mflag1〜6.sad` (MAIN の ON/OFF の 6 通り → FFS で FLAG[] を表示)、`zdp_chk2_full.sad` (FFS 内の `NORFSW;`/`RFSW;` で TrackParticles の z/dp が変わる)。どちらも作業用の台本で、リポジトリには入れていない (括弧の中の手順で作り直せる)。
 - 原因: track.f:80-107 で `isynch=IgetGL('$RFSW$')`、`rfsw=isynch/=0` とした後、`nturn<0 .and. np0==0` (FFS 起動) の枝で `rfsw=.true.` に固定して `tffs` を呼ぶ (track.f:149)。表 (track.f:138) は固定前の値を出す。
 - 影響: RFSW を切りたいスクリプトは FFS 内で `NORFSW;` と書く必要がある。
 - 重要度: 中 (仕様かもしれないが、表と実体が食い違う)。
@@ -702,7 +702,7 @@ B63〜B70 は [`docs/history/work_unimpl.md`](history/work_unimpl.md) と docs/2
 
 - 現象 (取り下げの前に疑ったこと): SOL 領域 (BOUND≠0 の間) 内の直線の BEND (ANGLE か K0 付き) の偏向を gs がほぼ無視する (BZ=0.5 T の領域で ANGLE=0.1 でも位置・角度が 1e-5 しか変わらない)。K64 の tsol.f は `tdrift(al,bzs,phiy,phix,…)` を呼ぶので、その直訳は ANGLE·距離だけ曲がる。
 - 判断と pysad での扱い: **取り下げ (K64 の誤りではない)**: 領域内の BEND の曲がりは設計軌道に入り、出口の SOL の座標変換が吸収する (K0 つきの MULT と同じ)。k64 は K64 の tdrift のまま gs と合う (EMITX 2e-10)。v2 はソレノイドの軸の座標のままの一様な双極磁場 (ローレンツ力の数値積分と一致)。docs/17 §5.4。
-- 生の gs の出力: `local/wake/ps23.sad`〜`ps28.sad`。
+- 生の gs の出力: 台本 `ps23.sad`〜`ps28.sad` の出力 (作業用のフォルダにあり、リポジトリには入れていない)。
 - 補足: 取り下げ。K64 の誤りではなかった (領域内の BEND の曲がりは設計軌道に入り、出口の SOL の座標変換が吸収する。docs/17 §5.4)。pysad と gs が合わない未解決の差のうち、B68・B69 以外は、SAD の誤りか pysad の誤りかも未判定なのでこの表に載せていない (docs/history/work_unimpl.md)。BEND の F1=0.1 FRINGE=3 の RAD ON 追跡の差 (B113) と L≠0 の CAVI の DX・DY の差 (CAVI の TENT・TEXIT が pysad に無かった) は解決済み (gs と全桁一致、`history/v2next_A1.md`)。K3 が強い MULT リングの CALC (qcod) の閉軌道の差も解決済み (原因は `Emittance[]` の tcod の初期値。docs/31 §4 の `pm1.sad` の行)。
 
 ### B70 MessageName[f,"usage"] (関数形) が f を無視する
@@ -718,7 +718,7 @@ B63〜B70 は [`docs/history/work_unimpl.md`](history/work_unimpl.md) と docs/2
 
 ### B72 以降 作業で新しく見つけたもの (元の記録の場所)
 
-B72 以降は、表 (§0) に要点を、この節の B 番号ごとの項 (表の行が長かった番号) に根拠の数値・試験・使った条件を書いた。元の作業の記録は次にある (B111〜B134 の記録の項目名との対応は `local/wake/v21_bnum.md`)。
+B72 以降は、表 (§0) に要点を、この節の B 番号ごとの項 (表の行が長かった番号) に根拠の数値・試験・使った条件を書いた。元の作業の記録は次にある (B111〜B134 の記録の項目名との対応の表は、作業用のフォルダにあり、リポジトリには入れていない)。
 
 - B72〜B77 (RADINT・減衰・運動量圧縮): `history/v2_changes_A.md` §1、B75 は §2。B106〜B110 は同 §4 の「要判断」。
 - B78〜B80 (UND・PHSROT・ソレノイド + 双極の放射): `history/v2_changes_C.md` §1 の「新しく見つけたもの」(N1・N4・N5)。

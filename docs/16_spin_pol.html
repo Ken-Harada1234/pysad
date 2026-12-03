@@ -80,7 +80,6 @@ pre .o { opacity:.8; }
 <main>
 <div class="meta">元: 16_spin_pol.md <span class="nav-links">| <a href="../search.html">検索</a> | <a href="../index.html">入口</a></span></div>
 <h1 id="16-スピンと偏極-pol">16. スピンと偏極 (POL)</h1>
-<p>最終更新: 2026-12-03</p>
 <p><strong>この文書で分かること</strong>: 電子リングの偏極 (Sokolov-Ternov 偏極時間、スピンチューン、偏極ベクトル、スピン歳差行列、平衡偏極度) を <code>POL</code> フラグと <code>Emittance[]</code>・<code>EMIT</code> で計算する方法と、<code>TrackParticles</code> でスピンを追跡する方法。物理と式、K64 との違い、限界。
 <strong>前提</strong>: <code>Emittance[]</code> の基本 (<a href="09_emittance.html"><code>docs/09_emittance.md</code></a>)、<code>TrackParticles</code> の基本 (<a href="10_tracking.html"><code>docs/10_tracking.md</code></a>)。スピンの基礎 (Thomas-BMT 方程式、スピンチューン aγ) は既知とする。
 <strong>読む順</strong>: 1 (何ができるか) → 2 (動く台本と結果の意味) → 3 (式) → 5 (k64 と v2 の違い。平衡偏極度は v2 でないと有限値にならない) → 7 (限界)。実装の詳細は 8 (開発者向け)。</p>

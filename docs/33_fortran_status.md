@@ -369,11 +369,11 @@ Tkinter.n・Plots.n・OpticsPlot.n などを SAD の .n のまま tkinter で動
 
 ## 10. `<SAD>\src` の *.f のうち pysad の中に名前が出てこないもの
 
-`<SAD>\src\*.f` 474 本を `grep -w -i` で `pysad/*.py` と突き合わせた (2026-11-16)。名前が出ないだけで、別名のルーチンに直訳されている場合がある
+`<SAD>\src\*.f` 474 本を `grep -w -i` で `pysad/*.py` と突き合わせた (2026-12-03 に数え直した。名前が出ないのは 264 本)。名前が出ないだけで、別名のルーチンに直訳されている場合がある
 (例: `tins`・`tinse` は `lattice.py` の INS の扱い、`talign`・`nalign` は ffscmd / lattice のずれ・回転)。
-物理計算で名前が出ないもの: `qins tins tinse` (INS、§2。実装は別名で gs と一致)、`qmult qddrif` (qtwiss・qdcell 内の別実装に吸収: docs/29 D5)、`tfmap tmap` (MAP は別名)、
-`tflifetrack twinit wfbin wfres wiord wjdraw` (§1・§8・docs/31 の未翻訳の表。`trackb` は v2 の `measure.py` の MEASURE の実装で名前が出るので、この一覧の再現 (2026-11-17) では出ない。名前の再数えはしていない: 要確認)、`tbrad tquads tquase tsdrad tserad tstrad tqrad trad trade` (Obsolete)、
+物理計算で名前が出ないもの: `qins tins tinse` (INS、§2。実装は別名で gs と一致)、`qmult qddrif` (qtwiss・qdcell 内の別実装に吸収: docs/29 D5)、`tfmap` (MAP は別名。`tmap` は名前が出る)、
+`tflifetrack twinit wjdraw` (§1・§8・docs/31 の未翻訳の表。`wjfit`・`wfbin`・`wfres`・`wiord` は `fourier_fit.py`、`trackb` は v2 の `measure.py` の MEASURE の実装で名前が出る)、`tbrad tquads tquase tsdrad tserad tstrad tqrad trad trade` (Obsolete)、
 `tconv` (追跡の変換は track6 内)、`tmuld tmultr` (行列の積は numpy)、`temitf` (EMIT 報告は ffscmd。ファイル名としては出ない)。
-それ以外は、旧 MAIN のユーティリティ (`pmbump pwrite pundo pkill` など)、SADScript のインタプリタ内部 (`tfeval1 tfstk tfpart tfsort tfreplace itf*` など)、描画 (`geodrw phdrw pmbdrw tdplt twsdrw`)、ファイル・バッファ (`filaux filbuf flmgr getbuf`) で、
+それ以外は、旧 MAIN のユーティリティ (`pmbump pwrite pundo pkill` など)、SADScript のインタプリタ内部 (`tfeval1 tfpart tfsort tfreplace itf*` など)、描画 (`geodrw phdrw pmbdrw tdplt twsdrw`)、ファイル・バッファ (`filaux filbuf flmgr getbuf`) で、
 pysad の方針 (SADScript は Python のインタプリタ、ファイル・描画は Python のライブラリ。`36_sadhelp_purpose_policy.md`) により翻訳しない。
 一覧の再現: `for f in <SAD>/src/*.f; do b=$(basename $f .f); grep -q -w -i -- "$b" pysad/*.py || echo $b; done`。

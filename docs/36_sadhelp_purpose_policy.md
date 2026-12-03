@@ -4,11 +4,11 @@
 **前提**: 項目の一覧は docs/34_sad_help_index.md、実装状況は docs/35_pysad_vs_sadhelp.md。
 **読む順**: 先頭の方針の一覧 → 自分の関心のある分類の表 → 末尾の補足。
 
-最終更新: 2026-12-03 (pysad の列の旧い注記を docs/35 と同じに直した。ほかの pysad の列は 2026-11-16 の照合のまま。現状のスナップショット。pysad の列は docs/35_pysad_vs_sadhelp.md の 2026-11-16 の照合による。RENUMBER・ElementValues の 2 行は手で直してある。MEASURE・Fork・OpenShared・Shared・SharedSize・System の行と「現状の補足」は v2 の実装に合わせている)
+**もとにした版**: pysad の列は docs/35_pysad_vs_sadhelp.md の 2026-11-16 の照合による (旧い注記の行は docs/35 と同じに直してある)。RENUMBER・ElementValues の 2 行は手で直してある。MEASURE・Fork・OpenShared・Shared・SharedSize・System の行と「現状の補足」は v2 の実装に合わせている。
 
 ユーザー方針 (2026-11-06): **直接翻訳するのは、ソースが Fortran/C で内容が物理計算のもの**。**ソースが .n のものは Python で書き直す** (直訳ではない)。**ファイル操作・リスト操作・GUI・描画は Python のライブラリ (open, list/numpy, matplotlib 等) に置き換える**ので翻訳対象外 (必要なら Python で書き直す)。
 
-分類と SAD 側・pysad の列は docs/35_pysad_vs_sadhelp.md と同じ機械照合 (生成: `perf_work/sadhelp_purpose.py`、分類は手で割り当て)。
+分類と SAD 側・pysad の列は docs/35_pysad_vs_sadhelp.md と同じ機械照合 (生成の道具は `sadhelp_purpose.py`。作業用のフォルダ `perf_work/` にあり、リポジトリには入れていない。分類は手で割り当て)。
 
 **「方針」の列の読み方**: 「方針」の列と件数の表 (方針別) は、2026-11-06 の分類のままで、今の扱いと違う行がある。今は、SAD のパッケージ (`Packages/*.n`。`OptimizeOptics`・`CorrectOrbit`・`CSR.n`・Plot 系・GUI など) は Python で書き直さず、SAD 自身の `.n` を pysad のインタプリタで解釈して動かす (docs/06_sadscript_library.md、docs/20_tcltk_gui.md)。各行の今の扱いは「pysad」の列に書いてある: 「方針」の列が「Python で書き直し (.n)」でも、「pysad」の列が「SAD の … を pysad のインタプリタで動かす」となっている行は、解釈で動かしている。
 

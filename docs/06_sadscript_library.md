@@ -1,7 +1,5 @@
 # 06. SADScript の関数ライブラリ (特殊関数・Fit・GaussianCoulomb・SAD の Packages)
 
-最終更新: 2026-12-02 (現状のスナップショット)
-
 **この文書で分かること**: SADScript から呼べる数学の関数 (特殊関数、数値積分、最小二乗フィット、求根、最適化)、ファイル・文字列の小さな関数、空間電荷の力を計算する `GaussianCoulomb` 系、SAD 付属の `Packages/*.n` (軌道補正・最適化・記号微分など) を pysad でどう使うか。
 **前提**: SADScript の文法は [05_sadscript.md](05_sadscript.md)。物理への応用は [08_matching.md](08_matching.md)・[14_beambeam.md](14_beambeam.md) など。
 **読む順**: 使う関数を §1〜§5 から探す。k64 と v2 で値が変わるものは §6 の表。限界は §7。

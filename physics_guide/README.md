@@ -60,7 +60,7 @@ SAD のヘルプには、各要素の転送や計算の元になるハミルト�
 
 ## 確認スクリプトの実行方法
 
-**前提**: 確認 script の v2 の結果は、四極の線形フリンジの F1 の符号を修正した pysad (B323。v2 の追跡が CALC と一致する) で得た。修正前の pysad で実行すると、`quad_04_matrix_vs_map.py` の (f) の v2 の行が k64 と同じ値になる。その場合は、環境変数 `PYSAD_SRC` に修正後の pysad のルートを指定して実行する (`scripts/_common.py` が読む)。
+**前提**: 確認 script は、このリポジトリの pysad で動かす (`scripts/_common.py` がリポジトリのルートを読む)。別の場所の pysad を使うときは、環境変数 `PYSAD_SRC` にそのルートを指定する。v2 の結果は、四極の線形フリンジの F1 の符号を直した pysad (B323。v2 の追跡が CALC と一致する) のもので、それより前の版では `quad_04_matrix_vs_map.py` の (f) の v2 の行が k64 と同じ値になる。
 
 **k64 と v2 の結果**: K64 の誤りを測る script は、k64 (K64 と同じ動作) と v2 (誤りを直した動作) の結果を分けて出す。`cav_01`・`cav_02_derivations`・`mult_03`・`mult_06`・`sol_03`・`bb_01`・`und_01`・`coll_01` は 1 回の実行で両方 (出力の `k64`・`v2` の行)。`bend_03`・`bend_04`・`bend_07`・`edge_03` は、既定が k64 (`outputs/<名前>.out.txt`)、環境変数 `GUIDE_MODE=v2` で v2 (`outputs/<名前>.v2.out.txt`)。再実行は `outputs/` の保存した出力と照らすこと (数値は、数値微分の刻みと丸めの範囲で変わる)。
 

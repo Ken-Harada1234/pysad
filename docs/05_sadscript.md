@@ -1,7 +1,5 @@
 # 05. SADScript 言語と pysad のインタプリタ
 
-最終更新: 2026-12-02 (現状のスナップショット)
-
 **この文書で分かること**: SADScript (SAD に内蔵された式言語) の文法と評価の規則、pysad のインタプリタ (`sadscript.py`) がどこまで対応しているか、対応していない構文、SAD の `Fork`・文脈 (`BeginPackage`) などの特殊な機能の扱い。
 **前提**: Mathematica 風の式言語を読める。FFS (SAD の対話コマンド部) の基本は [03_ffs_commands.md](03_ffs_commands.md) §1 を先に見ると、MAIN 部・FFS 部の区別が分かる。
 **読む順**: §1 (全体と使い方) → §2・§3 (文法と意味) → §4 (入出力・書式) → §5 (SAD 独自の関数) → §6 (対応していないもの・特殊な機能)。特殊関数・Fit・SAD の Packages は [06_sadscript_library.md](06_sadscript_library.md)。

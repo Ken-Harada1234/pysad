@@ -733,7 +733,7 @@ pysad <code>FFS.print_emit</code> はこの全行を同じ書式で出す (docs/
 </tr>
 </tbody>
 </table>
-<p><strong>要判断・直していない</strong>: K1=0 の BEND の追跡のスピン (tbend + tradk) が Emittance[]・tbendi (v2) と 2.2e-5 rad 違う (放射の分割が粗く、スライスの前のエネルギーで歳差を計算する。K64 の精度の範囲)、tthine (長さのある6 極など) の bsir0 (B110。次元が合わない式だが放射なしで呼ばれ入口と出口で打ち消すので影響なし)、RADCOD の 1 周の解析 T と写像の数値微分の 2e-3 の差 (K64 の tradke の微分が近似)、RADINT の SEXT・BEND のずれ。詳細は docs/28 と docs/31。(tradke の符号 (B111) は、放射反作用つきのローレンツ力の数値積分で確かめて決まった。RADTAPER の BEND の重みは (δ_l + δ_l+1)/2 に決めた。どちらも docs/30 の B111。v2 の Emittance[] (RADCOD) が gs と 1e-4〜1e-3 違うのは、この修正による。)</p>
+<p><strong>要判断・直していない</strong>: K1=0 の BEND の追跡のスピン (tbend + tradk) が Emittance[]・tbendi (v2) と 2.2e-5 rad 違う (放射の分割が粗く、スライスの前のエネルギーで歳差を計算する。K64 の精度の範囲)、tthine (長さのある6 極など) の bsir0 (B110。次元が合わない式だが放射なしで呼ばれ入口と出口で打ち消すので影響なし)、RADINT の SEXT・BEND のずれ。詳細は docs/28 と docs/31。(tradke の符号 (B111) は、放射反作用つきのローレンツ力の数値積分で確かめて決まった。RADTAPER の BEND の重みは (δ_l + δ_l+1)/2 に決めた。どちらも docs/30 の B111。v2 の Emittance[] (RADCOD) が gs と 1e-4〜1e-3 違うのは、この修正による。)</p>
 <h3 id="f1fringek0-の極wspacsynchrobeta-の警告">F1・FRINGE・K0 の極・WSPAC・SynchroBeta の警告</h3>
 <p>試験 <a href="../pysad/tests/script_tests/test_v2_B1_optics.py"><code>test_v2_B1_optics.py</code></a>・<a href="../pysad/tests/script_tests/test_v2_E_steer.py"><code>test_v2_E_steer.py</code></a>・<a href="../pysad/tests/script_tests/test_v2_D1_emit.py"><code>test_v2_D1_emit.py</code></a>・<a href="../pysad/tests/script_tests/test_v2_A2_radint.py"><code>test_v2_A2_radint.py</code></a>・<a href="../pysad/tests/script_tests/test_v2_C3_radint.py"><code>test_v2_C3_radint.py</code></a> ほか。記録 <code>history/v2next_{A1,A2,B1,C,D1,E}.md</code>。</p>
 <table>

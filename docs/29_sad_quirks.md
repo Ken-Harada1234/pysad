@@ -1,7 +1,5 @@
 # 29. SAD の癖・仕様・ビルド依存の挙動 (pysad での扱い)
 
-最終更新: 2026-12-02
-
 > 対象: K64 版 SAD (github KatsOide/SAD、WSL Ubuntu で `bin/gs` 実行)。ソースは `<SAD>\src` と `Packages/`。
 > 行番号は 2026-10〜11 の照合時点。K64 自体の誤り (バグ) は `30_sad_bug_report.md` (B01〜B162 と、それ以降の番号) に集約し、ここは「結果の値に効く仕様・癖」を番号 (A/B/C/D) で並べる。対応する B 番号は各行の根拠欄に付ける。「ベンチ」は `pysad/tests/regression_tests/bench/` の `bench_level*.sad/.result` と `*_pysad.py/.result` (docs/27)。
 > pysad は「再導出せず直訳」が方針なので、下記の癖は (バグに見えるものも) そのまま再現している (**k64 モード**。既定の v2 モードは、K64 のバグと分かったものの一部を修正している。修正したものには各行に「**v2 で修正**」と B 番号を付けた。一覧は docs/28)。

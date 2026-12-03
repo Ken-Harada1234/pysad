@@ -1609,12 +1609,12 @@ calc6d / match6d / touschek / geo / track6n_ext / emit_extra はいずれも <co
 <h3 id="97-gui描画">9.7 GUI・描画</h3>
 <p>Tkinter.n・Plots.n・OpticsPlot.n などを SAD の .n のまま tkinter で動かす (docs/20・21)。BeamPlot は未比較。CanvasSymbol・Canvas3D* は未着手。</p>
 <h2 id="10-sadsrc-の-f-のうち-pysad-の中に名前が出てこないもの">10. <code>&lt;SAD&gt;\src</code> の *.f のうち pysad の中に名前が出てこないもの</h2>
-<p><code>&lt;SAD&gt;\src\*.f</code> 474 本を <code>grep -w -i</code> で <code>pysad/*.py</code> と突き合わせた (2026-11-16)。名前が出ないだけで、別名のルーチンに直訳されている場合がある
+<p><code>&lt;SAD&gt;\src\*.f</code> 474 本を <code>grep -w -i</code> で <code>pysad/*.py</code> と突き合わせた (2026-12-03 に数え直した。名前が出ないのは 264 本)。名前が出ないだけで、別名のルーチンに直訳されている場合がある
 (例: <code>tins</code>・<code>tinse</code> は <code>lattice.py</code> の INS の扱い、<code>talign</code>・<code>nalign</code> は ffscmd / lattice のずれ・回転)。
-物理計算で名前が出ないもの: <code>qins tins tinse</code> (INS、§2。実装は別名で gs と一致)、<code>qmult qddrif</code> (qtwiss・qdcell 内の別実装に吸収: docs/29 D5)、<code>tfmap tmap</code> (MAP は別名)、
-<code>tflifetrack twinit wfbin wfres wiord wjdraw</code> (§1・§8・docs/31 の未翻訳の表。<code>trackb</code> は v2 の <code>measure.py</code> の MEASURE の実装で名前が出るので、この一覧の再現 (2026-11-17) では出ない。名前の再数えはしていない: 要確認)、<code>tbrad tquads tquase tsdrad tserad tstrad tqrad trad trade</code> (Obsolete)、
+物理計算で名前が出ないもの: <code>qins tins tinse</code> (INS、§2。実装は別名で gs と一致)、<code>qmult qddrif</code> (qtwiss・qdcell 内の別実装に吸収: docs/29 D5)、<code>tfmap</code> (MAP は別名。<code>tmap</code> は名前が出る)、
+<code>tflifetrack twinit wjdraw</code> (§1・§8・docs/31 の未翻訳の表。<code>wjfit</code>・<code>wfbin</code>・<code>wfres</code>・<code>wiord</code> は <code>fourier_fit.py</code>、<code>trackb</code> は v2 の <code>measure.py</code> の MEASURE の実装で名前が出る)、<code>tbrad tquads tquase tsdrad tserad tstrad tqrad trad trade</code> (Obsolete)、
 <code>tconv</code> (追跡の変換は track6 内)、<code>tmuld tmultr</code> (行列の積は numpy)、<code>temitf</code> (EMIT 報告は ffscmd。ファイル名としては出ない)。
-それ以外は、旧 MAIN のユーティリティ (<code>pmbump pwrite pundo pkill</code> など)、SADScript のインタプリタ内部 (<code>tfeval1 tfstk tfpart tfsort tfreplace itf*</code> など)、描画 (<code>geodrw phdrw pmbdrw tdplt twsdrw</code>)、ファイル・バッファ (<code>filaux filbuf flmgr getbuf</code>) で、
+それ以外は、旧 MAIN のユーティリティ (<code>pmbump pwrite pundo pkill</code> など)、SADScript のインタプリタ内部 (<code>tfeval1 tfpart tfsort tfreplace itf*</code> など)、描画 (<code>geodrw phdrw pmbdrw tdplt twsdrw</code>)、ファイル・バッファ (<code>filaux filbuf flmgr getbuf</code>) で、
 pysad の方針 (SADScript は Python のインタプリタ、ファイル・描画は Python のライブラリ。<code>36_sadhelp_purpose_policy.md</code>) により翻訳しない。
 一覧の再現: <code>for f in &lt;SAD&gt;/src/*.f; do b=$(basename $f .f); grep -q -w -i -- "$b" pysad/*.py || echo $b; done</code>。</p>
 </main><script>

@@ -1,7 +1,5 @@
 # 23. K64 の計算の式 (SAD 物理計算ガイド)
 
-最終更新: 2026-12-03 (現状のスナップショット)
-
 式中心。SAD = K64 版 (github KatsOide/SAD)、ソースは `<SAD>/src`、ヘルプは CERN SADHelp。
 詳細・ベンチ結果は docs/07 (CALC)、08 (マッチング)、09 (emit)、10 (追跡)、11 (DA)、29 (癖)、work_*.md を参照。行番号は 2026-10 時点の src/ 以下。
 POL・SOL・WAKE・BEAM-BEAM・CSR・RADLIGHT の式 (物理) は、機能別の文書 (docs/16・17・13・14・15・18) の「物理」の章にある。24 節はその場所の案内。

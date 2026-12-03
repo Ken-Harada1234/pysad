@@ -60,7 +60,6 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <p><strong>この文書で分かること</strong>: オリジナルの SAD (K64) に対して pysad が「まだ対応していないもの」「対応したが gs で確かめていないもの」「gs が動かず比べられないもの」を、機能の分類ごとに 1 か所にまとめた一覧。pysad で計算する前に、自分の使う機能が使えるか・どこまで確かめられているかを調べるときに使う。
 <strong>前提</strong>: 互換モード (v2 = 既定、k64 = <code>PYSAD_COMPAT=k64</code>) の意味は docs/28 を見る。表の「モード」の欄は下に説明がある。
 <strong>読む順</strong>: §1〜§5 の表 (未翻訳 → モード差 → 一部未対応 → 未確認 → 既知の差 → gs 側の問題) → §6 (対応していて載せない項目) → §7 優先度 → §9 (機能の分類ごとの詳細。放射・スピン、共鳴・ADTS、LMA、6 極の最適化、DXF)。ファイル別の翻訳状況は docs/33。</p>
-<p>最終更新: 2026-12-03</p>
 <p>この文書は、オリジナルの SAD (K64 版、<code>src/*.f</code>・<code>Packages/*.n</code>・SADHelp) に対して、pysad が<strong>まだ対応していないもの</strong>と<strong>対応したが gs で確かめていないもの</strong>を、機能の分類ごとに 1 か所にまとめたものです。</p>
 <ul>
 <li><strong>互換モード</strong>: pysad は 2 つのモードを持つ。<code>k64</code> は K64 (gs) と同じ動作 (gs との数値比較はこのモード)、<code>v2</code> (既定) は K64 のバグを修正し機能を加えてある動作。環境変数 <code>PYSAD_COMPAT=k64|v2</code> か <code>pysad.compat.set_mode()</code> で切り替える (<a href="28_v2_vs_k64.html">28_v2_vs_k64.md</a>)。<strong>各項目の「モード」の欄が <code>k64</code> ならそのモードだけの話、<code>v2</code> なら v2 モードだけの話、<code>両</code> ならモードによらない。</strong></li>
@@ -112,9 +111,9 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <td></td>
 </tr>
 <tr>
-<td><code>wjfit</code>、<code>wfres</code>、<code>wfbin</code>、<code>wiord</code> (MAIN の TRACK の Fourier 解析、FOURIER フラグ)</td>
+<td><code>wjdraw</code> (MAIN の TRACK の Fourier 解析の、TopDrawer の描画)</td>
 <td>両</td>
-<td>解決済み (実装済み): §6 へ。<code>wjdraw</code> (TopDrawer の描画) だけは実装しない</td>
+<td>実装しない (Fourier 解析の本体 <code>wjfit</code>・<code>wfres</code>・<code>wfbin</code>・<code>wiord</code> は実装済み: §6)</td>
 <td></td>
 </tr>
 <tr>
@@ -170,12 +169,6 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <td>両</td>
 <td>DAPWIDTH の窓 (既定 7) は <code>trackd.f</code> の直訳にした (§6)。<strong>NPARA &gt; 1 は実装しない (理由つき)</strong>: gs の trackd は点を共有メモリ (ntloss) に書きながら子プロセスで取り合うので、どの点をどのプロセスが追うかは競合で決まり再現できない。NORAD の地図は粒子ごとの決定論なので NPARA に依らず (gs の NPARA = 4 と 1 で 10 行 × 51 = 510 点・150 周の ntloss が全点一致を確認。pysad は gs と 508 点が一致し、2 点が境界で 1 周違う)、RAD + FLUC だけが再現できない。v2 は放射の式が K64 と違うので RAD + FLUC の seed は gs と合わない (NORAD の地図は合う)。損失の境界の粒子は gs と 1〜数周違うことがある</td>
 <td>05_tracking/fn_DynamicApertureSurvey_dapwidth_window.sad</td>
-</tr>
-<tr>
-<td><code>TRCOD</code> の FIFO での待ち合わせ (<code>PUTMEASURE</code>・<code>GETMEASURE</code>)・<code>ORBITJITTER</code> のパイプ</td>
-<td>v2</td>
-<td>普通のファイルで同じ形式を読み書きする (待たない)。Linux・WSL の FIFO は確認した: WSL で mkfifo の FIFO に PUTMEASURE が書き、別スレッドの GETMEASURE が同じ 3 組の 5 値を読む (書き手・読み手の open は相手が開くまで待ち、K64 の nfgetm.c と同じ)。試験 <code>test_v2_F3_measure_fifo.py</code> は mkfifo が無い環境 (Windows) で skip。gs との比較は無い (MEASURE が先頭の MARK 以外で動かない: B151)。<code>ORBITJITTER</code> のパイプは未確認</td>
-<td>pysad/tests/script_tests/test_v2_F3_measure_fifo.py</td>
 </tr>
 <tr>
 <td>K64 の <code>qwspac</code> (4 次元の CALC の空間電荷) の直訳</td>
@@ -322,7 +315,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <td><code>OFFSET</code> 付き MARK を <code>TrackParticles</code> の開始・終了の位置にしたとき</td>
 <td>両</td>
 <td>gs は <code>tturn</code> が <code>tffsbound1</code> で、MARK の <code>OFFSET</code> の位置 (要素の途中の分数位置。反転配置では向きも反転) から・までを追跡する (例: 六極 SLYTLE1 の次の <code>-PSLYTLC</code> (OFFSET=1.5) まで追跡すると、六極の中心まで)。pysad も、1 区間 (2 周未満) の追跡では、要素の途中から・までを追う (<code>FFS._fbound</code>・<code>frac_seg</code> = qfraccomp の直訳。BEND・QUAD・MULT・曲がった MULT・SEXT で gs と全桁一致、QUAD の 1 要素の内部だけ 1e-8)。2 周以上の周回の始点・終点の OFFSET は、MARK の添字の位置 (その前までの要素全体) のまま。CAVI・TCAVI の部分要素は gs と未比較。<strong>リング 1 周の追跡 (先頭の MARK が OFFSET なし) には影響しない</strong>。FFS の表示・fit・s・幾何の OFFSET は gs と同じ</td>
-<td>周長 3 km 級の 2 つのリングの 1 要素ずつの追跡 (OFFSET 付き MARK の周りの 84 要素で差)</td>
+<td>周長 3 km 級の 2 つのリングの 1 要素ずつの追跡 (OFFSET 付き MARK の周りの 84 要素)</td>
 </tr>
 <tr>
 <td>空間電荷 (v2) の追加の未対応範囲</td>
@@ -441,7 +434,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <tr>
 <td><code>APERT</code></td>
 <td>両</td>
-<td>再入射 (<code>JDPX</code>・<code>JDPY</code>) の粒子 12 個以上の乱数列の差は <strong>原因を確定して解消</strong>: gs の既定の NPARA (計算機の設定で 4 など) で粒子を子プロセスに分け (npara = min(NPARA, np/9+1, …))、親 (最後の分) が元の種を使うため。<code>NPARA=n;</code> を FFS の中で書くと、24 粒子・NPARA = 4 が gs と全桁一致 (APERT の再入射も <code>_npara_chunks</code> の対象にした)。<code>LOSSAMPL</code>・RAD・FLUC つきの TRPT、MAIN の TRACK の損失報告、DAPERT での APERT は gs と未照合</td>
+<td>再入射 (<code>JDPX</code>・<code>JDPY</code>) の粒子 12 個以上の乱数列の差は <strong>原因を確定して解消</strong>: gs の既定の NPARA (計算機の設定で 4 など) で粒子を子プロセスに分け (npara = min(NPARA, np/9+1, …))、親 (最後の分) が元の種を使うため。<code>NPARA=n;</code> を FFS の中で書くと、24 粒子・NPARA = 4 が gs と全桁一致 (APERT の再入射も <code>_npara_chunks</code> の対象にした)。<code>LOSSAMPL</code>・RAD・FLUC つきの TRPT などの未確認の分は §3</td>
 <td>05_tracking/elem_APERT_LOSSAMPL</td>
 </tr>
 <tr>
@@ -567,7 +560,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <tr>
 <td>RADINT・Emittance[]・EMIT (v2): RADCOD・解析行列・スピン・端の角に残る差</td>
 <td>v2</td>
-<td><strong>v2 の Emittance[] (RADCOD) は gs と 1e-4〜1e-3 ずれる</strong> (B111。k64 は全桁一致)。K1≠0 の BEND の CALC の解析行列は y ≠ 0 の軌道で自身の写像の数値微分と y = 2 mm で 1.5e-6 違う。K1=0 の BEND の追跡のスピン (tbend + tradk) が Emittance[]・tbendi (v2) と 2.2e-5 rad 違う (放射の分割が粗い K64 の精度)。RADCOD の 1 周の解析 T と写像の数値微分が 2e-3 違う (K64 の tradke の微分が近似、k64・v2 とも)。tthine の bsir0 (B110) は K64 のまま (影響なし)。K1≠0 の BEND の四極が半径方向の面で始まる模型は K64 の仕様 (直さない)。ANGLE=0 の BEND の AE1・AE2 の残る 3〜4% (傾き 5 mrad の極。30 mrad では 2〜3%)。RADCOD の 1 周の解析 T の誤差は B138 を v2 で修正してあり、BEND 1 台 1.7e-10・1 セル 6.4e-9・24 セル 1.9e-7 に減る (k64 は 5.1e-7・1.9e-6・4.3e-6)、残りは BEND の T[z, δ] の近似 (B139。K64 の仕様)。</td>
+<td><strong>v2 の Emittance[] (RADCOD) は gs と 1e-4〜1e-3 ずれる</strong> (B111。k64 は全桁一致)。K1≠0 の BEND の CALC の解析行列は y ≠ 0 の軌道で自身の写像の数値微分と y = 2 mm で 1.5e-6 違う。K1=0 の BEND の追跡のスピン (tbend + tradk) が Emittance[]・tbendi (v2) と 2.2e-5 rad 違う (放射の分割が粗い K64 の精度)。tthine の bsir0 (B110) は K64 のまま (影響なし)。K1≠0 の BEND の四極が半径方向の面で始まる模型は K64 の仕様 (直さない)。ANGLE=0 の BEND の AE1・AE2 の残る 3〜4% (傾き 5 mrad の極。30 mrad では 2〜3%)。RADCOD の 1 周の解析 T の誤差は B138 を v2 で修正してあり、BEND 1 台 1.7e-10・1 セル 6.4e-9・24 セル 1.9e-7 に減る (k64 は 5.1e-7・1.9e-6・4.3e-6)、残りは BEND の T[z, δ] の近似 (B139。K64 の仕様)。</td>
 <td></td>
 </tr>
 <tr>
@@ -1000,6 +993,18 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <td>docs/35 §5 のキーワード表は機械照合の時点のもので、v2 で足したキーワードを反映していない (docs/35 §7)。<code>UND</code> の <code>FBX</code>・<code>FBY</code>、<code>CAVI</code>・<code>MULT</code> の <code>AUTOPHI</code>、<code>MARK</code> の <code>JDX</code> などは、pysad ヘルプの索引 (<code>sadhelp_index.json</code>) に項目が無く、<code>sad_help</code> で引けない</td>
 <td>—</td>
 </tr>
+<tr>
+<td><code>TRCOD</code> の FIFO での待ち合わせ (<code>PUTMEASURE</code>・<code>GETMEASURE</code>)・<code>ORBITJITTER</code> のパイプ</td>
+<td>v2</td>
+<td>普通のファイルで同じ形式を読み書きする (待たない)。Linux・WSL の FIFO は確認した: WSL で mkfifo の FIFO に PUTMEASURE が書き、別スレッドの GETMEASURE が同じ 3 組の 5 値を読む (書き手・読み手の open は相手が開くまで待ち、K64 の nfgetm.c と同じ)。試験 <code>test_v2_F3_measure_fifo.py</code> は mkfifo が無い環境 (Windows) で skip。gs との比較は無い (MEASURE が先頭の MARK 以外で動かない: B151)。<code>ORBITJITTER</code> のパイプは未確認</td>
+<td>pysad/tests/script_tests/test_v2_F3_measure_fifo.py</td>
+</tr>
+<tr>
+<td><code>LOSSAMPL</code>・RAD・FLUC つきの TRPT、MAIN の TRACK の損失報告、DAPERT での APERT</td>
+<td>両</td>
+<td>gs と比べていない</td>
+<td>05_tracking/elem_APERT_LOSSAMPL</td>
+</tr>
 </tbody>
 </table>
 <h2 id="4-既知の差-未解決または意図した差">4. 既知の差 (未解決・または意図した差)</h2>
@@ -1056,11 +1061,6 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <td><code>pm1.sad</code> の NaN (K3 が強くずれの大きい MULT リングの CALC の閉軌道が gs と別の解)</td>
 <td>両</td>
 <td>対応済み: 原因は <code>Emittance[]</code> の tcod の初期値。CALC の閉軌道が見つからない (gs も <code>Overflow &amp; closed orbit not found</code>) とき、gs の qcod は初期値 0 を返す (<code>cod=cod0; codfnd=.false.</code>) ので、tcod は 0 から小さい閉軌道 (1e-4) に収束し PolarizationTime などが有限になる。<code>emit6d._qcod_start</code> で、見つからないときは 0 から始める (k64: PolarizationTime 133.69849114509・SpinTune 0.40269221047・EquilibriumPosition 0.067003928016・偏極ベクトルが gs と 1e-9。v2 は同じ初期値で有限値、別の式の差 1e-6)。残り: このリングは不安定 (Stable = 0) で、DampingRate・TuneShiftByRadiation・Polarization は gs でも意味のない値 (桁あふれ) で、pysad の値は違う (比べない)。試験 <code>test_v24_A_parser_fit.py</code></td>
-</tr>
-<tr>
-<td><code>LOSSAMPL</code>・RAD・FLUC つきの TRPT、MAIN の TRACK の損失報告、DAPERT での APERT</td>
-<td>両</td>
-<td>gs と比べていない</td>
 </tr>
 <tr>
 <td>v2 の Emittance[] (RADCOD) と gs</td>
@@ -1937,7 +1937,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 </tr>
 <tr>
 <td>RF の位相</td>
-<td>φ = 0 だけ確認。φ ≠ 0 の符号は未確認</td>
+<td>φ = 0 は確認。<strong>φ ≠ 0 は、書き出し・読み込みの式の φ の符号が逆</strong> (AT で確認: SAD の φ は pyAT 0.9.0 の <code>TimeLag = −(φ/2π) c/f</code> に当たる。今の式は + )。MAD-X・elegant も同じとみられるが未確認 (docs/37 §3)</td>
 </tr>
 <tr>
 <td>Ocelot</td>

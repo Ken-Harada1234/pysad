@@ -4,14 +4,14 @@
 **前提**: 項目の説明は docs/34_sad_help_index.md。表中の「実装」は名前が登録されているという意味で、挙動が K64 と一致するかは各要素の文書 (docs/13〜21 など) を見る。
 **読む順**: まず §1 (FFS コマンド) と §2 (関数) で自分の使うものを引く。限界は §7。
 
-最終更新: 2026-12-03 (注記の旧い行を直した: §6。ほかの pysad の列は 2026-11-16 の照合のまま。現状のスナップショット。SADHelp は 1.4.4.2k64 Updated: 10/19/2026。pysad 側の列は 2026-11-16 の Interp.builtins と FFS の表から照合した)
+**もとにした版**: SADHelp は 1.4.4.2k64 Updated: 10/19/2026。pysad の列は 2026-11-16 の `Interp.builtins` と FFS の表から照合したもので、その後は §6 の注記の行だけを手で直している。
 
-機械照合 (`perf_work/pysad_vs_sadhelp.py`)。「SAD 側」は名前が登録・定義されているソース: Fortran (src/*.f)、C (src/*.c の REGn)、.n (Packages/*.n の定義)。`?` 付きは登録の形が見つからず文字列として出現するだけのもの。「pysad」は名前の登録の有無 (実装の深さは docs/03・04・12 を参照): コマンドは FFS._COMMANDS/_abbrev、関数は Interp.builtins、変数はソース中の参照、フラグは _FLAGS_DEFAULT/_SINO、要素は parser/sadkw。
+機械照合 (道具は `pysad_vs_sadhelp.py`。作業用のフォルダ `perf_work/` にあり、リポジトリには入れていない)。「SAD 側」は名前が登録・定義されているソース: Fortran (src/*.f)、C (src/*.c の REGn)、.n (Packages/*.n の定義)。`?` 付きは登録の形が見つからず文字列として出現するだけのもの。「pysad」は名前の登録の有無 (実装の深さは docs/03・04・12 を参照): コマンドは FFS._COMMANDS/_abbrev、関数は Interp.builtins、変数はソース中の参照、フラグは _FLAGS_DEFAULT/_SINO、要素は parser/sadkw。
 
 **読み方 (2026-11-16)**: 「実装」は名前の登録があるという意味で、gs (K64 の SAD) との一致の度合いは各要素の文書 (docs/13〜21) にある。
 中身が簡単な代用にとどまるものは、行に「(限定: …)」と書いた。`Packages/*.n` の関数 (Plot・OptimizeOptics・CorrectOrbit など) は、組み込みの登録ではなく
 SAD 自身の .n を pysad のインタプリタで動かす (同梱の SAD のコピーを使う。別の SAD の `Packages` は環境変数 `PYSAD_SAD_PACKAGES`。docs/06)。機械照合が見るのは組み込みの登録名と FFS の表だけなので、
-そうした行とユーザー定義フックの行は手で直してある。この表を `perf_work/pysad_vs_sadhelp.py` で作り直すと、手で直した行は消える。§6 を見て戻すこと。
+そうした行とユーザー定義フックの行は手で直してある。この表を照合の道具で作り直すと、手で直した行は消える。§6 を見て戻すこと。
 
 ## 1. FFS コマンド (56): 実装 55、未対応 1
 
@@ -162,7 +162,7 @@ SAD 自身の .n を pysad のインタプリタで動かす (同梱の SAD の�
 | `Plot` | .n Plots.n | 実装 (SAD の .n を動かし tkinter に描く。全項目が gs と一致。ListPlot と同じオプションを与えた戻りの Graphics 式も gs と文字列で一致。docs/21) |
 | `PointSymbol` | .n? CSR.n,Canvas.n,ListPlot.n,… | ListPlot が内部で使う (`CanvasSymbolDirect`)。単独では未確認 |
 
-**未確認 (.n は読めるが gs と比べていないもの。2026-11-16 の確認ログ (local/wake/verify_log.md) にも結果がなく、未確認のまま)**: `BeamPlot`、`ColumnPlot`、`LaTeX`、`PointSymbol`。`CanvasSymbol` (Tcl 文字列を返す版)・`Canvas3D*` は未対応 (docs/21)。
+**未確認 (.n は読めるが gs と比べていないもの。2026-11-16 の確認の記録 (作業用のフォルダ。リポジトリには入れていない) にも結果がなく、未確認のまま)**: `BeamPlot`、`ColumnPlot`、`LaTeX`、`PointSymbol`。`CanvasSymbol` (Tcl 文字列を返す版)・`Canvas3D*` は未対応 (docs/21)。
 
 ### Input/Output (15、pysad 実装 11)
 

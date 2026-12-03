@@ -235,7 +235,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <main>
 <div class="meta">元: 30_sad_bug_report.md <span class="nav-links">| <a href="../search.html">検索</a> | <a href="../index.html">入口</a></span></div>
 <h1 id="30-sad-k64-のバグ報告-pysad-移植中に見つかったもの">30. SAD K64 のバグ報告 (pysad 移植中に見つかったもの)</h1>
-<p>最終更新: 2026-12-03 (現状のスナップショット。B01〜B167・B180〜B201・B220〜B227・B230〜B243・B250・B260・B270・B290〜B292・B320〜B326・B330〜B337・B340〜B342 を載せる。それ以外の番号は欠番 (使っていない)。B160 は「誤りではなく K1 の暗黙の定義」に再分類、B161 は v2 で直した、B162 は Touschek の損失率の式の適用範囲で v2 は Piwinski 型の式を既定にしている)</p>
+<p><strong>載せている番号</strong>: B01〜B167・B180〜B201・B220〜B227・B230〜B243・B250・B260・B270・B290〜B292・B320〜B326・B330〜B337・B340〜B342 を載せる。それ以外の番号は欠番 (使っていない)。B160 は「誤りではなく K1 の暗黙の定義」に再分類、B161 は v2 で直した、B162 は Touschek の損失率の式の適用範囲で v2 は Piwinski 型の式を既定にしている。</p>
 <blockquote>
 <p>対象: SAD K64 (github KatsOide/SAD、WSL Ubuntu でビルドした <code>bin/gs</code>)。ソースは <code>&lt;SAD&gt;/src</code>、<code>Packages/</code>。
 材料: docs/29_sad_quirks.md、docs/history/work_*.md、docs/history/00_RESUME.md。行番号は 2026-10-13〜16 の照合時点のソース。
@@ -2177,8 +2177,8 @@ pysad 自身の不具合は K64 のバグではないのでここには入れな
 <td>K64 の <code>qcod</code> (周期閉軌道の探索) は収束の保証がない (最大 10 回の、大域化のない Newton 法。収束しなければ最後に評価した点のまま続行する) 〔詳細〕</td>
 <td><code>qtwiss.f</code> (qcod)</td>
 <td>誤差の大きい低エミッタンスのリングで破綻する (KEK-LS v03_68 に誤差を 1.5 倍で与えると、gs でも COD がゼロ・チューンが設計値のままになる)</td>
-<td>(元の行に記載なし)</td>
-<td>(元の行に記載なし。gs で確かめた例は詳細の項)</td>
+<td>中 (誤差の大きいリングだけ。収束しなくても計算が続く)</td>
+<td>確定 (gs で再現した例は詳細の項。基準は追跡の写像の不動点)</td>
 <td>v2 は K64 の反復が収束しなかったときだけ <code>lattice._qcod_robust</code> にフォールバックする。k64 は不変 (gs と同じ失敗を再現)</td>
 </tr>
 <tr>
@@ -2672,7 +2672,7 @@ pysad 自身の不具合は K64 のバグではないのでここには入れな
 <h3 id="b30-main-の-off-rfsw-が-ffs-の-rfsw-に届かない">B30 MAIN の <code>OFF RFSW</code> が FFS の RFSW に届かない</h3>
 <ul>
 <li>現象: MAIN 部 (FFS; の前) に <code>OFF RAD FLUC COD RFSW RADCOD;</code> と書くと、FFS 入口の表は <code>RFSW … F</code> と出るが、FFS 内の <code>FLAG[{"RFSW"}]</code> は 1 で、TrackParticles は空洞ありの結果 (z≠0、dp が位相で変わる) になる。RAD/FLUC/COD/RADCOD/INTRA/POL は MAIN の ON/OFF が届く。</li>
-<li>再現: <code>&lt;repo&gt;/&lt;work-item&gt;/mflag1〜6.sad</code> (MAIN の ON/OFF の 6 通り → FFS で FLAG[] を表示)、<code>zdp_chk2_full.sad</code> (FFS 内の <code>NORFSW;</code>/<code>RFSW;</code> で TrackParticles の z/dp が変わる)。</li>
+<li>再現: 台本 <code>mflag1〜6.sad</code> (MAIN の ON/OFF の 6 通り → FFS で FLAG[] を表示)、<code>zdp_chk2_full.sad</code> (FFS 内の <code>NORFSW;</code>/<code>RFSW;</code> で TrackParticles の z/dp が変わる)。どちらも作業用の台本で、リポジトリには入れていない (括弧の中の手順で作り直せる)。</li>
 <li>原因: track.f:80-107 で <code>isynch=IgetGL('$RFSW$')</code>、<code>rfsw=isynch/=0</code> とした後、<code>nturn&lt;0 .and. np0==0</code> (FFS 起動) の枝で <code>rfsw=.true.</code> に固定して <code>tffs</code> を呼ぶ (track.f:149)。表 (track.f:138) は固定前の値を出す。</li>
 <li>影響: RFSW を切りたいスクリプトは FFS 内で <code>NORFSW;</code> と書く必要がある。</li>
 <li>重要度: 中 (仕様かもしれないが、表と実体が食い違う)。</li>
@@ -2819,7 +2819,7 @@ pysad 自身の不具合は K64 のバグではないのでここには入れな
 <ul>
 <li>現象 (取り下げの前に疑ったこと): SOL 領域 (BOUND≠0 の間) 内の直線の BEND (ANGLE か K0 付き) の偏向を gs がほぼ無視する (BZ=0.5 T の領域で ANGLE=0.1 でも位置・角度が 1e-5 しか変わらない)。K64 の tsol.f は <code>tdrift(al,bzs,phiy,phix,…)</code> を呼ぶので、その直訳は ANGLE·距離だけ曲がる。</li>
 <li>判断と pysad での扱い: <strong>取り下げ (K64 の誤りではない)</strong>: 領域内の BEND の曲がりは設計軌道に入り、出口の SOL の座標変換が吸収する (K0 つきの MULT と同じ)。k64 は K64 の tdrift のまま gs と合う (EMITX 2e-10)。v2 はソレノイドの軸の座標のままの一様な双極磁場 (ローレンツ力の数値積分と一致)。docs/17 §5.4。</li>
-<li>生の gs の出力: <code>local/wake/ps23.sad</code>〜<code>ps28.sad</code>。</li>
+<li>生の gs の出力: 台本 <code>ps23.sad</code>〜<code>ps28.sad</code> の出力 (作業用のフォルダにあり、リポジトリには入れていない)。</li>
 <li>補足: 取り下げ。K64 の誤りではなかった (領域内の BEND の曲がりは設計軌道に入り、出口の SOL の座標変換が吸収する。docs/17 §5.4)。pysad と gs が合わない未解決の差のうち、B68・B69 以外は、SAD の誤りか pysad の誤りかも未判定なのでこの表に載せていない (docs/history/work_unimpl.md)。BEND の F1=0.1 FRINGE=3 の RAD ON 追跡の差 (B113) と L≠0 の CAVI の DX・DY の差 (CAVI の TENT・TEXIT が pysad に無かった) は解決済み (gs と全桁一致、<code>history/v2next_A1.md</code>)。K3 が強い MULT リングの CALC (qcod) の閉軌道の差も解決済み (原因は <code>Emittance[]</code> の tcod の初期値。docs/31 §4 の <code>pm1.sad</code> の行)。</li>
 </ul>
 <h3 id="b70-messagenamefusage-関数形-が-f-を無視する">B70 MessageName[f,"usage"] (関数形) が f を無視する</h3>
@@ -2834,7 +2834,7 @@ pysad 自身の不具合は K64 のバグではないのでここには入れな
 <li>K64 を直した gs との照合 (§7): <code>Packages/functions.n</code> の <code>For</code> の定義から、パターン名のバッククォートを除いた gs (1 行) は本体を実行し、4 引数の <code>For</code> の動作 (本体の実行、終了後の変数の値、<code>Break</code>) が v2 と一致する。3 引数の <code>For</code> は、直した gs でも未評価のまま (v2 は本体なしのループ)。</li>
 </ul>
 <h3 id="b72-以降-作業で新しく見つけたもの-元の記録の場所">B72 以降 作業で新しく見つけたもの (元の記録の場所)</h3>
-<p>B72 以降は、表 (§0) に要点を、この節の B 番号ごとの項 (表の行が長かった番号) に根拠の数値・試験・使った条件を書いた。元の作業の記録は次にある (B111〜B134 の記録の項目名との対応は <code>local/wake/v21_bnum.md</code>)。</p>
+<p>B72 以降は、表 (§0) に要点を、この節の B 番号ごとの項 (表の行が長かった番号) に根拠の数値・試験・使った条件を書いた。元の作業の記録は次にある (B111〜B134 の記録の項目名との対応の表は、作業用のフォルダにあり、リポジトリには入れていない)。</p>
 <ul>
 <li>B72〜B77 (RADINT・減衰・運動量圧縮): <code>history/v2_changes_A.md</code> §1、B75 は §2。B106〜B110 は同 §4 の「要判断」。</li>
 <li>B78〜B80 (UND・PHSROT・ソレノイド + 双極の放射): <code>history/v2_changes_C.md</code> §1 の「新しく見つけたもの」(N1・N4・N5)。</li>

@@ -4,7 +4,7 @@
 **前提**: SAD の用語 (FFS = SAD のコマンド言語、SADScript = SAD のスクリプト言語) を知っていること。
 **読む順**: 項目の意味を引くときは本文 (この文書)、pysad で使えるかは docs/35_pysad_vs_sadhelp.md、翻訳の方針は docs/36_sadhelp_purpose_policy.md。
 
-最終更新: 2026-11-17 (現状のスナップショット。SADHelp は 1.4.4.2k64 Updated: 10/19/2026。この文書は SADHelp.html の機械的な抽出で、pysad の状態は含まない。K64 版 `Documents/SADHelp.html` の項目数 (FFS コマンド 56)。KEK 公式の SAD ヘルプは別の SAD なので見ていない)
+**もとにした版**: SADHelp は 1.4.4.2k64 Updated: 10/19/2026 (抜き出したのは 2026-11-17)。この文書は SADHelp.html の機械的な抽出で、pysad の状態は含まない。K64 版 `Documents/SADHelp.html` の項目数 (FFS コマンド 56)。KEK 公式の SAD ヘルプは別の SAD なので見ていない。
 
 出典: ローカル `<SAD>\Documents\SADHelp.html` (1.4.4.2k64 Updated: 10/19/2026。CERN の https://hep-project-sad.web.cern.ch/SADHelp/SADHelp.html は 1.4.0.0k64 2025-07-14 の同系統)。各行は見出しと、その説明の最初の行 (Usage があればその形)。括弧内は最短の省略形。pysad での対応状況は、docs/35_pysad_vs_sadhelp.md (名前ごとの対応表。2026-11-16 に更新)、docs/36_sadhelp_purpose_policy.md (分類と方針)、docs/03_ffs_commands.md §7、docs/05_sadscript.md を参照。
 

@@ -1,7 +1,5 @@
 # 18. RADLIGHT と放射場 (RadiationField・RadiationSpectrum)
 
-最終更新: 2026-12-03
-
 **この文書で分かること**: 粒子の軌道を記録して、観測点での放射場とスペクトルを計算する一連の機能 (`RADLIGHT`、`RadiationField`、`RadiationSpectrum`) と、関連する `PHOTONS` (光子のリスト) の使い方、式、K64 との違い、限界。
 **前提**: `TrackParticles` の基本 ([`docs/10_tracking.md`](10_tracking.md))、シンクロトロン放射の基礎 (Liénard-Wiechert の場)。
 **読む順**: 1 (流れ) → 2 (動く台本) → 3 (式) → 5 (k64 は偏向磁石の中を記録しないので、v2 でないと意味のある場にならない) → 7 (限界)。実装の詳細は 8 (開発者向け)。
