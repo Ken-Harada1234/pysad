@@ -597,7 +597,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <tr>
 <td><code>tsteer</code> (ANGLE=0 の BEND)</td>
 <td>両</td>
-<td>F1・FB1・FB2・FRINGE と端の放射 (B108・B140・B143) を実装・修正している (§6)。残り: 追跡と CALC の差は K0 の 2 次で残る (AE = 0.3 のステアリングを 2 台入れた FODO で K0 = 0.0015・0.003・0.006 に対し v2 のチューンの差 6e-6・2.5e-5・1e-4、k64 は 2.8e-4・1.1e-3・4.4e-3)。<strong>原因を確定 (探索による)</strong>: 差は<strong>出口の端の角 AE2 だけ</strong>から来る (AE1 だけだと 1e-12)。(1) <strong>k64</strong>: 追跡の <code>tsteer</code> は fb2 = 0 だと出口の端の蹴りを入れない (B140) が CALC の <code>tsteee</code> は入れるので、入力 0 の磁石 1 台の出口 px が tan(AE2) K0²/2 (= 出口の x × K0/L × tan AE2。0.1% で一致: K0 = 0.003・AE2 = 0.3 で 1.393e-6) だけ違う。<strong>現状</strong>: 追跡の薄い蹴りが近似で、CALC の鎖は硬い端の厳密な写像 (1e-16) だった。追跡 tsteer の端を厳密な鎖にした (B221。AE に依る差 2e-7 以下)。</td>
+<td>F1・FB1・FB2・FRINGE と端の放射 (B108・B140・B143) を実装・修正している (§6)。残り: 追跡と CALC の差は K0 の 2 次で残る (AE = 0.3 のステアリングを 2 台入れた FODO で K0 = 0.0015・0.003・0.006 に対し、B221 を直す前の v2 のチューンの差が 6e-6・2.5e-5・1e-4、k64 は 2.8e-4・1.1e-3・4.4e-3。今の v2 は行の末尾の「現状」)。<strong>原因を確定 (探索による)</strong>: 差は<strong>出口の端の角 AE2 だけ</strong>から来る (AE1 だけだと 1e-12)。(1) <strong>k64</strong>: 追跡の <code>tsteer</code> は fb2 = 0 だと出口の端の蹴りを入れない (B140) が CALC の <code>tsteee</code> は入れるので、入力 0 の磁石 1 台の出口 px が tan(AE2) K0²/2 (= 出口の x × K0/L × tan AE2。0.1% で一致: K0 = 0.003・AE2 = 0.3 で 1.393e-6) だけ違う。<strong>現状</strong>: 追跡の薄い蹴りが近似で、CALC の鎖は硬い端の厳密な写像 (1e-16) だった。追跡 tsteer の端を厳密な鎖にした (B221。AE に依る差 2e-7 以下)。</td>
 <td></td>
 </tr>
 <tr>
@@ -717,7 +717,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <tr>
 <td>描画</td>
 <td>両</td>
-<td><code>CanvasSymbol</code>、<code>Canvas3D*</code>、<code>UseBG-&gt;True</code> の文字背景 (<strong>実装しない (理由つき)</strong>: これらは Tk の描画の見た目 (フォントの寸法・3D の投影・文字の背景の矩形) で、gs の出力は画面の描画のみで数値の基準にならない。pysad は Tk の同じ <code>.n</code> を解釈するので、呼び出しはエラーなく通る範囲で動く)。<code>OpticsPlot</code> の text 項目数 (gs 69、pysad 74。Tk のフォントによる <code>RemoveOverlap</code> の差)。<code>BeamPlot</code> (gs は <code>SIGXX=0</code> で楕円を描かない)。pysad は Tk でなく matplotlib にも描ける (<code>MatplotlibDrawer</code>、下の行・docs/21 §6)</td>
+<td><code>CanvasSymbol</code>、<code>Canvas3D*</code>、<code>UseBG-&gt;True</code> の文字背景 (<strong>実装しない (理由つき)</strong>: これらは Tk の描画の見た目 (フォントの寸法・3D の投影・文字の背景の矩形) で、gs の出力は画面の描画のみで数値の基準にならない。pysad は Tk の同じ <code>.n</code> を解釈するので、呼び出しはエラーなく通る範囲で動く)。<code>OpticsPlot</code> の text 項目数 (gs 69、pysad 74。Tk のフォントによる <code>RemoveOverlap</code> の差)。<code>BeamPlot</code> (gs は <code>SIGXX=0</code> で楕円を描かない)。pysad は Tk でなく matplotlib にも描ける (<code>MatplotlibDrawer</code>。§5 の <code>MatplotlibDrawer</code> の行・docs/21 §6)</td>
 <td>11_graphics/fn_OpticsPlot、fn_BeamPlot</td>
 </tr>
 <tr>
@@ -1090,7 +1090,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <tr>
 <td>偏向磁石の本体の B∥ の欠落 (B136)・追跡の K1=0 の BEND の D の刻み依存 (B137)</td>
 <td>両</td>
-<td>追跡・Emittance[]・K64 の 3 つとも、鉛直方向の傾き py ≠ 0 の粒子のスピン回転が厳密な値と (2+a) θ py 違う (0.5 GeV の扇形 15°・py = 5e-3 で R[0,1] が −1.462e-3 に対し −4.05e-3)。n0 の傾き・SpinTune・脱偏極の D に効き、v2 の脱偏極率が鉛直の軌道・分散の大きいリングで追跡と合わない成分を持つ (低エネルギーで目立つ)。<strong>B136 の B∥ の欠落は B165・B230・B231・B234 で v2 は直した (B165: 本体の B∥ (ψ_終 − ψ_始)/(1+δ) を足す。切り替え <code>compat.set_spin_bpar</code>。単一 BEND の dR/dpy の誤差は、追跡 R01 −8e-4・Emittance[] 4e-4 (K64 −0.26))。B137 (D の刻み依存) は B342 で v2 は直した</strong> (原因は端の ψ の歳差を本体の回転と 1 回で回す合成の非可換。追跡の D の y の列が刻みに依らず Maxwell 場の基準と 3e-5。限界: 追跡の py の列は 1 刻みの偏向角の 1 次の誤差が残り (既定で 0.2%)、Emittance[] の py の列の z 成分は EMITDIV = 16 で 1.1% (原因未特定)。QUAD・MULT・SOL の端の ψ は同型の誤りがあり得るが未確認)。</td>
+<td>K64 と k64 モードの pysad (追跡・Emittance[]) は、鉛直方向の傾き py ≠ 0 の粒子のスピン回転が厳密な値と (2+a) θ py 違う (0.5 GeV の扇形 15°・py = 5e-3 で R[0,1] が −1.462e-3 に対し −4.05e-3)。n0 の傾き・SpinTune・脱偏極の D に効き、脱偏極率が鉛直の軌道・分散の大きいリングで追跡と合わない成分を持つ (低エネルギーで目立つ。v2 は次のとおり直した)。<strong>B136 の B∥ の欠落は B165・B230・B231・B234 で v2 は直した (B165: 本体の B∥ (ψ_終 − ψ_始)/(1+δ) を足す。切り替え <code>compat.set_spin_bpar</code>。単一 BEND の dR/dpy の誤差は、追跡 R01 −8e-4・Emittance[] 4e-4 (K64 −0.26))。B137 (D の刻み依存) は B342 で v2 は直した</strong> (原因は端の ψ の歳差を本体の回転と 1 回で回す合成の非可換。追跡の D の y の列が刻みに依らず Maxwell 場の基準と 3e-5。限界: 追跡の py の列は 1 刻みの偏向角の 1 次の誤差が残り (既定で 0.2%)、Emittance[] の py の列の z 成分は EMITDIV = 16 で 1.1% (原因未特定)。QUAD・MULT・SOL の端の ψ は同型の誤りがあり得るが未確認)。</td>
 </tr>
 <tr>
 <td>v2 の Polarization の線形の脱偏極率の EMITDIV 依存 (原因を特定)</td>
