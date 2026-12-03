@@ -285,6 +285,8 @@ h_{21000} = \frac{K_2L}{6}\cdot\frac38\,\beta_xw_x = \frac{K_2L}{16}\,\beta_x^{3
 \tag{18.19}
 $$
 
+(文献の値と比べるときの注意: この $h$ は $H$ の係数そのものである。薄い 6 極の文献の式とは、$h$ の定義 ($\zeta^\pm$ の向き、$F = \pm h$) の違いで、全体の符号が逆になる (docs/24 §4.1 は、文献の式との比 $-1$ を報告している)。文献との符号の照合は終えていない: §6 の表と §8。)
+
 **$xy^2$ の展開**: $Y^2 = \frac14\left(w_y^2v^2 + 2\beta_yv\bar v + \bar w_y^2\bar v^2\right)$ ($w_y\bar w_y = \beta_y$)。$-3XY^2\cdot\frac{K_2L}{6} = -\frac{K_2L}{2}XY^2$ で、$XY^2 = \frac18(w_x\zeta + \bar w_x\bar\zeta)(w_y^2v^2 + 2\beta_yv\bar v + \bar w_y^2\bar v^2)$ なので ($-\frac{K_2L}{2}\cdot\frac18 = -\frac{K_2L}{16}$)
 
 $$

@@ -63,14 +63,14 @@ wsl -d Ubuntu -- bash -lc 'cd "<repo>" && <SAD>/bin/gs bench_levelN.sad > bench_
 
 ### 2.2 pysad
 
-Windows (Git Bash / PowerShell)、`<repo>` で:
+Windows (Git Bash / PowerShell)。上の「場所」のとおり `<repo>/pysad/tests/regression_tests/bench/` の中で:
 
 ```bash
-PYTHONIOENCODING=utf-8 python -u bench_levelN_pysad.py            # Level 1〜12 の比較スクリプト (SAD の値を内蔵/または .result を読む)
-PYTHONIOENCODING=utf-8 python -u bench_level12_track_fast.py      # 追跡の numba 版 (track6n)
-PYTHONIOENCODING=utf-8 python -u <repo>/run_sad.py bench_level13a.sad    # SAD スクリプトをそのまま実行 (Level 13 以降)
-PYTHONIOENCODING=utf-8 python -u <repo>/run_sad.py <試験用ラティス>.lat ../bench_extra/bench_level15a.sad   # ラティスとスクリプトを連結 (SAD の gs と同じ)
-PYTHONIOENCODING=utf-8 python -u <repo>/pysad/tests/regression_tests/run_regression.py   # 回帰テスト (全部)。QUICK=1 で遅いものを省略
+PYTHONIOENCODING=utf-8 py -3.12 -u bench_levelN_pysad.py            # Level 1〜12 の比較スクリプト (SAD の値を内蔵/または .result を読む)
+PYTHONIOENCODING=utf-8 py -3.12 -u bench_level12_track_fast.py      # 追跡の numba 版 (track6n)
+PYTHONIOENCODING=utf-8 py -3.12 -u <repo>/run_sad.py bench_level13a.sad    # SAD スクリプトをそのまま実行 (Level 13 以降)
+PYTHONIOENCODING=utf-8 py -3.12 -u <repo>/run_sad.py <試験用ラティス>.lat ../bench_extra/bench_level15a.sad   # ラティスとスクリプトを連結 (SAD の gs と同じ)
+PYTHONIOENCODING=utf-8 py -3.12 -u <repo>/pysad/tests/regression_tests/run_regression.py   # 回帰テスト (全部)。QUICK=1 で遅いものを省略
 ```
 
 - `bench_levelN_pysad.py` は pysad の API (`Lattice`, `twiss_table`, `emit6d.emittance6d`, `track6`, `match6.Matcher` …) を直接呼び、
@@ -158,9 +158,9 @@ Level 24〜31 のベンチのラティスは `<試験用ラティス>.lat` を�
 
 ```bash
 cd "<repo>"
-PYTHONIOENCODING=utf-8 python -u pysad/tests/regression_tests/run_regression.py            # 全部 (目安 約 17 分。2026-11-17 の計測)
-QUICK=1 PYTHONIOENCODING=utf-8 python -u pysad/tests/regression_tests/run_regression.py    # Level 7, 12t (純 Python 追跡), 13a, 16a を省略 (2026-11-30 の通しで 171 秒。numba のキャッシュが無い初回は長い)
-python -u pysad/tests/regression_tests/run_regression.py 3b 12 13a                          # 指定したものだけ (key は表の Level 列。24a〜24f, 22e, 26a〜26d, 27a/27b, 28c/28d/28f, 29a〜29e, 30a/30b も key)
+PYTHONIOENCODING=utf-8 py -3.12 -u pysad/tests/regression_tests/run_regression.py            # 全部 (目安 約 17 分。2026-11-17 の計測)
+QUICK=1 PYTHONIOENCODING=utf-8 py -3.12 -u pysad/tests/regression_tests/run_regression.py    # Level 7, 12t (純 Python 追跡), 13a, 16a を省略 (2026-11-30 の通しで 171 秒。numba のキャッシュが無い初回は長い)
+py -3.12 -u pysad/tests/regression_tests/run_regression.py 3b 12 13a                          # 指定したものだけ (key は表の Level 列。24a〜24f, 22e, 26a〜26d, 27a/27b, 28c/28d/28f, 29a〜29e, 30a/30b も key)
 ```
 
 - 各 pysad スクリプトを子プロセスで実行し、出力の「差」「最大差」「相対差」「Matched/Residual」「Score」などの行を読んで判定する。

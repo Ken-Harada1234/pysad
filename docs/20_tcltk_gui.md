@@ -133,8 +133,6 @@ TclEval["update"];
 ウィジェットへの操作は `TclEval["... "]` で Tk の命令を直接送る形でも、`e[Insert]={"end","XY"}` (Entry・ListBox) の形でも書く (後者は `Tkinter.n` の定義)。Insert の位置は Tcl の添字なので **小文字の `"end"`** を使う。大文字の `"End"` は gs で Tcl エラー 1501 になる。
 `e=Entry[w]` のあと `e` は gs と同じく `Widget[e,Entry[w]]` を値に持ち (`Head[e]=Widget`、`w=Window[]` も同様)、`e[Insert]={"end","XY"}`・`lb[Insert]=…`・`e[Get]`・`e[Delete]` が効く (Entry の内容 abc→abcXY、Listbox 2 項目、gs と一致)。
 
-- 仕組み (開発者向け): `DefineWidget` の `(a$_=w[opt$___])^:=(a$=w[Widget[Root$Window,Null],opt$])` が、次の規則 `(a$$_=w[Widget[master$_,_],opt$___])^:=With[{a$=a$$,…},…]` を呼ぶ入れ子になっている。このとき `With` は、呼び出し元の規則の引数 `a$` (ユーザーの `w`) を見つけ、`a$` でなく `w` を束縛しがちである。`sadscript._with` は、この探索を別の規則 (関数) の呼び出しの境界 (`boundary` の frame) で止める。探索を止めないと、本体の `a$:=Widget[a$,…]` が別の名前に付いて、ユーザーの `w` に遅延した値が付かない。
-- `Canvas$Widget = c1` (`Canvas.n` の UpValue) は、左辺の記号が最初の使用で読み込みの引き金になり、UpValue の照合で、遅延した定義 (`The$CanvasObject := …`) を持つ記号を評価しない。教材の台本の `Canvas$Widget=c1` で tclerror が出ず、窓の Canvas に 114 項目 (再描画後 115) で gs と同じ。
 - **残る差**: gs は `Window[]` の最初が Toplevel (`.5`) で、`.` には K64 起動時の「Return to SAD」ボタンがある。pysad は最初の `Window[]` が `.` (root) そのもの (`TkPathName[w]` が `.`、Entry は `.3`)。このためウィジェットの木に Button と Toplevel の 2 段が無く、`TextVariable` の変数名の番号 (`s6tv_8` 対 `s2tv_4`) も違う。
 
 ### 3.2 試験の台本の探し方
@@ -171,6 +169,8 @@ TclEval["update"];
 - パターン: 構造パターン (`wid_[master_, opt___]`、`(Rule|RuleDelayed)[Options[w], _]`)、Rule オブジェクトとの照合 (`Rule[_String, _]`)、変数が持つパターン (`Switch[val, types, …]` の types)、型つき Blank、評価されていない `{x, y}` との照合、パターンを含む規則の `ReplaceAll` (`{x_->_, y_} :> …`)。`a:>b` の b は `ReplaceAll` でも評価しない。
 - 関数: `Difference`、`SwitchCases` (リスト以外の式の引数も)、`StringFill`、`Symbol`、`Second` / `Third`、`BaseForm`、`Names`、`RGBColor` (`#RRGGBB`、tfloor.f と同じ丸め)、`StandardForm[expr]` (評価の間だけ `$FORM` を既定の書式にする)、`Reverse[a->b]`、`Union` (同じ頭の式どうし)、`Extract` (規則の中)、`l[[, 2]]` (空の添字は全要素)、`DateString[]` は SAD と同じ `mm/dd/yyyy hh:mm:ss`、`ToLowerCase` / `ToUpperCase` は文字列以外をそのまま返す。
 - Python の `TypeError` / `AttributeError` が組み込み関数から漏れたときは、SAD の式のエラー (`General::wrongtype`) にして止める。
+- ウィジェットの定義の仕組み (§3.1 の台本が動く理由): `DefineWidget` の `(a$_=w[opt$___])^:=(a$=w[Widget[Root$Window,Null],opt$])` が、次の規則 `(a$$_=w[Widget[master$_,_],opt$___])^:=With[{a$=a$$,…},…]` を呼ぶ入れ子になっている。このとき `With` は、呼び出し元の規則の引数 `a$` (ユーザーの `w`) を見つけ、`a$` でなく `w` を束縛しがちである。`sadscript._with` は、この探索を別の規則 (関数) の呼び出しの境界 (`boundary` の frame) で止める。探索を止めないと、本体の `a$:=Widget[a$,…]` が別の名前に付いて、ユーザーの `w` に遅延した値が付かない。
+- `Canvas$Widget = c1` (`Canvas.n` の UpValue) は、左辺の記号が最初の使用で読み込みの引き金になり、UpValue の照合で、遅延した定義 (`The$CanvasObject := …`) を持つ記号を評価しない。教材の台本の `Canvas$Widget=c1` で tclerror が出ず、窓の Canvas に 114 項目 (再描画後 115) で gs と同じ。
 
 ## 5. Class (sadclass.py)
 

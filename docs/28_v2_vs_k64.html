@@ -921,7 +921,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <tr>
 <td>実数の <code>a/b</code></td>
 <td>IEEE の <code>a/b</code></td>
-<td><code>a*(1/b)</code> (gs: <code>Log[100]/Log[10]</code> = 1.9999999999999998)</td>
+<td><code>a*(1/b)</code> (gs: <code>Log[100]/Log[10]</code> = 1.9999999999999998。17 桁目の差なので、<code>$FORM="18.16"</code> の表示では両モードとも 2.000000000000000 に見える。<code>Log[100]/Log[10]-2</code> が v2 は 0、k64 は −2.22e-16 になること、<code>Log[100]/Log[10]==2</code> が v2 は 1、k64 は 0 になることで確かめられる)</td>
 <td>(B 番号なし。K64 の演算の仕様。<code>pysad/sadscript.py</code> の記述による)</td>
 </tr>
 <tr>
