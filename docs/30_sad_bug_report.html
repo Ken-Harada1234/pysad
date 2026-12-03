@@ -604,7 +604,7 @@ pysad 自身の不具合は K64 のバグではないのでここには入れな
 <td>機能が使えない</td>
 <td>低</td>
 <td>確定 (gs で再現、行列の原因は未特定)</td>
-<td>v2 で意図された写像を実装 (追跡・CALC・Emittance[]。PX PY PZ も指定できる)。k64 モードは追跡が NotImplementedError、Twiss・Emittance[] は恒等</td>
+<td>v2 で意図された写像を実装 (追跡・CALC・Emittance[]。位相は <code>PSIX</code>・<code>PSIY</code>・<code>PSIZ</code>。<code>PX</code>・<code>PY</code>・<code>PZ</code> も受ける)。k64 モードは追跡が NotImplementedError、Twiss・Emittance[] は恒等</td>
 </tr>
 <tr>
 <td>B39</td>
@@ -2699,7 +2699,7 @@ pysad 自身の不具合は K64 のバグではないのでここには入れな
 <h3 id="b38-phsrot-要素は動作しない">B38 PHSROT 要素は動作しない</h3>
 <ul>
 <li>現象: PHSROT 要素は動作しない: phsinit の行列 (PtoN など) がどんな入力でもすべて 0 になり、追跡で粒子の座標が 0 になる。さらに、位相のキーワードの名前は <code>PSIX</code>・<code>PSIY</code>・<code>PSIZ</code> で (<code>initb1.f</code> の名前表)、<code>PX</code>・<code>PY</code>・<code>PZ</code> では指定できず、<code>i_p0</code> が未定義の整数変数 (=0) でその dv の更新は blist(1)・blist(2) を使う。</li>
-<li>K64 を直した gs との照合 (§7): <code>matrix.f</code> の行列の積 (出力の配列が入力と重なる) を直すと、gs の PHSROT の追跡が値を返す。位相の回転だけの PHSROT (βx = βy = 10 m、βz = 100 m、位相 0.1・0.15・0.01、4 粒子) で、v2 の追跡の x・px・y・py・δ は、直した gs と表示の全桁 (16〜17 桁) で一致する (gs は <code>PSIX</code>・<code>PSIY</code>・<code>PSIZ</code>、pysad は <code>PX</code>・<code>PY</code>・<code>PZ</code> で同じ値を与えた)。直した gs でも、CALC・Emittance[] は PHSROT を無視する。</li>
+<li>K64 を直した gs との照合 (§7): <code>matrix.f</code> の行列の積 (出力の配列が入力と重なる) を直すと、gs の PHSROT の追跡が値を返す。位相の回転だけの PHSROT (βx = βy = 10 m、βz = 100 m、位相 0.1・0.15・0.01、4 粒子) で、v2 の追跡の x・px・y・py・δ は、直した gs と表示の全桁 (16〜17 桁) で一致する (同じ台本。位相は <code>PSIX</code>・<code>PSIY</code>・<code>PSIZ</code> で与えた。pysad は <code>PX</code>・<code>PY</code>・<code>PZ</code> と書いても同じ)。直した gs でも、CALC・Emittance[] は PHSROT を無視する。</li>
 </ul>
 <h3 id="b39-tradke-ソレノイド内-の-dbeam8-の-beam10-は-beam9-の誤記に見える">B39 tradke (ソレノイド内) の dbeam(8) の beam(10) は beam(9) の誤記に見える</h3>
 <ul>
@@ -3719,7 +3719,7 @@ pysad 自身の不具合は K64 のバグではないのでここには入れな
 <td>PHSROT (B38)</td>
 <td><code>matrix.f</code> の行列の積 (出力が入力と重なる)</td>
 <td>位相の回転だけの PHSROT の追跡 (4 粒子) が、v2 と表示の全桁で一致</td>
-<td>キーワードの名前 (K64 は <code>PSIX</code>・<code>PSIY</code>・<code>PSIZ</code>)。CALC・Emittance[] (K64 は PHSROT を無視する)、RAD・FLUC</td>
+<td>CALC・Emittance[] (K64 は PHSROT を無視する)、RAD・FLUC</td>
 </tr>
 <tr>
 <td>MEASURE・TRCOD (B42・B151)</td>

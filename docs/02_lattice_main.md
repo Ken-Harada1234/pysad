@@ -104,7 +104,7 @@ pysad は `parser.parse_main_commands` (ON/OFF, EMIT, `NAME=値`, TRACK, STOP �
 | COORD (docs/19) | DX, DY, DZ, CHI1, CHI2, CHI3, DIR | 座標変換 (ずれと回転)。DIR≠0 は逆変換。長さを持たない。 |
 | MAP (docs/19) | L (K64 は使わない) | `ExternalMap[...]` で写像をユーザーが与える。定義が無ければ恒等で長さ 0。 |
 | BEAMBEAM (docs/14) | AX BX AY BY, R1..R4, EMIX EMIY, DP, SIGZ, XANGLE, SLICE, NP, BSTRL など | 強弱ビームのビーム・ビーム。追跡のみ (光学には効かない)。 |
-| PHSROT | (K64 で動作しない: B38) | 行列が全部 0。位相のキーワードの名前は、K64 が `PSIX`・`PSIY`・`PSIZ`、pysad が `PX`・`PY`・`PZ` (pysad は K64 の名前を読まない: docs/31 §4)。k64 モードの追跡は NotImplementedError、v2 モードは意図された写像を実装した ([10_tracking.md](10_tracking.md) §9.7)。 |
+| PHSROT | (K64 で動作しない: B38) | 行列が全部 0。位相のキーワードは `PSIX`・`PSIY`・`PSIZ` (K64 の名前。pysad は `PX`・`PY`・`PZ` も同じ意味で受ける)。k64 モードの追跡は NotImplementedError、v2 モードは意図された写像を実装した ([10_tracking.md](10_tracking.md) §9.7)。 |
 | INS | (領域の区切り) | INS を含むリングの `Emittance[]` のチューン (相対 1e-15)・`TrackParticles` (1e-13) は gs と一致を 2026-11-16 に確認 (3 セルのリング、BEND E1・E2 付き)。 |
 
 ---

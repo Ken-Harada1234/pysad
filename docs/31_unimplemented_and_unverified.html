@@ -1163,11 +1163,6 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <td>誤りではなく K1 の暗黙の定義 ((1 + hx)∂b/∂x 一様)。B' 一様の elegant・MAD とは K2 = +hK1 の差。SAD → 他コードは K2 = −hK1 を足す。直さない。要判断は上の K1 の暗黙の定義の行 (docs/29 A59、<code>history/v23_U1.md</code>)</td>
 </tr>
 <tr>
-<td>PHSROT の位相のキーワードの名前</td>
-<td>両</td>
-<td>K64 の名前は <code>PSIX</code>・<code>PSIY</code>・<code>PSIZ</code> (<code>initb1.f</code> の名前表)。pysad は <code>PX</code>・<code>PY</code>・<code>PZ</code> だけを読み、<code>PSIX</code>・<code>PSIY</code>・<code>PSIZ</code> を書いた PHSROT は、警告なしで位相 0 (恒等) になる。K64 の台本をそのまま読むと結果が違う</td>
-</tr>
-<tr>
 <td><code>MessageName</code> の細部</td>
 <td>両</td>
 <td>gs と違う点が 4 つある (受け取ったままの gs で確認): (1) <code>General::narg</code> などの組み込みのメッセージの本文を pysad は持たず、<code>Undefined MessageName General::"narg"</code> を返す (gs は本文)。(2) 未定義の <code>f::usage</code> の表示が、gs は <code>General::usage</code>、pysad は <code>General::"usage"</code>。(3) tag に変数を渡した <code>MessageName[f, tag]</code> は、gs が tag を保持して <code>General::tag</code>、pysad は変数の値を使う。(4) 第 1 引数が文字列の <code>MessageName["f","usage"]</code> は、gs が <code>"f"::"usage"</code>、pysad は Undefined の文</td>

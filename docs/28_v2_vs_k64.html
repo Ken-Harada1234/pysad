@@ -683,7 +683,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 </tr>
 <tr>
 <td>PHSROT</td>
-<td>意図された写像 M = N·Rot(2πPX, 2πPY, 2πPZ)·(1−D)·N⁻¹ + 拡散 (RAD・FLUC)。PX・PY・PZ を指定できる (K64 の名前 <code>PSIX</code>・<code>PSIY</code>・<code>PSIZ</code> は読まない: docs/31 §4)。位相の回転の追跡は、K64 の行列の積を直した gs と全桁で一致 (docs/30 §7)</td>
+<td>意図された写像 M = N·Rot(2πPX, 2πPY, 2πPZ)·(1−D)·N⁻¹ + 拡散 (RAD・FLUC)。位相は <code>PSIX</code>・<code>PSIY</code>・<code>PSIZ</code> (K64 の名前) で指定し、<code>PX</code>・<code>PY</code>・<code>PZ</code> も同じ意味で受ける。位相の回転の追跡は、K64 の行列の積を直した gs と全桁で一致 (docs/30 §7)</td>
 <td>行列がすべて 0 で粒子の座標が 0 になる。追跡は NotImplementedError、光学は恒等</td>
 <td>B38・B79</td>
 </tr>

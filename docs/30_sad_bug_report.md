@@ -58,7 +58,7 @@
 | B35 | TRPT で SOL 領域 (SOL BOUND=1 の間) に SEXT・COORD・BEAMBEAM など対応外の要素があると SIGSEGV (本来はメッセージを出して無視する分岐) 〔詳細〕 | tsol.f:798 (case default 付近) | 落ちる | 中 | 確定 (デバッグビルドで特定、メッセージの write を消しても落ちる。原因は未特定) | v2 は `SolRegionError`、k64 は NotImplementedError。SEXT・OCT・DECA・DODECA は両モードで MULT として追う (docs/17 §3) |
 | B36 | L≠0 の TCAVI を含むリングの Emittance[] で EnergyLossU0 が NaN、縦チューン 0、エミッタンスが桁違い (K0=0 でも。ドリフトなら正常) | ttcave.f (tdrife0 に krad を渡す第 2 ドリフト付近。RAD=1 でも NaN なので原因未特定) | 結果が壊れる | 中 | 確定 (gs で再現)、原因は未特定 | 変更なし (pysad は自然な値。L=0 は gs と一致) |
 | B37 | K64 の誤りではない (キーワードの名前の取り違え): UND の磁場のキーワードは `B0X`・`B0Y` [T] で、gs で磁場が働く。`FBX` `FBY` `BX` `BY` は Undefined keyword 〔詳細〕 | initb1.f (名前表の `B0X`・`B0Y`) | なし (名前を取り違えやすい) | — | gs で確認 (磁場が働くこと) | 両モードで `B0X`・`B0Y` を受ける。v2 は `FBX`・`FBY` も同じ意味で受け、磁場つきの UND が CALC・Emittance[]・EMIT・放射に入る |
-| B38 | PHSROT 要素は動作しない: phsinit の行列がどんな入力でもすべて 0 になり、追跡で粒子の座標が 0 になる。位相のキーワードの名前は `PSIX`・`PSIY`・`PSIZ` (`PX`・`PY`・`PZ` では指定できない) 〔詳細〕 | phsrot.f (phsinit、phsrot)、initb1.f (kwPX 等) | 機能が使えない | 低 | 確定 (gs で再現、行列の原因は未特定) | v2 で意図された写像を実装 (追跡・CALC・Emittance[]。PX PY PZ も指定できる)。k64 モードは追跡が NotImplementedError、Twiss・Emittance[] は恒等 |
+| B38 | PHSROT 要素は動作しない: phsinit の行列がどんな入力でもすべて 0 になり、追跡で粒子の座標が 0 になる。位相のキーワードの名前は `PSIX`・`PSIY`・`PSIZ` (`PX`・`PY`・`PZ` では指定できない) 〔詳細〕 | phsrot.f (phsinit、phsrot)、initb1.f (kwPX 等) | 機能が使えない | 低 | 確定 (gs で再現、行列の原因は未特定) | v2 で意図された写像を実装 (追跡・CALC・Emittance[]。位相は `PSIX`・`PSIY`・`PSIZ`。`PX`・`PY`・`PZ` も受ける)。k64 モードは追跡が NotImplementedError、Twiss・Emittance[] は恒等 |
 | B39 | tradke (ソレノイド内、bzh≠0) の dbeam(8) (px・py の共分散) の式の beam(10) は、beam(9) の誤記に見える 〔詳細〕 | photons.f tradke | SOL 領域内の放射のビーム行列 (px-py 結合) | 低 (bzh=0 では効かない) | 疑い (beam(9) に直しても Emittance[] の ε は全桁同じで、試験では区別できない) | v2 で修正 (B12 − B34 + b·B13。k64 モードは K64 の式: `perfkern.tradke_db`) |
 | B40 | DELCOR (tcorr.f) が MARK に DX・DY の一つ手前の添字 (DETR・DPX) を書く。CAVI も書く先と読む先の添字が食い違う 〔詳細〕 | tcorr.f | MARK への DELCOR は初期条件の DETR・DPX を変える (DX・DY は変わらない)。CAVI は不定 | 低 | 確定 (MARK は gs で再現、CAVI は読みのみ)。CAVI の枝の符号は観測できない | v2 で修正 (MARK・CAVI も DX・DY に書く)。k64 モードは再現 (MARK は DETR・DPX の欄、CAVI は HARM・PHI) |
 | B41 | ttinit.f (MEASURE の初期分布) が、軌道の揺らぎ JDX..JDPY (添字 34..37) を添字 26..29 (ZPX ZY ZPY DP) から読む 〔詳細〕 | ttinit.f | MEASURE の初期の py の揺らぎが DP·tgauss になり、乱数も 4 回余分に消費する | 低 | 確定 (読解。MEASURE が出力しないため gs では未確認) | v2 で MEASURE を実装し、JDX JDPX JDY JDPY を読む (gs では確認できない)。k64 モードは MEASURE を無視 |
@@ -580,7 +580,7 @@ B20〜B30 は、重要度が低いもの・調査中のもの。B31 以降は、
 ### B38 PHSROT 要素は動作しない
 
 - 現象: PHSROT 要素は動作しない: phsinit の行列 (PtoN など) がどんな入力でもすべて 0 になり、追跡で粒子の座標が 0 になる。さらに、位相のキーワードの名前は `PSIX`・`PSIY`・`PSIZ` で (`initb1.f` の名前表)、`PX`・`PY`・`PZ` では指定できず、`i_p0` が未定義の整数変数 (=0) でその dv の更新は blist(1)・blist(2) を使う。
-- K64 を直した gs との照合 (§7): `matrix.f` の行列の積 (出力の配列が入力と重なる) を直すと、gs の PHSROT の追跡が値を返す。位相の回転だけの PHSROT (βx = βy = 10 m、βz = 100 m、位相 0.1・0.15・0.01、4 粒子) で、v2 の追跡の x・px・y・py・δ は、直した gs と表示の全桁 (16〜17 桁) で一致する (gs は `PSIX`・`PSIY`・`PSIZ`、pysad は `PX`・`PY`・`PZ` で同じ値を与えた)。直した gs でも、CALC・Emittance[] は PHSROT を無視する。
+- K64 を直した gs との照合 (§7): `matrix.f` の行列の積 (出力の配列が入力と重なる) を直すと、gs の PHSROT の追跡が値を返す。位相の回転だけの PHSROT (βx = βy = 10 m、βz = 100 m、位相 0.1・0.15・0.01、4 粒子) で、v2 の追跡の x・px・y・py・δ は、直した gs と表示の全桁 (16〜17 桁) で一致する (同じ台本。位相は `PSIX`・`PSIY`・`PSIZ` で与えた。pysad は `PX`・`PY`・`PZ` と書いても同じ)。直した gs でも、CALC・Emittance[] は PHSROT を無視する。
 
 ### B39 tradke (ソレノイド内) の dbeam(8) の beam(10) は beam(9) の誤記に見える
 
@@ -1583,7 +1583,7 @@ B72 以降は、表 (§0) に要点を、この節の B 番号ごとの項 (表�
 |---|---|---|---|
 | wake の SIGSEGV (B31・B32) | wake の表の有無の判定と、SOL 領域の始点のウェイクの呼び出しの順 (`history/sad_patch/wake_sigsegv_fixes.patch`) | 始点だけのウェイクでも、領域内との併用でも、追跡が 10 桁以上一致 | — |
 | SOL 領域内の SEXT・OCT (B35) | `tsol` の呼び出しの引数と、領域内の SEXT・OCT の枝 | SEXT・OCT、BZ = 0 と 0.8、3 GeV、4 粒子の追跡で、k64 は 1e-15、v2 は 1e-6 以内 (docs/17 §3) | COORD・BEAMBEAM は直した gs でも未対応 |
-| PHSROT (B38) | `matrix.f` の行列の積 (出力が入力と重なる) | 位相の回転だけの PHSROT の追跡 (4 粒子) が、v2 と表示の全桁で一致 | キーワードの名前 (K64 は `PSIX`・`PSIY`・`PSIZ`)。CALC・Emittance[] (K64 は PHSROT を無視する)、RAD・FLUC |
+| PHSROT (B38) | `matrix.f` の行列の積 (出力が入力と重なる) | 位相の回転だけの PHSROT の追跡 (4 粒子) が、v2 と表示の全桁で一致 | CALC・Emittance[] (K64 は PHSROT を無視する)、RAD・FLUC |
 | MEASURE・TRCOD (B42・B151) | 追跡の呼び出し (3 ファイル) | MEASURE の統計が v2 と表示の全桁で一致 (2 例)。`TRCOD FIXCOD` の DX・RDX も一致 | TRCOD だけの統計 (粒子数が gs 1000・v2 500)、`MVCOD`・`STNCOD` の値。MAIN の `TRACK` (B01) は未修正 |
 | `RadiationField` (B49) | `tlcalc` の番地の計算 (1 行) | ドリフトだけの軌道で、観測時刻が全点で一致、`RadiationField` の場が相対 1e-6 以内 (docs/18 §5.1) | BEND を含む軌道 |
 | 複素の `FindRoot` (B61) | `Fit.n` の `FR$Newton` に複素の Newton 法 | 複素の初期値の根が一致 (1 変数 2 例は 1e-11 以内、2 変数 1 例は 13 桁) | 正則でない式 |
