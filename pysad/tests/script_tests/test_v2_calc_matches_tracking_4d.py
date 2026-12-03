@@ -112,15 +112,16 @@ def test_k64_differs_as_k64(mode):
     assert worst['Bend'] > 1e-4 and dnu > 5e-5
 
 
-def compare6(case, x0=1e-3, y0=5e-4, d0=5e-3):
+def compare6(case, x0=1e-3, y0=5e-4, d0=5e-3, rad=False):
     """6 次元: CALC6D・Emittance[] の経路の 6×6 の行列 (calc6d._turn、放射を切る) と、追跡の 6×6 の差分のヤコビアン (13 粒子)。
-    ずれた初期値 (x0, 0, y0, 0, 1 mm, d0) から出た 1 本の軌道の上で、要素ごとに比べる。RFSW ON・RAD OFF。
-    戻り: {要素の種類: (4×4 の差、δ の列の差、z の行の差) の最大}"""
+    ずれた初期値 (x0, 0, y0, 0, 1 mm, d0) から出た 1 本の軌道の上で、要素ごとに比べる。RFSW ON。
+    rad=True は放射つき: 追跡は RAD ON・NOFLUC、行列は T + D (D = 放射による部分)。
+    戻り: {要素の種類: (4×4 の差、δ の列の差、z の行の差、δ の行の差) の最大}"""
     from pysad import calc6d as C6
     from pysad.emit6d import _Phys
     src, line = source(case)
-    st, ffs = TrackSetup.from_source(src, line, rad=False, rfsw=True, alost=0.1)
-    ph = _Phys(float(ffs.momentum()), 1.0)
+    st, ffs = TrackSetup.from_source(src, line, rad=rad, rfsw=True, alost=0.1)
+    ph = _Phys(float(ffs.momentum()), float(st.circ))            # (運動量 [eV/c]、周長 [m])
     c0 = np.array([x0, 0.0, y0, 0.0, 1e-3, d0])
     h = np.array([1e-7, 1e-7, 1e-7, 1e-7, 1e-6, 1e-7])
     c = np.tile(c0, (13, 1))
@@ -138,11 +139,11 @@ def compare6(case, x0=1e-3, y0=5e-4, d0=5e-3):
         jac = diffs(s1) @ np.linalg.inv(diffs(s0))
         el = st.els[i - 1]
         with np.errstate(all='ignore'):
-            s6 = C6._turn([el], s0[0].copy(), ph, trf0=float(st.trf0), rfsw=True, radcod=False, radiation=False)
-        e = np.abs(np.array(s6.T) - jac)
+            s6 = C6._turn([el], s0[0].copy(), ph, trf0=float(st.trf0), rfsw=True, radcod=rad, radiation=rad)
+        e = np.abs(np.array(s6.T) + (np.array(s6.D) if rad else 0.0) - jac)
         tn = type(el).__name__
-        w = worst.get(tn, (0.0, 0.0, 0.0))
-        worst[tn] = (max(w[0], float(e[:4, :4].max())), max(w[1], float(e[:4, 5].max())), max(w[2], float(e[4, :].max())))
+        w = worst.get(tn, (0.0, 0.0, 0.0, 0.0))
+        worst[tn] = (max(w[0], float(e[:4, :4].max())), max(w[1], float(e[:4, 5].max())), max(w[2], float(e[4, :].max())), max(w[3], float(e[5, :].max())))
         s0 = s1
     return worst
 
@@ -158,3 +159,15 @@ def test_v2_6d_matrix_is_tracking_jacobian(mode):
     mode('k64')
     worst = compare6('nominal')
     assert worst['Sextupole'][0] > 1e-5 and worst['Bend'][0] > 5e-6
+
+
+def test_v2_6d_matrix_with_radiation_is_tracking_jacobian(mode):
+    """v2: 放射を入れた 6 次元の行列 (T + D) も、RAD ON・NOFLUC の追跡のヤコビアンと合う。放射だけが作る δ の行は 1e-8 以内 (実際は 1.2e-9)。
+    k64 は、偏向磁石の δ の行が 3e-8 以上違う (Emittance[] の放射の扱いの K64 の誤り。v2 が直しているもの)"""
+    mode('v2')
+    worst = compare6('nominal', rad=True)
+    assert max(max(v[:3]) for v in worst.values()) < 1e-6, worst
+    assert max(v[3] for v in worst.values()) < 1e-8, worst
+    mode('k64')
+    worst = compare6('nominal', rad=True)
+    assert worst['Bend'][3] > 3e-8
