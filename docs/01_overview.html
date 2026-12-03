@@ -39,7 +39,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <li><a href="#5-pysad-のモジュール地図">5. pysad のモジュール地図</a></li>
 <li><a href="#6-pysad-で計算できること-領域別">6. pysad で計算できること (領域別)</a></li>
 <li><a href="#7-性能と試験">7. 性能と試験</a></li>
-<li><a href="#8-文書の目次-全-38-本">8. 文書の目次 (全 38 本)</a></li>
+<li><a href="#8-文書の目次-全-39-本">8. 文書の目次 (全 39 本)</a></li>
 </ul>
 </div>
 </nav>
@@ -48,7 +48,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <h1 id="01-pysad-の全体像と文書の案内">01. pysad の全体像と文書の案内</h1>
 <p>pysad は、加速器コード SAD (K64 版) の計算 (光学・エミッタンス・マッチング・粒子追跡・ダイナミックアパーチャ) を Python で再現し、SAD の台本をそのまま動かせるようにしたものである。</p>
 <ul>
-<li><strong>この文書で分かること</strong>: pysad が何を計算できるか、SAD のどの部分がどのモジュールに対応するか、動かし方、どの目的のときにどの文書を読めばよいか (全 38 本の目次)。</li>
+<li><strong>この文書で分かること</strong>: pysad が何を計算できるか、SAD のどの部分がどのモジュールに対応するか、動かし方、どの目的のときにどの文書を読めばよいか (全 39 本の目次)。</li>
 <li><strong>前提</strong>: 加速器物理 (光学・エミッタンス・追跡) の基本を知っていること。SAD と pysad は知らなくてよい。</li>
 <li><strong>読む順</strong>: まず §1・§2 (目的と文書の選び方)、§3 (動かしてみる)。SAD のしくみは §4、pysad のモジュールの対応は §5。全体の目次は §8。</li>
 <li><strong>用語</strong>: <strong>SAD</strong> = KEK の K. Oide らの加速器設計コード。<strong>K64</strong> = その GitHub 版 (https://github.com/KatsOide/SAD)。<strong>gs</strong> = K64 の実行ファイル。<strong>MAIN 部</strong> = 要素と LINE を定義する層。<strong>FFS</strong> = SAD の対話・台本の層 (<code>FFS;</code> 以降)。<strong>SADScript</strong> = SAD の台本言語。<strong>v2 モード / k64 モード</strong> = pysad の 2 つの動作 (§1)。</li>
@@ -875,7 +875,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 - 回帰 <a href="../pysad/tests/regression_tests/run_regression.py"><code>pysad/tests/regression_tests/run_regression.py</code></a> (k64 モード。説明は <a href="../pysad/tests/regression_tests/README.html"><code>pysad/tests/regression_tests/README.md</code></a>) は 50 ベンチ。<code>QUICK=1</code> は遅い 4 件 (7・12t・13a・16a) を SKIP して 46 件を実行する。2026-11-29 の <code>QUICK=1</code> の通しは <strong>FAIL 0</strong> (247 秒)。QUICK なしの全 50 ベンチ (205 s) の記録は 2026-11-16 夜 (<code>local/wake/verify_log.md</code>)。
 - ベンチ: <code>pysad/tests/regression_tests/bench/</code> (自動判定の対象外は <code>bench_extra/</code>) の <code>bench_level1〜31*.sad/.result</code> (gs の出力) と <code>*_pysad.py/.result</code>。結果の一覧と一致度は <a href="27_benchmarks.html">27_benchmarks.md</a>。
 - 試験が走らせる SAD スクリプトと gs・pysad の画面表示は <a href="../pysad/tests/script_tests/scripts/"><code>pysad/tests/script_tests/scripts/</code></a> (<code>NAME.sad</code>・<code>NAME.gs.txt</code>・<code>NAME.pysad.txt</code>)、試験関数との対応は <a href="../pysad/tests/script_tests/OUTPUTS.html"><code>pysad/tests/script_tests/OUTPUTS.md</code></a>。</p>
-<h2 id="8-文書の目次-全-38-本">8. 文書の目次 (全 38 本)</h2>
+<h2 id="8-文書の目次-全-39-本">8. 文書の目次 (全 39 本)</h2>
 <p>次の表は docs/ の全文書の一覧である。図つきの HTML は、md と同じフォルダに同名の <code>.html</code> として置く (<code>tools/build_html.py</code> で作る)。</p>
 <table>
 <thead>
@@ -1075,6 +1075,11 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <td></td>
 <td><a href="38_sad_and_python.html">38_sad_and_python.md</a></td>
 <td>SAD の台本と Python を行き来する (<code>sad.register</code>・<code>PythonEval</code>・<code>sad.set</code>・<code>%%sad</code>)</td>
+</tr>
+<tr>
+<td>比較</td>
+<td><a href="39_k64_vs_main_trunk.html">39_k64_vs_main_trunk.md</a></td>
+<td>K64 と main trunk (運転用の SAD) の物理計算の違い、どちらが正しいか、pysad の k64・v2 がどちらの値になるか</td>
 </tr>
 </tbody>
 </table>

@@ -76,6 +76,7 @@ Jupyter の notebook では、SAD のファイルの中身をそのまま貼れ�
 | SAD と Python の連携 | 台本の途中を Python に (`sad.register`)・EPICS の `CaGet`・`CaPut` (pyepics) | [`docs/38_sad_and_python.md`](docs/38_sad_and_python.md) |
 | K64 にない解析機能 (pysad のみ) | 周波数マップ・局所運動量アクセプタンスと Touschek 寿命・共鳴駆動項・ADTS・数値の正規形・DRAW (matplotlib)・DXF 出力など | [`docs/24_adts_rdt_primer.md`](docs/24_adts_rdt_primer.md) (入門)・[`README_detail.md`](README_detail.md) の表 |
 | v2 での K64 との違い | バグ・物理の誤りの修正と追加機能 (`PYSAD_COMPAT=k64` で K64 の動作) | [`docs/28_v2_vs_k64.md`](docs/28_v2_vs_k64.md)・[`docs/30_sad_bug_report.md`](docs/30_sad_bug_report.md) |
+| K64 と main trunk の違い | 運転用の SAD (main trunk) と K64 で結果が違う所、どちらが正しいか、pysad の両モードの値 | [`docs/39_k64_vs_main_trunk.md`](docs/39_k64_vs_main_trunk.md) |
 
 K64 にない解析機能は **pysad のみ**で、gs では走りません。
 

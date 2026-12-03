@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="generator" content="md_to_html"><meta name="viewport" content="width=device-width,initial-scale=1"><title>39. K64 と main trunk の物理計算の違いと、pysad の扱い</title><style>
+:root { --fg:#1f2328; --muted:#59636e; --line:#d1d9e0; --bg:#ffffff; --bg2:#f6f8fa; --acc:#0969da; }
+@media (prefers-color-scheme: dark) { :root { --fg:#e6edf3; --muted:#9198a1; --line:#3d444d; --bg:#0d1117; --bg2:#151b23; --acc:#4493f8; } }
+* { box-sizing: border-box; }
+body { margin:0; color:var(--fg); background:var(--bg); font:15px/1.7 "Yu Gothic UI","Meiryo","Hiragino Sans",system-ui,sans-serif; }
+nav { position:fixed; top:0; left:0; bottom:0; width:300px; overflow:auto; padding:16px 14px; border-right:1px solid var(--line); background:var(--bg2); font-size:13px; }
+nav ul { list-style:none; margin:0; padding-left:12px; } nav > ul, nav .toc > ul { padding-left:0; }
+nav a { color:var(--fg); text-decoration:none; display:block; padding:2px 4px; border-radius:4px; } nav a:hover { background:var(--line); }
+nav .ttl { font-weight:700; margin-bottom:8px; color:var(--muted); }
+main { margin-left:300px; padding:24px 40px 80px; max-width:1180px; }
+body.nonav main { margin-left:0; margin-right:auto; }
+a { color:var(--acc); }
+h1 { font-size:1.7em; border-bottom:1px solid var(--line); padding-bottom:.3em; }
+h2 { font-size:1.35em; border-bottom:1px solid var(--line); padding-bottom:.25em; margin-top:2em; }
+h3 { font-size:1.12em; margin-top:1.6em; }
+code { background:var(--bg2); padding:.15em .35em; border-radius:4px; font-size:.9em; font-family:Consolas,"Cascadia Mono",monospace; }
+pre { background:var(--bg2); padding:12px 14px; border-radius:6px; overflow:auto; border:1px solid var(--line); }
+pre code { background:none; padding:0; }
+blockquote { margin:1em 0; padding:.6em 1em; border-left:4px solid #d29922; background:var(--bg2); color:var(--fg); }
+table { border-collapse:collapse; margin:1em 0; display:block; overflow:auto; max-width:100%; font-size:13.5px; }
+th, td { border:1px solid var(--line); padding:5px 10px; } th { background:var(--bg2); position:sticky; top:0; cursor:pointer; white-space:nowrap; }
+th:hover { color:var(--acc); } tr:nth-child(even) td { background:var(--bg2); }
+figure { margin:1.2em 0; padding:10px; border:1px solid var(--line); border-radius:6px; background:#fff; }
+figure img { max-width:100%; height:auto; display:block; margin:0 auto; }
+figcaption { color:#59636e; font-size:12.5px; margin-top:6px; text-align:center; }
+details { margin:1em 0; border:1px solid var(--line); border-radius:6px; padding:0 14px; }
+details > summary { cursor:pointer; font-weight:700; padding:10px 0; font-size:1.05em; }
+details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px; }
+.meta { color:var(--muted); font-size:12.5px; margin-bottom:1.5em; } .meta a { color:var(--acc); }
+@media (max-width: 900px) { nav { position:static; width:auto; border-right:0; } main { margin-left:0; padding:16px; } }
+</style></head><body>
+<nav><div class="ttl">目次</div><div class="toc">
+<ul>
+<li><a href="#1-比べたものと方法">1. 比べたものと方法</a></li>
+<li><a href="#2-結論の表">2. 結論の表</a></li>
+<li><a href="#3-項目ごとの数値">3. 項目ごとの数値</a><ul>
+<li><a href="#31-mult-の放射">3.1 MULT の放射</a></li>
+<li><a href="#32-quad-の放射">3.2 QUAD の放射</a></li>
+<li><a href="#33-bend-のフリンジ-f1-の放射-emit">3.3 BEND のフリンジ F1 の放射 (EMIT)</a></li>
+<li><a href="#34-端の角-e1e2-つきの-bend-の-emit">3.4 端の角 (E1・E2) つきの BEND の EMIT</a></li>
+<li><a href="#35-quad-のフリンジ-f1-の放射-追跡">3.5 QUAD のフリンジ F1 の放射 (追跡)</a></li>
+<li><a href="#36-angle-つきの-mult-偏向-mult-の追跡">3.6 ANGLE つきの MULT (偏向 MULT) の追跡</a></li>
+<li><a href="#37-ソレノイド領域内">3.7 ソレノイド領域内</a></li>
+<li><a href="#38-そのほかの差">3.8 そのほかの差</a></li>
+</ul>
+</li>
+<li><a href="#4-同じだった所">4. 同じだった所</a></li>
+<li><a href="#5-未判定限界使った条件">5. 未判定・限界・使った条件</a></li>
+</ul>
+</div>
+</nav>
+<main>
+<div class="meta">元: 39_k64_vs_main_trunk.md <span class="nav-links">| <a href="../search.html">検索</a> | <a href="../index.html">入口</a></span></div>
+<h1 id="39-k64-と-main-trunk-の物理計算の違いとpysad-の扱い">39. K64 と main trunk の物理計算の違いと、pysad の扱い</h1>
+<p><strong>この文書で分かること</strong>: pysad のもとになった K64 版の SAD と、運転に使われている main trunk の SAD で、同じ台本の結果がどこで違うか。違う所で、どちらが物理として正しいか (判定できたものだけ)。その項目で、pysad の k64 モードと v2 モードがどちらの値になるか。
+<strong>前提</strong>: 互換モード (v2 = 既定、k64 = <code>PYSAD_COMPAT=k64</code>) の意味は <a href="28_v2_vs_k64.html">28_v2_vs_k64.md</a>。K64 の誤りの一覧は <a href="30_sad_bug_report.html">30_sad_bug_report.md</a>。
+<strong>読む順</strong>: §1 (比べたものと方法) → §2 (結論の表) → §3 (項目ごとの数値) → §4 (同じだった所) → §5 (未判定・限界)。
+<strong>用語</strong>: <strong>K64</strong> = SAD Ver.1.4.4.2k64 (pysad が翻訳した版)。<strong>main trunk</strong> = SAD Ver.1.0.10.5.14a5 (運転用。pysad は翻訳していない)。<strong>gs</strong> = SAD の実行コマンド。<strong>EMIT</strong> = <code>EMIT</code>・<code>Emittance[]</code> (平衡エミッタンスの計算)。</p>
+<h2 id="1-比べたものと方法">1. 比べたものと方法</h2>
+<ul>
+<li><strong>比べたもの</strong>: main trunk のソース (Fortran・C、576 ファイル) と K64 のソース (529 ファイル)、および両方の gs の出力。main trunk の gs は、ビルドを通すための修正だけを入れたもので、物理の式は変えていない。K64 の gs は受け取ったままのもの。</li>
+<li><strong>方法</strong>: ソースの文単位の差分は、K64 の書き直し (implicit none 化、スピンの変数の追加など) が大きく、全体では役に立たなかった。そこで、要素・機能ごとの小さな台本を両方の gs で走らせて数値の差を見つけ、差が出た所だけソースを読んだ。</li>
+<li><strong>台本</strong>: 1 要素の追跡と EMIT 110 本、ソレノイド領域 19 本、トイリング (24 台の偏向磁石のリングなど) 12 本、実リング (周長 3 km 級。ソレノイド領域つき) 1 つ。条件は、電子 3 GeV (実リングを除く)。</li>
+<li><strong>正誤の判定の原則</strong>: 他のコードと一致した数では決めない。物理・数学の式 (古典放射の式、磁場の積分、第一原理のハミルトニアンの数値積分) と、同じ gs の中の整合 (追跡と EMIT が同じ物理で食い違わないこと) で決める。pyAT は、放射積分の評価の補助にだけ使った。pysad は K64 から訳したものなので、判定の根拠にしていない。</li>
+<li><strong>pysad の値</strong>: 同じ台本を、pysad の k64・v2 の両モードで走らせた (§3 の各項の「pysad」)。</li>
+</ul>
+<p>SAD の単位の注意 (式と比べるときに要る): <code>K1</code>・<code>K2</code> は積分した強さ (K1·L、K2·L)。BEND の <code>E1</code>・<code>E2</code> は <code>ANGLE</code> に対する比 (<code>E1 = 0.5</code> は、端の角が 0.5 × ANGLE)。</p>
+<h2 id="2-結論の表">2. 結論の表</h2>
+<p>「正しい方」の括弧は根拠の強さ。「pysad」の欄は、今回同じ台本で確かめた値がどちらに一致するか。</p>
+<table>
+<thead>
+<tr>
+<th>項目</th>
+<th>main trunk</th>
+<th>K64</th>
+<th>正しい方</th>
+<th>pysad k64</th>
+<th>pysad v2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>光学 (CALC。チューン・運動量圧縮)</td>
+<td>同じ</td>
+<td>同じ</td>
+<td>—</td>
+<td>K64 と同じ</td>
+<td>K64 と同じ</td>
+</tr>
+<tr>
+<td>MULT の放射 (追跡・EMIT)</td>
+<td>放射しない</td>
+<td>放射する</td>
+<td>K64 (強い)</td>
+<td>K64 と同じ</td>
+<td>K64 と同じ</td>
+</tr>
+<tr>
+<td>QUAD の放射 (追跡)</td>
+<td>運動量のずれ δ への依存が ±5% ずれる</td>
+<td>式と 0.1% 以内</td>
+<td>K64 (強い)</td>
+<td>K64 と同じ</td>
+<td>K64 の側 (損失が 0.03% 違う)</td>
+</tr>
+<tr>
+<td>BEND のフリンジ F1 の放射 (EMIT の U0・σE)</td>
+<td>式と一致</td>
+<td>U0 の減りが約 2 倍</td>
+<td>main trunk (強い)</td>
+<td>K64 と同じ</td>
+<td><strong>K64 と同じ (未修正)</strong></td>
+</tr>
+<tr>
+<td>端の角 (E1・E2) つきの BEND の EMIT (εx・σE)</td>
+<td>放射積分と 6 桁</td>
+<td>εx が −15%、σE が +4.7%</td>
+<td>main trunk (暫定。根拠が弱い)</td>
+<td>K64 と同じ</td>
+<td>main trunk と 2e-5 (端の角の放射の扱いの修正: B75 ほか)</td>
+</tr>
+<tr>
+<td>QUAD のフリンジ F1 の放射 (追跡)</td>
+<td>F1 による減りが入る</td>
+<td>入らない (約 9% 大きい)</td>
+<td>main trunk (強い。模型の読みを除く)</td>
+<td>K64 と同じ</td>
+<td><strong>K64 と同じ (未修正)</strong></td>
+</tr>
+<tr>
+<td>ANGLE つきの MULT (偏向 MULT) の追跡</td>
+<td>同じ磁石の BEND と 1e-5 違う</td>
+<td>BEND と同じ</td>
+<td>K64 (強い。面内)</td>
+<td>K64 と同じ</td>
+<td>K64 と同じ</td>
+</tr>
+<tr>
+<td>ソレノイド領域内の QUAD (RAD あり)</td>
+<td>収束力が効く</td>
+<td>収束力が効かない</td>
+<td>main trunk (強い)</td>
+<td>K64 と同じ (B68)</td>
+<td>main trunk と 1e-9</td>
+</tr>
+<tr>
+<td>ソレノイド領域内の BEND・MULT・DRIFT の放射</td>
+<td>放射しない</td>
+<td>放射する</td>
+<td>K64 (BEND は強い。MULT・DRIFT は向きだけ)</td>
+<td>K64 と同じ</td>
+<td>K64 と同じ</td>
+</tr>
+<tr>
+<td>物理定数</td>
+<td>CODATA 2014</td>
+<td>CODATA 2018</td>
+<td>物理の差ではない (1e-8)</td>
+<td>K64</td>
+<td>K64</td>
+</tr>
+</tbody>
+</table>
+<p><strong>K64 が常に正しいわけではない</strong>。K64 の EMIT の偏向磁石の端 (F1・端の角) と、RAD ありのソレノイド領域内の QUAD は、K64 の側の誤りである。k64 モードはそれも再現する。v2 モードは、端の角とソレノイド領域内の QUAD は直してあるが、<strong>F1 の 2 項目 (BEND の EMIT、QUAD の追跡の放射) は K64 のまま</strong>である (§3.3・§3.5)。</p>
+<h2 id="3-項目ごとの数値">3. 項目ごとの数値</h2>
+<h3 id="31-mult-の放射">3.1 MULT の放射</h3>
+<ul>
+<li>main trunk の MULT は、追跡でも EMIT でも放射しない (<code>tmulti.f</code>・<code>tmulte.f</code> に放射の呼び出しが無い)。K64 は放射する。</li>
+<li>判定: 古典放射の式 Δδ = −(2/3) r_e γ₀³ (1+δ)⁴ ∫κ² ds を、軌道に沿って数値積分した値と、K64 が 0.1% 以内で合う (MULT、L = 0.4、K1 = 0.8、K2 = 10、4 粒子)。同じ式は BEND でも合う。</li>
+<li>pysad: 両モードとも K64 と同じ (粒子 1 の損失 1.23e-9。k64 モードは K64 と 1e-18)。</li>
+</ul>
+<h3 id="32-quad-の放射">3.2 QUAD の放射</h3>
+<ul>
+<li>K64 は上の式と 0.1% 以内 (δ = ±1e-2 でも)。main trunk は δ に依って ±5% ずれる (δ = +1e-2 で −5%)。main trunk の側の原因は、ソースでは確かめていない。</li>
+<li>pysad: 両モードとも K64 の側 (粒子 1 の損失は K64 1.2133e-9、v2 1.2137e-9、main trunk 1.2166e-9)。</li>
+<li>限界: K64 の <code>tradk</code> は、要素全体を 1 つの円弧とみなす近似。L = 0.4・0.8 の QUAD で確かめただけ。</li>
+</ul>
+<h3 id="33-bend-のフリンジ-f1-の放射-emit">3.3 BEND のフリンジ F1 の放射 (EMIT)</h3>
+<p>磁場が端を中心に F1 の幅で線形に立ち上がるとすると、∫B² は (L − F1/3) に、∫|B|³ は (L − F1/2) に比例する。偏向磁石だけのトイリング (24 台、L = 1 m、ANGLE = π/24) の EMIT:</p>
+<table>
+<thead>
+<tr>
+<th>F1</th>
+<th>U0 [eV]: 式</th>
+<th>main trunk</th>
+<th>K64</th>
+<th>pysad k64</th>
+<th>pysad v2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>468979.7</td>
+<td>468979.7</td>
+<td>468979.7</td>
+<td>468979.7</td>
+<td>468979.7</td>
+</tr>
+<tr>
+<td>0.1</td>
+<td>453347</td>
+<td>453350</td>
+<td>438765</td>
+<td>438765</td>
+<td>438765</td>
+</tr>
+<tr>
+<td>0.2</td>
+<td>437714</td>
+<td>437726</td>
+<td>408554</td>
+<td>408554</td>
+<td>408554</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>σE (式は σE ∝ √(I3/I2)): F1 = 0.2 で、式 9.067e-4、main trunk 9.063e-4、K64 9.209e-4、pysad v2 9.210e-4。</li>
+<li><strong>K64 の EMIT は、K64 自身の追跡とも合わない</strong>: 追跡 (RAD) の損失は、K64 も main trunk も式のとおり (1 − F1/3L) 倍に減る。pysad の追跡も同じ (L = 1、F1 = 0.2 で 0.93336 倍。両モード)。EMIT の U0 だけが、約 2 倍減る (0.871 倍)。</li>
+<li>pysad: <code>Emittance[]</code> の U0・σE は、両モードとも K64 の値。<strong>v2 でも直していない</strong>。F1 の大きい BEND を持つリングでは、<code>Emittance[]</code> の U0 が小さく出る (上の例で F1/L = 0.1 のとき −3.2%)。</li>
+<li>K64 の側の原因は、ソースでは特定していない (<code>trade.f</code> のフリンジの放射の重みの扱いとみられる)。</li>
+</ul>
+<h3 id="34-端の角-e1e2-つきの-bend-の-emit">3.4 端の角 (E1・E2) つきの BEND の EMIT</h3>
+<p>x・y とも安定なトイリング (RF なし) で、放射積分 (εx = C_q γ² I5/(J_x I2)、σE² = C_q γ² I3/(J_ε I2)。I4 の端の項は pyAT の評価) と比べた。</p>
+<table>
+<thead>
+<tr>
+<th>ケース</th>
+<th>放射積分 (εx / σE)</th>
+<th>main trunk</th>
+<th>K64</th>
+<th>pysad v2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>E1 = E2 = 0</td>
+<td>5.9220e-7 / 8.9729e-4</td>
+<td>5.9220e-7 / 8.9729e-4</td>
+<td>5.9256e-7 / 8.9725e-4</td>
+<td>5.9221e-7 / 8.9729e-4</td>
+</tr>
+<tr>
+<td>E1 = E2 = 0.5</td>
+<td>6.4537e-7 / 9.3008e-4</td>
+<td>6.4537e-7 / 9.3008e-4</td>
+<td>5.4929e-7 / 9.7381e-4</td>
+<td>6.4538e-7 / 9.3008e-4</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>K64 は、端の角のある偏向磁石で εx が 15% 小さく、σE が 4.7% 大きい。端の角の無い BEND でも εx が 0.06% ずれる。</li>
+<li>pysad: k64 モードは K64 と同じ (表示の全桁)。v2 は main trunk と 2e-5 で合う (v2 は、Emittance[] の端の角の放射の扱いを直している: docs/30 の B75 ほか、<a href="09_emittance.html">09_emittance.md</a> の「v2 モードで変わった放射・エミッタンス」)。</li>
+<li><strong>この判定は暫定</strong>: I4 の端の項を独立に導いてはおらず、pyAT の評価に頼っている。v2 の修正の根拠は別にある (docs/30 の該当の項)。</li>
+</ul>
+<h3 id="35-quad-のフリンジ-f1-の放射-追跡">3.5 QUAD のフリンジ F1 の放射 (追跡)</h3>
+<ul>
+<li>QUAD (L = 0.4、K1 = 0.8、FRINGE = 3、F1 = 0.1) の追跡の放射損失を、§3.3 と同じ線形の立ち上がりの模型で積分した値と比べると、main trunk は 1.00〜1.02 倍、K64 は 1.09〜1.12 倍。K64 の値は F1 なしの値と同じで、F1 による減りが入っていない。</li>
+<li>pysad: 両モードとも K64 と同じ (粒子 1 の損失は K64 1.2130e-9、v2 1.2133e-9、main trunk 1.1151e-9)。<strong>v2 でも直していない</strong>。</li>
+<li>限界: SAD のフリンジがこの線形の立ち上がりの模型であることは、BEND の追跡と <code>trade.f</code> の式からの読み。</li>
+</ul>
+<h3 id="36-angle-つきの-mult-偏向-mult-の追跡">3.6 ANGLE つきの MULT (偏向 MULT) の追跡</h3>
+<ul>
+<li>基準: 曲線座標のハミルトニアン H = −(1+hx)√((1+δ)² − p_x²) + hx + (k₁+h²)x²/2 + h k₁ x³/3 (h = ANGLE/L、k₁ = K1/L。面内) を高精度に数値積分した値。K1 = 0 の偏向は、両方の gs とこの基準が 1e-17 で合う。</li>
+<li>同じ磁石 (L = 0.4、ANGLE = 0.05、K1 = 0.8) を BEND と MULT で書くと、K64 はどちらも基準と 3.5e-7。main trunk は BEND が 3.8e-7、MULT が 1.3e-5 (BEND の 33 倍)。同じ磁石は同じ写像でなければならないので、main trunk の偏向 MULT が誤り。</li>
+<li>pysad: 両モードとも K64 と同じ (同じ台本で K64 との差 0)。</li>
+<li>限界: 面外 (y) と K2、FB1・FB2・傾きつきは、基準を作っていない。BEND の 1e-7 台の差 (両方の gs に共通) の原因は追っていない。</li>
+</ul>
+<h3 id="37-ソレノイド領域内">3.7 ソレノイド領域内</h3>
+<ul>
+<li>RAD なしの追跡 (DRIFT・QUAD・MULT・BEND) は、K64 と main trunk が 1e-9 以内 (ほとんど 1e-16) で合う。</li>
+<li><strong>RAD ありの領域内の QUAD</strong>: K64 は収束力が効かず、結果が同じ領域の DRIFT と同じになる。main trunk は効く。K64 の誤り (docs/30 の B68、<a href="17_sol.html">17_sol.md</a> §5.4)。pysad の k64 モードは K64 を再現し (7e-12)、v2 は main trunk と 1e-9 で合う。</li>
+<li><strong>RAD ありの領域内の BEND・MULT・DRIFT</strong>: K64 は放射し、main trunk は放射しない。BEND (L = 0.4、ANGLE = 0.02 を 2 台) は、古典放射の式 7.60e-7 に対し K64 が 7.5〜7.8e-7。pysad は両モードとも K64 と同じ (BEND は 3e-10 以内)。MULT・DRIFT は、放射がある方が正しい向きだが、大きさの式は作っていない。</li>
+<li>領域内の ANGLE つきの MULT は、K64 も main trunk も未対応 (メッセージを出して止まる。受け取ったままの K64 は、メッセージが出る前に落ちる)。</li>
+</ul>
+<h3 id="38-そのほかの差">3.8 そのほかの差</h3>
+<ul>
+<li><strong>物理定数</strong>: main trunk は CODATA 2014、K64 は CODATA 2018 (電子質量 0.5109989461 と 0.51099895000 MeV など)。効果は 1e-8 の桁で、トイリングの U0 の差 7e-9 と合う。</li>
+<li><strong>長さ 0 の MULT で K0・SK0 だけが 0 でないとき</strong>: main trunk は蹴る。受け取ったままの K64 は蹴らない (この項の pysad の扱いは、今回は確かめていない)。</li>
+<li><strong>厚い QUAD の追跡</strong>: 位置が 1e-11 (相対 2e-7) 違う。原因は確かめていない。</li>
+<li><strong>偏向 MULT のフリンジ FB1・FB2、要素の傾き、分割数</strong>は、ソース (<code>tmulta.f</code>) の式が違う (FB の補正の係数が 1/24 と 1/48 など)。どちらが正しいかは判定していない。</li>
+<li><strong>実リング (周長 3 km 級) の EMIT</strong>: チューンは一致。εx は 4.060e-9 (K64) と 4.054e-9 (main trunk)。εy は約 1.6 倍違い (5.96e-13 と 3.64e-13)、U0 は 0.57% 違う (K64 が小さい)。U0 の差の向きは §3.3 と同じだが、寄与を分けて確かめてはいない。εy の差の原因は分かっていない。</li>
+</ul>
+<h2 id="4-同じだった所">4. 同じだった所</h2>
+<ul>
+<li>光学 (CALC): トイリングでチューンが 1e-12、運動量圧縮が 1e-9 以内。実リング 6 本でチューンが 1e-7 以内。</li>
+<li>BEND の追跡と放射 (損失は 1e-4 以内)。E1・E2・FRINGE・DISFRIN・ROTATE・DX・DY・AE・K0・F1 つきの BEND の追跡 (RAD なし)。</li>
+<li>SEXT・OCT・DECA・DODECA、長さ 0 の QUAD・SEXT、薄い MULT (K0 だけの場合を除く)、MULT の FRINGE・F1・DISFRIN・FB・ROTATE・DX・DY、COORD・APERT・MONI・MARK、CAVI の追跡。</li>
+<li>受け付けないキーワードも同じ (QUAD の <code>K0</code>、BEND の <code>K2</code> など)。</li>
+</ul>
+<h2 id="5-未判定限界使った条件">5. 未判定・限界・使った条件</h2>
+<ul>
+<li><strong>確かめていない機能</strong>: スピン・偏極、バンチ内散乱、Touschek、ビーム・ビーム、CSR、ウェイク・空間電荷、ダイナミックアパーチャの細部、フィット、SADScript の言語機能、GUI。この文書の「同じ」「違う」は、§1 の台本の範囲だけである。</li>
+<li><strong>未判定</strong>: 実リングの εy の 1.6 倍、偏向 MULT の FB1・FB2・傾き、ソレノイド領域内の DRIFT・MULT の放射の大きさ、領域内の QUAD に DX・DY・ROTATE を付けたときの 2e-3 の差。</li>
+<li><strong>根拠が弱いもの</strong>: 端の角つきの BEND の EMIT (§3.4。暫定)。</li>
+<li><strong>原因を特定していないもの</strong>: K64 の EMIT の F1 (§3.3)、K64 の QUAD の F1 の放射 (§3.5)、main trunk の QUAD の放射の δ 依存 (§3.2)。</li>
+<li><strong>pysad の値を確かめた範囲</strong>: §3.1〜§3.7 の表と数値に「pysad」と書いたものだけ (トイリング 5 本の EMIT、1 要素の追跡 9 本、F1 つきの BEND の追跡 1 本。2026-12-03)。k64 モードは、どの台本でも受け取ったままの K64 の出力と表示の全桁、または 3e-10 以内で合った。</li>
+<li><strong>条件</strong>: 電子 3 GeV、トイリングは L = 1 m・ANGLE = π/24 (または 0.1309) の偏向磁石。ソレノイド領域は BZ = 0.8・0.9。台本と両方の gs の出力は、pysad のリポジトリには入れていない。</li>
+<li><strong>pysad に残る課題</strong> (この比較から): <code>Emittance[]</code> の BEND の F1 (§3.3) と、追跡の QUAD の F1 の放射 (§3.5) は、v2 でも K64 と同じ値を返す (<a href="31_unimplemented_and_unverified.html">31_unimplemented_and_unverified.md</a> §4)。</li>
+</ul>
+</main><script>
+document.querySelectorAll('table').forEach(function (t) {
+  t.querySelectorAll('th').forEach(function (th, i) {
+    th.title = 'クリックで並べ替え';
+    th.addEventListener('click', function () {
+      var tb = t.querySelector('tbody'); if (!tb) return;
+      var rows = Array.from(tb.querySelectorAll('tr')); var asc = th.dataset.asc !== '1'; th.dataset.asc = asc ? '1' : '0';
+      var num = function (s) { var v = parseFloat(String(s).replace(/[,×倍%]/g, '')); return isNaN(v) ? null : v; };
+      rows.sort(function (a, b) {
+        var x = (a.children[i] || {textContent: ''}).textContent.trim(), y = (b.children[i] || {textContent: ''}).textContent.trim();
+        var nx = num(x), ny = num(y);
+        var c = (nx !== null && ny !== null) ? nx - ny : x.localeCompare(y, 'ja'); return asc ? c : -c; });
+      rows.forEach(function (r) { tb.appendChild(r); });
+    });
+  });
+});
+function openTarget() {
+  var id = decodeURIComponent(location.hash.slice(1)); if (!id) return;
+  var el = document.getElementById(id); if (!el) return;
+  for (var p = el.parentElement; p; p = p.parentElement) { if (p.tagName === 'DETAILS') p.open = true; }
+  el.scrollIntoView();
+}
+window.addEventListener('hashchange', openTarget); openTarget();
+</script></body></html>

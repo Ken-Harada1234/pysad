@@ -220,6 +220,8 @@ v2 モードの実装は、特記がなければ**gs と比べていない** (gs
 | K0≠0 の偏向磁石: 未対応・未確認 | 両 | **未対応・未確認**: ANGLE=0 で K1≠0 かつ K0≠0 の F1・FB1・FB2 (`NotImplementedError`。tmulti。gs が SIGSEGV で基準なし。この磁石は厳密な Hamiltonian の積分で入れ、独立な運動方程式の積分と一致、pysad の `tmulti` の追跡が 4e-7〜1.6e-5 外れる。ANGLE=0 の CHI2 は追跡が使わないので無視。ANGLE≠0 の K1≠0 かつ K0≠0 の F1 は `tbendi` の fb で入れた)。K1≠0 の曲がった磁石は垂直方向・端 (楔・Lee–Whiting・Maxwell) も独立な運動方程式の積分と一致 (E≠0 は v2 の 'face'。K64 既定の 'radial' は 3.5e-7 に止まる)、整数に近いチューンでの δ の次数の打ち切り (D を上げる)、K0≠0 の磁石があって D < 4 の運動学のフィードダウン (警告)、結合した経路の 4 次の h・δ≠0 の h・DX/DY (K0≠0 以外)。参照: docs/25 §14.4、docs/history/v24_G.md |
 | K1≠0 の BEND の K1 の定義 (B160) | 両 | 誤りではなく K1 の暗黙の定義 ((1 + hx)∂b/∂x 一様)。B' 一様の elegant・MAD とは K2 = +hK1 の差。SAD → 他コードは K2 = −hK1 を足す。直さない。要判断は上の K1 の暗黙の定義の行 (docs/29 A59、`history/v23_U1.md`) |
 | `MessageName` の細部 | 両 | gs と違う点が 4 つある (受け取ったままの gs で確認): (1) `General::narg` などの組み込みのメッセージの本文を pysad は持たず、`Undefined MessageName General::"narg"` を返す (gs は本文)。(2) 未定義の `f::usage` の表示が、gs は `General::usage`、pysad は `General::"usage"`。(3) tag に変数を渡した `MessageName[f, tag]` は、gs が tag を保持して `General::tag`、pysad は変数の値を使う。(4) 第 1 引数が文字列の `MessageName["f","usage"]` は、gs が `"f"::"usage"`、pysad は Undefined の文 |
+| BEND のフリンジ F1 の放射 (`Emittance[]`・EMIT の U0・σE) | 両 | K64 と同じ値を返す (k64 は全桁)。**K64 の EMIT の側の誤りで、v2 でも直していない**: 磁場が F1 の幅で線形に立ち上がる模型の式 (U0 ∝ L − F1/3) と main trunk は合い、K64・pysad は U0 の減りが約 2 倍 (24 台の偏向磁石のリング、L = 1 m、F1 = 0.1 で −3.2%、F1 = 0.2 で −6.7%)。追跡 (RAD) の損失は式のとおり (pysad の両モードで (1 − F1/3L) 倍)。docs/39 §3.3 |
+| QUAD のフリンジ F1 の放射 (追跡) | 両 | K64 と同じ値を返す。**F1 による放射の減りが入っていない** (K64 の側の誤りとみられ、v2 でも直していない): QUAD (L = 0.4、K1 = 0.8、FRINGE = 3、F1 = 0.1) の損失が、線形の立ち上がりの模型の式・main trunk より約 9% 大きい。docs/39 §3.5 |
 
 ## 5. gs 側の問題で比べられないもの
 

@@ -2,7 +2,7 @@
 
 pysad は、加速器コード SAD (K64 版) の計算 (光学・エミッタンス・マッチング・粒子追跡・ダイナミックアパーチャ) を Python で再現し、SAD の台本をそのまま動かせるようにしたものである。
 
-- **この文書で分かること**: pysad が何を計算できるか、SAD のどの部分がどのモジュールに対応するか、動かし方、どの目的のときにどの文書を読めばよいか (全 38 本の目次)。
+- **この文書で分かること**: pysad が何を計算できるか、SAD のどの部分がどのモジュールに対応するか、動かし方、どの目的のときにどの文書を読めばよいか (全 39 本の目次)。
 - **前提**: 加速器物理 (光学・エミッタンス・追跡) の基本を知っていること。SAD と pysad は知らなくてよい。
 - **読む順**: まず §1・§2 (目的と文書の選び方)、§3 (動かしてみる)。SAD のしくみは §4、pysad のモジュールの対応は §5。全体の目次は §8。
 - **用語**: **SAD** = KEK の K. Oide らの加速器設計コード。**K64** = その GitHub 版 (https://github.com/KatsOide/SAD)。**gs** = K64 の実行ファイル。**MAIN 部** = 要素と LINE を定義する層。**FFS** = SAD の対話・台本の層 (`FFS;` 以降)。**SADScript** = SAD の台本言語。**v2 モード / k64 モード** = pysad の 2 つの動作 (§1)。
@@ -258,7 +258,7 @@ MON / MCOD / TCOD はこの SAD ビルドでは何もしない (式として評�
 - ベンチ: `pysad/tests/regression_tests/bench/` (自動判定の対象外は `bench_extra/`) の `bench_level1〜31*.sad/.result` (gs の出力) と `*_pysad.py/.result`。結果の一覧と一致度は [27_benchmarks.md](27_benchmarks.md)。
 - 試験が走らせる SAD スクリプトと gs・pysad の画面表示は [`pysad/tests/script_tests/scripts/`](../pysad/tests/script_tests/scripts/) (`NAME.sad`・`NAME.gs.txt`・`NAME.pysad.txt`)、試験関数との対応は [`pysad/tests/script_tests/OUTPUTS.md`](../pysad/tests/script_tests/OUTPUTS.md)。
 
-## 8. 文書の目次 (全 38 本)
+## 8. 文書の目次 (全 39 本)
 
 次の表は docs/ の全文書の一覧である。図つきの HTML は、md と同じフォルダに同名の `.html` として置く (`tools/build_html.py` で作る)。
 
@@ -302,5 +302,6 @@ MON / MCOD / TCOD はこの SAD ビルドでは何もしない (式として評�
 | | [36_sadhelp_purpose_policy.md](36_sadhelp_purpose_policy.md) | 目的別の分類と翻訳方針 |
 | 連携 | [37_lattice_io.md](37_lattice_io.md) | 他のコード (MAD-X・elegant・Ocelot・AT) のラティスの読み書きと互換チェック |
 | | [38_sad_and_python.md](38_sad_and_python.md) | SAD の台本と Python を行き来する (`sad.register`・`PythonEval`・`sad.set`・`%%sad`) |
+| 比較 | [39_k64_vs_main_trunk.md](39_k64_vs_main_trunk.md) | K64 と main trunk (運転用の SAD) の物理計算の違い、どちらが正しいか、pysad の k64・v2 がどちらの値になるか |
 
 `docs/sadhelp_summary.html` は SADHelp の項目と pysad の対応のまとめ (34〜36 の内容)。経緯・作業の記録は `docs/history/` にある (本文は現在の状態だけを書く)。
