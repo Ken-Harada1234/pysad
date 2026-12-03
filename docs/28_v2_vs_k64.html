@@ -719,8 +719,8 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 </tr>
 <tr>
 <td>TRCOD の FIXCOD・MVCOD・STNCOD・ALIGN、ORBITJITTER、PUTMEASURE・GETMEASURE</td>
-<td>実装 (基準は REFERENCE と同じ参照光学。<code>Twiss["RDX"]</code>・<code>Twiss["DDX"]</code> で読む)。gs との比較は無い</td>
-<td>K64 の FFS からは基準を読めない。k64 は語として認識しない / 未対応</td>
+<td>実装。FIXCOD・MVCOD・STNCOD が参照を更新するのは v2 の拡張 (基準は REFERENCE と同じ参照光学。<code>Twiss["RDX"]</code>・<code>Twiss["DDX"]</code> で読む。K64 のコメントの「基準軌道を保存する」を、実際に読めるようにしたもの)</td>
+<td>K64 では、FIXCOD・MVCOD・STNCOD は <code>Twiss[]</code> に見える効果が無い (参照を変えるのは <code>REF</code> だけ)。k64 はそのとおりで、追跡の呼び出しを直した gs と 9 手順の出力が全行一致する (docs/30 §7)。ALIGN・ORBITJITTER・PUTMEASURE・GETMEASURE は、k64 では語として認識しない / 未対応</td>
 <td>B100〜B105</td>
 </tr>
 <tr>

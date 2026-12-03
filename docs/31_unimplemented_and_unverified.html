@@ -513,13 +513,13 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <tr>
 <td>MEASURE・TRCOD (v2)</td>
 <td>v2</td>
-<td><strong>受け取ったままの gs とは比べられない</strong> (MEASURE が無出力・先頭の MARK 以外の位置で追跡が全粒子を落とす: B42・B151)。<code>tracke.f</code>・<code>trcoda.f</code>・<code>ttinit.f</code> の呼び出しを直したビルドの gs とは、MEASURE の統計のブロック (重心・分散行列・ε・Twiss・ビームサイズ) が表示の全桁で一致 (1 GeV の輸送路、途中の位置 (NP = 500) と、MARK に DP = 0 と書いた <code>$$$</code> (NP = 20000)。<code>test_measure_gs_fixed.py</code>)。MEASURE は先頭の MARK の定義の DP を使う (無ければ大域変数 DP)。<strong>TRCOD</strong>: <code>TRCOD</code> の <code>FIXCOD</code>・<code>MVCOD</code>・<code>STNCOD</code> は、k64 モードが同じ gs と 9 手順の出力の全行で一致する (<code>test_trcod_fixed_gs.py</code>)。v2 は、これらが参照 (<code>Twiss["RDX"]</code>・<code>Twiss["DDX"]</code>) を更新する設計 (K64 のソースの読み) で、直した gs (参照を変えるのは <code>REF</code> だけ) とは違う。<code>TRCOD;</code> だけの統計は、粒子数が gs は 1000、v2 は NP (= 500) で合わない (調査中)。ORBITJITTER・ALIGN は同じ gs と比べていない。</td>
+<td><strong>受け取ったままの gs とは比べられない</strong> (MEASURE が無出力・先頭の MARK 以外の位置で追跡が全粒子を落とす: B42・B151)。<code>tracke.f</code>・<code>trcoda.f</code>・<code>ttinit.f</code> の呼び出しを直したビルドの gs とは、MEASURE の統計のブロック (重心・分散行列・ε・Twiss・ビームサイズ) が表示の全桁で一致 (1 GeV の輸送路、途中の位置 (NP = 500) と、MARK に DP = 0 と書いた <code>$$$</code> (NP = 20000)。<code>test_measure_gs_fixed.py</code>)。MEASURE は先頭の MARK の定義の DP を使う (無ければ大域変数 DP)。<strong>TRCOD</strong>: <code>TRCOD</code> の <code>FIXCOD</code>・<code>MVCOD</code>・<code>STNCOD</code> は、k64 モードが同じ gs と 9 手順の出力の全行で一致する (<code>test_trcod_fixed_gs.py</code>)。K64 では、これらは <code>Twiss[]</code> に見える効果が無い (書き込む先の層を読む機能が、K64 のソースにも Packages にも無い: B100。参照を変えるのは <code>REF</code> だけ)。v2 は、これらが参照 (<code>Twiss["RDX"]</code>・<code>Twiss["DDX"]</code>) を更新する拡張で、K64 の動作ではない。<code>TRCOD;</code> だけの統計は、粒子数が gs は 1000、v2 は NP (= 500) で合わない (調査中)。ORBITJITTER・ALIGN は同じ gs と比べていない。</td>
 <td>example/02_optics_cod/fn_PUTMEASURE_GETMEASURE.sad、02_optics_cod/flag_TRCOD_orbit.sad</td>
 </tr>
 <tr>
 <td>MEASURE・TRCOD (v2): 基準の置き方・ALIGN・GETMEASURE の約束</td>
 <td>v2</td>
-<td>C の独立な基準 (閉軌道の式、固有エミッタンス、ビームサイズ) で誤りは見つからなかった。<code>TRCOD FIXCOD</code>・<code>MVCOD</code>・<code>STNCOD</code> の基準は REFERENCE と同じ参照光学に置いた (<code>measure._ref_rows</code> の 1 か所で替えられる)。<code>ALIGN</code> の対象は DECA DODECA MULT を含む (K64 は BEND QUAD SEXT OCT だけ。<code>measure._ALIGN_V2</code> を <code>_ALIGN_K64</code> にすれば K64 のとおり)。SOL・MONI は動かさない。区間に BEND を含む ALIGN は平行移動との一致が 4e-10 m まで。GETMEASURE の対象の関数 (DX・DY) は K64 の関数番号 32・34 から確定できず式から判断 (B103)。</td>
+<td>C の独立な基準 (閉軌道の式、固有エミッタンス、ビームサイズ) で誤りは見つからなかった。<code>TRCOD FIXCOD</code>・<code>MVCOD</code>・<code>STNCOD</code> の基準は REFERENCE と同じ参照光学に置いた (<code>measure._ref_rows</code> の 1 か所で替えられる。参照を更新するのは v2 の拡張で、K64・k64 モードでは見える効果が無い)。<code>ALIGN</code> の対象は DECA DODECA MULT を含む (K64 は BEND QUAD SEXT OCT だけ。<code>measure._ALIGN_V2</code> を <code>_ALIGN_K64</code> にすれば K64 のとおり)。SOL・MONI は動かさない。区間に BEND を含む ALIGN は平行移動との一致が 4e-10 m まで。GETMEASURE の対象の関数 (DX・DY) は K64 の関数番号 32・34 から確定できず式から判断 (B103)。</td>
 <td></td>
 </tr>
 <tr>

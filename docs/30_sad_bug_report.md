@@ -120,7 +120,7 @@
 | B97 | `tspac` (粒子の rms からのガウス分布のキック) の係数が `1/(p0 (1+p²))` = 1/(βγ·γ²) で、β が 1 つ足りない。K64 のどこからも呼ばれない死んだコード | tspac.f | なし (呼ばれない) | 低 | ソースの読み | 使わない (WSPAC の twspac は係数 1/(β²γ³) で正しい) |
 | B98 | SPAC の中の粒子数が少ないと落ちる・NaN になる (spmesh が縦のスライスの添字で配列の外を読む。最後のスライスが 1 粒子だと dz2 = 0) 〔詳細〕 | spkick.f (spmesh) | np = 2・15・33 は SIGSEGV、5 は Bus error、9・10・11・19・25・28・81・82 は NaN。粒子が減る途中でも当たる | 高 | 確定 (gs で再現し、原因まで特定) | v2 は粒子数によらず走る (2・5・15・33・81 個で試験。SPAC を追跡に入れる新機能。k64 モードは空間電荷なし) |
 | B99 | tvcorr.f の corlength≠0 の枝の規格化 `s = 1/sqrt(4Σw²+2)` で、DX の rms が delx/√2 になる (corlength=0 の枝と整合しない) 〔詳細〕 | tvcorr.f | corlength≠0 の DELCOR のずれの rms が delx の 1/√2 になる | 低 | 規格化の根拠は確定。「DX の rms = delx」が作者の意図かは推定のまま | v2 で修正 (s = 1/sqrt(2Σw²+1)。DX の rms = delx)。k64 モードは K64 のまま (delx に 1/√2 を掛けても同じ) |
-| B100 | `trcodf`・`trcods` が添字 15..18 を直書きしている (DETR を入れる前の番号で、DPY が入らない)。FIXCOD が保存する基準を読む手段が K64 の FFS に無い 〔詳細〕 | trcoda.f (trcodf、trcods) | TRCOD FIXCOD の基準が使えない | 低 | ソースの読み (gs は TRCOD が SIGSEGV: B42) | v2 は EX EPX EY EPY DX DPX DY DPY の 8 関数を保存し、`Twiss["RDX",k]`・`Twiss["DDX",k]` で読める。k64 モードは未対応 |
+| B100 | `trcodf`・`trcods` が添字 15..18 を直書きしている (DETR を入れる前の番号で、DPY が入らない)。FIXCOD が保存する基準を読む手段が K64 の FFS に無い 〔詳細〕 | trcoda.f (trcodf、trcods) | TRCOD FIXCOD の基準が使えない | 低 | ソースの読み (gs は TRCOD が SIGSEGV: B42) | v2 は EX EPX EY EPY DX DPX DY DPY の 8 関数を保存し、`Twiss["RDX",k]`・`Twiss["DDX",k]` で読める (v2 の拡張)。k64 モードは K64 のとおり (FIXCOD・MVCOD・STNCOD は見える効果なし) |
 | B101 | `if (master(is) .lt. 0) then is=-master(is)` は、固定形式では変数 `thenis` への代入になり、何もしない | nalign.f:41 | TRCOD ALIGN で分割された磁石の master の扱いが効かない | 低 | ソースの読み (gs は TRCOD が SIGSEGV: B42) | v2 の TRCOD ALIGN は分割された磁石を、先頭 (is) と末尾 (ie) へ広げる。k64 モードは未対応 |
 | B102 | id = 20 の枝が今の型番号では SOL に当たる (DX DY を「設計値 − ずれ」にする。旧い型番号の名残と判断) | nalign.f | TRCOD ALIGN が SOL に作用する | 低 | ソースの読み | v2 は SOL・MONI を動かさない |
 | B103 | `GETMEASURE` が目標値を書き換える fit 条件の関数番号 32・34 が、今の番号では PEPY・PZPX (旧い関数表の番号) | tfgetm.f | GETMEASURE の目標値の対象が確定できない | 低 | ソースの読み | v2 は DX・DY の条件に書く (式が x・y の重心の差の半分なので軌道の関数と判断。旧い DDX.. だった可能性は残る)。k64 モードは認識しない |
@@ -602,7 +602,7 @@ B20〜B30 は、重要度が低いもの・調査中のもの。B31 以降は、
 
 - 現象: gs の 10-19 ビルドは MEASURE を出力する (先頭の要素 = 入口の MARK の位置だけ。それ以外は無出力、TRCOD は SIGSEGV)。詳しくは B151。
 - pysad での扱い: v2 で MEASURE・TRCOD・LOGMEASURE・MAIN の `TRACK TURNS=-1` を実装 (ソースの読み + 解析式・pysad の独立な経路で確認。v2 の追跡を通した値は、受け取ったままの gs とは比べられない。K64 を直した gs との照合は下)。k64 は先頭の位置の MEASURE・TRCOD・LOGMEASURE を gs と同じ統計 (4 桁) で実装した (B151・B152・B154)。先頭以外は無出力・警告。
-- K64 を直した gs との照合 (§7): `tracke.f`・`trcoda.f`・`ttinit.f` の追跡の呼び出しを直すと、gs の MEASURE が先頭以外の位置でも出力し、TRCOD が落ちなくなる。MEASURE の統計のブロックは、v2 と表示の全桁で一致する (1 GeV の輸送路。途中の位置の 500 粒子と、`$$$` の 20000 粒子。`test_measure_gs_fixed.py`)。`TRCOD` の `FIXCOD`・`MVCOD`・`STNCOD` は、k64 モードが同じ gs と 9 手順の出力の全行で一致する (`test_trcod_fixed_gs.py`)。v2 は、これらが参照 (`Twiss["RDX"]`・`Twiss["DDX"]`) を更新する設計 (K64 のソースの読み) で、直した gs (参照を変えるのは `REF` だけ) とは違う。`TRCOD;` だけの統計は、粒子数が gs は 1000、v2 は NP (= 500) で合わない (調査中)。ORBITJITTER・ALIGN は同じ gs と比べていない。MAIN の `TRACK` (B01) は、直した gs でも動かない。
+- K64 を直した gs との照合 (§7): `tracke.f`・`trcoda.f`・`ttinit.f` の追跡の呼び出しを直すと、gs の MEASURE が先頭以外の位置でも出力し、TRCOD が落ちなくなる。MEASURE の統計のブロックは、v2 と表示の全桁で一致する (1 GeV の輸送路。途中の位置の 500 粒子と、`$$$` の 20000 粒子。`test_measure_gs_fixed.py`)。`TRCOD` の `FIXCOD`・`MVCOD`・`STNCOD` は、k64 モードが同じ gs と 9 手順の出力の全行で一致する (`test_trcod_fixed_gs.py`)。K64 では、これらは `Twiss[]` に見える効果が無い (書き込む先の層を読む機能が、K64 のソースにも Packages にも無い: B100。参照を変えるのは `REF` だけ)。v2 は、これらが参照 (`Twiss["RDX"]`・`Twiss["DDX"]`) を更新する拡張で、K64 の動作ではない。`TRCOD;` だけの統計は、粒子数が gs は 1000、v2 は NP (= 500) で合わない (調査中)。ORBITJITTER・ALIGN は同じ gs と比べていない。MAIN の `TRACK` (B01) は、直した gs でも動かない。
 
 ### B53 Bessel・Fresnel・Airy が大きい引数で不正確
 
@@ -1587,7 +1587,7 @@ B72 以降は、表 (§0) に要点を、この節の B 番号ごとの項 (表�
 | wake の SIGSEGV (B31・B32) | wake の表の有無の判定と、SOL 領域の始点のウェイクの呼び出しの順 (`history/sad_patch/wake_sigsegv_fixes.patch`) | 始点だけのウェイクでも、領域内との併用でも、追跡が 10 桁以上一致 | — |
 | SOL 領域内の SEXT・OCT (B35) | `tsol` の呼び出しの引数と、領域内の SEXT・OCT の枝 | SEXT・OCT、BZ = 0 と 0.8、3 GeV、4 粒子の追跡で、k64 は 1e-15、v2 は 1e-6 以内 (docs/17 §3) | COORD・BEAMBEAM は直した gs でも未対応 |
 | PHSROT (B38) | `matrix.f` の行列の積 (出力が入力と重なる) | 位相の回転だけの PHSROT の追跡 (4 粒子) が、v2 と表示の全桁で一致 | CALC・Emittance[] (K64 は PHSROT を無視する)、RAD・FLUC |
-| MEASURE・TRCOD (B42・B151) | 追跡の呼び出し (3 ファイル) | MEASURE の統計が v2 と表示の全桁で一致 (2 例)。`TRCOD` の `FIXCOD`・`MVCOD`・`STNCOD` は、k64 モードが 9 手順の出力の全行で一致 | v2 の `FIXCOD`・`MVCOD`・`STNCOD` (参照を更新する設計で、gs と違う)。`TRCOD;` だけの統計 (粒子数が gs 1000・v2 500)。MAIN の `TRACK` (B01) は未修正 |
+| MEASURE・TRCOD (B42・B151) | 追跡の呼び出し (3 ファイル) | MEASURE の統計が v2 と表示の全桁で一致 (2 例)。`TRCOD` の `FIXCOD`・`MVCOD`・`STNCOD` は、k64 モードが 9 手順の出力の全行で一致 | v2 の `FIXCOD`・`MVCOD`・`STNCOD` (参照を更新する v2 の拡張で、gs と違う)。`TRCOD;` だけの統計 (粒子数が gs 1000・v2 500)。MAIN の `TRACK` (B01) は未修正 |
 | `RadiationField` (B49) | `tlcalc` の番地の計算 (1 行) | ドリフトだけの軌道で、観測時刻が全点で一致、`RadiationField` の場が相対 1e-6 以内 (docs/18 §5.1) | BEND を含む軌道 |
 | 複素の `FindRoot` (B61) | `Fit.n` の `FR$Newton` に複素の Newton 法 | 複素の初期値の根が一致 (1 変数 2 例は 1e-11 以内、2 変数 1 例は 13 桁) | 正則でない式 |
 | `MessageName` の関数形 (B70) | `MessageName.n` に 1 行 | 関数形 `MessageName[f,"usage"]` が本文を返す点が v2 と同じ | 組み込みの本文・未定義のときの表示・変数の tag (docs/31 §4) |

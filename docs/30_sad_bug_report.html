@@ -1162,7 +1162,7 @@ pysad 自身の不具合は K64 のバグではないのでここには入れな
 <td>TRCOD FIXCOD の基準が使えない</td>
 <td>低</td>
 <td>ソースの読み (gs は TRCOD が SIGSEGV: B42)</td>
-<td>v2 は EX EPX EY EPY DX DPX DY DPY の 8 関数を保存し、<code>Twiss["RDX",k]</code>・<code>Twiss["DDX",k]</code> で読める。k64 モードは未対応</td>
+<td>v2 は EX EPX EY EPY DX DPX DY DPY の 8 関数を保存し、<code>Twiss["RDX",k]</code>・<code>Twiss["DDX",k]</code> で読める (v2 の拡張)。k64 モードは K64 のとおり (FIXCOD・MVCOD・STNCOD は見える効果なし)</td>
 </tr>
 <tr>
 <td>B101</td>
@@ -2721,7 +2721,7 @@ pysad 自身の不具合は K64 のバグではないのでここには入れな
 <ul>
 <li>現象: gs の 10-19 ビルドは MEASURE を出力する (先頭の要素 = 入口の MARK の位置だけ。それ以外は無出力、TRCOD は SIGSEGV)。詳しくは B151。</li>
 <li>pysad での扱い: v2 で MEASURE・TRCOD・LOGMEASURE・MAIN の <code>TRACK TURNS=-1</code> を実装 (ソースの読み + 解析式・pysad の独立な経路で確認。v2 の追跡を通した値は、受け取ったままの gs とは比べられない。K64 を直した gs との照合は下)。k64 は先頭の位置の MEASURE・TRCOD・LOGMEASURE を gs と同じ統計 (4 桁) で実装した (B151・B152・B154)。先頭以外は無出力・警告。</li>
-<li>K64 を直した gs との照合 (§7): <code>tracke.f</code>・<code>trcoda.f</code>・<code>ttinit.f</code> の追跡の呼び出しを直すと、gs の MEASURE が先頭以外の位置でも出力し、TRCOD が落ちなくなる。MEASURE の統計のブロックは、v2 と表示の全桁で一致する (1 GeV の輸送路。途中の位置の 500 粒子と、<code>$$$</code> の 20000 粒子。<code>test_measure_gs_fixed.py</code>)。<code>TRCOD</code> の <code>FIXCOD</code>・<code>MVCOD</code>・<code>STNCOD</code> は、k64 モードが同じ gs と 9 手順の出力の全行で一致する (<code>test_trcod_fixed_gs.py</code>)。v2 は、これらが参照 (<code>Twiss["RDX"]</code>・<code>Twiss["DDX"]</code>) を更新する設計 (K64 のソースの読み) で、直した gs (参照を変えるのは <code>REF</code> だけ) とは違う。<code>TRCOD;</code> だけの統計は、粒子数が gs は 1000、v2 は NP (= 500) で合わない (調査中)。ORBITJITTER・ALIGN は同じ gs と比べていない。MAIN の <code>TRACK</code> (B01) は、直した gs でも動かない。</li>
+<li>K64 を直した gs との照合 (§7): <code>tracke.f</code>・<code>trcoda.f</code>・<code>ttinit.f</code> の追跡の呼び出しを直すと、gs の MEASURE が先頭以外の位置でも出力し、TRCOD が落ちなくなる。MEASURE の統計のブロックは、v2 と表示の全桁で一致する (1 GeV の輸送路。途中の位置の 500 粒子と、<code>$$$</code> の 20000 粒子。<code>test_measure_gs_fixed.py</code>)。<code>TRCOD</code> の <code>FIXCOD</code>・<code>MVCOD</code>・<code>STNCOD</code> は、k64 モードが同じ gs と 9 手順の出力の全行で一致する (<code>test_trcod_fixed_gs.py</code>)。K64 では、これらは <code>Twiss[]</code> に見える効果が無い (書き込む先の層を読む機能が、K64 のソースにも Packages にも無い: B100。参照を変えるのは <code>REF</code> だけ)。v2 は、これらが参照 (<code>Twiss["RDX"]</code>・<code>Twiss["DDX"]</code>) を更新する拡張で、K64 の動作ではない。<code>TRCOD;</code> だけの統計は、粒子数が gs は 1000、v2 は NP (= 500) で合わない (調査中)。ORBITJITTER・ALIGN は同じ gs と比べていない。MAIN の <code>TRACK</code> (B01) は、直した gs でも動かない。</li>
 </ul>
 <h3 id="b53-besselfresnelairy-が大きい引数で不正確">B53 Bessel・Fresnel・Airy が大きい引数で不正確</h3>
 <ul>
@@ -3728,7 +3728,7 @@ pysad 自身の不具合は K64 のバグではないのでここには入れな
 <td>MEASURE・TRCOD (B42・B151)</td>
 <td>追跡の呼び出し (3 ファイル)</td>
 <td>MEASURE の統計が v2 と表示の全桁で一致 (2 例)。<code>TRCOD</code> の <code>FIXCOD</code>・<code>MVCOD</code>・<code>STNCOD</code> は、k64 モードが 9 手順の出力の全行で一致</td>
-<td>v2 の <code>FIXCOD</code>・<code>MVCOD</code>・<code>STNCOD</code> (参照を更新する設計で、gs と違う)。<code>TRCOD;</code> だけの統計 (粒子数が gs 1000・v2 500)。MAIN の <code>TRACK</code> (B01) は未修正</td>
+<td>v2 の <code>FIXCOD</code>・<code>MVCOD</code>・<code>STNCOD</code> (参照を更新する v2 の拡張で、gs と違う)。<code>TRCOD;</code> だけの統計 (粒子数が gs 1000・v2 500)。MAIN の <code>TRACK</code> (B01) は未修正</td>
 </tr>
 <tr>
 <td><code>RadiationField</code> (B49)</td>
