@@ -1168,9 +1168,9 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <td>gs と違う点が 4 つある (受け取ったままの gs で確認): (1) <code>General::narg</code> などの組み込みのメッセージの本文を pysad は持たず、<code>Undefined MessageName General::"narg"</code> を返す (gs は本文)。(2) 未定義の <code>f::usage</code> の表示が、gs は <code>General::usage</code>、pysad は <code>General::"usage"</code>。(3) tag に変数を渡した <code>MessageName[f, tag]</code> は、gs が tag を保持して <code>General::tag</code>、pysad は変数の値を使う。(4) 第 1 引数が文字列の <code>MessageName["f","usage"]</code> は、gs が <code>"f"::"usage"</code>、pysad は Undefined の文</td>
 </tr>
 <tr>
-<td>QUAD のフリンジ F1 の放射 (追跡)</td>
+<td>QUAD のフリンジ F1 の放射 (追跡・Emittance[])</td>
 <td>両</td>
-<td>K64 と同じ値を返す。<strong>F1 による放射の減りが入っていない</strong> (B344。未修正): QUAD (L = 0.4、K1 = 0.8、FRINGE = 3、F1 = 0.1) の損失が、勾配が線形に立ち上がる模型の式・main trunk より約 9% 大きい (物理ガイド 13 章 §4.7、docs/39 §3.5)。Emittance[] の QUAD・MULT の F1 の放射、ANGLE = 0 の BEND・ANGLE つきの MULT の F1 の放射は、同じ比較をしていない</td>
+<td>K64 と同じ値を返す。<strong>F1 による放射の減りが入っていない</strong> (B344。未修正): QUAD (L = 0.4、K1 = 0.8、FRINGE = 3、F1 = 0.1) の損失が、勾配が線形に立ち上がる模型の式・main trunk より約 9% 大きい (物理ガイド 13 章 §4.7、docs/39 §3.5)。Emittance[] の QUAD・MULT の F1 の放射、ANGLE = 0 の BEND・ANGLE つきの MULT の F1 の放射は、同じ比較をしていない Emittance[]・CALC6D の経路の QUAD の放射損失も、追跡と 0.2% 以内で同じ値 (F1 = 0〜0.2 m)。両方とも F1 による減りが無い</td>
 </tr>
 <tr>
 <td>F1 つき (FRINGE = 3) の K1 ≠ 0 の BEND の、δ ≠ 0 の CALC と追跡</td>

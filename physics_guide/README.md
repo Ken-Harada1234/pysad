@@ -202,6 +202,7 @@ py -3.12 physics_guide/scripts/ham_01_lorentz_potential.py      # 01a、付録 C
 | `rad_03_gaps.py` | 13 | 放射の章 (13_radiation.md) の途中式の確認 (本文の各式を 1 行ずつ確かめる) |
 | `rad_04_fringe_f1_ramp.py` | 13 | フリンジ F1 のある BEND・QUAD の放射。線形の立ち上がりの模型の式と、pysad の追跡・`Emittance[]` の比較 (13_radiation.md §4.7)。図 `figures/rad_fringe_f1_u0.png` |
 | `rad_05_edge_angle_damping.py` | 13 | 端の角のある偏向磁石の、放射積分 $I_4$ の端の項と減衰分配 $J_x$。v2 は式と 5e-5、k64 は端の項を 2 倍にした値と 3e-4 (13_radiation.md §4.8) |
+| `rad_06_quad_f1_tracking_vs_emit.py` | 13 | F1 つきの QUAD 1 台の放射損失を、追跡と `Emittance[]` の経路で比べる (両方とも F1 による減りが無い。docs/30 の B344) |
 | `sol_03_derivations.py` | 09 | ソレノイドの章 (09_solenoid.md) の展開の補完 |
 | `sol_04_rotation_branches.py` | 09 | 領域と座標の切替 (09_solenoid.md §8、11_misalignment_and_coord.md §7) の式の確認 |
 | `sol_05_gaps.py` | 09 | 09 章 (09_solenoid.md) の途中式の確認 (本文に書いた中間式を 1 つずつ確かめる) |

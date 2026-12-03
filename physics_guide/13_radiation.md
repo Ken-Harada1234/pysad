@@ -353,6 +353,7 @@ $J_z$ は、分散のある所の磁場の形 ($I_4$) で少し変わる。$I_4$
 
 - 硬い端では、追跡は式と 0.03% (v2)・0.1% (k64) で合う。
 - **F1 つきの QUAD の追跡は、放射の損失に F1 による減りが入っていない**: 損失は F1 なしのときとほぼ同じで、線形の立ち上がりの式より約 9% 大きい (v2・k64 とも。K64 の gs も同じ)。振幅が一様なら、比は $L/(L - F_1/3) = 1.091$ になる。K64 の `tquad.f` は、線形フリンジの写像のあとの放射の呼び出しで、長さの引数にフリンジの係数を渡している (docs/30 の B344)。pysad は両モードとも K64 のままで、直していない。
+- **`Emittance[]` の経路の QUAD も同じ**: QUAD 1 台 ($L = 0.4$ m、$K_1 = 0.8$、3 GeV、入口 $x = 5$ mm・$y = 3$ mm) の放射損失 $\Delta\delta$ は、追跡 (RAD ON・NOFLUC) と `Emittance[]`・CALC6D の経路で、F1 = 0〜0.2 m のどれでも 0.2% 以内で同じ。F1 = 0 に対する比は、追跡 0.9998・0.9991・0.9962、`Emittance[]` の経路 0.9998・0.9994・0.9975 (F1 = 0.05・0.1・0.2 m) で、式 $1 - F_1/(3L) = 0.958$・0.917・0.833 の減りはどちらにも無い ([rad_06_quad_f1_tracking_vs_emit.out.txt](outputs/rad_06_quad_f1_tracking_vs_emit.out.txt))。K64 の追跡と `Emittance[]` は互いに整合していて、同じ向きに模型と違う。QUAD の放射は軌道がずれているときだけなので、リングの $U_0$ への効果は小さい。
 
 **限界・未確認**。
 
@@ -554,6 +555,7 @@ SAD の RADINT は kinematical method (本体のずれた四極なども含め�
 | `rad_03_gaps.py` | (a) $dv$ の式の差 (40 桁)、(b) Liénard のパワーとスペクトルの規格化、(c) 複合ポアソンの分散、(d) $3/(5\pi)$、(e) $\gamma\propto p$ の補正、(f) `tradke` の微分 (中心差分)、(g) (13.7) の途中式と `dbeam(8)`、(h) 薄い偏向磁石の FLUC の共分散 | [rad_03_gaps.out.txt](outputs/rad_03_gaps.out.txt) |
 | `rad_04_fringe_f1_ramp.py` | フリンジ F1 のある磁石の放射 (§4.7): (a) 線形の立ち上がりの積分 (13.6a)、(b) BEND 1 台の追跡の損失と (13.6b)、(c) 偏向磁石 24 台のリングの `Emittance[]` の $U_0$・$\sigma_E$ と (13.6c)、(d) QUAD の追跡の損失と、立ち上がる勾配の中の古典放射の積分。図 | [rad_04_fringe_f1_ramp.out.txt](outputs/rad_04_fringe_f1_ramp.out.txt) |
 | `rad_05_edge_angle_damping.py` | 端の角のある偏向磁石の $I_4$ の端の項と $J_x$ (§4.8): Twiss の分散から作った (13.6d)(13.6e) と、`Emittance[]` の 1 周の行列の固有値からの $J_x$ (v2・k64)。端の項を 2 倍にした値と k64 の比較 | [rad_05_edge_angle_damping.out.txt](outputs/rad_05_edge_angle_damping.out.txt) |
+| `rad_06_quad_f1_tracking_vs_emit.py` | F1 つきの QUAD 1 台の放射損失 (§4.7): 追跡 (RAD ON・NOFLUC) と `Emittance[]`・CALC6D の経路、線形の立ち上がりの模型の古典放射の式。v2 と k64 | [rad_06_quad_f1_tracking_vs_emit.out.txt](outputs/rad_06_quad_f1_tracking_vs_emit.out.txt) |
 | `rad_01_kinematical.py` | (a) 定数の対応、(b) 放射スペクトルのモーメント (13.1)(13.2)、(c) `drndsr` のモーメント、(d) 偏向磁石 1 台の平均・分散、(e) ずれた四極の損失、(f) 横運動量・位置の補正 (13.6)、(g) $U_0 = C_\gamma E^4I_2/2\pi$、(h) $\delta$ の分散 | [rad_01_kinematical.out.txt](outputs/rad_01_kinematical.out.txt) |
 
 実行: リポジトリのルートから `py -3.12 physics_guide/scripts/rad_01_kinematical.py` (数秒〜十数秒)。
