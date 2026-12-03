@@ -667,7 +667,7 @@ $$
 \tag{17.30}
 $$
 
-**運動量の平均**: 2 粒子は同じ位置にいる。同時ガウス分布の位置を固定したときの運動量は、条件付き分布 (§4.1 と同じ): 共分散 $P = \Sigma_{pp}-\Sigma_{px}\Sigma_{xx}^{-1}\Sigma_{xp}$、平均 $\Sigma_{px}\Sigma_{xx}^{-1}\vec x$。同じ位置の 2 粒子は平均が同じなので、相対運動量 $\vec q = \vec p_1-\vec p_2$ では平均が相殺し、$\vec q\sim\mathcal N(0,2P)$。K64 の `pl` はこの $P$ ($p_0$ 単位) で、pysad は $p_0^2$ を掛けて $mc$ 単位にする (`P = pl[:2,:2]*p0**2`)。縦の広がりは無視し、$x$-$y$ の $2\times2$ のブロックの固有値を $\lambda_1\ge\lambda_2$、$\alpha_i = 1/(4\lambda_i)$ とする。$\vec q = k(\cos\varphi,\sin\varphi)$ の密度は $g = \dfrac{\exp[-k^2(\alpha_1\cos^2\varphi+\alpha_2\sin^2\varphi)]}{4\pi\sqrt{\lambda_1\lambda_2}}$ ($\det(2P) = 4\lambda_1\lambda_2$ から $2\pi\sqrt{4\lambda_1\lambda_2}$)。$\varphi$ の積分は、$\alpha_1\cos^2\varphi+\alpha_2\sin^2\varphi = \frac{\alpha_1+\alpha_2}{2}-\frac{\alpha_2-\alpha_1}{2}\cos2\varphi$ と $\int_0^{2\pi}e^{z\cos2\varphi}d\varphi = 2\pi I_0(z)$ から $2\pi e^{-k^2\alpha_1}I_{0e}(z)$、$z = k^2(\alpha_2-\alpha_1)/2$、$I_{0e}(z) = e^{-z}I_0(z)$ ($\frac{\alpha_1+\alpha_2}2 k^2 = \alpha_1k^2+z$)。(17.29) の $|q|\sigma_{\rm loss} = 4r_e^2k^{-3}[W+W]$ を入れ、$d^2q = k\,dk\,d\varphi$ で
+**運動量の平均**: 2 粒子は同じ位置にいる。同時ガウス分布の位置を固定したときの運動量は、条件付き分布 (§4.1 と同じ): 共分散 $P = \Sigma_{pp}-\Sigma_{px}\Sigma_{xx}^{-1}\Sigma_{xp}$、平均 $\Sigma_{px}\Sigma_{xx}^{-1}\vec x$。同じ位置の 2 粒子は平均が同じなので、相対運動量 $\vec q = \vec p_1-\vec p_2$ では平均が相殺し、$\vec q\sim\mathcal N(0,2P)$。K64 の `pl` はこの $P$ ($p_0$ 単位) で、pysad は $p_0^2$ を掛けて $mc$ 単位にする (`P = pl[:2,:2]*p0**2`)。縦の広がりは無視し、$x$-$y$ の $2\times2$ のブロックの固有値を $\lambda_1\ge\lambda_2$ (添字つきの $\lambda_i$ は、この節と §9 では運動量の共分散の固有値。§4・§7・§10 の線密度 $\lambda$ とは別の量)、$\alpha_i = 1/(4\lambda_i)$ とする。$\vec q = k(\cos\varphi,\sin\varphi)$ の密度は $g = \dfrac{\exp[-k^2(\alpha_1\cos^2\varphi+\alpha_2\sin^2\varphi)]}{4\pi\sqrt{\lambda_1\lambda_2}}$ ($\det(2P) = 4\lambda_1\lambda_2$ から $2\pi\sqrt{4\lambda_1\lambda_2}$)。$\varphi$ の積分は、$\alpha_1\cos^2\varphi+\alpha_2\sin^2\varphi = \frac{\alpha_1+\alpha_2}{2}-\frac{\alpha_2-\alpha_1}{2}\cos2\varphi$ と $\int_0^{2\pi}e^{z\cos2\varphi}d\varphi = 2\pi I_0(z)$ から $2\pi e^{-k^2\alpha_1}I_{0e}(z)$、$z = k^2(\alpha_2-\alpha_1)/2$、$I_{0e}(z) = e^{-z}I_0(z)$ ($\frac{\alpha_1+\alpha_2}2 k^2 = \alpha_1k^2+z$)。(17.29) の $|q|\sigma_{\rm loss} = 4r_e^2k^{-3}[W+W]$ を入れ、$d^2q = k\,dk\,d\varphi$ で
 
 $$
 \Big\langle|q|\sigma_{\rm loss}\Big\rangle = \frac{4r_e^2}{4\pi\sqrt{\lambda_1\lambda_2}}\,2\pi\sum_\pm\int_{c_\pm}^\infty dk\,k^{-2}W(k/c_\pm)\,e^{-k^2\alpha_1}I_{0e}(z) = \frac{2r_e^2}{\sqrt{\lambda_1\lambda_2}}\sum_\pm J(c_\pm)
@@ -791,7 +791,7 @@ $$
 
 ### 9.3 K64 の拡散行列との対応
 
-静止系の運動量の共分散 $P$ ($3\times3$、$p_0$ 単位。`pl`) の固有値を $\lambda_i$ (`eig`)、固有ベクトルを $R$ とする。(17.35) の平均を主軸で書くと、$\vec q$ の成分は $\mathcal N(0,2\lambda_i)$。K64 は
+静止系の運動量の共分散 $P$ ($3\times3$、$p_0$ 単位。`pl`) の固有値を $\lambda_i$ (`eig`。§8 と同じく、線密度の $\lambda$ とは別の量)、固有ベクトルを $R$ とする。(17.35) の平均を主軸で書くと、$\vec q$ の成分は $\mathcal N(0,2\lambda_i)$。K64 は
 
 $$
 f_i = 2\lambda_i\int_0^1\mathrm{fintrbu}(u;\lambda_i/\lambda_j,\lambda_i/\lambda_k)\,du,\qquad e_i = f_j+f_k-2f_i,\qquad \mathtt{pl}\leftarrow R\,\mathrm{diag}(e)\,R^\top

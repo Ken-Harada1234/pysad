@@ -802,9 +802,23 @@ CALC の `tbende` (`tbende.f:351-561`) は、追跡と**同じ段**の各写像�
 | 分割 | 放射のあるとき `tbendr` | 放射のあるとき `nrad`、`emidiv` |
 | $z$ の行 | 写像そのもの | シンプレクティック条件で組む ($T_{5j} = -T_{1j}T_{26} + T_{2j}T_{16} - \cdots$。`tbendebody0` の `trans1(5,1)` など、(4.38) と同じ形) |
 
-**一致の程度** (電子 3 GeV、$L = 1$ m、ANGLE = 0.1 rad。追跡の中心差分ヤコビアンと、CALC の `lattice._el_cod_step` の 4×4 の差。[bend_04_matrix_vs_map.out.txt](outputs/bend_04_matrix_vs_map.out.txt) (a)): 設計軌道で $5 \times 10^{-13}$ (扇形・矩形・非対称とも)。小さいずれ ($\delta = 0.002$、0.3 mm、0.5 mrad) で $10^{-12}$ 〜 $9 \times 10^{-11}$。大きいずれ ($y = 10$ mm、$\delta = 0.05$) で、扇形 $2.2 \times 10^{-8}$、矩形 $3.0 \times 10^{-10}$、非対称 $5.7 \times 10^{-10}$。COD の更新 (出口の $x, p_x, y, p_y, z$) の差は小さいずれで $6 \times 10^{-11}$、大きいずれで $2.0 \times 10^{-8}$。F1 = 0.1 (FRINGE = 1、E1 = E2 = 0.5) では 4×4 が小さいずれで $10^{-7}$、大きいずれで $4.4 \times 10^{-5}$ (以上は k64)。**v2** ([bend_04_matrix_vs_map.v2.out.txt](outputs/bend_04_matrix_vs_map.v2.out.txt)。COD の更新が $p^2$ 型): 大きいずれの 4×4 の差は扇形 $7 \times 10^{-13}$、矩形 $1 \times 10^{-12}$、非対称 $1 \times 10^{-12}$、COD の更新の差は $1.3 \times 10^{-9}$ ($z$)、F1 = 0.1 (FRINGE = 1、E1 = E2 = 0.5) の 4×4 は小さいずれで $1.4 \times 10^{-8}$、大きいずれで $1.9 \times 10^{-7}$。
+**一致の程度** (電子 3 GeV、$L = 1$ m、ANGLE = 0.1 rad。追跡の中心差分ヤコビアンと、CALC の `lattice._el_cod_step` の 4×4 の差、および COD の更新 (出口の $x, p_x, y, p_y, z$) の差。k64 は [bend_04_matrix_vs_map.out.txt](outputs/bend_04_matrix_vs_map.out.txt) (a)、v2 は [bend_04_matrix_vs_map.v2.out.txt](outputs/bend_04_matrix_vs_map.v2.out.txt)。v2 は COD の更新が $p^2$ 型):
 
-**差の出どころ**: (i) CALC の Maxwell フリンジの COD の更新が因子 $p$ を落としている (K64 の誤り。gs で確認、v2 は修正。付録 B-1)。(ii) F1 ≠ 0 のとき、E = 0 でも、CALC の写像 (COD の更新) の微分が追跡のヤコビアンと食い違う (小さいずれ $x$ = 1 mm、$y$ = 0.3 mm、$\delta$ = 0.002、F1 = 0.1 で、$x$ の行の $y$ の列が $4 \times 10^{-8}$、$p_y$ の列が $1 \times 10^{-7}$。F1 = 0 では $10^{-12}$)。CALC の解析行列は自身の COD 更新の数値微分と $10^{-8}$ で一致するので、写像そのものが違う ([bend_04_matrix_vs_map.out.txt](outputs/bend_04_matrix_vs_map.out.txt) (f))。CALC は F1 の位置が追跡と違い (面までの直進の前。E = 0 では直進が無いので同じ位置)、F1 の領域を常に 2 つの円弧 (`tbendef1`) に分けるが、これらが原因かどうかは確認していない。物理的にどちらが正しいかも確認していない。(iii) 段ごとの解析行列は、同じ段の COD 更新の数値微分と、`tbendebody0` で $1.4 \times 10^{-9}$、`tbedgedrift` で $4 \times 10^{-10}$、`tbedgebody` で $6 \times 10^{-12}$ だが、**`tbedgemaxwell` では $4.5 \times 10^{-5}$** ($y = 10$ mm、$\delta = 0.05$): 解析行列の $\partial x/\partial y$ は COD 更新の数値微分の $1.05 = 1 + \delta$ 倍 ([bend_04_matrix_vs_map.out.txt](outputs/bend_04_matrix_vs_map.out.txt) (c2))。解析行列の方が (5.36) の $p^2$ の式と整合し、COD の更新が不整合、という内部の矛盾 (K64 の誤り。v2 は COD の更新を直して解消。付録 B-1)。
+| 軌道 | 量 | k64 | v2 |
+|---|---|---|---|
+| 設計軌道 (扇形・矩形・非対称とも) | 4×4 | $5 \times 10^{-13}$ | $5 \times 10^{-13}$ |
+| 小さいずれ ($\delta = 0.002$、0.3 mm、0.5 mrad) | 4×4 | $10^{-12}$ 〜 $9 \times 10^{-11}$ | $5 \times 10^{-13}$ |
+| 大きいずれ ($y = 10$ mm、$\delta = 0.05$) | 4×4 (扇形・矩形・非対称) | $2.2 \times 10^{-8}$・$3.0 \times 10^{-10}$・$5.7 \times 10^{-10}$ | $7 \times 10^{-13}$・$1 \times 10^{-12}$・$1 \times 10^{-12}$ |
+| 小さいずれ | COD の更新 | $6 \times 10^{-11}$ | $6 \times 10^{-11}$ |
+| 大きいずれ | COD の更新 | $2.0 \times 10^{-8}$ | $1.3 \times 10^{-9}$ ($z$) |
+| F1 = 0.1 (FRINGE = 1、E1 = E2 = 0.5)、小さいずれ | 4×4 | $10^{-7}$ | $1.4 \times 10^{-8}$ |
+| F1 = 0.1 (同上)、大きいずれ | 4×4 | $4.4 \times 10^{-5}$ | $1.9 \times 10^{-7}$ |
+
+**差の出どころ**:
+
+- (i) CALC の Maxwell フリンジの COD の更新が因子 $p$ を落としている (K64 の誤り。gs で確認、v2 は修正。付録 B-1)。
+- (ii) F1 ≠ 0 のとき、E = 0 でも、CALC の写像 (COD の更新) の微分が追跡のヤコビアンと食い違う (小さいずれ $x$ = 1 mm、$y$ = 0.3 mm、$\delta$ = 0.002、F1 = 0.1 で、$x$ の行の $y$ の列が $4 \times 10^{-8}$、$p_y$ の列が $1 \times 10^{-7}$。F1 = 0 では $10^{-12}$)。CALC の解析行列は自身の COD 更新の数値微分と $10^{-8}$ で一致するので、写像そのものが違う ([bend_04_matrix_vs_map.out.txt](outputs/bend_04_matrix_vs_map.out.txt) (f))。CALC は F1 の位置が追跡と違い (面までの直進の前。E = 0 では直進が無いので同じ位置)、F1 の領域を常に 2 つの円弧 (`tbendef1`) に分けるが、これらが原因かどうかは確認していない。物理的にどちらが正しいかも確認していない。
+- (iii) 段ごとの解析行列は、同じ段の COD 更新の数値微分と、`tbendebody0` で $1.4 \times 10^{-9}$、`tbedgedrift` で $4 \times 10^{-10}$、`tbedgebody` で $6 \times 10^{-12}$ だが、**`tbedgemaxwell` では $4.5 \times 10^{-5}$** ($y = 10$ mm、$\delta = 0.05$): 解析行列の $\partial x/\partial y$ は COD 更新の数値微分の $1.05 = 1 + \delta$ 倍 ([bend_04_matrix_vs_map.out.txt](outputs/bend_04_matrix_vs_map.out.txt) (c2))。解析行列の方が (5.36) の $p^2$ の式と整合し、COD の更新が不整合、という内部の矛盾 (K64 の誤り。v2 は COD の更新を直して解消。付録 B-1)。
 
 **(i) の大きさの確かめ** ([bend_07_b1_estimate.out.txt](outputs/bend_07_b1_estimate.out.txt))。
 1. 1 つの面での $p^2$ 型 (5.36) と K64 の $p$ 型 (`bf*pr`) の差は、$\Delta x$ で $\dfrac{b\,y^2}{\rho_b}\dfrac{p^2 - p}{p_v^3}$ ($\simeq \delta\,y^2/(2\rho_b)$ 程度)、$\Delta z$ で $-\dfrac{b\,y^2}{\rho_b}\dfrac{p_x(p - 1)}{p_v^3}$。$y = 10$ mm、$\delta = 0.05$、$\rho_b = 10$ m で、$\delta y^2/(2\rho_b) = 2.5 \times 10^{-7}$、実際の式では $q_x = 0$ で $\Delta x$ の差 $2.27 \times 10^{-7}$、$q_x = 0.1$ で $2.30 \times 10^{-7}$ (と $\Delta z$ の差 $-2.3 \times 10^{-8}$)。**この $2.5 \times 10^{-7}$ は 1 つの面の差の大きさ**。
