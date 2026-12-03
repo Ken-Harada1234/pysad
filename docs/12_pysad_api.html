@@ -957,7 +957,7 @@ FFS; USE RING; CELL; CALC; ...
 </table>
 <p>形式は <code>madx</code> (<code>.madx</code> <code>.mad</code> <code>.seq</code>)・<code>elegant</code> (<code>.lte</code>)・<code>ocelot</code> (<code>.py</code>)・<code>at</code> (<code>.m</code> <code>.mat</code> <code>.json</code>)・<code>sad</code> (<code>.sad</code>)。内部は <code>lio_model.py</code> の中立の表現 (<code>LatticeData</code>) を経由し、形式ごとに
 <code>lio_madx.py</code>・<code>lio_elegant.py</code>・<code>lio_ocelot.py</code>・<code>lio_at.py</code>・<code>lio_sad.py</code> が読み書きします。</p>
-<p>試験: <code>test_v261_lattice_io.py</code> (28 件。外部のコードとの比較 (MAD-X・pyAT) は、無い環境では skip)。</p>
+<p>試験: <code>test_v261_lattice_io.py</code> (29 件。外部のコードとの比較 (MAD-X・pyAT) は、無い環境では skip)、RF の位相の規約は <code>test_lattice_io_rf_phase.py</code> (26 件。MAD-X・pyAT・Ocelot との比較は、無い環境では skip)。</p>
 <h3 id="11e-pyfuncpy--sad-の台本から-python-の関数を呼ぶ-sadregisterpythoneval式">11e. pyfunc.py — SAD の台本から Python の関数を呼ぶ (<code>sad.register</code>・<code>PythonEval["式"]</code>)</h3>
 <p>実例つきの説明は <a href="38_sad_and_python.html"><code>38_sad_and_python.md</code></a> (SAD の中で Python、Python の中で SAD)。</p>
 <p>SAD の台本の中の <code>名前[引数]</code> の 1 か所だけを、Python の関数にする。<strong>式の単位</strong>で呼ぶので、<code>Do[]</code>・<code>If[]</code>・<code>Module[]</code> の中でも、SAD の構造と評価の順序は、そのまま。

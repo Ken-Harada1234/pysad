@@ -9,7 +9,10 @@ Ocelot のラティス (Python のファイル) の書き出し (`write_ocelot`)
   数値の変数 (`E_TOT = 3.0`、`pi`)、`lat = MagneticLattice(seq)` だけを解釈する (許可した要素のクラスだけ。それ以外の文は警告して無視する)。
 
 単位 (Ocelot 24.12 のコンストラクタで確認): k1 [1/m²]・k2 [1/m³] は局所の強さ、angle・e1・e2 [rad]、`gap` は全ギャップ [m]、Cavity の `v` [GV]・`phi` [度]・`freq` [Hz]。
-BEND の K1 の定義は 'lin' (B' 一様) と仮定する (未確認)。RF の位相の規約・Multipole の `kn` の規約・RBend の長さ・端の角は未確認 (警告を出す)。
+BEND の K1 の定義は 'lin' (B' 一様) と仮定する (未確認)。Multipole の `kn` の規約・RBend の長さ・端の角は未確認 (警告を出す)。
+RF の位相: Ocelot の Cavity の `phi` は、電圧の山からの角度 [度] (phi = 0 で V だけ加速)。SAD は δ += V/(p0 c) sin(k z − φ) (φ = 0 は加速なし) なので、phi = 90° + φ。
+  Ocelot 24.12 の track で、φ = 0.1 (phi = 95.7296°) の Δp が SAD と 7 桁一致。phi がちょうど 90° (φ = 0) の Cavity は、Ocelot 24.12 の track が NaN を返す
+  (行列は有限)。書き出しのときに警告を出す。
 限界・未確認は docs/37_lattice_io.md。
 """
 from __future__ import annotations
@@ -93,7 +96,12 @@ def write_ocelot(data: LatticeData, path: Optional[str] = None, periods: bool = 
             if msg not in data.warnings:
                 data.warnings.append(msg)
         elif e.kind == 'cavity':
-            defs.append("%s = Cavity(l=%s, v=%s, phi=%s, freq=%s, eid=%s)" % (v, _num(e.L), _num(p.get('volt', 0.0) * 1e-9), _num(math.degrees(p.get('phi') or 0.0)),
+            ph_oc = 90.0 + math.degrees(p.get('phi') or 0.0)          # Ocelot の phi は山からの角度。SAD の φ = 0 (加速なし) は 90°
+            if abs(math.cos(math.radians(ph_oc))) < 1e-12:
+                msg = 'RF 空洞 %s は加速なしの位相 (Ocelot の phi = 90°)。Ocelot 24.12 の track は、この位相の Cavity で NaN を返す (行列・twiss は有限)' % e.name
+                if msg not in data.warnings:
+                    data.warnings.append(msg)
+            defs.append("%s = Cavity(l=%s, v=%s, phi=%s, freq=%s, eid=%s)" % (v, _num(e.L), _num(p.get('volt', 0.0) * 1e-9), _num(ph_oc),
                                                                               _num(p.get('freq', 0.0)), eid))
         elif e.kind == 'monitor':
             defs.append("%s = Monitor(l=%s, eid=%s)" % (v, _num(e.L), eid))
@@ -244,8 +252,9 @@ class _Reader:
             w.append('要素 %s: Multipole の kn の規約 (MAD-X の knl と同じとした) は未確認' % eid)
             e = Elem('mult', eid, 0.0, {'knl': [float(x) for x in kn]})
         elif ctor in ('Cavity', 'TWCavity', 'TDCavity'):
-            w.append('要素 %s: RF の位相の規約 (phi [度] = SAD の φ とした) は未確認' % eid)
-            e = Elem('cavity', eid, L, {'volt': num('v') * 1e9, 'freq': num('freq'), 'phi': math.radians(num('phi'))})
+            if ctor != 'Cavity':
+                w.append('要素 %s: %s を RF 空洞として読んだ (位相の規約は Cavity と同じとした。未確認)' % (eid, ctor))
+            e = Elem('cavity', eid, L, {'volt': num('v') * 1e9, 'freq': num('freq'), 'phi': math.radians(num('phi') - 90.0)})      # phi = 90° + φ
         elif ctor == 'Monitor':
             e = Elem('monitor', eid, L)
         elif ctor == 'Marker':

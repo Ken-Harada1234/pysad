@@ -384,6 +384,7 @@ py -3.12 -m pytest pysad/tests/script_tests/test_wake.py -q  (1 ファイルだ�
 | [`test_v251_space_path.py`](test_v251_space_path.py) | 4 | 空白を含むパスでの GUI (Tk) の接点: tclbridge.space_free_dir の試験。 |
 | [`test_v253_bend_k1_edge_closed_form.py`](test_v253_bend_k1_edge_closed_form.py) | 9 | K1≠0 かつ E1・E2≠0 の偏向磁石 (複合機能) の 3 次の閉形式 (bendnl.bend_analytic_h3: 本体 (h/2)x(px²+py²) + (K1 h/6)x³ の Gauss 積分 + 端の閉形式) と、 |
 | [`test_v261_lattice_io.py`](test_v261_lattice_io.py) | 29 | ラティスの読み書き (MAD-X・elegant・Ocelot・AT・SAD): pysad.latticeio、台本の ImportLattice[]・ExportLattice[]、コマンド pysad-convert。docs/37_lattice_io.md。 |
+| [`test_lattice_io_rf_phase.py`](test_lattice_io_rf_phase.py) | 26 | ラティスの読み書きの RF の位相の規約 (MAD-X `lag`・elegant `PHASE`・AT `TimeLag`・Ocelot `phi`): 書き出しの値、往復、SAD の空洞のキックとの比較 (MAD-X・pyAT・Ocelot は、あるときだけ) |
 | [`test_epicssad_readonly.py`](test_epicssad_readonly.py) | 10 | EPICS の関数の読み取り専用版 (`pysad/epicssad_readonly.py`): 元との一致・書き込みの処理が無いこと・どの設定でも書けないこと |
 | [`test_epics_pyepics.py`](test_epics_pyepics.py) | 0 | EPICS の関数 (`pysad/epicssad.py`) を、偽の IOC (caproto・`epics_demo_ioc.py`) と pyepics で試験する (**41 件のうち 31 件**。pyepics・caproto が無い環境では skip で、収集は 0 件。`PYSAD_EPICS_SITE`・`PYSAD_EPICS_PYTHON` で別の環境のものを指定できる)。戻り値の形・書き込みの型変換 (K64 の gs と比べて合わせた)・失敗・速度・読み取り専用版 |
 

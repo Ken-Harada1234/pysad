@@ -10,6 +10,7 @@
 
 ## 未公開
 
+- **ラティスの書き出し・読み込みの RF の位相の符号を直した** (`lio_madx.py`・`lio_elegant.py`・`lio_at.py`・`lio_ocelot.py`): SAD の空洞のキックは Δδ = (V/p₀c) sin(kz − φ) (z > 0 が先行) で、同じキックになるのは MAD-X `lag = 0.5 + φ/2π`、elegant `PHASE = 180° + φ`、AT `TimeLag = −(φ/2π) c/f`、Ocelot `phi = 90° + φ`。2.7.5 までは φ の符号が逆で (φ = 0 は同じ)、Ocelot は `phi` = φ としていた (φ = 0 でも山の位相になっていた)。3 GeV・1 MV・500 MHz・φ = 0.1 の空洞の Δδ が、MAD-X 5.09.01・elegant・pyAT 0.9.0・Ocelot 24.12 で、SAD (pysad と、受け取ったままの gs) と 6〜8 桁で同じ。**2.7.5 までの版で書いたファイルに φ ≠ 0 の空洞があるとき (Ocelot は RF 空洞があるとき) は、書き直すこと**。Ocelot 24.12 の `track` は、加速なしの位相 (`phi = 90°`) の `Cavity` で NaN を返すので、書き出しのときに警告する。試験 `test_lattice_io_rf_phase.py` (26 件)。docs/37 §3。
 - **`TRCOD FIXCOD`・`MVCOD`・`STNCOD` (k64 モード) が、バグを直した K64 の gs と全行一致する** (`measure.py`): 直した gs では、これらのコマンドは `Twiss["RDX"]`・`Twiss["DDX"]` (REFERENCE の参照の層) を変えない (別の層 `twiss(*,ndim,*)` と私用の写しに書く)。参照を変えるのは `REF` だけ。これまで pysad は両モードとも参照を更新していた。v2 は従来どおり参照を更新する (設計。K64 のソースの読みによる)。試験 `test_trcod_fixed_gs.py`。
 
 ## v2.7.5 (2026-12-03)

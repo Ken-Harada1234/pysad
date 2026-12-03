@@ -131,7 +131,7 @@ MAIN 層 (toplvl.f)   要素定義 / LINE / 数値代入 / FFS, TRACK, EMIT の�
 
 ## 5. pysad のモジュール地図
 
-pysad は `pysad/` の 120 本の Python ファイル (計 87153 行。2026-12-03 に実測) でできている。次の表は、SAD の機能ごとにどのモジュールが受け持つか (内容)、行数、翻訳元の SAD のファイル (直訳元) を並べたものである。表は上から、MAIN 部・光学・エミッタンス・マッチング・追跡・機能別・台本・FFS の順に近い。
+pysad は `pysad/` の 120 本の Python ファイル (計 87166 行。2026-12-03 に実測) でできている。次の表は、SAD の機能ごとにどのモジュールが受け持つか (内容)、行数、翻訳元の SAD のファイル (直訳元) を並べたものである。表は上から、MAIN 部・光学・エミッタンス・マッチング・追跡・機能別・台本・FFS の順に近い。
 
 | モジュール | 行数 | 内容 | 直訳元 |
 |---|---:|---|---|
@@ -187,7 +187,7 @@ pysad は `pysad/` の 120 本の Python ファイル (計 87153 行。2026-12-0
 | epicsmon.py | 199 | EPICS の監視 (`CaMonitor`) を pyepics で動かす。SAD の `Packages/CaSad2c.n` のクラスをそのまま使い、その下の組み込み関数 (`EPICS$CaOpen`・`EPICS$CaAddEvent`・`EPICS$CaPendIO` など) を pyepics で作る。`After`・`TkWait` が要るので、画面の接点 (`PYSAD_GUI=1`) を有効にしたときだけ動く。書き込み (`mon@Put`) は無い。本物の制御系では未確認 (偽の IOC の試験と gs の出力との照合だけ)。docs/38 §6.1、docs/20 §4.1 | — |
 | notebook.py | 539 | Jupyter の notebook に貼った SAD のラティスとコマンドの実行 (`%%sad`、`-q`)・`%sad_help`・タブ補完・`sad.table`・図のインライン表示 (docs/12 §11b) | — |
 | widgets.py | 273 | notebook の ipywidgets 部品: `sad.zoom` (磁石配置つきの光学図の区間の拡大・縮小)・`sad.explore` (滑り棒) (docs/12 §11b) | — |
-| latticeio.py / lio_model.py / lio_madx.py / lio_elegant.py / lio_ocelot.py / lio_at.py / lio_sad.py | 132 / 281 / 684 / 348 / 325 / 432 / 164 | 他のコード (MAD-X・elegant・Ocelot・AT) のラティスの読み書き。台本の `ImportLattice[]`・`ExportLattice[]`、コマンド `pysad-convert` (docs/37、docs/12 §11d) | — |
+| latticeio.py / lio_model.py / lio_madx.py / lio_elegant.py / lio_ocelot.py / lio_at.py / lio_sad.py | 132 / 281 / 686 / 349 / 334 / 433 / 164 | 他のコード (MAD-X・elegant・Ocelot・AT) のラティスの読み書き。台本の `ImportLattice[]`・`ExportLattice[]`、コマンド `pysad-convert` (docs/37、docs/12 §11d) | — |
 | fitroot.py / miscfn.py / fileops.py | 692 / 605 / 618 | Fit・FindRoot・NIntegrate・FitGaussian、DownhillSimplex、SingularValues、システム・ファイル関数、Parallelize (docs/06) | tffindroot.f, Fit.n, D.n, optimize.n, Matrix.n, FileSystem.n, shared.n |
 | corr.py / pkgload.py | 296 / 167 | ResponseMatrix・LinearSolveConditioned・Master と、Packages/*.n (CorrectOrbit・MakeBump・Monitor・Steer・OptimizeOptics・D・rational など) の自動読み込み (docs/06) | pgrmat.f, pgsolvcond.f, pmicad.f, pgmast.f, correction.n ほか |
 | ffsextra.py | 510 | FFS の VARIABLES・ATTRIBUTE・MATRIX・SHOW・VARY・RECOVER・REVERSE・STATUS・PRINT・EXECUTE・OUTPUT/APPEND/CLOSE・INPUT/READ (docs/04) | tfvars.f, tfattr.f, tfmat.f, tshow.f, tffsa.f |

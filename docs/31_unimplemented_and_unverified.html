@@ -1937,7 +1937,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 </tr>
 <tr>
 <td>RF の位相</td>
-<td>φ = 0 は確認。<strong>φ ≠ 0 は、書き出し・読み込みの式の φ の符号が逆</strong> (AT で確認: SAD の φ は pyAT 0.9.0 の <code>TimeLag = −(φ/2π) c/f</code> に当たる。今の式は + )。MAD-X・elegant も同じとみられるが未確認 (docs/37 §3)</td>
+<td>確認済み (φ = 0.1 の空洞の Δδ が、MAD-X・elegant・pyAT・Ocelot で SAD と同じ: docs/37 §3)。Ocelot 24.12 の <code>track</code> は、加速なしの位相 (<code>phi = 90°</code> = SAD の φ = 0) の <code>Cavity</code> で NaN を返す (書き出しのときに警告)。放射つきの同期位相・縦方向の運動 (νs) を、他のコードと比べてはいない</td>
 </tr>
 <tr>
 <td>Ocelot</td>

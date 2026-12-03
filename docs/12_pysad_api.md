@@ -430,7 +430,7 @@ SAD の FFS コマンド・SADScript の関数・特別変数・フラグ・要�
 形式は `madx` (`.madx` `.mad` `.seq`)・`elegant` (`.lte`)・`ocelot` (`.py`)・`at` (`.m` `.mat` `.json`)・`sad` (`.sad`)。内部は `lio_model.py` の中立の表現 (`LatticeData`) を経由し、形式ごとに
 `lio_madx.py`・`lio_elegant.py`・`lio_ocelot.py`・`lio_at.py`・`lio_sad.py` が読み書きします。
 
-試験: `test_v261_lattice_io.py` (28 件。外部のコードとの比較 (MAD-X・pyAT) は、無い環境では skip)。
+試験: `test_v261_lattice_io.py` (29 件。外部のコードとの比較 (MAD-X・pyAT) は、無い環境では skip)、RF の位相の規約は `test_lattice_io_rf_phase.py` (26 件。MAD-X・pyAT・Ocelot との比較は、無い環境では skip)。
 
 ### 11e. pyfunc.py — SAD の台本から Python の関数を呼ぶ (`sad.register`・`PythonEval["式"]`)
 

@@ -7,7 +7,8 @@ AT (Matlab 版・pyAT) のラティスの書き出し (`write_at`) と読み込�
 
 規約 (pyAT 0.9.0 と Matlab AT 2.6 で確認): PolynomB[n] = k_n / n! (四極 k1 = PolynomB[1]、六極 K2 = 2 PolynomB[2]、八極 k3 = 6 PolynomB[3])、
   BEND は BendingAngle・EntranceAngle・ExitAngle [rad] (MAD-X の angle・e1・e2 と同じ)、FullGap = 2 hgap、FringeInt1・FringeInt2 = fint、
-  RF は Voltage [V]・Frequency [Hz]・HarmNumber・Energy [eV]・TimeLag [m] (δ += −V/E sin(2π f ((ct − TimeLag)/c)); SAD の φ = 0 が TimeLag = 0、TimeLag = (φ/2π) c/f)。
+  RF は Voltage [V]・Frequency [Hz]・HarmNumber・Energy [eV]・TimeLag [m] (AT は δ += −V/E sin(2π f (ct − TimeLag)/c)、ct は遅れが正。SAD は δ += V/(p0 c) sin(k z − φ)、z = −ct は先行が正。
+  同じ kick にするには TimeLag = −(φ/2π) c/f。φ = 0 は TimeLag = 0。pyAT 0.9.0 の RFCavity で φ = 0.1 の Δδ が SAD と 7 桁一致)。
   Energy は全エネルギー [eV] (電子)。積分は 4 次の対称積分 (PassMethod = StrMPoleSymplectic4Pass など) で、刻み数 NumIntSteps (既定 10) を細かくすると、
   解析的な行列の方式 (MAD-X・pysad) との差が減る (FODO のチューンで 刻み 10: 3e-6、100: 5e-10)。
 限界・未確認は docs/37_lattice_io.md。
@@ -80,7 +81,7 @@ def to_at_elements(data: LatticeData, steps: int = 10, exact: bool = False):
         elif e.kind == 'cavity':
             f = float(p.get('freq', 0.0))
             d.update(PassMethod='RFCavityPass', Voltage=float(p.get('volt', 0.0)), Frequency=f, HarmNumber=int(round(f * C / C_LIGHT)) if f and C else 0,
-                     Energy=E, TimeLag=(float(p.get('phi', 0.0) or 0.0) / (2 * math.pi)) * (C_LIGHT / f) if f else 0.0, Class='RFCavity')
+                     Energy=E, TimeLag=-(float(p.get('phi', 0.0) or 0.0) / (2 * math.pi)) * (C_LIGHT / f) if f else 0.0, Class='RFCavity')
         elif e.kind == 'monitor':
             d.update(PassMethod='IdentityPass', Class='Monitor')
         else:
@@ -220,7 +221,7 @@ def from_at_element(d: Dict[str, object], warns: List[str]) -> Optional[Elem]:
                                     'e2': float(d.get('ExitAngle', 0.0) or 0.0), 'hgap': gap / 2.0, 'fint': float(d.get('FringeInt1', 0.0) or 0.0)})
     if pm in ('RFCavityPass', 'CavityPass') or cls in ('RFCavity', 'Cavity'):
         f = float(d.get('Frequency', 0.0) or 0.0)
-        return Elem('cavity', nm, L, {'volt': float(d.get('Voltage', 0.0) or 0.0), 'freq': f, 'phi': 2 * math.pi * f * float(d.get('TimeLag', 0.0) or 0.0) / C_LIGHT if f else 0.0,
+        return Elem('cavity', nm, L, {'volt': float(d.get('Voltage', 0.0) or 0.0), 'freq': f, 'phi': -2 * math.pi * f * float(d.get('TimeLag', 0.0) or 0.0) / C_LIGHT if f else 0.0,
                                       'harm': int(d.get('HarmNumber', 0) or 0)})
     if pm == 'ThinMPolePass' or cls == 'ThinMultipole':
         n = max(len(pb), len(pa), 1) - 1

@@ -9,8 +9,9 @@ elegant のラティス (.lte) の書き出し (`write_elegant`) と読み込み
   KSEXT・SEXT・KOCT・OCTU・MULT・RFCA・RFCW・MARK・MONI・HMON・VMON・WATCH・KICKER 類 (長さだけ)。パラメータの値は数値だけ (rpn 式・`%` の変数は読めない)。
 
 BEND の K1: elegant の CSBEND の K1 は B' 一様 ('lin')。SAD (log) の BEND は、K2 = −h K1 を足して書く (lio_model.py)。
-RF の位相: elegant は kick = V sin(2π f t + PHASE) (t は遅れが正)。SAD の PHI = 0 (放射なしの安定な位相) は PHASE = 180° (遷移エネルギーより上の電子リングの安定な位相と同じ)。
-  φ = 0 の対応だけ確認 (MAD-X の PTC で安定)。φ ≠ 0 の符号は未確認。
+RF の位相: elegant は kick = V sin(2π f t + PHASE) (t は遅れが正)。SAD は δ += V/(p0 c) sin(k z − φ) (z = −c t は先行が正) = V/(p0 c) sin(2π f t + π + φ)。
+  同じ kick にするには PHASE = 180° + φ (φ = 0 は PHASE = 180°。遷移エネルギーより上の電子リングの、放射なしの安定な位相)。
+  elegant の RFCA で、φ = 0.1 の Δδ が SAD と 6 桁一致 (表示の桁)。
 限界・未確認は docs/37_lattice_io.md。
 """
 from __future__ import annotations
@@ -95,7 +96,7 @@ def write_elegant(data: LatticeData, path: Optional[str] = None, line_name: Opti
                 names.append(mn)
         elif e.kind == 'cavity':
             parts = ['L=%s' % _num(e.L), 'VOLT=%s' % _num(p.get('volt', 0.0)), 'FREQ=%s' % _num(p.get('freq', 0.0)),
-                     'PHASE=%s' % _num(180.0 - math.degrees(p.get('phi') or 0.0))]
+                     'PHASE=%s' % _num(180.0 + math.degrees(p.get('phi') or 0.0))]
             defs.append('%s: RFCA, %s' % (nm, ', '.join(parts)))
         elif e.kind == 'monitor':
             defs.append('%s: MONI%s' % (nm, (', L=%s' % _num(e.L)) if e.L else ''))
@@ -344,5 +345,5 @@ def _make(name: str, d: tuple, warns: List[str]) -> List[Elem]:
             return [Elem('drift', name + '_L', L), Elem('mult', name, 0.0, {'knl': knl})]
         return [Elem('mult', name, 0.0, {'knl': knl})]
     if kind == 'cavity':
-        return [Elem('cavity', name, L, {'volt': num('VOLT'), 'freq': num('FREQ'), 'phi': math.radians(180.0 - num('PHASE', 180.0))})]
+        return [Elem('cavity', name, L, {'volt': num('VOLT'), 'freq': num('FREQ'), 'phi': math.radians(num('PHASE', 180.0) - 180.0)})]
     return [Elem('marker', name, 0.0)]

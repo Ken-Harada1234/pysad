@@ -440,7 +440,7 @@ K64 にない機能 ([docs/37](37_lattice_io.md))。gs との照合ではなく�
 |---|---|
 | チューン | 全コードで 3e-8 以内 (AT は積分の刻み数 100) |
 | クロマティシティ | MAD-X の PTC・elegant の `SBEN` と 2e-5 以内。MAD-X の通常の `twiss`・elegant の `CSBEND`・Xsuite・AT の既定の BEND は差が出る (模型の違い。elegant の `CSBEND`・Xsuite の原因は未特定) |
-| RF の位相 | φ = 0 は確認。**φ ≠ 0 は、書き出し・読み込みの式の φ の符号が逆** (AT で確認: SAD の φ は pyAT 0.9.0 の `TimeLag = −(φ/2π) c/f` に当たる。今の式は + )。MAD-X・elegant も同じとみられるが未確認 (docs/37 §3) |
+| RF の位相 | 確認済み (φ = 0.1 の空洞の Δδ が、MAD-X・elegant・pyAT・Ocelot で SAD と同じ: docs/37 §3)。Ocelot 24.12 の `track` は、加速なしの位相 (`phi = 90°` = SAD の φ = 0) の `Cavity` で NaN を返す (書き出しのときに警告)。放射つきの同期位相・縦方向の運動 (νs) を、他のコードと比べてはいない |
 | Ocelot | チューンと、六極の寄与 Δξ (追跡 + FFT。2 次の写像 `SecondTM`) を確認。自然クロマティシティは ASTRID2 の垂直が 3% 違う (原因未特定)。`Multipole` の `kn`・`RBend`・RF の位相は未確認 |
 | elegant | `MULT` の `KNL`・`RBEN`・rpn 式は未確認・未対応 |
 | AT | Matlab 版は AT 2.6 だけ。2.7 以降 (物理定数が CODATA 2022)・`atrbend`・`.mat` を Matlab で読むことは未確認 |

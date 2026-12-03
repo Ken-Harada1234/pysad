@@ -97,9 +97,11 @@ def _attrs(e: Elem) -> str:
             parts.append('volt=' + _num(p['volt'] * 1e-6))                # [MV]
         if p.get('freq'):
             parts.append('freq=' + _num(p['freq'] * 1e-6))                # [MHz]
-        # RF の位相の規約: SAD は δ += V sin(φ − k z) (z = −cΔt)、MAD-X は pt += V sin(2π (lag − f t)) (t = Δt)。同じ kick にするには lag = 1/2 − φ/2π
-        # (φ = 0 は lag = 0.5。MAD-X の「遷移エネルギーより上の電子リングの、放射なしの安定な位相は lag = 0.5」と同じ)
-        parts.append('lag=' + _num(0.5 - (p.get('phi') or 0.0) / (2 * math.pi)))
+        # RF の位相の規約: SAD は δ += V/(p0 c) sin(k z − φ) (z > 0 が先行)、MAD-X は pt += V/(p0 c) sin(2π lag − k t) (t = −cΔt は先行が正)。
+        # sin(k z − φ) = sin(π + φ − k z) なので、同じ kick にするには lag = 1/2 + φ/2π
+        # (φ = 0 は lag = 0.5。MAD-X の「遷移エネルギーより上の電子リングの、放射なしの安定な位相は lag = 0.5」と同じ。
+        #  MAD-X 5.09.01 の track で、φ = 0.1 の pt が SAD の Δδ と 8 桁一致)
+        parts.append('lag=' + _num(0.5 + (p.get('phi') or 0.0) / (2 * math.pi)))
     return ', '.join(parts)
 
 
@@ -553,7 +555,7 @@ def _elem_from(p: _Parser, ev: _Eval, name: str, warns: List[str]) -> Elem:
     if cls == 'multipole':
         return Elem('mult', disp, 0.0, {'knl': arr('knl'), 'ksl': arr('ksl')})
     if cls == 'rfcavity':
-        return Elem('cavity', disp, L, {'volt': num('volt') * 1e6, 'freq': num('freq') * 1e6, 'phi': math.pi - num('lag') * 2 * math.pi, 'harm': int(num('harmon'))})
+        return Elem('cavity', disp, L, {'volt': num('volt') * 1e6, 'freq': num('freq') * 1e6, 'phi': (num('lag') - 0.5) * 2 * math.pi, 'harm': int(num('harmon'))})
     warns.append('要素 %s: 未対応のクラス %s。%s にした' % (disp, cls, 'ドリフト' if L > 0 else 'マーカー'))
     return Elem('drift' if L > 0 else 'marker', disp, L)
 
