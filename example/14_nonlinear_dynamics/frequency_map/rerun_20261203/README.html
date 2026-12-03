@@ -99,6 +99,10 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <td>CALC が要素ごとに作る 4×4 の行列をそのまま使う比較 (x–y の結合があってもよい)。δ = 2% の ASTRID2、垂直のずれ、ずれとロール、挿入光源 (MPW) つき、大きなリング A。v2 と k64</td>
 </tr>
 <tr>
+<td><code>check_calc_vs_tracking_jacobian_4d_kekls_errors.py</code>・<code>.x1.out.txt</code></td>
+<td>同じ 4×4 の比較を、乱数の誤差つきの KEK-LS (<code>example/kek_ls</code> の誤差のモジュール。試験 <code>test_v24_H3_qcod_robust.py</code> の台本) で。v2、v2 で B345 を切った場合、k64</td>
+</tr>
+<tr>
 <td><code>check_calc_vs_tracking_jacobian_by_type.py</code>・<code>.kekls.*.out.txt</code>・<code>.pf2005.*.out.txt</code>・<code>.ddba.*.out.txt</code></td>
 <td>同じ比較を、リングを選んで、要素の種類ごとにまとめる (大きなリング A、PF の 2005 年の設定、DDBA。v2 と k64)</td>
 </tr>
@@ -305,6 +309,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 </tr>
 </tbody>
 </table>
+<p>乱数の誤差つきの KEK-LS (<code>check_calc_vs_tracking_jacobian_4d_kekls_errors.py</code>。v03_68、3 GeV、570.7 m。位置のずれ 40 μm・ロール 0.1 mrad・強さ 4e-4、補正なし。COD は x 1.3 mm・y 2.7 mm、x–y の結合つき): v2 は行列 1.3e-8・チューン (−2.5e-7, −4.2e-8)、偏向磁石の端のフリンジ (B345) だけを切った v2 は偏向磁石の行列 1.1e-5・チューン (+2.1e-4, +2.9e-5)、k64 は 6 極 1.0e-4・チューン (+1.8e-4, −1.4e-4)。</p>
 <p>この方法は、CALC に追跡と同じ入口の軌道を渡すので、出口の軌道の差 (CALC の写像 − 追跡) も出る。v2 は 1e-9 m 以下。k64 は厚い 6 極で 2e-7 m (MPW つき、軌道のずれ 5.9 mm) まで違う。</p>
 <ul>
 <li><strong>読み方</strong>:<ul>

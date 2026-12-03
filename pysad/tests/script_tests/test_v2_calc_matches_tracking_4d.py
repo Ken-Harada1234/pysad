@@ -7,7 +7,7 @@ CALC の 4×4 の行列 (lattice._el_cod_step) が、追跡の 1 要素の写像
 この試験は、その整合がどの要素の種類でも保たれていることを見張る (新しい修正で CALC か追跡の片方だけを変えると落ちる)。
 
 場合: ASTRID2 (0.58 GeV、周長 45.7 m) の (1) δ = 2%、(2) 四極に垂直のずれ (垂直の COD、6 極で x–y が結合)、(3) 四極と偏向磁石にずれとロール、
-(4) 挿入光源 (MPW) つきの δ = 1%。RFSW・RAD OFF。CALC に渡す入口の軌道は追跡の中心の粒子の座標 (同じ軌道の上で比べる)。
+(4) 挿入光源 (MPW) つきの δ = 1%、(5) 6 極を K2・K3・K1 つきの厚い MULT に替えた δ = 2%。RFSW・RAD OFF。CALC に渡す入口の軌道は追跡の中心の粒子の座標 (同じ軌道の上で比べる)。
 """
 import io
 import os
@@ -24,6 +24,8 @@ ASTRID = os.path.join(ROOT, 'example', 'astrid', 'lattice', 'ASTRID2_v01_01.sad'
 MPW = os.path.join(ROOT, 'example', 'astrid', 'lattice', 'ASTRID2_v01_02_id.sad')
 QF3 = 'QF3 = ( L =0.1800 K1 =5.939500*0.1800 )'
 BH = 'BH = (L = 0.8500 ANGLE = 0.523599 K1 = -1.678200*0.8500  E1=0 E2=0)'
+SEXT = ' SEXT   SD      =(L =.15  K2 =-11.729486011842393 )\n        SF      =(L =.075 K2 =8.681418961367605 )'
+MULT = ' MULT   SD      =(L =.15  K2 =-11.729486011842393 K3=30 )\n        SF      =(L =.075 K2 =8.681418961367605 K1=0.01 )'
 pytestmark = pytest.mark.skipif(not (os.path.exists(ASTRID) and os.path.exists(MPW)), reason='example/astrid/lattice のラティスが無い (clone のリポジトリにだけある)')
 
 
@@ -35,6 +37,9 @@ def source(case):
     assert s.count(QF3) == 1 and s.count(BH) == 1
     if case == 'dy':
         s = s.replace(QF3, QF3[:-1] + 'DY=0.0003 )')
+    elif case == 'mult':              # 6 極を、K2・K3・K1 つきの厚い MULT に替える
+        assert s.count(SEXT) == 1
+        s = s.replace(SEXT, MULT)
     elif case == 'err':
         s = s.replace(QF3, QF3[:-1] + 'DX=0.0002 DY=0.0003 ROTATE=0.001 )').replace(BH, BH[:-1] + ' ROTATE=0.0005 DY=0.0002)')
     return s, 'RING'
@@ -83,7 +88,7 @@ def mode():
 
 
 # (場合、δ、軌道のずれの下限 x・y [m])。下限は、比べる軌道が実際にずれていることの確認
-CASES = [('nominal', 0.02, 4e-3, 0.0), ('dy', 0.0, 0.0, 1e-3), ('err', 0.0, 1e-3, 5e-4), ('mpw', 0.01, 4e-3, 0.0)]
+CASES = [('nominal', 0.02, 4e-3, 0.0), ('dy', 0.0, 0.0, 1e-3), ('err', 0.0, 1e-3, 5e-4), ('mpw', 0.01, 4e-3, 0.0), ('mult', 0.02, 4e-3, 0.0)]
 
 
 @pytest.mark.parametrize('case,delta,xmin,ymin', CASES)

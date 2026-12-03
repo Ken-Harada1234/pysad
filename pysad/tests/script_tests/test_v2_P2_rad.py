@@ -384,7 +384,15 @@ def test_k1_bend_face_model_matches_exact_hard_edge_map(v2_mode, e, k1):
                 cc, _m = lattice._bend_element_cod_matrix(el, np.array(c, float))
                 t = np.asarray(track6n.track_particles_fast([el], np.array([c], float), 1, ffs.momentum(), 0.0, False, False, False, circ=2 * X._L)[0])
                 ex = X.exact_map(c, el.K1, e * X._TH, e * X._TH, quad=edge)
-                assert np.abs(cc[:2] - ex).max() < 3e-10 and np.abs(t[:2] - ex).max() < 1e-9, (edge, c)
+                # B345 (2026-12-04): 追跡 (tbendi の ttfrin) と同じく、v2 の CALC も両端に四極成分の非線形フリンジ (tqfrie、±K1) を掛ける。
+                # 厳密な写像 (フリンジなしの硬い端) の前後に同じフリンジを掛けたものと比べる (y = 0 の軌道。フリンジの分は K1 x³/12 で、x = 3 mm・K1 = 0.3 のとき 7e-10)
+                ak, al = float(el.K1) * float(el.L), float(el.L)
+                fr = lambda v, sg: lattice._tqfrie_cod(np.array([v[0], v[1], 0.0, 0.0, 0.0, dl]), sg * ak, al)[:2]
+                cin = list(c)
+                cin[0], cin[1] = fr(c, 1.0)
+                exf = fr(X.exact_map(cin, el.K1, e * X._TH, e * X._TH, quad=edge), -1.0)
+                assert np.abs(cc[:2] - exf).max() < 3e-10 and np.abs(t[:2] - exf).max() < 1e-9, (edge, c)
+                assert np.abs(cc[:2] - t[:2]).max() < 3e-10, (edge, c)          # CALC の写像と追跡が合う (B345 の前は、K1 = 0.3・x = 3 mm でフリンジの分 7e-10 違った)
                 if edge == 'face':
                     other = X.exact_map(c, el.K1, e * X._TH, e * X._TH, quad='radial')
                     diffs.append(np.abs(ex - other).max())

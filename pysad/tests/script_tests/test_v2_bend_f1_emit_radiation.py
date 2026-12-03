@@ -85,10 +85,12 @@ def test_v2_is_continuous_between_k1_zero_and_tiny_k1():
     """K1 = 0 の分岐と K1 ≠ 0 の分岐 (断片ごとに放射する) が、K1 → 0 でつながる。K64 は 3% 跳ぶ"""
     a = emit('FRINGE=3 F1=0.1', 'v2')[0]
     b = emit('FRINGE=3 F1=0.1 K1=1e-9', 'v2')[0]
-    assert a == pytest.approx(b, rel=3e-5)
+    assert a == pytest.approx(b, rel=1e-6)          # B346 の後は 2.5e-7 (B346 の前は、K1 ≠ 0 の分岐の断片の角の和が ANGLE·al/al0 で、1.3e-5 の段差があった)
     ka = emit('FRINGE=3 F1=0.1', 'k64')[0]
     kb = emit('FRINGE=3 F1=0.1 K1=1e-9', 'k64')[0]
-    assert kb == pytest.approx(b, rel=1e-9)                        # K1 ≠ 0 の分岐は両モードで同じ
+    # K1 ≠ 0 の分岐は、放射の呼び方は両モードで同じ。v2 は、断片の角と K1 を長さの補正の後の長さ al で配る (B346。K64 は補正の前の al0:
+    # 断片の角の和が ANGLE·al/al0 になり、U0 が 2 (al0/al − 1) = 1.4e-5 だけ小さい)。この差だけが残る
+    assert 1.2e-5 < b / kb - 1 < 1.5e-5
     assert kb == pytest.approx(453344.0435, abs=0.01)             # 受け取ったままの K64 の gs の値 (K1 = 1e-9)
     assert ka / kb == pytest.approx(0.96783, abs=2e-5)             # K64: 出口の 1 つめの断片の放射が無い
 

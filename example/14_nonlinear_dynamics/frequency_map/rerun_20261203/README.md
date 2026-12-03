@@ -24,6 +24,7 @@
 | `check_linear_tune_delta_vs_tracking.py`・`.astrid2.out.txt`・`.kekls.out.txt` | δ ≠ 0 の CALC のチューンと、微小振幅 (1 μm) の追跡 + NAFF のチューンを比べる。k64、v2 (端の四極のフリンジを CALC に入れない = B345 の修正の前)、v2 (今) の 3 通り |
 | `check_calc_vs_tracking_jacobian_by_element.py`・`.v2.out.txt` (と `.v2.before_B345`)・`.k64.out.txt` | δ = 2% の閉軌道のまわりで、要素ごとに CALC の行列と追跡の写像の差分のヤコビアンを比べる (ASTRID2。行列の成分ごと) |
 | `check_calc_vs_tracking_jacobian_4d.py`・`.astrid2.*`・`.astrid2_dy.*`・`.astrid2_err.*`・`.mpw.*`・`.kekls.*.out.txt` | CALC が要素ごとに作る 4×4 の行列をそのまま使う比較 (x–y の結合があってもよい)。δ = 2% の ASTRID2、垂直のずれ、ずれとロール、挿入光源 (MPW) つき、大きなリング A。v2 と k64 |
+| `check_calc_vs_tracking_jacobian_4d_kekls_errors.py`・`.x1.out.txt` | 同じ 4×4 の比較を、乱数の誤差つきの KEK-LS (`example/kek_ls` の誤差のモジュール。試験 `test_v24_H3_qcod_robust.py` の台本) で。v2、v2 で B345 を切った場合、k64 |
 | `check_calc_vs_tracking_jacobian_by_type.py`・`.kekls.*.out.txt`・`.pf2005.*.out.txt`・`.ddba.*.out.txt` | 同じ比較を、リングを選んで、要素の種類ごとにまとめる (大きなリング A、PF の 2005 年の設定、DDBA。v2 と k64) |
 
 ## 確認スクリプトの結果
@@ -81,6 +82,8 @@
   | ASTRID2 の四極 12 台に DY = 0.3 mm (y の軌道 1.5 mm) | 8.8e-6 (6 極)、チューン (−7.6e-6, −4.8e-5) | 3.7e-9 (四極)、(+6.0e-9, +3.2e-8) |
   | 四極に DX・DY・ロール、偏向磁石にロール・DY | 7.5e-4 (偏向磁石)、(−1.1e-4, −7.5e-5。結合した 2 つのモード、位相の小さい順) | 5.2e-9 (四極)、(+1.6e-8, +2.3e-8) |
   | 挿入光源 (MPW) つき、δ = 1% | 4.7e-5 (6 極)、(−2.7e-4, −5.4e-4) | 6.5e-8 (四極)、(+8.7e-8, −6.1e-7) |
+
+  乱数の誤差つきの KEK-LS (`check_calc_vs_tracking_jacobian_4d_kekls_errors.py`。v03_68、3 GeV、570.7 m。位置のずれ 40 μm・ロール 0.1 mrad・強さ 4e-4、補正なし。COD は x 1.3 mm・y 2.7 mm、x–y の結合つき): v2 は行列 1.3e-8・チューン (−2.5e-7, −4.2e-8)、偏向磁石の端のフリンジ (B345) だけを切った v2 は偏向磁石の行列 1.1e-5・チューン (+2.1e-4, +2.9e-5)、k64 は 6 極 1.0e-4・チューン (+1.8e-4, −1.4e-4)。
 
   この方法は、CALC に追跡と同じ入口の軌道を渡すので、出口の軌道の差 (CALC の写像 − 追跡) も出る。v2 は 1e-9 m 以下。k64 は厚い 6 極で 2e-7 m (MPW つき、軌道のずれ 5.9 mm) まで違う。
 

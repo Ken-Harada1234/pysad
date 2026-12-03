@@ -75,7 +75,7 @@ pre .o { opacity:.8; }
 <p><strong>この文書で分かること</strong>: pysad の計算が、SAD の実行系 K64 (<code>gs</code>) と同じ入力でどこまで同じ結果を出すかの一覧 (ベンチマーク) と、回帰・試験の実行方法と最新の通し結果。
 <strong>前提</strong>: pysad は SAD の Fortran を直訳したもので、検証の基準は gs の出力 (参照値) である。この文書は物理の正しさ (解析式との一致) ではなく、gs との一致を主題にする。物理の式と結果の意味は docs/23 と各機能の文書 (docs/07〜11、13〜18) を見る。
 <strong>読む順</strong>: §0 (表の読み方) → §1 方針 → §3 全レベルの一覧 → §5 最新の結果。ベンチの再実行は §2・§4。 §7 は別の見方で、CALC の線形の光学が追跡の写像の線形化と合うか (K64 の CALC と K64 の追跡の間の差と、v2 での一致) を 4 つのリングで比べた表。</p>
-<p><strong>数値を取った日</strong>: §3 の表は 2026-11-17 (Level 9 の行は 2026-12-01 の gs)、§5.1 の試験件数と回帰は 2026-11-30 の通し (その後の版の通しの件数は、リポジトリ直下の <code>CLAUDE.md</code>)。</p>
+<p><strong>数値を取った日</strong>: §3 の表は 2026-11-17 (Level 9 の行は 2026-12-01 の gs)、§5.1 の試験件数と回帰は 2026-12-04 の未明の通し、§7 は 2026-12-03〜04。</p>
 <h2 id="0-この表は何を意味するか">0. この表は何を意味するか</h2>
 <ul>
 <li><strong>ベンチ (Level)</strong> は、同じ入力 (ラティスとスクリプト) を gs と pysad の両方に与え、出力の数字を突き合わせる検査である。1 つの Level が 1 つの機能 (光学、放射・エミッタンス、追跡、マッチング、スクリプト言語など) を受け持つ。</li>
@@ -564,12 +564,12 @@ SAD 側の表示桁 (10 桁、追跡は 5e-11) が比較の下限。後ろの 2 
 <p>直近の実行結果は <code>pysad/tests/regression_tests/regression_out/&lt;key&gt;.txt</code> (各ベンチの出力。追跡しない) と <code>run_regression.py</code> の標準出力で確認する。表 (§3) の「現在の結果」はこれらの値。</p>
 <h3 id="51-最新の通し-回帰と全試験">5.1 最新の通し (回帰と全試験)</h3>
 <ul>
-<li>回帰 (<code>QUICK=1 PYTHONIOENCODING=utf-8 py -3.12 -u pysad/tests/regression_tests/run_regression.py</code>): <strong>50 ベンチで FAIL 0</strong> (2026-12-03 の夜の実行。274 秒。ほかの計算と同時。午前は 127 秒)。<code>run_regression.py</code> の <code>BENCHES</code> は 50 キー (1, 2, 3a〜3d, 4〜11, 12/12t/12f, 13a, 13b, 14a, 16a, 22e, 24a〜24f, 26a〜26d, 27a/27b, 28a〜28d/28f, 29a〜29e/29a2, 30a/30b, 31a/31b)。
+<li>回帰 (<code>QUICK=1 PYTHONIOENCODING=utf-8 py -3.12 -u pysad/tests/regression_tests/run_regression.py</code>): <strong>50 ベンチで FAIL 0</strong> (2026-12-04 の未明の実行。423 秒。ほかの計算 3 本と同時。単独では 127 秒)。<code>run_regression.py</code> の <code>BENCHES</code> は 50 キー (1, 2, 3a〜3d, 4〜11, 12/12t/12f, 13a, 13b, 14a, 16a, 22e, 24a〜24f, 26a〜26d, 27a/27b, 28a〜28d/28f, 29a〜29e/29a2, 30a/30b, 31a/31b)。
   <code>QUICK=1</code> は遅いもの (7, 12t, 13a, 16a) を SKIP する。その 4 件も単独で実行すると PASS (最大差: 7 が 5.0e-11、12t が 3.5e-11、13a が 4.3e-21、16a が 1.4e-31。2026-11-17 の単独実行の値)。
   KNOWN (PASS*) は §4 の 3 件 (14A の EMIT dz、16A の損失周数 1 個、13A-2 の TWB)。</li>
-<li>全試験 (pytest。<code>py -3.12 -m pytest pysad/tests -q --ignore=pysad/tests/script_tests/test_bend_feeddown.py --ignore=pysad/tests/script_tests/test_coord.py --ignore=pysad/tests/script_tests/test_sext_radiation.py</code>): <strong>3217 通過・35 skip・失敗 0</strong> (2026-12-03 の夜の通し。合計 3252 件・<code>test_*.py</code> 249 ファイル。うち遅い 1 本の 12 件は、同じ日の午前の通しの結果)。<ul>
-<li><strong>走らせ方</strong>: ファイルを 2 組に分けた 2 並列: 1 組目は 1513 通過・21 skip (70 分)、2 組目は 1638 通過・12 skip (51 分)。組の一覧を作った後に足された試験ファイル 8 本は別に走らせ、54 通過・2 skip (40 秒)。遅い <code>test_v2_P5_micado_fitp_oy.py</code> (12 件、約 30 分) は、夜の通しでは走らせていない (午前の通しで 12 通過。夜までの変更は、ラティスの読み書きの RF の位相と、<code>Emittance[]</code> の BEND の F1 の放射だけ)。ほかの計算が同じ計算機で動いていたので、時間は目安。</li>
-<li><strong>通しの間に直した試験</strong>: 2 組目で <code>test_v2_B1_optics.py::test_bend_f1_changes_u0_in_v2</code> が 1 件落ちた。v2 の U0 の比が K64 の gs の比に合うことを確かめていた試験で、B343 の修正 (v2 の <code>Emittance[]</code> の BEND の出口の F1 の放射) で値が変わった。線形の立ち上がりの式の値に合わせて書き直し、そのファイル (42 件) を単独で通した。上の件数は、直した後のもの。</li>
+<li>全試験 (pytest。<code>py -3.12 -m pytest pysad/tests -q --ignore=pysad/tests/script_tests/test_bend_feeddown.py --ignore=pysad/tests/script_tests/test_coord.py --ignore=pysad/tests/script_tests/test_sext_radiation.py</code>): <strong>3224 通過・36 skip・失敗 0</strong> (2026-12-04 の未明の通し。合計 3260 件・<code>test_*.py</code> 250 ファイル。遅い 1 本の 12 件は含まない: 下)。<ul>
+<li><strong>走らせ方</strong>: ファイルを 2 組に分けた 2 並列: 1 組目は 1512 通過・22 skip (85 分)、2 組目は 1638 通過・12 skip (65 分)。組の一覧を作った後に足された試験ファイル 15 本は別に走らせ、74 通過・2 skip。遅い <code>test_v2_P5_micado_fitp_oy.py</code> (12 件、約 30 分) は、この通しでは走らせていない (2026-12-03 の午前の通しで 12 通過。その後の変更は、ラティスの読み書きの RF の位相、<code>Emittance[]</code> の BEND の F1 の放射、CALC・<code>Emittance[]</code> の K1 ≠ 0 の BEND の端のフリンジと K1 の配り方)。ほかの計算が同じ計算機で動いていたので、時間は目安。skip が前の通しより 1 件多いのは、描画の試験 <code>test_plot.py::test_histoplot_and_listcontourplot_match_gs</code> が、この通しでは skip になったため (単独で走らせると通過。ほかの計算と同時に走らせたときの環境による)。</li>
+<li><strong>通しの間に直した試験</strong>: 2 組目で 3 件、別に走らせた 15 本で 1 件落ちた。どれも B345 (v2 の CALC の K1 ≠ 0 の BEND の端のフリンジ) で値が変わった試験で、原因を確かめてから直し、それぞれのファイルを単独で通した。(1) <code>test_v23_U2_bend_k1_def.py::test_default_and_option_api</code>: <code>compat.bend_ecorr_flags()</code> の値 (7) を固定していた。旗 (32) を足したので 39。(2) <code>test_v24_H3_qcod_robust.py</code>: 誤差つきの KEK-LS の v2 の CALC のチューンと COD を 1e-8・1e-9 で固定していた (νy が 2e-4〜6.5e-4 動いた。<code>compat.set_bend_k1_fringe_calc(False)</code> で前の値が 10 桁まで戻ることを確かめた)。(3) <code>test_v2_P2_rad.py::test_k1_bend_face_model_matches_exact_hard_edge_map</code>: CALC の写像を、フリンジなしの厳密な硬い端の写像と 3e-10 で比べていた。厳密な写像の前後に同じフリンジを掛けたものとの比較に直した (CALC 3e-10・追跡 1e-9)。(4) <code>test_v2_bend_f1_emit_radiation.py::test_v2_is_continuous_between_k1_zero_and_tiny_k1</code>: F1 つきの BEND の K1 ≠ 0 の分岐の U0 が両モードで同じ (1e-9) としていた。B346 (v2 の K1 の配り方) で v2 が 1.4e-5 動き、K1 = 0 の分岐と 2.5e-7 でつながるようになったので、その形に直した。上の件数は、直した後のもの。</li>
 <li><strong>試験を起動する台本の注意</strong>: 試験を <code>pytest.main()</code> で起動する台本は、<code>if __name__ == '__main__':</code> の中で呼ぶ (無いと、並列の試験 <code>test_frequency_map_workers_agree</code> の子プロセスが台本を読み直して止まる。試験と pysad の問題ではない)。</li>
 <li><strong>skip の理由</strong>: skip 35 件の理由は、今回も取り直していない。 2026-11-30 の通し (2992 通過・34 skip) で理由を確かめたのは 24 件: IPython・nbformat・ipykernel・ipywidgets が通しの環境に無いために skip する notebook 系の 17 件 (<code>test_notebook_magic.py</code>・<code>test_notebook_convenience.py</code>・<code>test_python_in_sad.py</code>。この 3 ファイルは、IPython などのある Python 3.12 と 3.9 の環境で別に通した)、<code>PYSAD_SLOW=1</code> が要る 2 件、<code>PYSAD_ERR_LATTICE</code> が要る 2 件、POSIX だけの 1 件、<code>ezdxf</code> が無い 1 件、pyepics・caproto が無いために skip する <code>test_epics_pyepics.py</code> の 1 件 (この 24 件は、pyepics・caproto のある環境で別に通した) (残りの 10 件は個別には確かめていない))。</li>
 <li><strong>モード</strong>: gs との数値比較の試験は k64 モード (既定の v2 でなく <code>PYSAD_COMPAT=k64</code>) で走る (<code>pysad/tests/script_tests/conftest.py</code> が既定を k64 にする。docs/28)。</li>
@@ -814,16 +814,24 @@ SAD 側の表示桁 (10 桁、追跡は 5e-11) が比較の下限。後ろの 2 
 <td>6.5e-8 (四極)</td>
 <td>+8.7e-8、−6.1e-7</td>
 </tr>
+<tr>
+<td>KEK-LS (3 GeV、570.7 m) + 乱数の誤差 (補正なし。垂直の COD と結合つき)</td>
+<td>0、x 1.3 mm・y 2.7 mm</td>
+<td>1.0e-4 (6 極)、1.1e-5 (偏向磁石)</td>
+<td>+1.8e-4、−1.4e-4 (結合した 2 つのモード。位相の小さい順)</td>
+<td>1.3e-8 (四極)</td>
+<td>−2.5e-7、−4.2e-8 (同じ)</td>
+</tr>
 </tbody>
 </table>
 <p>読み方:</p>
 <ul>
 <li><strong>k64 (K64 と同じ CALC) の差の主な原因</strong>。(1) 厚い 6 極の CALC の線形化が 2 次の分割で、追跡 (4 次) と違う (docs/30 の B326)。(2) K1 ≠ 0 の偏向磁石の両端の四極成分の非線形フリンジが、追跡にはあって CALC に無い (B345)。(3) ずれ・ロールのある偏向磁石の入口の座標の回転 (B09 など。表の 7 行めの 7.5e-4)。PF の四極の差 (6.4e-7) は、四極の本体の運動学の項の積分の違い (B226・B243) と見ているが、切り分けていない。</li>
-<li><strong>v2 は、どの場合でも要素の行列が 5e-7 以内、チューンが 6e-6 以内で合う</strong> (ASTRID2 の δ = 2% 以外は、行列 1.2e-7 以内・チューン 6e-7 以内)。上の 4 行は方法 (a)、COD・結合・挿入光源つきの行は方法 (b) (水平のずれの行は (a))。ASTRID2 の残り (偏向磁石の y 面 4.2e-7) は、追跡の偏向磁石の端が薄い写像であること (B117) と見ているが、切り分けていない。</li>
+<li><strong>v2 は、どの場合でも要素の行列が 5e-7 以内、チューンが 6e-6 以内で合う</strong> (ASTRID2 の δ = 2% 以外は、行列 1.2e-7 以内・チューン 6e-7 以内)。最後の行 (乱数の誤差つきの KEK-LS) で、偏向磁石の端のフリンジ (B345) だけを切った v2 は、偏向磁石の行列が 1.1e-5、チューンが (+2.1e-4、+2.9e-5) 違う。誤差つきの大きなリングの CALC のチューンに、この項が 2e-4 効く。上の 4 行は方法 (a)、COD・結合・挿入光源つきの行は方法 (b) (水平のずれの行は (a))。ASTRID2 の 6 極を K2・K3・K1 つきの厚い MULT に替えた変形 (δ = 2%) でも、MULT の行列は 1.1e-10 で合う (k64 は 1.8e-5)。ASTRID2 の残り (偏向磁石の y 面 4.2e-7) は、追跡の偏向磁石の端が薄い写像であること (B117) と見ているが、切り分けていない。</li>
 <li>k64 の CALC の値そのものは gs と合う (ASTRID2 の δ = ±2% のチューンを、受け取ったままの K64 の gs と比べて 2e-7 以内)。つまり、この差は pysad の翻訳の差ではなく、K64 の CALC と K64 の追跡の間の差である。</li>
 <li>影響するのは、δ ≠ 0 の線形の光学 (クロマティシティ・δ ごとのチューン・運動量アクセプタンスの見積もり) と、COD のある閉軌道のまわりの光学 (表の最後の行: 軌道のずれ 2.5 mm で、k64 の CALC のチューンは追跡と 1〜2e-4 違う)。設計軌道の光学には出ない (例外: F1 つきの K1 ≠ 0 の偏向磁石は、設計軌道でも K64 の CALC と追跡が合わない。B346。上の 4 つのリングには該当の磁石が無い)。</li>
 </ul>
-<p><strong>未確認・限界</strong>: 誤差なしのラティスは δ = 1% か 2% の 1 点だけ。ずれ・ロールつきは ASTRID2 の 3 例 (同じ値を同じ名前の磁石の全部に入れた例で、乱数の誤差ではない)。SOL のあるリング、RFSW ON の 6 次元の比較、大きなリングの誤差つきはしていない。差分のヤコビアンの誤差は、ドリフトで 3e-11、非線形の強い要素で 1e-8 程度。</p>
+<p><strong>未確認・限界</strong>: 誤差なしのラティスは δ = 1% か 2% の 1 点だけ。ずれ・ロールつきは ASTRID2 の 3 例 (同じ値を同じ名前の磁石の全部に入れた例) と、乱数の誤差つきの KEK-LS の 1 つの種 (位置のずれ 40 μm・ロール 0.1 mrad・強さ 4e-4。<code>example/kek_ls</code> の誤差のモジュール)。SOL のあるリング、RFSW ON の 6 次元の比較はしていない。差分のヤコビアンの誤差は、ドリフトで 3e-11、非線形の強い要素で 1e-8 程度。</p>
 </main><script>
 document.querySelectorAll('table').forEach(function (t) {
   t.querySelectorAll('th').forEach(function (th, i) {
