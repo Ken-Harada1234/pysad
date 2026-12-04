@@ -249,20 +249,19 @@ def set_spin_edge_split(m):
 
 
 # ---------------------------------------------------------------------------------------------
-# EMITDIV の既定 (v2.4.0)。Emittance[]・EMIT の放射の刻みの倍率。K64 の既定は 1 (k64 は常に 1)。
-# 1 では 1 刻みの放射の入れ方が粗く、εx が +1e-3〜+2e-2 大きい (大きなリング A +2.2%、PF +2.2e-3、矩形磁石の小リング +1.4e-3。
-# 実行時間の増加は 0.1 s 以下。docs/28 v2.4.0)。v2 の既定は 4 (大域変数 EMITDIV を台本で与えれば、その値)。
-# EMITDIV = 4 で残る εx の差 (2026-12-04 の測定。physics_guide/scripts/rad_09_emitdiv_convergence_ring.py): 大きなリング A +2.7e-3、PF +1.4e-4。
-# 差は刻みの 2 次で減る (16 で 2.2e-4・9e-6)。EMITDIV と EMITDIVB は積で効く。
+# EMITDIV の既定。Emittance[]・EMIT の放射の刻みの倍率。K64 の既定は 1 (k64 は常に 1)。v2 の既定は 16 (大域変数 EMITDIV を台本で与えれば、その値)。
+# 励起を刻みの終わりに足すので、εx に刻みの 2 次の差が残る (収束値との差。physics_guide/scripts/rad_09_emitdiv_convergence_ring.py):
+#   EMITDIV = 1: 大きなリング A +2.2%、PF +2.2e-3。4: +2.7e-3、+1.4e-4。16: +2.2e-4、+9e-6。64: +1.4e-5、+6e-7。
+# EMITDIV と EMITDIVB は積で効く。物理ガイド 13 章 §6.4。
 # 環境変数 PYSAD_EMITDIV_DEFAULT で変えられる (1 で K64 と同じ)。EMITDIVB・EMITDIVQ の既定は 1 のまま。
 # ---------------------------------------------------------------------------------------------
 def emitdiv_default(pol=False):
-    """Return the default EMITDIV used when the script does not give EMITDIV (1 in k64, 4 in v2, 16 for POL ON spin).
-    EMITDIV の既定 (台本が EMITDIV を与えないとき)。k64 は 1、v2 は 4 (POL ON のスピンの計算は 16: 線形の脱偏極率の刻みの誤差が EMITDIV = 1 で +24%、
-    4 で +20%、16 で +4% (64 で収束 1.87e-8。4.2 GeV・12 MV の FODO。docs/history/v24_RAD.md §4))"""
+    """Return the default EMITDIV used when the script does not give EMITDIV (1 in k64, 16 in v2).
+    EMITDIV の既定 (台本が EMITDIV を与えないとき)。k64 は 1、v2 は 16 (POL ON のスピンの計算も 16: 線形の脱偏極率の刻みの誤差が EMITDIV = 1 で +24%、
+    4 で +20%、16 で +4% (64 で収束 1.87e-8。4.2 GeV・12 MV の FODO。docs/history/v24_RAD.md §4))。引数 pol は互換のために残してある (値は同じ)"""
     if mode() != 'v2':
         return 1.0
-    d0 = 16.0 if pol else 4.0
+    d0 = 16.0
     try:
         v = float(os.environ.get('PYSAD_EMITDIV_DEFAULT', str(d0)))
     except ValueError:

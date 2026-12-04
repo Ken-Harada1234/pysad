@@ -131,7 +131,7 @@ MAIN 層 (toplvl.f)   要素定義 / LINE / 数値代入 / FFS, TRACK, EMIT の�
 
 ## 5. pysad のモジュール地図
 
-pysad は `pysad/` の 120 本の Python ファイル (計 87266 行。2026-12-04 に実測) でできている。次の表は、SAD の機能ごとにどのモジュールが受け持つか (内容)、行数、翻訳元の SAD のファイル (直訳元) を並べたものである。表は上から、MAIN 部・光学・エミッタンス・マッチング・追跡・機能別・台本・FFS の順に近い。
+pysad は `pysad/` の 120 本の Python ファイル (計 87265 行。2026-12-04 に実測) でできている。次の表は、SAD の機能ごとにどのモジュールが受け持つか (内容)、行数、翻訳元の SAD のファイル (直訳元) を並べたものである。表は上から、MAIN 部・光学・エミッタンス・マッチング・追跡・機能別・台本・FFS の順に近い。
 
 | モジュール | 行数 | 内容 | 直訳元 |
 |---|---:|---|---|
@@ -157,7 +157,7 @@ pysad は `pysad/` の 120 本の Python ファイル (計 87266 行。2026-12-0
 | gausscoul.py / bbbrem.py | 481 / 163 | GaussianCoulomb(U・Fitted) (bbkick1・twspu・twspfu。docs/06)、BBBrem1 (docs/14) | tspac.f, tintrb.f, bint.f, tbbbrem.f |
 | beambeam.py | 785 | BEAMBEAM 要素 (強弱ビーム、ビームストラールング、ルミノシティ。追跡のみで Twiss には効かない。docs/14) | bbstrhl.f, bbtool.f, matrix.f |
 | coord.py / tcav.py / und.py | 150 / 203 / 307 | COORD (追跡・6 次元写像・幾何、docs/19)、TCAVI (追跡 RAD FLUC まで、Emittance[] は L=0 のみ、docs/19)、UND (磁場のキーワードは K64 と同じ `B0X`・`B0Y`、v2 モードは `FBX`・`FBY` も。磁場つきの UND が Twiss・Emittance[] に入るのは v2 モード、docs/19) | tcoord.f, tcoorde.f, qcoord.f, ttcav.f, ttcave.f, undulator.f |
-| compat.py | 270 | **互換モード**。`mode()`・`set_mode()`・`v2()`・`k64()`。環境変数 `PYSAD_COMPAT=k64\|v2`。docs/12 §16.6、docs/28 | — (pysad 独自) |
+| compat.py | 269 | **互換モード**。`mode()`・`set_mode()`・`v2()`・`k64()`。環境変数 `PYSAD_COMPAT=k64\|v2`。docs/12 §16.6、docs/28 | — (pysad 独自) |
 | phsrot.py | 176 | PHSROT (位相空間の回転。v2 モードだけ。追跡・CALC・Emittance[]・EMIT。docs/10 §9.7) | phsrot.f, matrix.f |
 | radtaper.py | 140 | RADTAPER (磁石の強さを閉軌道の局所の運動量に合わせる。Emittance[]・EMIT・追跡。両モード。docs/10 §9.7) | tcod.f, tturne.f, tturn.f の radtaper |
 | spch.py | 1206 | 空間電荷 (SPAC・PSPAC・WSPAC。v2 モードだけ。`TrackParticles` に入る。docs/10 §9.7。Emittance[]・EMIT・CALC6D の WSPAC は `touschek.py`・`calc6d.py` に入っている: docs/09) | spkick.f, tspch_.c・spch.c・psn.c, tintrb.f twspac |
@@ -245,7 +245,7 @@ MON / MCOD / TCOD はこの SAD ビルドでは何もしない (式として評�
 
 **試験とベンチ**:
 
-- テストは [`pysad/tests/`](../pysad/tests/) (`test_*.py`)。2026-12-04 の未明の通しは、**3246 通過・35 skip・失敗 0** (合計 3281 件。下の `--ignore` の 3 本と、遅い 1 本 (12 件) を除く `test_*.py` 252 ファイル。走らせ方と skip の内訳は [27_benchmarks.md](27_benchmarks.md) §5.1)。v2 の試験は `test_v2_*.py` (82 ファイル・1175 件) で `compat.set_mode('v2')` を明示する。その他は gs との比較なので k64 モードで走る ([`conftest.py`](../pysad/tests/script_tests/conftest.py))。
+- テストは [`pysad/tests/`](../pysad/tests/) (`test_*.py`)。2026-12-04 の朝の通しは、**3246 通過・35 skip・失敗 0** (合計 3281 件。下の `--ignore` の 3 本と、遅い 1 本 (12 件) を除く `test_*.py` 252 ファイル。走らせ方と skip の内訳は [27_benchmarks.md](27_benchmarks.md) §5.1)。v2 の試験は `test_v2_*.py` (82 ファイル・1175 件) で `compat.set_mode('v2')` を明示する。その他は gs との比較なので k64 モードで走る ([`conftest.py`](../pysad/tests/script_tests/conftest.py))。
 - 実行:
 
   ```

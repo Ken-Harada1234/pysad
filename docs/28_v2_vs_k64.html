@@ -309,9 +309,9 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 </tr>
 <tr>
 <td><code>EMITDIV</code> の既定</td>
-<td>4 (<code>compat.emitdiv_default()</code>、環境変数 <code>PYSAD_EMITDIV_DEFAULT</code>)。台本が与えればその値。EMITDIVB・EMITDIVQ は 1。POL ON のスピンの計算では 16</td>
+<td>16 (<code>compat.emitdiv_default()</code>、環境変数 <code>PYSAD_EMITDIV_DEFAULT</code>)。台本が与えればその値。EMITDIVB・EMITDIVQ は 1。POL ON のスピンの計算も 16</td>
 <td>1</td>
-<td>(B 番号なし。K64 のバグではなく v2 の既定の選択。放射の刻みが 1 では粗く、εx が +1e-3〜+2e-2 大きいため。<strong>4 でも刻みの誤差は残る</strong>: 大きなリング A で +2.7e-3、PF で +1.4e-4 (収束値との差。<code>EMITDIV=16</code> で 2.2e-4・9e-6。物理ガイド 13 章 §6.4、<code>physics_guide/scripts/rad_09_emitdiv_convergence_ring.py</code>))</td>
+<td>(B 番号なし。K64 のバグではなく v2 の既定の選択。放射の刻みが 1 では粗く、εx が +1e-3〜+2e-2 大きいため。4 では大きなリング A で +2.7e-3、PF で +1.4e-4 残るので、16 にした (残りは 2.2e-4・9e-6。収束値との差。物理ガイド 13 章 §6.4、<code>physics_guide/scripts/rad_09_emitdiv_convergence_ring.py</code>))</td>
 </tr>
 <tr>
 <td>CALC・Emittance[] の BEND (K1≠0) の行列の dk</td>

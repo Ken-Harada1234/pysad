@@ -2,7 +2,7 @@
 """L≠0 の TCAVI を含むリングの Emittance[] (RFSW・RAD)。参照は、K64 のバグを直した gs の出力 (K64_phys_items_20261203/B36_TCAVI_Emittance。
 受け取った K64 は ttcave.f のキック後の tdrife0 の alr が 0 で、放射の tradke が al1≈0 で U0 が桁違いになる。alr=al の 1 行の修正)。
 pysad の k64 モードは、この直した gs と、U0・εx・エネルギー広がり・バンチ長・チューン・運動量圧縮因子が 1e-9 以内で一致する (U0 は 1e-11)。
-v2 は EMITDIV の既定 (4) などで値が少し違う (εx で 0.2%) ので比べない。
+v2 は EMITDIV の既定 (gs は 1) などで値が少し違う (εx で 0.2%) ので比べない。
 条件: 3 GeV、ARC 12 セル (QF D1 BB D2 QD D1 BB D2 QF)、TCAVI L=0.4 K0=1e-4 FREQ=5e8 PHI=0.1 (ほか L=0、K0=0、PHI=0 の比較)、CAVI 3 MV、RFSW RAD NOFLUC。
 限界: 放射のゆらぎ (FLUC)・L≠0 の TCAVI の ずれ・ROTATE つきは未確認。"""
 import io

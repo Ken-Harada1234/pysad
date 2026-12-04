@@ -2489,7 +2489,7 @@ class FFS:
         from . import emit6d as _e6
         from . import compat as _cp
         for i, k in enumerate(('EMITDIV', 'EMITDIVB', 'EMITDIVQ')):
-            d0 = _cp.emitdiv_default(bool(self.flags['POL'])) if i == 0 else 1.0     # v2 の EMITDIV の既定は 4 (compat.emitdiv_default)。台本が与えればその値
+            d0 = _cp.emitdiv_default(bool(self.flags['POL'])) if i == 0 else 1.0     # v2 の EMITDIV の既定は 16 (compat.emitdiv_default)。台本が与えればその値
             try:
                 v = float(self.I.get(k, d0))          # MAIN の `EMITDIV = 20;` も FFS の `EMITDIV=20;` も同じ変数
             except (TypeError, ValueError):

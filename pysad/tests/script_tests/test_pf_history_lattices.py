@@ -63,7 +63,7 @@ def test_matches_gs_saved_output(case, circ, nux, nuy, ex, ex_v2):
 
 @pytest.mark.parametrize('case,circ,nux,nuy,ex,ex_v2', CASES)
 def test_emit_v2(case, circ, nux, nuy, ex, ex_v2):
-    """v2 モード: 光学は k64 と同じで、εx は Jx の端の項 (B75) のぶん違う (名前の 460・128・36 nm rad に近い)。v2.4.0 から EMITDIV の既定が 4 (εx は 1 の値より 8e-4〜2.1e-3 小さい)"""
+    """v2 モード: 光学は k64 と同じで、εx は Jx の端の項 (B75) のぶん違う (名前の 460・128・36 nm rad に近い)。EMITDIV の既定は 16 (2026-12-04 から。εx は 1 の値より 8e-4〜2.2e-3 小さい。4 の値との差は 1.4e-4 以下で、許容 2e-4 の中)"""
     compat.set_mode('v2')
     try:
         txt = _run(case)

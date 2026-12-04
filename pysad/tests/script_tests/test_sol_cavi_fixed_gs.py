@@ -2,7 +2,7 @@
 """ソレノイド領域内の CAVI の電圧 (追跡と Emittance[])。参照は、K64 のバグを直した gs の出力 (K64_phys_items_20261203/SOL_CAVI_voltage。
 受け取った K64 は、領域内の厚い多極の追跡 tmultiacc・tmulte の呼び出しの引数が 2 つずれ、電圧が入らない)。
 確認: v2 の追跡は、直した gs と、領域内の CAVI (L=0・0.5、BZ=0 と 0.8、3 GeV、VOLT=2e6 FREQ=5e8 PHI=0.3、4 粒子) で 1e-10 以内 (BZ=0 の領域は 1e-23、BZ=0.8 は 2e-12)。
-v2 の Emittance[] は、領域内の CAVI (BZ=0.5) の縦チューンが直した gs と 1e-9 以内 (εx は v2 の EMITDIV の既定 (4) の差で 5e-4 違う。電圧なし・領域の外の CAVI でも同じだけ違う)。
+v2 の Emittance[] は、領域内の CAVI (BZ=0.5) の縦チューンが直した gs と 1e-9 以内 (εx は v2 の EMITDIV の既定 (gs は 1) の差で 5e-4 程度違う。電圧なし・領域の外の CAVI でも同じだけ違う)。
 k64 モードは、K64 の癖 (電圧が入らない) を再現するので、BZ≠0 の領域では直した gs と違う (BZ=0 の領域は一致)。
 限界: 放射 (RAD)・BZ=0.5 の Emittance[] の εx・SIGZ の全桁は未確認。"""
 import io

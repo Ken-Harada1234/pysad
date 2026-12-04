@@ -128,7 +128,7 @@ def test_emit_path_is_first_order_in_slice_k1_bend(mode):
 
 
 def test_emit_path_k1_zero_slices_scale_with_emitdiv():
-    """勾配なし: 刻み数は EMITDIV に比例 (7・26・101・401)。偏りは EMITDIV = 1 で −14% (<px δ>)、64 で 1% 以下"""
+    """勾配なし: 刻み数は EMITDIV に比例 (7・26・101・401)。偏りは EMITDIV = 1 で −14% (<px δ>)、v2 の既定の 16 で −1.0%、64 で 1% 以下"""
     st, ffs, loc, el, h, k, L = _setup('v2', k1zero=True)
     assert k == 0.0
     Bw, ww, I = closed(h, k, L)
@@ -144,9 +144,9 @@ def test_emit_path_k1_zero_slices_scale_with_emitdiv():
         if ed == 64.0:
             for i, j in PAIRS:
                 assert -1e-2 < B[i, j] / (W * Bw[i, j]) - 1.0 < 0.0, (i, j)
-    # v2 の既定 (EMITDIV = 4) は 26 刻み
+    # v2 の既定 (EMITDIV = 16) は 101 刻み
     B = _emit_b(st, ffs, el)
-    assert B[1, 5] / (B[5, 5] * Bw[1, 5]) - 1.0 == pytest.approx(-3.7613e-2, rel=1e-3)
+    assert B[1, 5] / (B[5, 5] * Bw[1, 5]) - 1.0 == pytest.approx(-9.6760e-3, rel=1e-3)
 
 
 def test_tracking_v2_matches_closed_form():

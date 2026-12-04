@@ -548,13 +548,13 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <tr>
 <td>RADINT・Emittance[]・EMIT (v2): 分割数 EMITDIV と RADINT との比較</td>
 <td>v2</td>
-<td>K64 と同じ分割 (EMITDIV=1。v2 の既定は 4) では Emittance[] の εx が低エミッタンスのリング (大きなリング A) で 2.2% 大きく Jx が 1.5e-3 大きい。<strong>v2 の既定 (EMITDIV=4) でも εx の差が残る</strong>: 大きなリング A +2.7e-3、PF +1.4e-4 (収束値との差。刻みの 2 次で減り、<code>EMITDIV=16</code> で 2.2e-4・9e-6、<code>64</code> で 1.4e-5・6e-7。2026-12-04 の測定)。EMITDIV と EMITDIVB は積で効く。Jx は <code>EMITDIV=20</code> で 1e-4。原因は、Emittance[] の経路が 1 刻みの励起を刻みの終わりに足すこと (要素 1 台の励起の行列は刻みの 1 次で小さい: K64 の既定の分割の勾配なしの偏向磁石で −14〜−43%、v2 の既定で −4〜−13%。リング 1 周の εx では 1 次の項が打ち消し合う。物理ガイド 13 章 §6.4)。励起を刻みの中の輸送つきで足す方法は入れていない。Jx・Je・τ・σδ は EMITDIV を上げても U0/E のオーダーの差が残る (RADINT は U0/E の 1 次の理論)。<strong>v2 の Emittance[] と RADINT が矩形磁石で 1.4e-3 違う</strong> (SP8 (大きなリング B): v2 6.9651e-9、RADINT 6.9554e-9、k64 は 1e-4 で整合)。この矩形磁石の 1.4e-3 は<strong>v2 の誤りではない</strong>: EMITDIV の既定 (1) の離散化の誤差 (+1.4e-3。扇形でも k64 でも同じ。EMITDIV = 2 で 9e-5、4 で 6e-6) で、v2 は EMITDIV = 16 の収束値が独立な平面リングの放射積分 (I1〜I5・Jx・Je を 3x3 の行列で計算) と 1.3e-6 で一致する (SP8 (大きなリング B))。k64 の「1e-4 の一致」は離散化 +1.3e-3 と端の項が 2 倍の誤り (B75) −1.3e-3 の偶然の相殺。<strong>RADINT との比較には EMITDIV ≥ 2 (できれば 4) を使う</strong>。</td>
+<td>K64 と同じ分割 (EMITDIV=1。v2 の既定は 16) では Emittance[] の εx が低エミッタンスのリング (大きなリング A) で 2.2% 大きく Jx が 1.5e-3 大きい。<strong>v2 の既定 (EMITDIV=16) で残る εx の差</strong>は、大きなリング A +2.2e-4、PF +9e-6 (収束値との差。刻みの 2 次で減る: <code>EMITDIV=4</code> で +2.7e-3・+1.4e-4、<code>64</code> で 1.4e-5・6e-7。2026-12-04 の測定)。EMITDIV と EMITDIVB は積で効く。Jx は <code>EMITDIV=20</code> で 1e-4。原因は、Emittance[] の経路が 1 刻みの励起を刻みの終わりに足すこと (要素 1 台の励起の行列は刻みの 1 次で小さい: K64 の既定の分割の勾配なしの偏向磁石で −14〜−43%、v2 の既定で −1.0〜−3.4%。リング 1 周の εx では 1 次の項が打ち消し合う。物理ガイド 13 章 §6.4)。励起を刻みの中の輸送つきで足す方法は入れていない。Jx・Je・τ・σδ は EMITDIV を上げても U0/E のオーダーの差が残る (RADINT は U0/E の 1 次の理論)。<strong>v2 の Emittance[] と RADINT が矩形磁石で 1.4e-3 違う</strong> (SP8 (大きなリング B): v2 6.9651e-9、RADINT 6.9554e-9、k64 は 1e-4 で整合)。この矩形磁石の 1.4e-3 は<strong>v2 の誤りではない</strong>: EMITDIV の既定 (1) の離散化の誤差 (+1.4e-3。扇形でも k64 でも同じ。EMITDIV = 2 で 9e-5、4 で 6e-6) で、v2 は EMITDIV = 16 の収束値が独立な平面リングの放射積分 (I1〜I5・Jx・Je を 3x3 の行列で計算) と 1.3e-6 で一致する (SP8 (大きなリング B))。k64 の「1e-4 の一致」は離散化 +1.3e-3 と端の項が 2 倍の誤り (B75) −1.3e-3 の偶然の相殺。<strong>RADINT との比較には EMITDIV ≥ 2 (できれば 4) を使う</strong>。</td>
 <td></td>
 </tr>
 <tr>
 <td>RADINT・Emittance[]・EMIT (v2): RF が分散のある場所にある矩形リングの εx と EMITDIV の既定</td>
 <td>v2</td>
-<td>RF が分散のある場所にある矩形リングの 6D の εx の +1.7e-3 は対応: v2 の誤りではなく EMITDIV = 1 の離散化の誤差 (EMITDIV = 20 では独立な 4 次元の写像 (RK4 + 空洞 + 量子励起) のビーム行列と 3e-5 で一致、扇形も矩形も。EMITDIV = 1 で矩形 +1.4e-3)。v2 の既定は EMITDIV = 4。</td>
+<td>RF が分散のある場所にある矩形リングの 6D の εx の +1.7e-3 は対応: v2 の誤りではなく EMITDIV = 1 の離散化の誤差 (EMITDIV = 20 では独立な 4 次元の写像 (RK4 + 空洞 + 量子励起) のビーム行列と 3e-5 で一致、扇形も矩形も。EMITDIV = 1 で矩形 +1.4e-3)。v2 の既定は EMITDIV = 16。</td>
 <td></td>
 </tr>
 <tr>
@@ -1075,7 +1075,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <tr>
 <td>v2 の Emittance[] と RADINT (矩形磁石)</td>
 <td>v2</td>
-<td><strong>対応</strong> (EMITDIV の既定の誤差と確定。v2 の既定を EMITDIV = 4 にし、独立な 4 次元の写像とも 3e-5 で確認 (EMITDIV = 20)。<code>history/v24_RAD.md</code> §3。既定の 4 で残る差は上の「分割数 EMITDIV と RADINT との比較」の行)</td>
+<td><strong>対応</strong> (EMITDIV の既定の誤差と確定。v2 の既定は EMITDIV = 16。独立な 4 次元の写像とも 3e-5 で確認 (EMITDIV = 20)。<code>history/v24_RAD.md</code> §3。既定で残る差は上の「分割数 EMITDIV と RADINT との比較」の行)</td>
 </tr>
 <tr>
 <td>PSPAC の gs との x と y の 16% の非対称</td>
@@ -1669,7 +1669,7 @@ details[open] > summary { border-bottom:1px solid var(--line); margin-bottom:8px
 <tr>
 <td>(対応)</td>
 <td>EMITDIV = 1 での、RF が分散のある場所にある矩形リングの εx の +1.7e-3</td>
-<td><strong>対応</strong> (v2 の既定は EMITDIV = 4。+1.7e-3 は EMITDIV = 1 の誤差)</td>
+<td><strong>対応</strong> (v2 の既定は EMITDIV = 16。+1.7e-3 は EMITDIV = 1 の誤差)</td>
 </tr>
 <tr>
 <td>中</td>
