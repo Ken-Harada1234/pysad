@@ -187,10 +187,14 @@ def test_tracking_k1_zero_bend_same_in_both_modes():
 _H = np.array([1e-7, 1e-7, 1e-7, 1e-7, 1e-6, 1e-7])
 
 
-def _decrements(mode):
+def _decrements(mode, mult=False):
     """追跡 (RAD ON・NOFLUC) の 1 周の写像の閉軌道でのヤコビアンと、Emittance[] の経路の T + D から、−ln|λ| を (z, y, x) の順に"""
     compat.set_mode(mode)
     src = io.open(LAT, encoding='utf8', errors='replace').read()
+    if mult:      # 偏向磁石 BH を、同じ L・ANGLE・K1 の MULT (ANGLE ≠ 0) に置き換える
+        bend = 'BEND\n\tBH = (L = 0.8500 ANGLE = 0.523599 K1 = -1.678200*0.8500  E1=0 E2=0)\n;'
+        assert src.count(bend) == 1
+        src = src.replace(bend, 'MULT\n\tBH = (L = 0.8500 ANGLE = 0.523599 K1 = -1.678200*0.8500)\n;')
     st, ffs = TrackSetup.from_source(src, 'RING', rad=True, rfsw=True, fluc=False, alost=0.1)
     ph = _Phys(float(ffs.momentum()), float(st.circ))
 
@@ -242,4 +246,16 @@ def test_tracking_damping_k64_horizontal_is_smaller():
     assert dt[1] == pytest.approx(de[1], rel=1e-4)
     assert dt[0] == pytest.approx(de[0], rel=1e-4)
     assert 4 * sum(dt) / sum(de) == pytest.approx(3.6245, abs=2e-3)
+
+
+def test_tracking_damping_mult_with_angle():
+    """ANGLE ≠ 0・K1 ≠ 0 の MULT (偏向磁石 BH を置き換えたリング): v2 の追跡の減衰は Emittance[] と 1e-5 で合う。
+    k64 は水平が 0.9953 倍 (MULT は外側の分割ごとに rhoe を作り直すので、BEND の 0.727 倍より小さいずれ。gs の追跡からも 0.9953)"""
+    dt, de, dj = _decrements('v2', mult=True)
+    for a, b in zip(dt, de):
+        assert a == pytest.approx(b, rel=1e-5)
+    dt, de, dj = _decrements('k64', mult=True)
+    assert dt[2] / de[2] == pytest.approx(0.99526, abs=3e-4)
+    assert dt[2] == pytest.approx(7.275985e-06, rel=5e-4)          # B76 を直す前の gs (パッチ 50 本のビルド) の 13 粒子の追跡から出した値
+    assert dt[1] == pytest.approx(de[1], rel=1e-4) and dt[0] == pytest.approx(de[0], rel=1e-4)
 
